@@ -207,11 +207,15 @@
   }
 
   .tag-inactive img.btn-art {
-    filter: brightness(0.74) saturate(0.80) contrast(0.95);
+    filter: brightness(0.88) saturate(0.94) contrast(0.98);
   }
 
   .tag-inactive .btn-label.tag {
-    color: #3A4748;
+    color: var(--ink);
+  }
+
+  .tag-quiet .btn-label.tag {
+    color: #3B4849;
   }
 
   .round-btn {
@@ -362,6 +366,7 @@
       vibration: "Vibration",
       language: "Language",
       phone_language: "Phone language",
+      back: "Back",
       close: "Close",
       fort_captured: "Fort captured",
       keep_trying: "Keep trying",
@@ -412,6 +417,7 @@
       vibration: "Vibration",
       language: "Sprache",
       phone_language: "Gerätesprache",
+      back: "Zurück",
       close: "Schließen",
       fort_captured: "Festung erobert",
       keep_trying: "Bleib dran",
@@ -469,6 +475,19 @@
   var MAIN_BTN_TOP = 648;
   var MAIN_BTN_W = 240;
   var MAIN_BTN_H = 68;
+
+  /* Pan floor & crate stand anchor constants (fractions of part box; adjust from manifest.json) */
+  var PAN = {
+    level: {
+      left:  { x: 0.201, y: 0.575 },
+      right: { x: 0.799, y: 0.575 }
+    },
+    tilted: {
+      left:  { x: 0.201, y: 0.594 },
+      right: { x: 0.799, y: 0.556 }
+    }
+  };
+  var CRATE_STAND = { x: 0.405, y: 0.367 };
 
   /* High-contrast lighter felt silhouette filter (sage-cream #D8E2D0 on #3B5C4B felt ≈ 6.4:1) */
   var MISSING_FELT_FILTER = "brightness(0) saturate(100%) invert(90%) sepia(10%) saturate(260%) hue-rotate(48deg) brightness(98%) contrast(88%)";
@@ -568,6 +587,10 @@
     return raw + 4;
   }
 
+  function measureTagContentWidth(t, fontPx) {
+    return measureTagText(t.text, fontPx) + (t.iconExtra || 0);
+  }
+
   function applyTagLayout(t, left, w, fontPx) {
     t.left = Math.round(left);
     t.w = Math.round(w);
@@ -577,6 +600,16 @@
     t.label.style.left = box.left + "px";
     t.label.style.width = box.width + "px";
     t.label.style.fontSize = fontPx + "px";
+    if (t.nail) {
+      t.nail.style.left = (Math.round(t.w * 0.232) - 7) + "px";
+    }
+    if (t.underline) {
+      var tw = measureTagText(t.text, fontPx);
+      var uw = Math.min(box.width, Math.max(22, Math.round(tw)));
+      t.underline.style.left = (box.left + Math.round((box.width - uw) * 0.5)) + "px";
+      t.underline.style.width = uw + "px";
+      t.underline.style.top = (Math.round(t.h * 0.5 + fontPx * 0.45) + 3) + "px";
+    }
   }
 
   function fitAllLinenTags() {
@@ -603,7 +636,7 @@
       group.sort(function (x, y) { return x.origLeft - y.origLeft; });
 
       var desired = group.map(function (t) {
-        var tw = measureTagText(t.text, t.baseFont);
+        var tw = measureTagContentWidth(t, t.baseFont);
         var maxW = Math.max(MAX_W, t.origW);
         return Math.min(maxW, Math.max(t.origW, neededTagWidth(tw)));
       });
@@ -617,7 +650,7 @@
         if (left + w > SCREEN_MAX) left = SCREEN_MAX - w;
         var fontPx = single.baseFont;
         var boxW = tagTextBox(w).width;
-        while (fontPx > MIN_FONT && measureTagText(single.text, fontPx) > boxW - 1) {
+        while (fontPx > MIN_FONT && measureTagContentWidth(single, fontPx) > boxW - 1) {
           fontPx = Math.max(MIN_FONT, Math.round((fontPx - 0.25) * 100) / 100);
         }
         applyTagLayout(single, left, w, fontPx);
@@ -630,13 +663,13 @@
 
         if (totalNeeded > availTotal) {
           var minNeeded = group.map(function (t) {
-            return Math.min(MAX_W, neededTagWidth(measureTagText(t.text, MIN_FONT)));
+            return Math.min(MAX_W, neededTagWidth(measureTagContentWidth(t, MIN_FONT)));
           });
           var excess = totalNeeded - availTotal;
           for (var pass = 0; pass < 2 && excess > 0; pass++) {
             for (var k2 = widths.length - 1; k2 >= 0 && excess > 0; k2--) {
               var floorW = pass === 0
-                ? Math.max(minNeeded[k2], neededTagWidth(measureTagText(group[k2].text, group[k2].baseFont)))
+                ? Math.max(minNeeded[k2], neededTagWidth(measureTagContentWidth(group[k2], group[k2].baseFont)))
                 : Math.max(60, minNeeded[k2]);
               var shrinkable = Math.max(0, widths[k2] - floorW);
               var take = Math.min(shrinkable, excess);
@@ -662,7 +695,7 @@
           var tItem = group[f];
           var boxWidth = tagTextBox(widths[f]).width;
           var fpx = tItem.baseFont;
-          while (fpx > MIN_FONT && measureTagText(tItem.text, fpx) > boxWidth - 1) {
+          while (fpx > MIN_FONT && measureTagContentWidth(tItem, fpx) > boxWidth - 1) {
             fpx = Math.max(MIN_FONT, Math.round((fpx - 0.25) * 100) / 100);
           }
           applyTagLayout(tItem, lefts[f], widths[f], fpx);
@@ -671,30 +704,50 @@
     }
   }
 
-  function linenTagButton(parent, label, left, top, width, height, compact, tabState) {
+  function linenTagButton(parent, label, left, top, width, height, compact, tabState, iconSrc) {
     var w = width || 156;
     var h = height || 52;
     var baseFont = Math.round((compact ? 13 : 15) * textScale * 100) / 100;
     var isActiveTab = tabState === "active" || tabState === true;
     var isInactiveTab = tabState === "inactive";
-    var wrapCls = "btn-wrap " + (isActiveTab ? "tag-active shadow-hud" : (isInactiveTab ? "tag-inactive shadow-none" : "shadow-soft"));
+    var isQuiet = tabState === "quiet";
+    var wrapCls = "btn-wrap " + (isActiveTab ? "tag-active shadow-hud" : (isInactiveTab ? "tag-inactive shadow-soft" : (isQuiet ? "tag-quiet shadow-soft" : "shadow-soft")));
     var wrap = el("div", wrapCls, {
       left: left + "px",
-      top: (isInactiveTab ? top + 2 : top) + "px",
+      top: (isActiveTab ? top + 3 : top) + "px",
       width: w + "px",
       height: h + "px",
       zIndex: isActiveTab ? 12 : 10
     }, parent);
-    img(P("btn_tag_linen"), "btn-art", {}, wrap);
+    img(P(isQuiet ? "btn_tag_linen_quiet" : "btn_tag_linen"), "btn-art", {}, wrap);
+    var nailEl = null;
+    var underlineEl = null;
     if (isActiveTab) {
-      // Bronze binder clip clamping the top edge of the active page tag
-      var csvg = makeSvg(26, 18, { left: Math.round(w * 0.52 - 13) + "px", top: "-6px", zIndex: 13 }, wrap);
-      svgEl("path", { d: "M 5 11 L 8 4 Q 13 1 18 4 L 21 11", fill: "none", stroke: "#E0B65E", "stroke-width": 2.2, "stroke-linecap": "round" }, csvg);
-      svgEl("rect", { x: 4, y: 7, width: 18, height: 10, rx: 2, fill: "#C49350", stroke: "#6B4A32", "stroke-width": 1.2 }, csvg);
-      svgEl("line", { x1: 7, y1: 11, x2: 19, y2: 11, stroke: "#F4E7CB", "stroke-width": 1.1, opacity: 0.7 }, csvg);
+      // Bronze nail seated in the tag's eyelet hole (no clip)
+      nailEl = img(P("tag_nail"), "part shadow-soft", {
+        left: (Math.round(w * 0.232) - 7) + "px",
+        top: (Math.round(h * 0.5) - 7) + "px",
+        width: "14px",
+        height: "14px",
+        objectFit: "contain",
+        zIndex: 13
+      }, wrap);
+      // Thin teal stripe under the word on the active tab
+      underlineEl = el("div", "", {
+        position: "absolute",
+        left: "0px",
+        top: "0px",
+        width: "40px",
+        height: "3px",
+        borderRadius: "1.5px",
+        background: "var(--teal)",
+        pointerEvents: "none",
+        zIndex: 12
+      }, wrap);
     }
     var box = tagTextBox(w);
-    var lbl = txt(label, compact ? "btn-label tag compact" : "btn-label tag", {
+    var iconExtra = iconSrc ? 26 : 0;
+    var lbl = el("div", compact ? "btn-label tag compact" : "btn-label tag", {
       position: "absolute",
       left: box.left + "px",
       top: "0px",
@@ -704,14 +757,26 @@
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
+      gap: iconSrc ? "6px" : "0px",
       whiteSpace: "nowrap",
       fontSize: baseFont + "px"
     }, wrap);
+    if (iconSrc) {
+      img(iconSrc, "shadow-soft", { width: "20px", height: "20px", display: "block", flexShrink: "0" }, lbl);
+      var span = document.createElement("span");
+      span.textContent = label;
+      lbl.appendChild(span);
+    } else {
+      lbl.textContent = label;
+    }
     linenTags.push({
       parent: parent,
       wrap: wrap,
       label: lbl,
       text: label,
+      iconExtra: iconExtra,
+      nail: nailEl,
+      underline: underlineEl,
       origLeft: left,
       left: left,
       top: top,
@@ -754,28 +819,29 @@
     return g;
   }
 
-  /* Small padlock + fort number pill for locked squads (never writes "Fort 9") */
+  /* Padlock + small fort node icon + number pill for locked squads (1.25x larger) */
   function lockBadge(parent, cx, topY, fortNum) {
     var pill = el("div", "", {
       position: "absolute",
-      left: (cx - 21) + "px",
+      left: (cx - 29) + "px",
       top: topY + "px",
-      width: "42px",
-      height: "15px",
-      borderRadius: "4px",
-      background: "rgba(26, 42, 34, 0.90)",
-      border: "1px solid rgba(196, 147, 80, 0.65)",
+      width: "58px",
+      height: "20px",
+      borderRadius: "5px",
+      background: "rgba(26, 42, 34, 0.92)",
+      border: "1.2px solid rgba(196, 147, 80, 0.72)",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       gap: "3px",
       zIndex: 9
     }, parent);
-    var lk = makeSvg(10, 10, { position: "relative", flexShrink: "0" }, pill);
-    svgEl("path", { d: "M 2.8 4.6 L 2.8 3.2 A 2.2 2.2 0 0 1 7.2 3.2 L 7.2 4.6", fill: "none", stroke: "#E0B65E", "stroke-width": 1.2 }, lk);
-    svgEl("rect", { x: 1.8, y: 4.5, width: 6.4, height: 4.6, rx: 1, fill: "#E0B65E" }, lk);
+    var lk = makeSvg(11, 11, { position: "relative", flexShrink: "0" }, pill);
+    svgEl("path", { d: "M 3.0 5.0 L 3.0 3.4 A 2.5 2.5 0 0 1 8.0 3.4 L 8.0 5.0", fill: "none", stroke: "#E0B65E", "stroke-width": 1.3 }, lk);
+    svgEl("rect", { x: 1.9, y: 4.9, width: 7.2, height: 5.1, rx: 1, fill: "#E0B65E" }, lk);
+    img(P("icon_fort_node"), "", { width: "12px", height: "12px", display: "block", flexShrink: "0" }, pill);
     txt(String(fortNum), "body-txt", {
-      fontSize: "10px", fontWeight: "800", color: "#F7EED9", lineHeight: "1.0"
+      fontSize: "12.5px", fontWeight: "800", color: "#F7EED9", lineHeight: "1.0"
     }, pill);
     return pill;
   }
@@ -875,10 +941,10 @@
     return wrap;
   }
 
-  /* 54 x 8 dp modelled health bar always drawn above all figures (zIndex 25), with 12 dp faction shape */
-  function healthBar(parent, cx, rimY, pct, isPlayer, factionIcon) {
+  /* Modelled health bar always drawn above all figures (zIndex 25), with 14 dp element symbol in a dark disc */
+  function healthBar(parent, cx, rimY, pct, isPlayer, factionIcon, barW) {
     var clamped = Math.max(0.04, Math.min(1, pct));
-    var w = 54, h = 8;
+    var w = barW || 54, h = 8;
     var host = el("div", "", {
       position: "absolute",
       left: Math.round(cx - w * 0.5) + "px",
@@ -899,16 +965,22 @@
       background: isPlayer ? "#F7EED9" : "#C94B3D",
       zIndex: 2
     }, host);
-    img(P(factionIcon), "", {
+    var disc = el("div", "", {
       position: "absolute",
-      left: "-7px",
-      top: "-2px",
-      width: "12px",
-      height: "12px",
-      display: "block",
-      filter: "drop-shadow(0 0 1px #2B1D12) drop-shadow(0 1px 1px rgba(20,14,10,0.85))",
+      left: "-12px",
+      top: "-5px",
+      width: "18px",
+      height: "18px",
+      borderRadius: "9px",
+      background: "rgba(30, 22, 16, 0.92)",
+      border: "1px solid rgba(196, 147, 80, 0.76)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      boxShadow: "0 1px 2px rgba(10, 8, 6, 0.65)",
       zIndex: 4
     }, host);
+    img(P(factionIcon), "", { width: "14px", height: "14px", display: "block" }, disc);
     return host;
   }
 
@@ -925,16 +997,32 @@
     return wrap;
   }
 
-  function battleStage(sceneName, useVeil, veilLight) {
+  function battleStage(sceneName, useVeil, veilStyle) {
     var stage = el("div", "stage", { background: "#68893D" }, document.getElementById("root"));
     img(S(sceneName), "scene-bg", {}, stage);
-    if (useVeil) el("div", veilLight ? "veil light" : "veil", {}, stage);
+    if (useVeil) {
+      var v = el("div", veilStyle === true ? "veil light" : "veil", {}, stage);
+      if (typeof veilStyle === "string") v.style.background = veilStyle;
+    }
     return stage;
   }
 
   function tableStage() {
     var stage = el("div", "stage", { background: "#533A26" }, document.getElementById("root"));
     img(P("scene_table"), "scene-bg", {}, stage);
+    return stage;
+  }
+
+  function clothStage() {
+    var stage = el("div", "stage", { background: "#2E4042" }, document.getElementById("root"));
+    img(P("scene_cloth"), "scene-bg", {}, stage);
+    return stage;
+  }
+
+  function tentStage() {
+    var stage = el("div", "stage", { background: "#6B553A" }, document.getElementById("root"));
+    // Raised so the back edge of the table lies at y=454 and things can stand on it
+    img(P("scene_tent"), "part", { left: "-18px", top: "-78px", width: "396px", height: "858px", zIndex: 0 }, stage);
     return stage;
   }
 
@@ -949,43 +1037,43 @@
       // Quartermaster drawer sits cleanly BELOW the two bench tiles
       img(P("container_tray_drawer"), "part shadow-pop", { left: "-2px", top: "604px", width: "364px", height: "94px", zIndex: 4 }, s);
 
-      // ONE credit token + large cream number at the left of the tray's front rail, clear of corner fitting!
+      // Credit supply on its own bronze-rimmed plate at the tray's top right, clear of all troops (icon_credit 1.5x = 26 dp)
       var creditsPill = el("div", "shadow-soft", {
         position: "absolute",
-        left: "46px",
-        top: "599px",
-        height: "24px",
-        borderRadius: "5px",
+        right: "14px",
+        top: "564px",
+        height: "34px",
+        borderRadius: "6px",
         background: "#2C1D12",
-        border: "1.5px solid #C49350",
+        border: "2px solid #C49350",
         boxShadow: "inset 0 1px 2px rgba(0,0,0,0.65)",
         display: "flex",
         alignItems: "center",
-        padding: "0 7px",
-        gap: "4px",
+        padding: "0 9px 0 6px",
+        gap: "5px",
         zIndex: 12
       }, s);
-      img(P("icon_credit"), "", { width: "17px", height: "17px", display: "block" }, creditsPill);
-      txt(String(draftCredits), "title", { fontSize: fs(16), color: "#F8F0DD", lineHeight: "1.0", transform: "translateY(0.05em)" }, creditsPill);
+      img(P("icon_credit"), "", { width: "26px", height: "26px", display: "block" }, creditsPill);
+      txt(String(draftCredits), "title", { fontSize: fs(18), color: "#F8F0DD", lineHeight: "1.0", transform: "translateY(0.05em)" }, creditsPill);
 
-      // Three recruit miniatures 30% LARGER (62x68) + high-contrast dark walnut price badge with cream 16 dp number
+      // Three recruit miniatures + 16 dp element symbols + price plates 4 dp clear of tray edges & troops (icon_credit 1.5x = 24 dp)
       var unitsData = [
-        { u: "unit_E01", f: "icon_faction_ember", cx: 79, cost: "1" },
+        { u: "unit_E01", f: "icon_faction_ember", cx: 78, cost: "1" },
         { u: "unit_E03", f: "icon_faction_ember", cx: 180, cost: "1" },
-        { u: "unit_F01", f: "icon_faction_frost", cx: 281, cost: "1" }
+        { u: "unit_F01", f: "icon_faction_frost", cx: 282, cost: "1" }
       ];
       unitsData.forEach(function (d) {
-        img(P(d.u), "part shadow-soft", { left: (d.cx - 42) + "px", top: "622px", width: "62px", height: "68px", zIndex: 7 }, s);
-        img(P(d.f), "part shadow-soft", { left: (d.cx - 45) + "px", top: "625px", width: "16px", height: "16px", zIndex: 8 }, s);
+        img(P(d.u), "part shadow-soft", { left: (d.cx - 47) + "px", top: "622px", width: "44px", height: "48px", objectFit: "contain", zIndex: 7 }, s);
+        img(P(d.f), "part shadow-soft", { left: (d.cx - 48) + "px", top: "618px", width: "16px", height: "16px", zIndex: 8 }, s);
         var priceRow = el("div", "shadow-soft", {
-          position: "absolute", left: (d.cx + 9) + "px", top: "658px",
-          height: "24px", borderRadius: "4px",
+          position: "absolute", left: (d.cx + 1) + "px", top: "640px",
+          height: "30px", borderRadius: "5px",
           background: "rgba(44, 29, 18, 0.96)",
           border: "1.5px solid #C49350",
-          padding: "0 5px",
-          display: "flex", alignItems: "center", gap: "3px", zIndex: 9
+          padding: "0 4px 0 3px",
+          display: "flex", alignItems: "center", gap: "2px", zIndex: 9
         }, s);
-        img(P("icon_credit"), "", { width: "16px", height: "16px", display: "block" }, priceRow);
+        img(P("icon_credit"), "", { width: "24px", height: "24px", display: "block" }, priceRow);
         txt(d.cost, "title", { fontSize: fs(16), color: "#F8F0DD", lineHeight: "1.0", transform: "translateY(0.05em)" }, priceRow);
       });
 
@@ -1025,17 +1113,15 @@
       // Preferred fort emblem seated in the middle of the ring
       img(P("icon_faction_grove"), "part shadow-soft", { left: (rx + 31) + "px", top: (ry + 31) + "px", width: "34px", height: "34px", zIndex: 7 }, s);
 
-      // Health bars at the front rim of the 4 Grove troops in scene/siege.png
-      healthBar(s, 84, 354, 0.88, true, "icon_faction_grove");
-      healthBar(s, 149, 354, 0.76, true, "icon_faction_grove");
-      healthBar(s, 214, 354, 0.94, true, "icon_faction_grove");
-      healthBar(s, 278, 354, 0.68, true, "icon_faction_grove");
+      // Health bars at the front rim of the 4 Grove troops in scene/siege.png (barW 46 clears adjacent dark discs)
+      healthBar(s, 84, 354, 0.88, true, "icon_faction_grove", 46);
+      healthBar(s, 149, 354, 0.76, true, "icon_faction_grove", 46);
+      healthBar(s, 214, 354, 0.94, true, "icon_faction_grove", 46);
+      healthBar(s, 278, 354, 0.68, true, "icon_faction_grove", 46);
     },
 
     map: function () {
       var s = tableStage();
-      // Matte pocket compass tucked cleanly along bottom bare table edge
-      tableProp(s, "compass", 157, 722, 46, 46, 0);
 
       // Cast shadow under the map cloth hem hanging over the walnut table edge
       el("div", "layer", {
@@ -1047,9 +1133,9 @@
       // Linen campaign map cloth
       img(P("container_map_cloth"), "part shadow-pop", { left: "-24px", top: "-8px", width: "408px", height: "612px", zIndex: 3 }, s);
 
-      // Top bar with clean air below paper roll
+      // Top bar 8 dp lower, clear of the paper roll
       var topStats = el("div", "layer", {
-        left: "42px", top: "50px", display: "flex", alignItems: "center", gap: "14px", zIndex: 8
+        left: "42px", top: "58px", display: "flex", alignItems: "center", gap: "14px", zIndex: 8
       }, s);
       var starStat = el("div", "", { display: "flex", alignItems: "center", gap: "5px" }, topStats);
       img(P("icon_star_full"), "shadow-soft", { width: "20px", height: "20px", display: "block" }, starStat);
@@ -1058,11 +1144,11 @@
       img(P("icon_coin"), "shadow-soft", { width: "20px", height: "20px", display: "block" }, coinStat);
       txt("340", "title", { fontSize: fs(18) }, coinStat);
 
-      linenTagButton(s, T("settings"), 206, 45, 110, 34, true);
+      linenTagButton(s, T("settings"), 206, 53, 110, 34, true);
 
-      // Title clear of top fort (node 9 top ≈ 125 dp; title ends ≈ 112 dp -> 13 dp gap!)
+      // Title clear of top fort and lowered counters
       txt(T("map_title"), "title", {
-        position: "absolute", left: "40px", top: "90px", width: "280px", textAlign: "center", fontSize: fs(22), zIndex: 6
+        position: "absolute", left: "40px", top: "95px", width: "280px", textAlign: "center", fontSize: fs(21), zIndex: 6
       }, s);
 
       // Hand-drawn light sepia ink terrain: hills, woods, river, bridge following the path
@@ -1118,31 +1204,31 @@
 
       // All 9 forts use full detailed fort parts (zero simple icon_fort_node castles!)
       var nodes = [
-        { x: 78, y: 516, cleared: 3, art: "fort_gate", w: 60, h: 52 },
-        { x: 184, y: 486, cleared: 3, art: "fort_twin_spires", w: 58, h: 50 },
+        { x: 78, y: 498, cleared: 3, art: "fort_gate", w: 60, h: 52 },
+        { x: 184, y: 482, cleared: 3, art: "fort_twin_spires", w: 58, h: 50 },
         { x: 280, y: 438, cleared: 2, art: "fort_rune_citadel", w: 60, h: 52 },
         { x: 188, y: 390, cleared: 3, art: "fort_gate", w: 58, h: 50 },
         { x: 86, y: 346, cleared: 3, art: "fort_living_fortress", w: 60, h: 52 },
         { x: 180, y: 282, next: true, art: "fort_gate", w: 76, h: 66 },
         { x: 282, y: 226, locked: true, art: "fort_twin_spires", w: 58, h: 50 },
         { x: 196, y: 184, locked: true, art: "fort_rune_citadel", w: 56, h: 49 },
-        { x: 96, y: 150, locked: true, art: "fort_crystal_sanctuary", w: 58, h: 50 }
+        { x: 96, y: 152, locked: true, art: "fort_crystal_sanctuary", w: 58, h: 50 }
       ];
       var svg = makeSvg(360, 604, { left: 0, top: 0, zIndex: 5 }, s);
       svgEl("path", {
-        d: "M 180 282 Q 238 258 282 226 Q 244 198 196 184 Q 146 164 96 150",
-        fill: "none", stroke: "#8D7B63", "stroke-width": 2.4, "stroke-dasharray": "4 5", opacity: 0.65
+        d: "M 180 282 Q 238 258 282 226 Q 244 198 196 184 Q 146 164 96 152",
+        fill: "none", stroke: "#564838", "stroke-width": 2.6, "stroke-dasharray": "4 5", opacity: 0.92
       }, svg);
-      var activePath = "M 78 516 Q 132 512 184 486 Q 246 474 280 438 Q 248 408 188 390 Q 130 378 86 346 Q 116 304 180 282";
+      var activePath = "M 78 498 Q 132 500 184 482 Q 246 472 280 438 Q 248 408 188 390 Q 130 378 86 346 Q 116 304 180 282";
       svgEl("path", { d: activePath, fill: "none", stroke: "#B83E30", "stroke-width": 3.8, "stroke-linecap": "round", "stroke-dasharray": "7 4" }, svg);
 
       nodes.forEach(function (n) {
         if (n.locked) {
-          // Opaque pale paper-toned fort so no dashed path ever shines through!
+          // Opaque darker muted fort (≥ 3:1 against cream paper, no dashed path shining through)
           img(P(n.art), "part", {
             left: (n.x - n.w / 2) + "px", top: (n.y - n.h / 2) + "px",
             width: n.w + "px", height: n.h + "px", opacity: 1,
-            filter: "grayscale(0.65) sepia(0.32) brightness(1.16) contrast(0.76) drop-shadow(0 1px 1px rgba(80,62,38,0.28))",
+            filter: "grayscale(0.85) sepia(0.28) brightness(0.64) contrast(1.05) drop-shadow(0 1px 1.5px rgba(40,30,18,0.42))",
             zIndex: 6
           }, s);
         } else if (n.next) {
@@ -1160,22 +1246,22 @@
             left: (n.x - n.w / 2) + "px", top: (n.y - n.h / 2) + "px",
             width: n.w + "px", height: n.h + "px", zIndex: 6
           }, s);
-          // 3 clear non-overlapping stars; missing star as outline only!
+          // 3 clear non-overlapping stars 1.3x larger (16 dp), clear of the green hem
           var starGrp = el("div", "opt-center", {
-            position: "absolute", left: (n.x - 20) + "px", top: (n.y + Math.round(n.h * 0.45)) + "px",
-            width: "40px", height: "13px", gap: "2px", zIndex: 7
+            position: "absolute", left: (n.x - 26) + "px", top: (n.y + Math.round(n.h * 0.44)) + "px",
+            width: "52px", height: "16px", gap: "2px", zIndex: 7
           }, s);
           for (var si = 0; si < 3; si++) {
             if (si < n.cleared) {
               img(P("icon_star_full"), "", {
-                width: "12px", height: "12px", display: "block",
+                width: "16px", height: "16px", display: "block",
                 filter: "drop-shadow(0 1px 1px rgba(24, 16, 8, 0.42))"
               }, starGrp);
             } else {
-              var outSt = makeSvg(12, 12, { position: "relative" }, starGrp);
+              var outSt = makeSvg(16, 16, { position: "relative" }, starGrp);
               svgEl("polygon", {
-                points: "6,1 7.5,4.2 11,4.7 8.4,7.1 9.1,10.6 6,8.9 2.9,10.6 3.6,7.1 1,4.7 4.5,4.2",
-                fill: "none", stroke: "#6B4A32", "stroke-width": 1.5, "stroke-linejoin": "round"
+                points: "8,1.3 10,5.6 14.7,6.3 11.2,9.5 12.1,14.1 8,11.9 3.9,14.1 4.8,9.5 1.3,6.3 6,5.6",
+                fill: "none", stroke: "#5B3D26", "stroke-width": 1.7, "stroke-linejoin": "round"
               }, outSt);
             }
           }
@@ -1185,7 +1271,7 @@
       // Purse & collection case stand free on the walnut table with linen tags below each!
       img(P("container_purse_3"), "part shadow-hud", { left: "22px", top: "618px", width: "52px", height: "52px", zIndex: 8 }, s);
       img(P("icon_coin"), "part shadow-soft", { left: "58px", top: "652px", width: "16px", height: "16px", zIndex: 9 }, s);
-      linenTagButton(s, T("collect"), 12, 678, 86, 32, true);
+      linenTagButton(s, T("collect"), 12, 678, 86, 34, true);
 
       // Collection case showing tiny real figures in its nests + subtle title lines on lid
       img(P("container_mini_case"), "part shadow-hud", { left: "286px", top: "612px", width: "48px", height: "58px", zIndex: 8 }, s);
@@ -1205,17 +1291,15 @@
           }, s);
         }
       });
-      linenTagButton(s, T("collection"), 248, 678, 100, 32, true);
+      linenTagButton(s, T("collection"), 248, 678, 100, 34, true);
 
-      // Main action: Next fort standing free between purse & case
-      mainButton(s, T("next_fort"), 102, 624, 156, 52, "rest");
+      // Main action: Next fort standing free between purse & case (8 dp clear above side tags)
+      mainButton(s, T("next_fort"), 102, 618, 156, 52, "rest");
     },
 
     scout: function () {
       var s = tableStage();
       backBtn(s);
-      // Matte spyglass tucked cleanly along untouched top-right border
-      tableProp(s, "spyglass", 262, 14, 82, 42, -6);
 
       // Field report clipped to the top with chunky bronze clip
       img(P("container_field_report"), "part shadow-pop", { left: "16px", top: "40px", width: "328px", height: "448px", zIndex: 4 }, s);
@@ -1273,13 +1357,13 @@
           width: su.w + "px", height: su.h + "px", objectFit: "contain", zIndex: su.z
         }, s);
         var disc = el("div", "", {
-          position: "absolute", left: (su.cellL + 2) + "px", top: (su.cellB - 16) + "px",
-          width: "14px", height: "14px", borderRadius: "7px",
-          background: "#F7EED9", border: "1px solid #C49350",
+          position: "absolute", left: (su.cellL + 2) + "px", top: (su.cellB - 20) + "px",
+          width: "18px", height: "18px", borderRadius: "9px",
+          background: "#F7EED9", border: "1.2px solid #C49350",
           boxShadow: "0 1px 1.5px rgba(24,16,8,0.4)",
           display: "flex", alignItems: "center", justifyContent: "center", zIndex: su.z + 1
         }, s);
-        img(P(su.f), "", { width: "10px", height: "10px", display: "block" }, disc);
+        img(P(su.f), "", { width: "13px", height: "13px", display: "block" }, disc);
       });
 
       // "Weakness", shape and name aligned on ONE exact baseline!
@@ -1291,11 +1375,11 @@
       img(P("icon_faction_frost"), "shadow-soft", { width: "20px", height: "20px", display: "block", transform: "translateY(4px)" }, weakRow);
       txt(T("frost"), "title", { fontSize: fs(16), lineHeight: "1.0", transform: "none" }, weakRow);
 
-      // Real modelled cloth pennants from parts.py + "From fort 21" on a small linen tag
+      // Real modelled cloth pennants from parts.py + "From fort 21" directly under its banner, centred
       drawPennant(s, 36, 514, "ember", "normal");
       drawPennant(s, 133, 492, "frost", "chosen");
-      drawPennant(s, 250, 506, "grove", "locked");
-      linenTagButton(s, T("scout_locked").replace("{0}", "21"), 226, 598, 112, 34, true);
+      drawPennant(s, 250, 502, "grove", "locked");
+      linenTagButton(s, T("scout_locked").replace("{0}", "21"), 225, 594, 112, 36, true);
 
       mainButton(s, T("march"), MAIN_BTN_LEFT, MAIN_BTN_TOP, MAIN_BTN_W, MAIN_BTN_H, "rest");
     },
@@ -1303,23 +1387,21 @@
     book: function () {
       var s = tableStage();
       backBtn(s);
-      // Matte folded felt cloth tucked cleanly at top-right border
-      tableProp(s, "felt_cloth", 268, 12, 74, 56, -8);
 
-      img(P("container_mini_case"), "part shadow-pop", { left: "16px", top: "82px", width: "328px", height: "512px", zIndex: 4 }, s);
+      img(P("container_mini_case"), "part shadow-pop", { left: "6px", top: "70px", width: "348px", height: "544px", zIndex: 4 }, s);
 
       var lidBox = el("div", "layer", {
-        left: "48px", top: "123px", width: "264px", textAlign: "center",
+        left: "40px", top: "110px", width: "280px", textAlign: "center",
         display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", zIndex: 6
       }, s);
       txt("Phoenix", "title", { fontSize: fs(21) }, lidBox);
       var metaRow = el("div", "opt-center", { gap: "6px" }, lidBox);
       img(P("icon_faction_ember"), "", { width: "16px", height: "16px", display: "block" }, metaRow);
       txt("Ember · Hunter", "body-txt", { fontSize: fs(13.5), fontWeight: "700" }, metaRow);
-      txt("Flies at the enemy furthest back.", "body-txt", { fontSize: fs(12.5), fontWeight: "700", color: "#3C4F51" }, lidBox);
+      txt("Flies at the enemy furthest back.", "body-txt", { fontSize: fs(12.5), fontWeight: "700", color: "var(--ink)" }, lidBox);
 
-      var cols = [91, 180, 269];
-      var rows = [265, 345, 426, 506];
+      var cols = [86, 180, 274];
+      var rows = [264, 349, 436, 520];
       var roster = [
         { u: "unit_E01", f: "icon_faction_ember", owned: true },
         { u: "unit_E02", f: "icon_faction_ember", owned: true },
@@ -1339,93 +1421,100 @@
         var cy = rows[Math.floor(idx / 3)];
         if (item.chosen) {
           el("div", "nest-chosen-rim", {
-            left: (cx - 40) + "px", top: (cy - 36) + "px", width: "80px", height: "72px"
+            left: (cx - 42) + "px", top: (cy - 38) + "px", width: "84px", height: "78px"
           }, s);
         }
-        img(P(item.f), "part", {
-          left: (cx - 35) + "px", top: (cy - 32) + "px", width: "14px", height: "14px",
-          opacity: item.owned ? 0.96 : 0.88, zIndex: 7
+        var fDisc = el("div", "", {
+          position: "absolute", left: (cx - 38) + "px", top: (cy - 35) + "px",
+          width: "19px", height: "19px", borderRadius: "50%",
+          background: "#F4E7CB", border: "1px solid #C49350",
+          boxShadow: "0 1px 1.5px rgba(18,14,10,0.45)",
+          display: "flex", alignItems: "center", justifyContent: "center", zIndex: 7
         }, s);
-        var uH = item.owned ? 58 : 48;
-        var uW = item.owned ? 52 : 44;
+        img(P(item.f), "", { width: "13px", height: "13px", display: "block" }, fDisc);
+        var uH = item.owned ? 60 : 48;
+        var uW = item.owned ? 54 : 44;
         img(P(item.u), item.owned ? "part shadow-soft" : "part", {
           left: Math.round(cx - uW / 2 + (item.owned ? 0 : 2)) + "px",
-          top: (cy - (item.owned ? 30 : 32)) + "px",
+          top: (cy - (item.owned ? 31 : 33)) + "px",
           width: uW + "px", height: uH + "px", objectFit: "contain",
           filter: item.owned ? "" : MISSING_FELT_FILTER,
           zIndex: 6
         }, s);
         if (!item.owned && item.fort) {
-          lockBadge(s, cx, cy + 16, item.fort);
+          lockBadge(s, cx, cy + 17, item.fort);
         }
       });
 
-      // Active tab brighter with bronze clip; inactive tab darker!
-      linenTagButton(s, T("squads"), 62, 622, 110, 40, true, "active");
-      linenTagButton(s, T("looks"), 188, 622, 110, 40, true, "inactive");
+      // Active tab bright on tag_nail with teal underline; inactive tab clean linen at 0.88 brightness
+      linenTagButton(s, T("squads"), 44, 636, 130, 48, true, "active");
+      linenTagButton(s, T("looks"), 186, 636, 130, 48, true, "inactive");
     },
 
     book_looks: function () {
       var s = tableStage();
       backBtn(s);
-      // Own coins top right (same as shop) & matte felt cloth tucked clear at lower-left
+      // Own coins top right (same as shop)
       coinTagTopRight(s, "840");
-      tableProp(s, "felt_cloth", 14, 574, 62, 46, 8);
 
-      img(P("container_mini_case_looks"), "part shadow-pop", { left: "16px", top: "106px", width: "328px", height: "386px", zIndex: 4 }, s);
+      img(P("container_mini_case_looks"), "part shadow-pop", { left: "8px", top: "96px", width: "344px", height: "404px", zIndex: 4 }, s);
       var lidBox = el("div", "layer", {
-        left: "52px", top: "140px", width: "256px", height: "78px", textAlign: "center",
+        left: "44px", top: "132px", width: "272px", height: "80px", textAlign: "center",
         display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "4px", zIndex: 6
       }, s);
       txt(T("look_fort_crystal"), "title", { fontSize: fs(21), lineHeight: "1.0" }, lidBox);
 
-      // Select unowned Crystal fort (600) so button shows coin 600 · Trade; Amber frame shows tick + "In use"!
+      // Every tile has a 13 dp state line: "In use" + tick, or coin + real economy.json price
       var looks = [
-        { art: "look_frame_amber", cx: 113, cy: 298, owned: true, inUse: true },
-        { art: "look_banner_grove", cx: 247, cy: 298, owned: true },
-        { art: "fort_crystal_sanctuary", cx: 113, cy: 400, owned: false, price: 600, chosen: true },
-        { art: "look_champion", cx: 247, cy: 400, owned: false, price: 1200 }
+        { art: "look_frame_amber", cx: 110, cy: 297, owned: true, inUse: true },
+        { art: "look_banner_grove", cx: 250, cy: 297, owned: false, price: 300 },
+        { art: "fort_crystal_sanctuary", cx: 110, cy: 404, owned: false, price: 600, chosen: true },
+        { art: "look_champion", cx: 250, cy: 404, owned: false, price: 1200 }
       ];
       looks.forEach(function (lk) {
         if (lk.chosen) {
           el("div", "nest-chosen-rim", {
-            left: (lk.cx - 56) + "px", top: (lk.cy - 44) + "px", width: "112px", height: "88px"
+            left: (lk.cx - 59) + "px", top: (lk.cy - 46) + "px", width: "118px", height: "94px"
           }, s);
         }
         img(P(lk.art), "part shadow-soft", {
-          left: (lk.cx - (lk.inUse || !lk.owned ? 35 : 42)) + "px",
-          top: (lk.cy - 38) + "px",
-          width: (lk.inUse || !lk.owned ? 70 : 84) + "px",
-          height: (lk.inUse || !lk.owned ? 58 : 72) + "px",
+          left: (lk.cx - 38) + "px",
+          top: (lk.cy - 41) + "px",
+          width: "76px",
+          height: "64px",
           objectFit: "contain",
           zIndex: 6
         }, s);
         if (!lk.owned) {
           var priceRow = el("div", "opt-center", {
-            position: "absolute", left: (lk.cx - 44) + "px", top: (lk.cy + 21) + "px", width: "88px", height: "18px",
+            position: "absolute", left: (lk.cx - 52) + "px", top: (lk.cy + 25) + "px", width: "104px", height: "19px",
             gap: "4px", zIndex: 8
           }, s);
-          img(P("icon_coin"), "shadow-soft", { width: "13px", height: "13px", display: "block" }, priceRow);
-          txt(String(lk.price), "title", { fontSize: fs(12.5), color: "#F8F0DD", lineHeight: "1.0" }, priceRow);
+          img(P("icon_coin"), "shadow-soft", { width: "14px", height: "14px", display: "block" }, priceRow);
+          txt(String(lk.price), "title", { fontSize: fs(13), color: "#F8F0DD", lineHeight: "1.0" }, priceRow);
         }
         if (lk.inUse) {
           var badge = el("div", "shadow-soft", {
-            position: "absolute", left: (lk.cx + 28) + "px", top: (lk.cy - 38) + "px", width: "22px", height: "22px",
+            position: "absolute", left: (lk.cx + 31) + "px", top: (lk.cy - 40) + "px", width: "22px", height: "22px",
             borderRadius: "11px", background: "#F4E7CB", border: "2px solid #C49350",
             display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9
           }, s);
           img(P("icon_check"), "", { width: "14px", height: "14px", display: "block" }, badge);
-          txt(T("book_used"), "body-txt", {
-            position: "absolute", left: (lk.cx - 38) + "px", top: (lk.cy + 21) + "px", width: "76px",
-            textAlign: "center", fontSize: fs(11.5), fontWeight: "800", color: "#F7EED9", lineHeight: "1.0", zIndex: 8
+          var usedRow = el("div", "opt-center", {
+            position: "absolute", left: (lk.cx - 52) + "px", top: (lk.cy + 25) + "px", width: "104px", height: "19px",
+            gap: "4px", zIndex: 8
           }, s);
+          img(P("icon_check"), "", { width: "13px", height: "13px", display: "block", filter: "brightness(0) invert(94%) sepia(14%) saturate(380%) hue-rotate(8deg)" }, usedRow);
+          txt(T("book_used"), "body-txt", {
+            fontSize: fs(13), fontWeight: "800", color: "#F7EED9", lineHeight: "1.0"
+          }, usedRow);
         }
       });
 
-      linenTagButton(s, T("squads"), 62, 524, 110, 40, true, "inactive");
-      linenTagButton(s, T("looks"), 188, 524, 110, 40, true, "active");
+      linenTagButton(s, T("squads"), 44, 526, 130, 48, true, "inactive");
+      linenTagButton(s, T("looks"), 186, 526, 130, 48, true, "active");
 
-      priceMainButton(s, "600", T("trade"), MAIN_BTN_LEFT, MAIN_BTN_TOP, MAIN_BTN_W, MAIN_BTN_H, "rest");
+      priceMainButton(s, "600", T("trade"), MAIN_BTN_LEFT, 628, MAIN_BTN_W, MAIN_BTN_H, "rest");
     },
 
     result_win: function () {
@@ -1434,7 +1523,7 @@
       // Solid linen victory banner (NO star holes!), shorter so bottom tip stops ABOVE player troops (~y=398)
       img(P("container_victory_banner"), "part shadow-pop", { left: "26px", top: "22px", width: "308px", height: "362px", zIndex: 4 }, s);
 
-      // 2 gold stars + 3rd stitched outline star, clearly below teal band (≥ 14 dp gap!)
+      // 2 gold stars + 3rd empty star as darker recessed linen pit with stitched edge
       var starRow = el("div", "layer opt-center", {
         left: "68px", top: "108px", width: "224px", gap: "18px", zIndex: 6
       }, s);
@@ -1443,10 +1532,18 @@
       var emptyStarSvg = makeSvg(46, 46, { position: "relative" }, starRow);
       svgEl("polygon", {
         points: "23,3.5 28.8,16.1 42.5,17.9 32.4,27.4 35,41 23,34.4 11,41 13.6,27.4 3.5,17.9 17.2,16.1",
-        fill: "#E2CFA8",
-        stroke: "#6B4A32",
+        fill: "#B99E72",
+        stroke: "#4E3622",
         "stroke-width": 2.2,
-        "stroke-dasharray": "4.2 3.0",
+        "stroke-dasharray": "4.0 2.8",
+        "stroke-linejoin": "round"
+      }, emptyStarSvg);
+      svgEl("polyline", {
+        points: "12.5,38 14.8,26.8 5.8,18.4 18.0,16.8 23,6.0 27.6,15.8",
+        fill: "none",
+        stroke: "rgba(62, 42, 24, 0.42)",
+        "stroke-width": 2.0,
+        "stroke-linecap": "round",
         "stroke-linejoin": "round"
       }, emptyStarSvg);
 
@@ -1463,105 +1560,100 @@
 
       mainButton(s, T("next_fort"), MAIN_BTN_LEFT, 636, MAIN_BTN_W, 64, "rest");
 
-      // Below main button: two taller linen tags ending strictly above 24 dp safe area
-      linenTagButton(s, T("again"), 32, 710, 140, 44, true, false);
-      linenTagButton(s, T("map"), 188, 710, 140, 44, true, false);
+      // Below main button: two 48 dp linen tags, 8 dp clear below main button & 24 dp safe area
+      linenTagButton(s, T("again"), 32, 708, 140, 48, true, false);
+      linenTagButton(s, T("map"), 188, 708, 140, 48, true, false);
     },
 
     result_loss: function () {
       var s = battleStage("result_loss", true, false);
 
-      // Torn pennant planted in a small textured sand+pebble mound (no oval surfboard, no splinter!)
-      img(P("container_torn_pennant"), "part shadow-pop", { left: "16px", top: "54px", width: "316px", height: "392px", zIndex: 4 }, s);
+      // Torn pennant per contract (8,54,324,500): pole at left, foot on the ground, cloth stays where it was
+      img(P("container_torn_pennant"), "part shadow-pop", { left: "8px", top: "54px", width: "324px", height: "500px", zIndex: 4 }, s);
 
       txt(T("keep_trying"), "title", {
         position: "absolute", left: "92px", top: "130px", width: "194px", textAlign: "center", fontSize: fs(23), zIndex: 6
       }, s);
 
-      // High-contrast seal ring (wax red vs pale stone!) with fort emblem in the hub + "{0}% done" below
+      // High-contrast seal ring with fort_rune_citadel (the fort of the scene behind)
       var ringX = 148, ringY = 184, ringS = 84;
       img(P("container_seal_ring"), "part shadow-soft", { left: ringX + "px", top: ringY + "px", width: ringS + "px", height: ringS + "px", zIndex: 6 }, s);
       for (var i = 0; i < 3; i++) {
         img(P("seal_seg_" + i), "part", { left: ringX + "px", top: ringY + "px", width: ringS + "px", height: ringS + "px", zIndex: 7 }, s);
       }
-      img(P("fort_gate"), "part shadow-soft", { left: (ringX + 22) + "px", top: (ringY + 24) + "px", width: "40px", height: "35px", zIndex: 8 }, s);
+      img(P("fort_rune_citadel"), "part shadow-soft", { left: (ringX + 22) + "px", top: (ringY + 24) + "px", width: "40px", height: "35px", zIndex: 8 }, s);
 
       txt("38% done", "title", {
         position: "absolute", left: "110px", top: "282px", width: "160px", textAlign: "center", fontSize: fs(18), zIndex: 6
       }, s);
 
       mainButton(s, T("try_again"), MAIN_BTN_LEFT, 636, MAIN_BTN_W, 64, "rest");
-      linenTagButton(s, T("map"), 110, 710, 140, 44, true, false);
+      linenTagButton(s, T("map"), 110, 708, 140, 48, true, false);
     },
 
     pause: function () {
       var s = battleStage("field", true, false);
 
-      // Title sits on plain linen plaque
-      img(P("title_plaque_linen"), "part shadow-hud", { left: "72px", top: "152px", width: "216px", height: "68px", zIndex: 5 }, s);
+      // Only the new container_sand_timer per contract (60,250,240,190), word on its linen strip (90,376,180,44)
+      img(P("container_sand_timer"), "part shadow-pop", { left: "60px", top: "250px", width: "240px", height: "190px", zIndex: 5 }, s);
       var tbox = el("div", "layer opt-center", {
-        left: "88px", top: "156px", width: "184px", height: "60px", zIndex: 7
+        left: "90px", top: "376px", width: "180px", height: "44px", zIndex: 7
       }, s);
-      txt(T("paused"), "title", { textAlign: "center", fontSize: fs(25) }, tbox);
+      txt(T("paused"), "title", { textAlign: "center", fontSize: fs(23) }, tbox);
 
-      // Sand timer 45% smaller on its wooden tray covering behind, warm yellow standing sand clearly visible!
-      img(P("container_sand_timer"), "part shadow-pop", { left: "121px", top: "248px", width: "118px", height: "72px", zIndex: 4 }, s);
-
-      linenTagButton(s, T("leave_battle"), 92, 562, 176, 52, false);
-      mainButton(s, T("resume"), MAIN_BTN_LEFT, MAIN_BTN_TOP, MAIN_BTN_W, MAIN_BTN_H, "rest");
+      // Main action comes first; quiet Leave battle tag sits 14 dp below
+      mainButton(s, T("resume"), MAIN_BTN_LEFT, 588, MAIN_BTN_W, 64, "rest");
+      linenTagButton(s, T("leave_battle"), 72, 666, 216, 48, false, "quiet");
     },
 
     settings: function () {
-      var s = tableStage();
-      // Matte small oil can tucked cleanly at untouched top-right border
-      tableProp(s, "oil_can", 282, 14, 58, 56, 0);
+      var s = clothStage();
 
-      img(P("container_trunk"), "part shadow-pop", { left: "14px", top: "118px", width: "332px", height: "374px", zIndex: 4 }, s);
+      img(P("container_trunk"), "part shadow-pop", { left: "4px", top: "96px", width: "352px", height: "396px", zIndex: 4 }, s);
 
-      // Title centered inside lower, calmer warm-linen lid
+      // Lid title smaller and calmer than the rows
       var tbox = el("div", "layer opt-center", {
-        left: "58px", top: "166px", width: "244px", height: "48px", zIndex: 6
+        left: "51px", top: "147px", width: "258px", height: "50px", zIndex: 6
       }, s);
-      txt(T("settings"), "title", { textAlign: "center", fontSize: fs(21) }, tbox);
+      txt(T("settings"), "title", { textAlign: "center", fontSize: fs(14.5), fontWeight: "700", color: "#5C4B3B" }, tbox);
 
-      // 3 rows with EXACT equal margins above & below inside linen interior (y = 240..476, center 358)
+      // 3 rows evenly spaced inside the enlarged linen interior
       var rows = [
-        { icon: "icon_horn", label: T("sound"), on: true, y: 268 },
-        { icon: "icon_lute", label: T("music"), on: true, y: 326 },
-        { icon: "icon_bell", label: T("vibration"), on: false, y: 384 }
+        { icon: "icon_horn", label: T("sound"), on: true, y: 256 },
+        { icon: "icon_lute", label: T("music"), on: true, y: 318 },
+        { icon: "icon_bell", label: T("vibration"), on: false, y: 380 }
       ];
       rows.forEach(function (r) {
-        img(P(r.icon), "part shadow-soft", { left: "80px", top: r.y + "px", width: "30px", height: "30px", zIndex: 6 }, s);
+        img(P(r.icon), "part shadow-soft", { left: "72px", top: r.y + "px", width: "30px", height: "30px", zIndex: 6 }, s);
         var lbox = el("div", "layer", {
-          left: "118px", top: r.y + "px", width: "78px", height: "30px",
+          left: "109px", top: r.y + "px", width: "94px", height: "30px",
           display: "flex", alignItems: "center", zIndex: 6
         }, s);
-        txt(r.label, "body-txt", { fontSize: fs(14.5), fontWeight: "700", lineHeight: "1.08", transform: "translateY(0.05em)" }, lbox);
-        img(P(r.on ? "switch_strap_on" : "switch_strap_off"), "part shadow-soft", { left: "200px", top: r.y + "px", width: "72px", height: "30px", zIndex: 6 }, s);
+        txt(r.label, "body-txt", { fontSize: fs(16.5), fontWeight: "800", color: "var(--ink)", lineHeight: "1.08", transform: "translateY(0.05em)" }, lbox);
+        img(P(r.on ? "switch_strap_on" : "switch_strap_off"), "part shadow-soft", { left: "209px", top: r.y + "px", width: "75px", height: "30px", zIndex: 6 }, s);
       });
 
-      var langWrap = linenTagButton(s, T("language"), 92, 540, 176, 52, false);
-      // Same speech-bubble shape as Language header sheet placed cleanly inside the tag!
-      speechBubbleSvg(17, "#28383A", "#F7EED9", "#28383A", { position: "absolute", left: "48px", top: "17px", zIndex: 11 }, langWrap);
-      mainButton(s, T("close"), MAIN_BTN_LEFT, MAIN_BTN_TOP, MAIN_BTN_W, MAIN_BTN_H, "rest");
+      // Modelled icon_speech inline inside the text area, clear of the tag's eyelet hole
+      linenTagButton(s, T("language"), 88, 530, 184, 52, false, false, P("icon_speech"));
+      mainButton(s, T("close"), MAIN_BTN_LEFT, 622, MAIN_BTN_W, MAIN_BTN_H, "rest");
     },
 
     language: function () {
-      var s = tableStage();
+      var s = clothStage();
       backBtn(s);
-      // Matte quill and ink pot tucked cleanly at untouched top-right border
-      tableProp(s, "quill_ink", 276, 12, 68, 60, 0);
 
-      // Tall bronze seal rail holding 16 wide tags (2 cols x 8 rows)
-      img(P("container_seal_rail"), "part shadow-pop", { left: "6px", top: "90px", width: "348px", height: "606px", zIndex: 4 }, s);
+      // Tall bronze seal rail per contract (2,84,356,622): posts x=10,350; rod k centre y=199+60*k; bottom bar y=694
+      img(P("container_seal_rail"), "part shadow-pop", { left: "2px", top: "84px", width: "356px", height: "622px", zIndex: 4 }, s);
 
-      // Carved speech-bubble mark + Language title centered in header sheet
+      // Title centred in header sheet (60,132,240,46) with modelled icon_speech left of it
       var tbox = el("div", "layer opt-center", {
-        left: "64px", top: "138px", width: "232px", height: "44px", gap: "8px", zIndex: 6
+        left: "60px", top: "132px", width: "240px", height: "46px", gap: "8px", zIndex: 6
       }, s);
-      txt(T("language"), "title", { textAlign: "center", fontSize: fs(21) }, tbox);
+      img(P("icon_speech"), "shadow-soft", { width: "30px", height: "30px", display: "block", flexShrink: "0" }, tbox);
+      txt(T("language"), "title", { textAlign: "center", fontSize: fs(21), lineHeight: "1.0" }, tbox);
 
-      // Rings snapped onto rods (y = 201 + row*60); tags 46 dp tall -> bottom row ends at 667 (6 dp clear of bar at 673!)
+      // Rings sit on rods (rod y = 199 + row*60; ring top is ~3 dp below tag top -> ty = 196 + row*60)
+      // Tags 152x50: 8 dp clear of posts, 10 dp centre gap, last row ends at 666 (clear of bottom bar at 694)
       var langs = [
         { label: T("phone_language"), chosen: false, small: true },
         { label: "English", chosen: true },
@@ -1583,16 +1675,16 @@
       langs.forEach(function (l, idx) {
         var col = idx % 2;
         var row = Math.floor(idx / 2);
-        var tx = col === 0 ? 16 : 186;
-        var ty = 201 + row * 60;
+        var tx = col === 0 ? 23 : 185;
+        var ty = 196 + row * 60;
         var wrap = el("div", "btn-wrap shadow-soft", {
-          left: tx + "px", top: ty + "px", width: "158px", height: "46px", zIndex: l.chosen ? 9 : 7
+          left: tx + "px", top: ty + "px", width: "152px", height: "50px", zIndex: l.chosen ? 9 : 7
         }, s);
         img(P(l.chosen ? "wax_tag_back" : "wax_tag_front"), "btn-art", {}, wrap);
         var cls = l.cjk ? "body-txt cjk" : "body-txt";
-        // Centered in visible LOWER wax face (below bronze loop ring) with 10 dp side margin!
+        // Centered in visible LOWER wax face (below bronze loop ring) with 10 dp side margin
         txt(l.label, cls, {
-          position: "absolute", left: "10px", right: "10px", top: "7px", height: "38px",
+          position: "absolute", left: "10px", right: "10px", top: "10px", height: "37px",
           display: "flex", alignItems: "center", justifyContent: "center",
           zIndex: 2, fontSize: l.small ? "11.5px" : "12.5px", fontWeight: "700",
           lineHeight: "1.0", color: l.chosen ? "#28383A" : "#F8F0DD",
@@ -1602,104 +1694,191 @@
     },
 
     leave_run: function () {
-      var s = battleStage("field", true, false);
+      var s = battleStage("field", true, "rgba(26, 32, 32, 0.58)");
 
-      // Tighter dispatch with torn-off upper-right corner, string wrapped around + tied bow!
-      img(P("container_marching_order"), "part shadow-pop", { left: "16px", top: "168px", width: "328px", height: "232px", zIndex: 4 }, s);
+      // Folded dispatch with torn-off upper-right corner, string wrapped around + tied bow
+      img(P("container_marching_order"), "part shadow-pop", { left: "4px", top: "176px", width: "352px", height: "296px", zIndex: 4 }, s);
 
-      // Hand-drawn brown ink illustration: 3 game squads seen from behind walking to a camp tent + empty flag stand at torn corner
-      var walkSvg = makeSvg(276, 84, { left: "40px", top: "184px", zIndex: 6 }, s);
-      // Dashed ink trail toward tent
+      // Hand-drawn brown ink illustration strictly inside paper (clear of tear x~271, twine y~336, bow loops y~324):
+      // Small fort with crossed-out flag -> 3 troops walking AWAY -> beneath it: star + tick, coin + tick
+      var walkSvg = makeSvg(216, 112, { left: "42px", top: "204px", zIndex: 6 }, s);
+
+      // Small fort on left (x: 8..54, y: 24..64)
       svgEl("path", {
-        d: "M 18 68 Q 98 72 198 62",
-        fill: "none", stroke: "#8A6744", "stroke-width": 1.8, "stroke-dasharray": "4 4", "stroke-linecap": "round"
+        d: "M 10 64 L 10 34 L 16 34 L 16 28 L 22 28 L 22 34 L 27 34 L 27 28 L 35 28 L 35 34 L 40 34 L 40 28 L 46 28 L 46 34 L 52 34 L 52 64 Z",
+        fill: "rgba(92,62,36,0.14)", stroke: "#4E331D", "stroke-width": 1.8, "stroke-linejoin": "round"
       }, walkSvg);
-      // Hand-drawn camp tent on the right (NOT a map pin!)
-      svgEl("path", { d: "M 178 66 L 208 30 L 238 66 Z", fill: "rgba(186, 152, 108, 0.25)", stroke: "#5C3E24", "stroke-width": 2.0, "stroke-linejoin": "round" }, walkSvg);
-      svgEl("path", { d: "M 208 30 L 208 66 M 200 66 L 208 48 L 216 66", fill: "none", stroke: "#5C3E24", "stroke-width": 1.6, "stroke-linejoin": "round" }, walkSvg);
-      svgEl("path", { d: "M 208 30 L 208 20 L 220 23 L 208 27", fill: "none", stroke: "#6B4A32", "stroke-width": 1.4, "stroke-linejoin": "round" }, walkSvg);
-      // Empty flag stand beside the torn-off upper-right corner (signals attempt ends!)
-      svgEl("rect", { x: 226, y: 18, width: 16, height: 5, rx: 1, fill: "none", stroke: "#7A4832", "stroke-width": 1.5 }, walkSvg);
-      svgEl("line", { x1: 234, y1: 18, x2: 234, y2: 3, stroke: "#7A4832", "stroke-width": 1.7, "stroke-dasharray": "3 2", "stroke-linecap": "round" }, walkSvg);
+      // Arched fort gate
+      svgEl("path", { d: "M 25 64 L 25 52 A 6 6 0 0 1 37 52 L 37 64", fill: "rgba(78,51,29,0.22)", stroke: "#4E331D", "stroke-width": 1.5 }, walkSvg);
+      // Flag pole & pennant on fort roof, crossed out with a bold X
+      svgEl("line", { x1: 31, y1: 28, x2: 31, y2: 7, stroke: "#4E331D", "stroke-width": 1.8, "stroke-linecap": "round" }, walkSvg);
+      svgEl("polygon", { points: "31,8 46,12 31,17", fill: "rgba(184,62,48,0.28)", stroke: "#4E331D", "stroke-width": 1.4, "stroke-linejoin": "round" }, walkSvg);
+      svgEl("line", { x1: 24, y1: 5, x2: 49, y2: 23, stroke: "#B83E30", "stroke-width": 2.4, "stroke-linecap": "round" }, walkSvg);
+      svgEl("line", { x1: 49, y1: 5, x2: 24, y2: 23, stroke: "#B83E30", "stroke-width": 2.4, "stroke-linecap": "round" }, walkSvg);
 
-      // 3 game squads seen from behind in brown ink strokes:
-      // 1) Ember Guard (crested helm + round shield on back + spear)
-      svgEl("line", { x1: 36, y1: 60, x2: 50, y2: 22, stroke: "#5C3E24", "stroke-width": 1.6, "stroke-linecap": "round" }, walkSvg);
-      svgEl("path", { d: "M 32 52 L 31 66 M 41 52 L 43 65", stroke: "#5C3E24", "stroke-width": 2.2, "stroke-linecap": "round" }, walkSvg);
-      svgEl("path", { d: "M 27 36 Q 36 32 45 36 L 44 54 L 28 54 Z", fill: "rgba(92,62,36,0.14)", stroke: "#5C3E24", "stroke-width": 1.8, "stroke-linejoin": "round" }, walkSvg);
-      svgEl("circle", { cx: 36, cy: 45, r: 7, fill: "#EFE2C4", stroke: "#5C3E24", "stroke-width": 1.6 }, walkSvg);
-      svgEl("circle", { cx: 36, cy: 29, r: 5.5, fill: "#EFE2C4", stroke: "#5C3E24", "stroke-width": 1.7 }, walkSvg);
-      svgEl("path", { d: "M 32 23 Q 36 18 40 23", fill: "none", stroke: "#5C3E24", "stroke-width": 1.6, "stroke-linecap": "round" }, walkSvg);
+      // Dashed ground trail leading RIGHT (away from the fort) with arrow head
+      svgEl("path", {
+        d: "M 58 64 L 200 64",
+        fill: "none", stroke: "#8A6744", "stroke-width": 1.6, "stroke-dasharray": "4 4", "stroke-linecap": "round"
+      }, walkSvg);
+      svgEl("polyline", {
+        points: "194,59 203,64 194,69",
+        fill: "none", stroke: "#6B4A32", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round"
+      }, walkSvg);
 
-      // 2) Fire Mage (pointed hood, flowing robe cloak, tall crooked staff)
-      svgEl("path", { d: "M 102 62 L 108 26 Q 112 20 115 24", fill: "none", stroke: "#5C3E24", "stroke-width": 1.6, "stroke-linecap": "round" }, walkSvg);
-      svgEl("path", { d: "M 80 65 L 85 38 Q 92 34 99 38 L 103 65 Q 91 69 80 65 Z", fill: "rgba(92,62,36,0.16)", stroke: "#5C3E24", "stroke-width": 1.8, "stroke-linejoin": "round" }, walkSvg);
-      svgEl("path", { d: "M 85 37 L 91 18 L 99 37 Z", fill: "#EFE2C4", stroke: "#5C3E24", "stroke-width": 1.7, "stroke-linejoin": "round" }, walkSvg);
-      svgEl("path", { d: "M 87 44 L 96 56 M 95 44 L 87 56", stroke: "#8A6744", "stroke-width": 1.0, opacity: 0.6 }, walkSvg);
+      // 3 troops striding RIGHT (away from the fort) in brown ink strokes:
+      // 1) Ember Guard (shield on back, spear forward-right, striding right)
+      svgEl("line", { x1: 86, y1: 50, x2: 102, y2: 20, stroke: "#4E331D", "stroke-width": 1.6, "stroke-linecap": "round" }, walkSvg);
+      svgEl("path", { d: "M 82 50 L 76 63 M 88 50 L 94 63", fill: "none", stroke: "#4E331D", "stroke-width": 2.0, "stroke-linecap": "round" }, walkSvg);
+      svgEl("path", { d: "M 79 34 L 91 34 L 90 50 L 80 50 Z", fill: "rgba(92,62,36,0.14)", stroke: "#4E331D", "stroke-width": 1.6, "stroke-linejoin": "round" }, walkSvg);
+      svgEl("circle", { cx: 79, cy: 42, r: 5.5, fill: "#EFE2C4", stroke: "#4E331D", "stroke-width": 1.4 }, walkSvg);
+      svgEl("circle", { cx: 86, cy: 27, r: 4.8, fill: "#EFE2C4", stroke: "#4E331D", "stroke-width": 1.6 }, walkSvg);
+      svgEl("path", { d: "M 81 22 Q 86 17 91 22", fill: "none", stroke: "#4E331D", "stroke-width": 1.5, "stroke-linecap": "round" }, walkSvg);
 
-      // 3) Flame Knight (broad pauldrons, diagonal greatsword slung across back, helmet plume)
-      svgEl("line", { x1: 132, y1: 58, x2: 158, y2: 26, stroke: "#5C3E24", "stroke-width": 2.0, "stroke-linecap": "round" }, walkSvg);
-      svgEl("path", { d: "M 139 54 L 137 66 M 149 54 L 152 65", stroke: "#5C3E24", "stroke-width": 2.3, "stroke-linecap": "round" }, walkSvg);
-      svgEl("path", { d: "M 133 36 Q 144 31 155 36 L 152 54 L 136 54 Z", fill: "rgba(92,62,36,0.18)", stroke: "#5C3E24", "stroke-width": 1.8, "stroke-linejoin": "round" }, walkSvg);
-      svgEl("ellipse", { cx: 134, cy: 38, rx: 4, ry: 5, fill: "#EFE2C4", stroke: "#5C3E24", "stroke-width": 1.4 }, walkSvg);
-      svgEl("ellipse", { cx: 154, cy: 38, rx: 4, ry: 5, fill: "#EFE2C4", stroke: "#5C3E24", "stroke-width": 1.4 }, walkSvg);
-      svgEl("circle", { cx: 144, cy: 29, r: 5.8, fill: "#EFE2C4", stroke: "#5C3E24", "stroke-width": 1.7 }, walkSvg);
-      svgEl("path", { d: "M 142 23 Q 145 16 149 20", fill: "none", stroke: "#5C3E24", "stroke-width": 1.7, "stroke-linecap": "round" }, walkSvg);
+      // 2) Fire Mage (pointed hat tilted right, trailing robe left, staff ahead right)
+      svgEl("path", { d: "M 139 62 L 144 26 Q 146 21 149 25", fill: "none", stroke: "#4E331D", "stroke-width": 1.6, "stroke-linecap": "round" }, walkSvg);
+      svgEl("path", { d: "M 118 62 L 124 37 L 135 37 L 139 62 Z", fill: "rgba(92,62,36,0.16)", stroke: "#4E331D", "stroke-width": 1.6, "stroke-linejoin": "round" }, walkSvg);
+      svgEl("path", { d: "M 123 36 L 131 16 L 137 36 Z", fill: "#EFE2C4", stroke: "#4E331D", "stroke-width": 1.6, "stroke-linejoin": "round" }, walkSvg);
 
-      // Two crisp centered lines snug below the twine bow
+      // 3) Flame Knight (broad pauldrons, diagonal greatsword on back, plume trailing left, striding right)
+      svgEl("line", { x1: 162, y1: 52, x2: 185, y2: 24, stroke: "#4E331D", "stroke-width": 1.9, "stroke-linecap": "round" }, walkSvg);
+      svgEl("path", { d: "M 169 51 L 163 63 M 177 51 L 183 63", fill: "none", stroke: "#4E331D", "stroke-width": 2.1, "stroke-linecap": "round" }, walkSvg);
+      svgEl("path", { d: "M 164 34 L 182 34 L 180 51 L 166 51 Z", fill: "rgba(92,62,36,0.18)", stroke: "#4E331D", "stroke-width": 1.6, "stroke-linejoin": "round" }, walkSvg);
+      svgEl("circle", { cx: 174, cy: 27, r: 5.0, fill: "#EFE2C4", stroke: "#4E331D", "stroke-width": 1.6 }, walkSvg);
+      svgEl("path", { d: "M 171 21 Q 167 16 164 19", fill: "none", stroke: "#4E331D", "stroke-width": 1.6, "stroke-linecap": "round" }, walkSvg);
+
+      // Beneath the trail: a star and a coin, each with a small tick (the rest stays!)
+      svgEl("line", { x1: 42, y1: 75, x2: 174, y2: 75, stroke: "rgba(138, 103, 68, 0.40)", "stroke-width": 1.0 }, walkSvg);
+
+      // Star + tick
+      svgEl("polygon", {
+        points: "76,81 79,88 86.5,89 81,94 82.4,101.5 76,97.8 69.6,101.5 71,94 65.5,89 73,88",
+        fill: "#E8C367", stroke: "#4E331D", "stroke-width": 1.5, "stroke-linejoin": "round"
+      }, walkSvg);
+      svgEl("polyline", {
+        points: "92,93 96,97.5 103.5,87.5",
+        fill: "none", stroke: "#387A72", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round"
+      }, walkSvg);
+
+      // Coin + tick
+      svgEl("circle", { cx: 132, cy: 92, r: 9.5, fill: "#E0B65E", stroke: "#4E331D", "stroke-width": 1.5 }, walkSvg);
+      svgEl("polygon", { points: "132,86.5 136,92 132,97.5 128,92", fill: "#F4E7CB", stroke: "#6B4A32", "stroke-width": 1.0 }, walkSvg);
+      svgEl("polyline", {
+        points: "147,93 151,97.5 158.5,87.5",
+        fill: "none", stroke: "#387A72", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round"
+      }, walkSvg);
+
+      // Two centered lines strictly clear BELOW the twine bow tails (bow ends ~364)
       var msgBox = el("div", "layer", {
-        left: "36px", top: "320px", width: "288px", textAlign: "center", zIndex: 6
+        left: "36px", top: "374px", width: "288px", textAlign: "center", zIndex: 6
       }, s);
       txt(T("attempt_ends"), "body-txt", { fontSize: fs(15.5), fontWeight: "800", marginBottom: "5px" }, msgBox);
       txt(T("stars_stay"), "body-txt", { fontSize: fs(14.5), fontWeight: "700" }, msgBox);
 
-      // Moved UP to 468 dp (94 dp higher than pause's 562 dp!) so double-tap cannot confirm leaving!
-      linenTagButton(s, T("leave_battle"), 92, 468, 176, 52, false);
-      mainButton(s, T("stay"), MAIN_BTN_LEFT, MAIN_BTN_TOP, MAIN_BTN_W, MAIN_BTN_H, "rest");
+      // Main action comes first; quiet Leave battle tag sits 14 dp below
+      mainButton(s, T("stay"), MAIN_BTN_LEFT, 588, MAIN_BTN_W, 64, "rest");
+      linenTagButton(s, T("leave_battle"), 72, 666, 216, 48, false, "quiet");
     },
 
     idle_claim: function () {
-      var s = tableStage();
-      // Matte loose coins tucked cleanly at untouched top-right border
-      tableProp(s, "coins", 274, 20, 66, 58, 0);
+      var s = tentStage();
 
-      img(P("container_purse_4"), "part shadow-pop", { left: "60px", top: "148px", width: "240px", height: "240px", zIndex: 5 }, s);
+      // Contact shadow directly under the sack on the tent table surface
+      el("div", "", {
+        position: "absolute",
+        left: "62px", top: "462px", width: "236px", height: "34px",
+        borderRadius: "50%",
+        background: "radial-gradient(ellipse at center, rgba(28, 16, 6, 0.56) 0%, rgba(28, 16, 6, 0.22) 48%, rgba(28, 16, 6, 0) 76%)",
+        pointerEvents: "none",
+        zIndex: 4
+      }, s);
+      img(P("container_purse_4"), "part shadow-hud", { left: "36px", top: "234px", width: "288px", height: "288px", zIndex: 5 }, s);
 
       // Linen slip with text centered strictly inside the tag with >= 8 dp margin on every side
-      img(P("btn_tag_linen"), "part shadow-hud", { left: "44px", top: "418px", width: "272px", height: "86px", zIndex: 5 }, s);
+      img(P("btn_tag_linen"), "part shadow-hud", { left: "24px", top: "522px", width: "312px", height: "94px", zIndex: 5 }, s);
       var tagInner = el("div", "layer", {
-        left: "98px", top: "426px", width: "202px", height: "70px",
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "6px",
+        left: "117px", top: "530px", width: "185px", height: "78px",
+        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "5px",
         zIndex: 7
       }, s);
-      txt(T("income_away"), "body-txt", { fontSize: fs(14.5), fontWeight: "700", lineHeight: "1.0", transform: "translateY(0.05em)" }, tagInner);
+      txt(T("income_away"), "body-txt", { fontSize: fs(14.5), fontWeight: "700", lineHeight: "1.06", textAlign: "center", transform: "translateY(0.04em)" }, tagInner);
       var coinRow = el("div", "opt-center", { gap: "8px" }, tagInner);
       img(P("icon_coin"), "shadow-soft", { width: "26px", height: "26px", display: "block" }, coinRow);
       txt("120", "title", { fontSize: fs(23) }, coinRow);
 
-      mainButton(s, T("collect"), MAIN_BTN_LEFT, MAIN_BTN_TOP, MAIN_BTN_W, MAIN_BTN_H, "rest");
+      mainButton(s, T("collect"), MAIN_BTN_LEFT, 636, MAIN_BTN_W, 64, "rest");
     },
 
     unlock: function () {
-      var s = tableStage();
-      // Matte small crate crowbar tucked cleanly at untouched top-left border
-      tableProp(s, "crowbar", 16, 16, 76, 50, -8);
+      var s = tentStage();
 
-      // Crate (66..293), figure centered above (180)
-      img(P("container_crate"), "part shadow-pop", { left: "66px", top: "344px", width: "227px", height: "213px", zIndex: 4 }, s);
-      img(P("unit_E03"), "part shadow-hud", { left: "65px", top: "100px", width: "230px", height: "253px", zIndex: 6 }, s);
+      // Crate per contract (70,330,220,230) standing ON the tent table; figure stands at CRATE_STAND
+      var crateL = 70, crateT = 330, crateW = 220, crateH = 230;
+      var standX = Math.round(crateL + CRATE_STAND.x * crateW);
+      var standY = Math.round(crateT + CRATE_STAND.y * crateH);
 
-      // Name tag centered strictly under the figure AND comfortably inside the crate width (76..272 inside 66..293!)
-      img(P("btn_tag_linen"), "part shadow-soft", { left: "76px", top: "436px", width: "196px", height: "68px", zIndex: 7 }, s);
+      // Soft warm light burst behind the figure (radial gradient + 10 thin rays)
+      var burstCy = standY - 112;
+      var burstWrap = el("div", "", {
+        position: "absolute",
+        left: (standX - 180) + "px",
+        top: (burstCy - 180) + "px",
+        width: "360px",
+        height: "360px",
+        pointerEvents: "none",
+        zIndex: 2
+      }, s);
+      el("div", "", {
+        position: "absolute",
+        inset: "0",
+        borderRadius: "50%",
+        background: "radial-gradient(circle, rgba(255, 224, 150, 0.56) 0%, rgba(248, 198, 108, 0.28) 36%, rgba(248, 198, 108, 0.08) 62%, rgba(248, 198, 108, 0) 76%)"
+      }, burstWrap);
+      var raysSvg = makeSvg(360, 360, { left: "0px", top: "0px" }, burstWrap);
+      var rDefs = svgEl("defs", {}, raysSvg);
+      var rGrad = svgEl("radialGradient", { id: "unlockRayGrad", cx: "50%", cy: "50%", r: "50%" }, rDefs);
+      svgEl("stop", { offset: "0%", "stop-color": "#FFF0BE", "stop-opacity": "0.52" }, rGrad);
+      svgEl("stop", { offset: "55%", "stop-color": "#F5CA76", "stop-opacity": "0.22" }, rGrad);
+      svgEl("stop", { offset: "100%", "stop-color": "#F5CA76", "stop-opacity": "0" }, rGrad);
+      for (var ri = 0; ri < 10; ri++) {
+        var rAng = ri * 36 + 12;
+        svgEl("polygon", {
+          points: "180,180 173,2 187,2",
+          fill: "url(#unlockRayGrad)",
+          transform: "rotate(" + rAng + " 180 180)"
+        }, raysSvg);
+      }
+
+      img(P("container_crate"), "part shadow-pop", { left: crateL + "px", top: crateT + "px", width: crateW + "px", height: crateH + "px", zIndex: 4 }, s);
+
+      // Soft contact shadow directly under the figure's base on the crate stage
+      el("div", "", {
+        position: "absolute",
+        left: (standX - 46) + "px", top: (standY - 12) + "px", width: "92px", height: "18px",
+        borderRadius: "50%",
+        background: "radial-gradient(ellipse at center, rgba(36, 22, 10, 0.52) 0%, rgba(36, 22, 10, 0) 76%)",
+        pointerEvents: "none",
+        zIndex: 5
+      }, s);
+      var figW = 216, figH = 236;
+      img(P("unit_E03"), "part shadow-hud", {
+        left: Math.round(standX - figW * 0.5) + "px",
+        top: Math.round(standY - figH * 0.92) + "px",
+        width: figW + "px", height: figH + "px", objectFit: "contain", zIndex: 6
+      }, s);
+
+      // Name tag lies on the table in front of the crate
+      img(P("btn_tag_linen"), "part shadow-soft", { left: "56px", top: "526px", width: "224px", height: "70px", zIndex: 7 }, s);
+      img(P("tag_nail"), "part shadow-soft", { left: (56 + Math.round(224 * 0.232) - 6) + "px", top: "555px", width: "12px", height: "12px", objectFit: "contain", zIndex: 8 }, s);
       var tagInner = el("div", "layer", {
-        left: "120px", top: "444px", width: "140px", height: "52px",
+        left: (56 + Math.round(224 * 0.2713) + 6) + "px", top: "532px", width: "136px", height: "58px",
         display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "4px",
         zIndex: 8
       }, s);
-      txt("Fire Mage", "title", { fontSize: fs(20), textAlign: "center" }, tagInner);
-      txt("Ember · Mage", "body-txt", { fontSize: fs(13), fontWeight: "700", lineHeight: "1.0", textAlign: "center", transform: "translateY(0.05em)" }, tagInner);
+      txt("Fire Mage", "title", { fontSize: fs(19), textAlign: "center" }, tagInner);
+      txt("Ember · Mage", "body-txt", { fontSize: fs(12.5), fontWeight: "700", lineHeight: "1.0", textAlign: "center", transform: "translateY(0.05em)" }, tagInner);
 
-      mainButton(s, T("welcome"), MAIN_BTN_LEFT, MAIN_BTN_TOP, MAIN_BTN_W, MAIN_BTN_H, "rest");
+      mainButton(s, T("welcome"), MAIN_BTN_LEFT, 636, MAIN_BTN_W, 64, "rest");
     },
 
     help_offer: function () {
@@ -1731,13 +1910,13 @@
           "stroke-linejoin": "round"
         }, parent);
 
-        // Optional crown/crest above the flame plume for the merged higher-rank knight
+        // Optional crown/crest clear above the flame plume for the merged higher-rank knight
         if (hasCrest) {
-          svgEl("path", { d: "M -13 -37 L -16 -50 L -7 -43 L 0 -55 L 7 -43 L 16 -50 L 13 -37 Z", stroke: "#E8C367", "stroke-width": 2.4 }, grp);
+          svgEl("path", { d: "M -13 -47 L -16 -60 L -7 -53 L 0 -65 L 7 -53 L 16 -60 L 13 -47 Z", stroke: "#E8C367", "stroke-width": 2.4 }, grp);
           // 3 crisp chalk highlight dashes around crest (no glow!)
-          svgEl("line", { x1: -22, y1: -44, x2: -28, y2: -49, stroke: "#E8C367", "stroke-width": 1.8 }, grp);
-          svgEl("line", { x1: 22, y1: -44, x2: 28, y2: -49, stroke: "#E8C367", "stroke-width": 1.8 }, grp);
-          svgEl("line", { x1: 0, y1: -60, x2: 0, y2: -67, stroke: "#E8C367", "stroke-width": 1.8 }, grp);
+          svgEl("line", { x1: -22, y1: -54, x2: -28, y2: -59, stroke: "#E8C367", "stroke-width": 1.8 }, grp);
+          svgEl("line", { x1: 22, y1: -54, x2: 28, y2: -59, stroke: "#E8C367", "stroke-width": 1.8 }, grp);
+          svgEl("line", { x1: 0, y1: -70, x2: 0, y2: -76, stroke: "#E8C367", "stroke-width": 1.8 }, grp);
         }
 
         // Round miniature stand base
@@ -1793,8 +1972,8 @@
       svgEl("line", { x1: 152, y1: 106, x2: 171, y2: 106, stroke: "#E8C367", "stroke-width": 2.8, "stroke-linecap": "round", filter: "url(#chalkRough)" }, ch);
       svgEl("polyline", { points: "167,91 178,102 167,113", fill: "none", stroke: "#E8C367", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round", filter: "url(#chalkRough)" }, ch);
 
-      // One BIGGER Flame Knight with golden crest on right
-      drawChalkFlameKnight(ch, 218, 96, 1.08, "#F2EBDA", true);
+      // One BIGGER Flame Knight with golden crest on right (crown sits clearly above plume and below title)
+      drawChalkFlameKnight(ch, 218, 98, 1.08, "#F2EBDA", true);
 
       txt(T("help_merge"), "body-txt", {
         position: "absolute", left: "48px", top: "366px", width: "264px", textAlign: "center",
@@ -1805,66 +1984,104 @@
         fontSize: fs(13.5), color: "#E8C367", zIndex: 6
       }, s);
 
-      mainButton(s, T("help_show"), MAIN_BTN_LEFT, MAIN_BTN_TOP, MAIN_BTN_W, MAIN_BTN_H, "rest");
+      mainButton(s, T("help_show"), MAIN_BTN_LEFT, 620, MAIN_BTN_W, 64, "rest");
+      linenTagButton(s, T("back"), 116, 698, 128, 48, true);
     },
 
     buy_look: function () {
-      var s = tableStage();
+      var s = tentStage();
       backBtn(s);
-      // Matte balance weights tucked cleanly along untouched mid-left border
-      tableProp(s, "weights", 16, 536, 62, 52, 0);
 
-      // Own coins on a small linen tag top right (clear of any cloth!)
+      // Own coins on a small linen tag top right
       coinTagTopRight(s, isShortScales ? "340" : "840");
 
-      // Balance scales (back chain behind fort; front chains layered on top!)
-      var panFloorY = isShortScales ? 278 : 269;
-      var coinPanBottomY = isShortScales ? 264 : 272;
-      img(P(isShortScales ? "container_scales" : "container_scales_level"), "part shadow-pop", {
-        left: "6px", top: "86px", width: "348px", height: "318px", zIndex: 4
-      }, s);
+      // Scales stand ON the tent table (box 6,196,348,318 -> plinth rests below y=484 back edge)
+      var scL = 6, scT = 196, scW = 348, scH = 318;
+      var panSet = isShortScales ? PAN.tilted : PAN.level;
+      var leftPanX = scL + panSet.left.x * scW;
+      var leftPanY = scT + panSet.left.y * scH;
+      var rightPanX = scL + panSet.right.x * scW;
+      var rightPanY = scT + panSet.right.y * scH;
 
-      // Contact shadow inside left bronze pan directly beneath the fort
+      // Soft contact shadow directly under the scales plinth on the table
       el("div", "", {
         position: "absolute",
-        left: "42px", top: (panFloorY - 8) + "px", width: "68px", height: "14px",
+        left: "74px", top: "459px", width: "212px", height: "24px",
+        borderRadius: "50%",
+        background: "radial-gradient(ellipse at center, rgba(28, 16, 6, 0.56) 0%, rgba(28, 16, 6, 0.20) 52%, rgba(28, 16, 6, 0) 76%)",
+        pointerEvents: "none",
+        zIndex: 3
+      }, s);
+
+      img(P(isShortScales ? "container_scales" : "container_scales_level"), "part shadow-hud", {
+        left: scL + "px", top: scT + "px", width: scW + "px", height: scH + "px", zIndex: 4
+      }, s);
+
+      // Contact shadows inside both bronze pans directly beneath the fort and coin stack
+      el("div", "", {
+        position: "absolute",
+        left: Math.round(leftPanX - 34) + "px", top: Math.round(leftPanY - 7) + "px", width: "68px", height: "14px",
         borderRadius: "50%",
         background: "radial-gradient(ellipse at center, rgba(28, 16, 6, 0.65) 0%, rgba(28, 16, 6, 0) 74%)",
         pointerEvents: "none",
         zIndex: 5
       }, s);
+      el("div", "", {
+        position: "absolute",
+        left: Math.round(rightPanX - 28) + "px", top: Math.round(rightPanY - 7) + "px", width: "56px", height: "13px",
+        borderRadius: "50%",
+        background: "radial-gradient(ellipse at center, rgba(28, 16, 6, 0.62) 0%, rgba(28, 16, 6, 0) 74%)",
+        pointerEvents: "none",
+        zIndex: 5
+      }, s);
 
-      // Fort scaled to sit squarely inside the horizontal pan rim (same horizontal tilt!)
+      // Fort sits ON the left pan floor
       img(P("fort_crystal_sanctuary"), "part", {
-        left: "39px", top: (panFloorY - 62) + "px", width: "74px", height: "64px",
+        left: Math.round(leftPanX - 37) + "px", top: Math.round(leftPanY - 62) + "px", width: "74px", height: "64px",
         objectFit: "contain", zIndex: 6
       }, s);
 
-      // Left pan's two front chains rendered on the exact same camera frame -> genuinely IN FRONT of the fort!
+      // Stacked modelled coins sit ON the right pan floor (7 when affordable, 3 when short)
+      var coinCount = isShortScales ? 3 : 7;
+      var coinOffsets = [0, -2, 1, -1, 2, 0, -1];
+      for (var ci = 0; ci < coinCount; ci++) {
+        img(P("icon_coin"), "part", {
+          left: Math.round(rightPanX - 18 + coinOffsets[ci % coinOffsets.length]) + "px",
+          top: Math.round(rightPanY - 19 - ci * 6) + "px",
+          width: "36px",
+          height: "24px",
+          objectFit: "fill",
+          filter: "drop-shadow(0 1.5px 1px rgba(28, 16, 6, 0.45))",
+          zIndex: 6
+        }, s);
+      }
+
+      // Front cords + front pan rims on BOTH sides drawn ON TOP of fort and coins
       img(P(isShortScales ? "scales_front_chains_tilted" : "scales_front_chains_level"), "part", {
-        left: "6px", top: "86px", width: "348px", height: "318px", zIndex: 8
+        left: scL + "px", top: scT + "px", width: scW + "px", height: scH + "px", zIndex: 8
       }, s);
 
-      // Soft curved twine string hanging price tag directly from the right coin pan eyelet!
-      var priceStr = makeSvg(360, 120, { left: "0px", top: "240px", zIndex: 6 }, s);
+      // Soft curved twine string hanging price tag from the right coin pan (shows coin + price only)
+      var priceStr = makeSvg(360, 110, { left: "0px", top: Math.round(rightPanY) + "px", zIndex: 6 }, s);
       svgEl("path", {
-        d: "M 284 " + (coinPanBottomY - 240) + " Q 282 58 250 88",
+        d: "M " + Math.round(rightPanX) + " 8 Q " + Math.round(rightPanX - 4) + " 38 250 56",
         fill: "none", stroke: "#C2AA7E", "stroke-width": 1.8, "stroke-linecap": "round"
       }, priceStr);
-      img(P("btn_tag_linen"), "part shadow-soft", { left: "224px", top: "306px", width: "120px", height: "48px", zIndex: 7 }, s);
+      var tagTop = Math.round(rightPanY + 34);
+      img(P("btn_tag_linen"), "part shadow-soft", { left: "222px", top: tagTop + "px", width: "120px", height: "48px", zIndex: 7 }, s);
       var pRow = el("div", "layer opt-center", {
-        left: "252px", top: "312px", width: "82px", height: "36px", gap: "6px", zIndex: 8
+        left: "250px", top: (tagTop + 6) + "px", width: "82px", height: "36px", gap: "6px", zIndex: 8
       }, s);
       img(P("icon_coin"), "shadow-soft", { width: "22px", height: "22px", display: "block" }, pRow);
       txt("600", "title", { fontSize: fs(20) }, pRow);
 
       // Look name plaque centred under the scales, clear of the price tag
-      var plaqueW = 244, plaqueH = 77, plaqueLeft = Math.round((360 - plaqueW) / 2), plaqueTop = 424;
+      var plaqueW = 244, plaqueH = 66, plaqueLeft = Math.round((360 - plaqueW) / 2), plaqueTop = 516;
       img(P("title_plaque_linen"), "part shadow-hud", {
         left: plaqueLeft + "px", top: plaqueTop + "px", width: plaqueW + "px", height: plaqueH + "px", zIndex: 5
       }, s);
       var lookTitleBox = el("div", "layer opt-center", {
-        left: (plaqueLeft + 24) + "px", top: (plaqueTop + 10) + "px", width: (plaqueW - 48) + "px", height: (plaqueH - 20) + "px", zIndex: 7
+        left: (plaqueLeft + 24) + "px", top: (plaqueTop + 8) + "px", width: (plaqueW - 48) + "px", height: (plaqueH - 16) + "px", zIndex: 7
       }, s);
       txt(T("look_fort_crystal"), "title", { textAlign: "center", fontSize: fs(21) }, lookTitleBox);
 
@@ -1878,7 +2095,7 @@
       // Main action shows price: coin, 600 and "Trade" in one line so it reads unmistakably as spending
       priceMainButton(s, "600", T("trade"), MAIN_BTN_LEFT, 628, MAIN_BTN_W, 64, isShortScales ? "disabled" : "rest");
 
-      // "Keep my coins" EXACT SAME width as the main button!
+      // "Keep my coins" EXACT SAME width as the main button, 48 dp tall
       linenTagButton(s, T("keep_coins"), MAIN_BTN_LEFT, 704, MAIN_BTN_W, 48, false);
     }
   };
