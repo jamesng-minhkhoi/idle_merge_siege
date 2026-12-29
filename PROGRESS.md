@@ -2,8 +2,8 @@
 Updated 2026-12-30. Resume from here.
 
 ## Now
-Step 3 of 9 (gate GU) with step 4 prepared.
-- T09 (worker A): 17 repairs to the interface parts and drawings, `game/ArtSource/ui/**`, brief `.worker/T09_ui_repairs.md`.
+Step 3 of 9 (gate GU), round 2 of at most 3.
+- Cold look round 1 is done: `qa/evidence/ui_look/cold_look_round1.md`. Worker A repairs the drawings, brief `.worker/T12_ui_round2.md`. Then render (`ui.sh`), look, new cold look by a new agent.
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
@@ -15,11 +15,14 @@ Step 3 of 9 (gate GU) with step 4 prepared.
 - 12 squads, 5 forts and scenery as models (`game/ArtSource/blender`), in budget. In Unity with light, movement, effects, sound (T08); colours, glow and camera corrected after looking.
 - Sound and music from CC0 recordings, proof in `qa/evidence/audio`. Not heard by a person yet.
 - `spec/UI_MOMENTS.csv`: 16 moments planned.
+- Texts: 136 lines in 15 languages (`content/STRINGS_EN.csv`, `content/strings`), checked by `game/Tools/check_strings.py`. No second reader yet. `game/Tools/build_text.py` copies them into the game and cuts the fonts.
+- T11: looks bought with earned coins, unlock notes, language service. 54 EditMode, 11 PlayMode tests pass. The screens do not use them yet.
+- Android APK built (39.1 MB) and inspected: no network permission, analytics off, stripping Medium with `Assets/link.xml`. Not run on any device, so loading and saving in a stripped build is unproven.
 
 - Real searches: 180 in 15 languages, `release/KEYWORDS.csv` (`game/Tools/keyword_search.py`, `keywords_table.py`). Store art direction D23.
 
 ## Next
-1. Render T09, look at every drawing, cold look by an independent agent, gate GU. 2. Styled UI in Unity from the parts. 3. Gate GS slice.
+1. Close gate GU. 2. Styled UI in Unity from the parts. 3. Gate GS slice.
 
 ## Waiting (human only, collected for one list at the end)
 - The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.
@@ -33,7 +36,7 @@ Step 3 of 9 (gate GU) with step 4 prepared.
 ## Workers
 - A = agy gemini-helium-high. No shell in headless mode: briefs start with `.worker/RULES_A.md`; the lead runs the tests.
 - B = codex. Not used yet.
-- Quota 2026-12-30 05:28: A weekly 62%, five-hour 82%.
+- Quota 2026-12-30 06:01: A weekly 56%, five-hour 57%.
 
 ## Disk
 13 GB free on 2026-12-30, under the 15 GB floor. This project uses about 2 GB, all needed. A phone build needs several GB: check first.

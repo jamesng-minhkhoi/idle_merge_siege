@@ -220,6 +220,7 @@ namespace IMS.EditorTools
             {
                 var so = new SerializedObject(psAssets[0]);
                 SetInt(so, "activeInputHandler", 1);
+                SetInt(so, "submitAnalytics", 0); // version 1 collects nothing
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
         }
@@ -292,6 +293,14 @@ namespace IMS.EditorTools
             if (prop != null && (prop.propertyType == SerializedPropertyType.Integer || prop.propertyType == SerializedPropertyType.Enum))
             {
                 prop.intValue = value;
+            }
+            else if (prop != null && prop.propertyType == SerializedPropertyType.Boolean)
+            {
+                prop.boolValue = value != 0;
+            }
+            else
+            {
+                Debug.LogError("[ProjectSetup] Missing or unsuitable setting: " + propName);
             }
         }
 

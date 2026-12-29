@@ -1,0 +1,6 @@
+<linker>
+  <!-- Save file and content are read by Newtonsoft through reflection. -->
+  <assembly fullname="IMS.Domain" preserve="all"/>
+  <assembly fullname="IMS.Application" preserve="all"/>
+  <assembly fullname="Newtonsoft.Json" preserve="all"/>
+</linker>
