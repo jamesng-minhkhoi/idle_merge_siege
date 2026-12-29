@@ -29,6 +29,8 @@ namespace IMS.App
         public List<string> Receipts { get; set; }
         public int Coins { get; set; }
         public List<string> OwnedCosmetics { get; set; }
+        public List<string> ActiveCosmetics { get; set; }
+        public List<string> SeenUnlocks { get; set; }
         public long LastClaimUtc { get; set; }
         public long LastKnownUtc { get; set; }
 
@@ -41,6 +43,8 @@ namespace IMS.App
                 Receipts = new List<string>(state.Receipts),
                 Coins = state.Coins,
                 OwnedCosmetics = new List<string>(state.OwnedCosmetics),
+                ActiveCosmetics = new List<string>(state.ActiveCosmetics),
+                SeenUnlocks = new List<string>(state.SeenUnlocks),
                 LastClaimUtc = state.LastClaimUtc,
                 LastKnownUtc = state.LastKnownUtc
             };
@@ -67,14 +71,45 @@ namespace IMS.App
             {
                 for (int i = 0; i < Receipts.Count; i++)
                 {
-                    state.Receipts.Add(Receipts[i]);
+                    if (!string.IsNullOrEmpty(Receipts[i]))
+                    {
+                        state.Receipts.Add(Receipts[i]);
+                    }
                 }
             }
             if (OwnedCosmetics != null)
             {
                 for (int i = 0; i < OwnedCosmetics.Count; i++)
                 {
-                    state.OwnedCosmetics.Add(OwnedCosmetics[i]);
+                    if (!string.IsNullOrEmpty(OwnedCosmetics[i]))
+                    {
+                        state.OwnedCosmetics.Add(OwnedCosmetics[i]);
+                    }
+                }
+            }
+            if (ActiveCosmetics != null)
+            {
+                for (int i = 0; i < ActiveCosmetics.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(ActiveCosmetics[i]))
+                    {
+                        state.ActiveCosmetics.Add(ActiveCosmetics[i]);
+                    }
+                }
+            }
+            if (SeenUnlocks == null)
+            {
+                state.SeenUnlocksInitialized = false;
+            }
+            else
+            {
+                state.SeenUnlocksInitialized = true;
+                for (int i = 0; i < SeenUnlocks.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(SeenUnlocks[i]))
+                    {
+                        state.SeenUnlocks.Add(SeenUnlocks[i]);
+                    }
                 }
             }
             state.LastClaimUtc = LastClaimUtc;

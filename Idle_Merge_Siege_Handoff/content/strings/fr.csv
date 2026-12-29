@@ -46,6 +46,7 @@ book.use,Utiliser ce décor
 book.used,En usage
 book.from,Arrive au fort {0}
 buy.trade,Échanger
+buy.keep,Garder mes pièces
 buy.short,Il manque {0} pièces
 look.frame_amber,Cadre d'ambre
 look.banner_grove,Bannière du Bosquet

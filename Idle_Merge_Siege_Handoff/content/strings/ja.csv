@@ -46,6 +46,7 @@ book.use,これを使う
 book.used,使用中
 book.from,砦{0}で仲間に
 buy.trade,交換
+buy.keep,コインを使わない
 buy.short,コインがあと{0}枚必要
 look.frame_amber,琥珀の枠
 look.banner_grove,木立の旗

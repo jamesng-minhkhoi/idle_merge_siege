@@ -46,6 +46,7 @@ book.use,Usar visual
 book.used,Em uso
 book.from,Chega no forte {0}
 buy.trade,Trocar
+buy.keep,Guardar moedas
 buy.short,Faltam {0} moedas
 look.frame_amber,Moldura âmbar
 look.banner_grove,Estandarte do Bosque

@@ -4,11 +4,14 @@ namespace IMS.View
 {
     public sealed class SettingsStore
     {
+        public const string FollowPhone = "system";
+
         private const string KeySound = "ims.settings.sound";
         private const string KeyMusic = "ims.settings.music";
         private const string KeyVibration = "ims.settings.vibration";
         private const string KeyReducedMotion = "ims.settings.reduced_motion";
         private const string KeyLanguage = "ims.settings.language";
+        private const string KeyLanguageChoice = "ims.settings.language_choice";
 
         private readonly bool _usePlayerPrefs;
 
@@ -17,6 +20,7 @@ namespace IMS.View
         public bool VibrationOn { get; private set; }
         public bool ReducedMotion { get; private set; }
         public string Language { get; private set; }
+        public string LanguageChoice { get; private set; }
 
         public SettingsStore(bool usePlayerPrefs = true)
         {
@@ -32,6 +36,11 @@ namespace IMS.View
                 {
                     Language = "en";
                 }
+                LanguageChoice = PlayerPrefs.GetString(KeyLanguageChoice, FollowPhone);
+                if (string.IsNullOrEmpty(LanguageChoice))
+                {
+                    LanguageChoice = FollowPhone;
+                }
             }
             else
             {
@@ -40,6 +49,7 @@ namespace IMS.View
                 VibrationOn = true;
                 ReducedMotion = false;
                 Language = "en";
+                LanguageChoice = FollowPhone;
             }
         }
 
@@ -73,6 +83,16 @@ namespace IMS.View
             if (_usePlayerPrefs)
             {
                 PlayerPrefs.SetString(KeyLanguage, Language);
+                PlayerPrefs.Save();
+            }
+        }
+
+        public void SetLanguageChoice(string choice)
+        {
+            LanguageChoice = string.IsNullOrEmpty(choice) ? FollowPhone : choice;
+            if (_usePlayerPrefs)
+            {
+                PlayerPrefs.SetString(KeyLanguageChoice, LanguageChoice);
                 PlayerPrefs.Save();
             }
         }

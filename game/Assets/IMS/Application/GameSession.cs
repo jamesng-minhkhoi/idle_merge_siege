@@ -1,9 +1,34 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using IMS.Domain;
 
 namespace IMS.App
 {
+    public enum UnlockKind
+    {
+        Squad = 0,
+        Pack,
+        Rank
+    }
+
+    public sealed class UnlockNote
+    {
+        public string Id { get; }
+        public int Level { get; }
+        public string Grant { get; }
+        public UnlockKind Kind { get; }
+        public int Rank { get; }
+
+        public UnlockNote(string id, int level, string grant, UnlockKind kind, int rank = 0)
+        {
+            Id = id;
+            Level = level;
+            Grant = grant;
+            Kind = kind;
+            Rank = rank;
+        }
+    }
     public sealed class SessionResult
     {
         public bool Success { get; }
@@ -34,6 +59,7 @@ namespace IMS.App
         private readonly IClock _clock;
         private readonly ProgressState _progress;
         private readonly Dictionary<string, bool> _tutorialState;
+        private SaveStore _saveStore;
 
         private GameState _state;
         private NodeDef _currentNode;
@@ -61,7 +87,7 @@ namespace IMS.App
         public int CurrentSiegeBeat { get { return _currentSiegeBeat; } }
         public IDictionary<string, bool> TutorialState { get { return _tutorialState; } }
 
-        public GameSession(ContentCatalog catalog, IClock clock, ProgressState progress = null)
+        public GameSession(ContentCatalog catalog, IClock clock, ProgressState progress = null, SaveStore saveStore = null)
         {
             if (catalog == null)
             {
@@ -74,11 +100,17 @@ namespace IMS.App
             _catalog = catalog;
             _clock = clock;
             _progress = progress ?? new ProgressState(catalog.Economy.InitialCoins);
+            _saveStore = saveStore;
             _tutorialState = new Dictionary<string, bool>(StringComparer.Ordinal);
             _state = GameState.Map;
             _selectedPacks = new List<Faction>();
             _unlockedSnapshot = new List<string>();
             _deployedSquads = new List<SquadInit>();
+        }
+
+        public void SetSaveStore(SaveStore saveStore)
+        {
+            _saveStore = saveStore;
         }
 
         public SessionResult OpenScout(string nodeId)
@@ -306,6 +338,189 @@ namespace IMS.App
             return IdleIncome.Claim(_progress, _catalog, _clock.UtcNowSeconds);
         }
 
+        public LookBuyResult Buy(string id)
+        {
+            string unusedError;
+            return Buy(id, _saveStore, out unusedError);
+        }
+
+        public LookBuyResult Buy(string id, SaveStore store, out string saveError)
+        {
+            saveError = null;
+            int prevCoins = _progress.Coins;
+            LookBuyResult result = Looks.Buy(_progress, _catalog.Economy, id);
+            if (!result.Success)
+            {
+                return result;
+            }
+
+            if (store != null && !TrySaveNow(store, out saveError))
+            {
+                _progress.Coins = prevCoins;
+                _progress.OwnedCosmetics.Remove(result.Id);
+                return new LookBuyResult(LookBuyCode.SaveFailed, result.Id, 0, prevCoins);
+            }
+
+            return result;
+        }
+
+        public LookUseResult Use(string id, bool on)
+        {
+            string unusedError;
+            return Use(id, on, _saveStore, out unusedError);
+        }
+
+        public LookUseResult Use(string id, bool on, SaveStore store, out string saveError)
+        {
+            saveError = null;
+            bool wasActive = _progress.ActiveCosmetics.Contains(id ?? string.Empty);
+            LookUseResult result = Looks.Use(_progress, _catalog.Economy, id, on);
+            if (!result.Success)
+            {
+                return result;
+            }
+
+            if (store != null && !TrySaveNow(store, out saveError))
+            {
+                if (wasActive)
+                {
+                    _progress.ActiveCosmetics.Add(result.Id);
+                }
+                else
+                {
+                    _progress.ActiveCosmetics.Remove(result.Id);
+                }
+                return new LookUseResult(LookUseCode.SaveFailed, result.Id, wasActive);
+            }
+
+            return result;
+        }
+
+        public IReadOnlyList<UnlockNote> PendingUnlocks()
+        {
+            List<UnlockNote> open = GetOpenUnlocksOrdered(_catalog, _progress);
+            var pending = new List<UnlockNote>();
+            for (int i = 0; i < open.Count; i++)
+            {
+                if (!_progress.SeenUnlocks.Contains(open[i].Id))
+                {
+                    pending.Add(open[i]);
+                }
+            }
+            return pending.AsReadOnly();
+        }
+
+        public bool MarkUnlockSeen(string id)
+        {
+            string unusedError;
+            return MarkUnlockSeen(id, _saveStore, out unusedError);
+        }
+
+        public bool MarkUnlockSeen(string id, SaveStore store, out string saveError)
+        {
+            saveError = null;
+            if (string.IsNullOrEmpty(id))
+            {
+                return false;
+            }
+
+            bool added = _progress.SeenUnlocks.Add(id);
+            if (!added)
+            {
+                return true;
+            }
+
+            if (store != null && !TrySaveNow(store, out saveError))
+            {
+                _progress.SeenUnlocks.Remove(id);
+                return false;
+            }
+
+            return true;
+        }
+
+        public static string MakeUnlockId(EconomyUnlockDef def)
+        {
+            return "L" + def.Level.ToString("D3", CultureInfo.InvariantCulture) + ":" + (def.Grant ?? string.Empty);
+        }
+
+        private static List<UnlockNote> GetOpenUnlocksOrdered(ContentCatalog catalog, ProgressState progress)
+        {
+            var result = new List<UnlockNote>();
+            if (catalog == null || catalog.Economy == null || catalog.Economy.Unlocks == null)
+            {
+                return result;
+            }
+
+            int highestLevel = progress.GetHighestUnlockedLevel(catalog);
+            IReadOnlyList<EconomyUnlockDef> unlocks = catalog.Economy.Unlocks;
+            var indexed = new List<KeyValuePair<int, EconomyUnlockDef>>(unlocks.Count);
+            for (int i = 0; i < unlocks.Count; i++)
+            {
+                EconomyUnlockDef def = unlocks[i];
+                if (def != null && def.Level <= highestLevel)
+                {
+                    indexed.Add(new KeyValuePair<int, EconomyUnlockDef>(i, def));
+                }
+            }
+
+            indexed.Sort((a, b) =>
+            {
+                int cmp = a.Value.Level.CompareTo(b.Value.Level);
+                return cmp != 0 ? cmp : a.Key.CompareTo(b.Key);
+            });
+
+            for (int i = 0; i < indexed.Count; i++)
+            {
+                EconomyUnlockDef def = indexed[i].Value;
+                int rank;
+                UnlockKind kind = ClassifyUnlock(def.Grant, out rank);
+                result.Add(new UnlockNote(MakeUnlockId(def), def.Level, def.Grant, kind, rank));
+            }
+            return result;
+        }
+
+        private static UnlockKind ClassifyUnlock(string grant, out int rank)
+        {
+            rank = 0;
+            if (string.IsNullOrEmpty(grant))
+            {
+                return UnlockKind.Squad;
+            }
+            if (grant.IndexOf("pack", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return UnlockKind.Pack;
+            }
+            if (grant.Length >= 2 && (grant[0] == 'T' || grant[0] == 't') && char.IsDigit(grant[1]))
+            {
+                int end = 1;
+                while (end < grant.Length && char.IsDigit(grant[end]))
+                {
+                    end++;
+                }
+                int parsed;
+                if (int.TryParse(grant.Substring(1, end - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed))
+                {
+                    rank = parsed;
+                    return UnlockKind.Rank;
+                }
+            }
+            return UnlockKind.Squad;
+        }
+
+        private bool TrySaveNow(SaveStore store, out string error)
+        {
+            try
+            {
+                return store.TrySave(ToSaveData(), out error);
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+        }
+
         public SaveData ToSaveData()
         {
             var packs = new List<string>(_selectedPacks.Count);
@@ -363,6 +578,17 @@ namespace IMS.App
             ProgressState progress = save.Progress != null
                 ? save.Progress.ToDomain()
                 : new ProgressState(catalog.Economy.InitialCoins);
+
+            progress.CleanCosmetics(catalog.Economy);
+            if (save.Progress != null && !progress.SeenUnlocksInitialized)
+            {
+                List<UnlockNote> alreadyOpen = GetOpenUnlocksOrdered(catalog, progress);
+                for (int i = 0; i < alreadyOpen.Count; i++)
+                {
+                    progress.SeenUnlocks.Add(alreadyOpen[i].Id);
+                }
+                progress.SeenUnlocksInitialized = true;
+            }
 
             var session = new GameSession(catalog, clock, progress);
             if (save.TutorialState != null)

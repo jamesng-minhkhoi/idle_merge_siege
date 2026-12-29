@@ -46,6 +46,7 @@ book.use,Use this look,20,button
 book.used,In use,14,
 book.from,Joins at fort {0},28,
 buy.trade,Trade,14,button: swap earned coins for a look
+buy.keep,Keep my coins,22,small tag: do not buy
 buy.short,{0} more coins needed,32,
 look.frame_amber,Amber frame,24,a golden rim for your troops' stands
 look.banner_grove,Grove banner,24,leafy banners beside the board

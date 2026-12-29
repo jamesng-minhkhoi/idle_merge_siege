@@ -253,8 +253,22 @@ namespace IMS.Domain
         }
     }
 
+    public sealed class CosmeticDef
+    {
+        public string Id { get; }
+        public int CoinCost { get; }
+
+        public CosmeticDef(string id, int coinCost)
+        {
+            Id = id;
+            CoinCost = coinCost;
+        }
+    }
+
     public sealed class EconomyDef
     {
+        private readonly Dictionary<string, CosmeticDef> _cosmeticsById;
+
         public int FirstClearNormal { get; }
         public int FirstClearElite { get; }
         public int FirstClearBoss { get; }
@@ -267,6 +281,7 @@ namespace IMS.Domain
         public int IdleMaxRate { get; }
         public int IdleCapHours { get; }
         public IReadOnlyList<EconomyUnlockDef> Unlocks { get; }
+        public IReadOnlyList<CosmeticDef> Cosmetics { get; }
 
         public EconomyDef(
             int firstClearNormal,
@@ -280,7 +295,8 @@ namespace IMS.Domain
             int idlePlusPerClearedChapter,
             int idleMaxRate,
             int idleCapHours,
-            IList<EconomyUnlockDef> unlocks)
+            IList<EconomyUnlockDef> unlocks,
+            IList<CosmeticDef> cosmetics = null)
         {
             FirstClearNormal = firstClearNormal;
             FirstClearElite = firstClearElite;
@@ -295,6 +311,28 @@ namespace IMS.Domain
             IdleCapHours = idleCapHours;
             Unlocks = new ReadOnlyCollection<EconomyUnlockDef>(
                 unlocks != null ? new List<EconomyUnlockDef>(unlocks) : new List<EconomyUnlockDef>());
+            Cosmetics = new ReadOnlyCollection<CosmeticDef>(
+                cosmetics != null ? new List<CosmeticDef>(cosmetics) : new List<CosmeticDef>());
+
+            _cosmeticsById = new Dictionary<string, CosmeticDef>(StringComparer.Ordinal);
+            for (int i = 0; i < Cosmetics.Count; i++)
+            {
+                CosmeticDef c = Cosmetics[i];
+                if (c != null && !string.IsNullOrEmpty(c.Id))
+                {
+                    _cosmeticsById[c.Id] = c;
+                }
+            }
+        }
+
+        public CosmeticDef GetCosmetic(string id)
+        {
+            CosmeticDef def;
+            if (!string.IsNullOrEmpty(id) && _cosmeticsById.TryGetValue(id, out def))
+            {
+                return def;
+            }
+            return null;
         }
     }
 

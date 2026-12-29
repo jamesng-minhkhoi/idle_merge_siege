@@ -1,0 +1,137 @@
+key,text
+tutorial.merge,Drag two matching troops together.
+tutorial.merge_fail,Match the same troop and rank.
+tutorial.choose,"Merge into one, or keep both."
+tutorial.recruit,Tap a troop in the tray to recruit it.
+tutorial.pack,"Look at the enemy, then choose your pack."
+tutorial.rows,Drag a troop to change its place.
+tutorial.affinity,Shapes show who is strong against whom.
+tutorial.draft,Recruiting one troop changes the choices.
+tutorial.pity,One of these matches your troops.
+tutorial.siege,Troops still standing break the seal.
+battle.start,Battle
+battle.pause,Pause
+battle.field,Field battle
+battle.siege,Siege
+battle.speed,Speed
+result.next,Next fort
+result.retry,Try again
+result.complete,Fort captured
+result.partial,Keep trying
+result.broken,{0}% done
+result.again,Play again
+result.map,Map
+error.full,No free place. Merge or move a troop.
+error.credits,No recruits left for this battle.
+error.tier,This troop has the highest rank for now.
+map.title,Campaign map
+map.next,Next fort
+map.locked,Capture the fort before it first.
+map.need_stars,Two stars open the next fort.
+map.finished,Every fort is yours.
+idle.title,Income while away
+idle.claim,Collect
+idle.full,The pouch is full.
+scout.title,Scout report
+scout.likes,Weak against
+scout.changes,Weakness changes every beat
+scout.pack,Your pack
+scout.go,March
+scout.locked,From fort {0}
+fort.level,Fort {0}
+book.title,Collection
+book.squads,Squads
+book.looks,Looks
+book.use,Use this look
+book.used,In use
+book.from,Joins at fort {0}
+buy.trade,Trade
+buy.keep,Keep my coins
+buy.short,{0} more coins needed
+look.frame_amber,Amber frame
+look.banner_grove,Grove banner
+look.fort_crystal,Crystal fort
+look.champion_skin,Champion colours
+unlock.welcome,Welcome
+unlock.pack,New pack
+unlock.rank,New rank: {0}
+help.title,Nia can help
+help.show,Show me
+help.no_cost,It is free and costs no stars.
+pause.title,Paused
+pause.resume,Resume
+leave.action,Leave battle
+leave.line1,This attempt ends.
+leave.line2,Your stars and coins stay.
+leave.stay,Stay
+settings.title,Settings
+settings.sound,Sound
+settings.music,Music
+settings.vibration,Vibration
+settings.motion,Less motion
+settings.language,Language
+settings.help,Replay tutorial
+settings.privacy,Privacy
+settings.support,Support
+settings.close,Close
+language.title,Language
+language.phone,Phone language
+common.back,Back
+common.coins,Coins
+common.stars,Stars
+common.rank,Rank {0}
+common.on,On
+common.off,Off
+faction.Ember,Ember
+faction.Grove,Grove
+faction.Frost,Frost
+role.Tank,Defender
+role.Melee,Fighter
+role.Ranged,Archer
+role.Mage,Mage
+role.Support,Helper
+role.Special,Hunter
+unit.E01,Ember Guard
+unit.E02,Flame Knight
+unit.E03,Fire Mage
+unit.E04,Phoenix
+unit.G01,Treant
+unit.G02,Thorn Archer
+unit.G03,Fairy
+unit.G04,Moss Guardian
+unit.F01,Ice Knight
+unit.F02,Frost Witch
+unit.F03,Snow Golem
+unit.F04,Winter Spirit
+ability.E01,Softens the first hit on the nearest friend.
+ability.E02,Its first hit is stronger.
+ability.E03,Its fire also hurts a neighbour of the target.
+ability.E04,Flies at the enemy furthest back.
+ability.G01,Starts each part of the battle with a shield.
+ability.G02,Hits hard from a distance.
+ability.G03,Heals the friend who is hurt most.
+ability.G04,Softens the first hit it takes.
+ability.F01,Starts the field battle with a shield.
+ability.F02,Its first hit makes the enemy miss a turn.
+ability.F03,Stronger with no friend in its column.
+ability.F04,Shields the weakest friend.
+fort.GATE,Amber Gate
+fort.RUNE,Rune Citadel
+fort.TWIN,Twin Spires
+fort.LIVING,Living Fortress
+fort.CRYSTAL,Crystal Sanctuary
+rule.GATE,Every troop still standing helps.
+rule.RUNE,The right faction breaks it twice as fast.
+rule.TWIN,Two seals: your troops share the work.
+rule.LIVING,The seal grows back a little. Be quick.
+rule.CRYSTAL,Its weakness changes with every beat.
+chapter.1,Amber Road
+chapter.2,Verdant Court
+chapter.3,Frost Vale
+chapter.4,Lantern Marsh
+chapter.5,Copperwood
+chapter.6,Crystal Reach
+chapter.7,Sunken Glade
+chapter.8,Cloudstep
+chapter.9,Moon Orchard
+chapter.10,Crown of Dawn

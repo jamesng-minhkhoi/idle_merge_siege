@@ -367,6 +367,19 @@ namespace IMS.EditorTools
             RenderTexture prevActive = RenderTexture.active;
             RenderTexture prevTarget = cam.targetTexture;
             float prevAspect = cam.aspect;
+            // IMS_TOUR_CLEAN=1: the bare scene without interface, used as background for interface drawings.
+            var hidden = new System.Collections.Generic.List<Canvas>();
+            if (Environment.GetEnvironmentVariable("IMS_TOUR_CLEAN") == "1")
+            {
+                foreach (Canvas c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                {
+                    if (c.enabled && c.isRootCanvas)
+                    {
+                        c.enabled = false;
+                        hidden.Add(c);
+                    }
+                }
+            }
 
             try
             {
@@ -389,6 +402,10 @@ namespace IMS.EditorTools
             }
             finally
             {
+                foreach (Canvas c in hidden)
+                {
+                    c.enabled = true;
+                }
                 RenderTexture.active = prevActive;
                 cam.targetTexture = prevTarget;
                 cam.aspect = prevAspect;

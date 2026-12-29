@@ -4,6 +4,7 @@
     "references": [
         "IMS.Domain",
         "IMS.Application",
+        "IMS.View",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -1,0 +1,137 @@
+key,text
+tutorial.merge,같은 병사 둘을 끌어 합쳐요.
+tutorial.merge_fail,같은 병사와 등급을 맞춰요.
+tutorial.choose,하나로 합치거나 둘 다 둬요.
+tutorial.recruit,아래 칸의 병사를 눌러 모집해요.
+tutorial.pack,적을 보고 진영을 골라요.
+tutorial.rows,병사를 끌어 자리를 바꿔요.
+tutorial.affinity,모양이 상성을 보여 줘요.
+tutorial.draft,하나 모집하면 선택지가 바뀌어요.
+tutorial.pity,하나는 내 병사와 맞아요.
+tutorial.siege,남은 병사가 봉인을 깨요.
+battle.start,전투
+battle.pause,일시 정지
+battle.field,들판 전투
+battle.siege,공성전
+battle.speed,속도
+result.next,다음 성채
+result.retry,다시 도전
+result.complete,성채 점령
+result.partial,다시 해 봐요
+result.broken,{0}% 완료
+result.again,다시 플레이
+result.map,지도
+error.full,빈자리가 없어요. 합치거나 옮겨요.
+error.credits,이 전투의 모집을 다 썼어요.
+error.tier,지금은 가장 높은 등급이에요.
+map.title,모험 지도
+map.next,다음 성채
+map.locked,앞의 성채부터 점령해요.
+map.need_stars,별 2개로 다음 성채가 열려요.
+map.finished,모든 성채가 내 거예요.
+idle.title,자리 비운 사이 코인
+idle.claim,받기
+idle.full,주머니가 가득 찼어요.
+scout.title,정찰 보고
+scout.likes,약한 진영
+scout.changes,매 차례 약점이 바뀌어요
+scout.pack,내 진영
+scout.go,출격
+scout.locked,성채 {0}부터
+fort.level,성채 {0}
+book.title,도감
+book.squads,부대
+book.looks,꾸미기
+book.use,이 모습 쓰기
+book.used,사용 중
+book.from,성채 {0}에서 합류
+buy.trade,교환
+buy.keep,코인 아끼기
+buy.short,코인 {0}개 더 필요해요
+look.frame_amber,호박석 테두리
+look.banner_grove,숲 깃발
+look.fort_crystal,수정 성채
+look.champion_skin,우승자 색
+unlock.welcome,환영해요
+unlock.pack,새 진영
+unlock.rank,새 등급: {0}
+help.title,니아가 도울게요
+help.show,보여 줘요
+help.no_cost,무료이며 별이 들지 않아요.
+pause.title,일시 정지됨
+pause.resume,계속하기
+leave.action,전투 나가기
+leave.line1,이번 도전이 끝나요.
+leave.line2,별과 코인은 그대로 남아요.
+leave.stay,남기
+settings.title,설정
+settings.sound,효과음
+settings.music,음악
+settings.vibration,진동
+settings.motion,움직임 줄이기
+settings.language,언어
+settings.help,안내 다시 보기
+settings.privacy,개인정보
+settings.support,지원
+settings.close,닫기
+language.title,언어
+language.phone,기기 언어
+common.back,뒤로
+common.coins,코인
+common.stars,별
+common.rank,등급 {0}
+common.on,켬
+common.off,끔
+faction.Ember,불씨
+faction.Grove,숲
+faction.Frost,서리
+role.Tank,수호자
+role.Melee,전사
+role.Ranged,궁수
+role.Mage,마법사
+role.Support,도우미
+role.Special,사냥꾼
+unit.E01,불씨 수호병
+unit.E02,불꽃 기사
+unit.E03,화염 마법사
+unit.E04,불사조
+unit.G01,나무 정령
+unit.G02,가시 궁수
+unit.G03,요정
+unit.G04,이끼 파수꾼
+unit.F01,얼음 기사
+unit.F02,서리 마녀
+unit.F03,눈 골렘
+unit.F04,겨울 정령
+ability.E01,가까운 아군의 첫 피격을 줄여요.
+ability.E02,첫 공격이 더 강해요.
+ability.E03,불이 옆의 적도 함께 맞혀요.
+ability.E04,맨 뒤의 적에게 날아가요.
+ability.G01,전투 각 단계를 방패와 시작해요.
+ability.G02,멀리서 강하게 공격해요.
+ability.G03,가장 다친 아군을 치유해요.
+ability.G04,받는 첫 공격을 줄여요.
+ability.F01,들판 전투를 방패와 시작해요.
+ability.F02,첫 공격으로 적 한 차례를 막아요.
+ability.F03,같은 열에 아군이 없으면 강해져요.
+ability.F04,가장 약한 아군에게 방패를 줘요.
+fort.GATE,호박석 문
+fort.RUNE,각인 성채
+fort.TWIN,쌍둥이 첨탑
+fort.LIVING,살아 있는 성채
+fort.CRYSTAL,수정 성소
+rule.GATE,남은 병사가 모두 함께 도와요.
+rule.RUNE,맞는 진영이 두 배 빠르게 깨요.
+rule.TWIN,봉인 둘: 병사가 나눠 깨요.
+rule.LIVING,봉인이 조금 회복돼요. 서둘러요.
+rule.CRYSTAL,매 차례 약점이 바뀌어요.
+chapter.1,호박석 길
+chapter.2,푸른 뜰
+chapter.3,서리 계곡
+chapter.4,등불 늪지
+chapter.5,구리 숲
+chapter.6,수정 물가
+chapter.7,잠긴 숲터
+chapter.8,구름 계단
+chapter.9,달빛 과수원
+chapter.10,새벽 왕관

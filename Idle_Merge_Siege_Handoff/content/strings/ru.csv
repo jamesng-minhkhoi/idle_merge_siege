@@ -46,6 +46,7 @@ book.use,Выбрать облик
 book.used,Выбран
 book.from,Придёт в форте {0}
 buy.trade,Обменять
+buy.keep,Оставить монеты
 buy.short,Нужно ещё {0} монет
 look.frame_amber,Янтарная рамка
 look.banner_grove,Знамя Рощи

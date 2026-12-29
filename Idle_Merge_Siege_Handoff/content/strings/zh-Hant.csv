@@ -46,6 +46,7 @@ book.use,套用造型
 book.used,套用中
 book.from,堡壘 {0} 加入
 buy.trade,兌換
+buy.keep,先不換
 buy.short,還需要 {0} 枚金幣
 look.frame_amber,琥珀外框
 look.banner_grove,翠林旗幟

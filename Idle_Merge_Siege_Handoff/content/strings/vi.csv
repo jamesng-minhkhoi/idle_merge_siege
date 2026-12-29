@@ -46,6 +46,7 @@ book.use,Dùng kiểu này
 book.used,Đang dùng
 book.from,Gia nhập ở pháo đài {0}
 buy.trade,Đổi
+buy.keep,Giữ lại xu
 buy.short,Còn thiếu {0} xu nữa
 look.frame_amber,Khung Hổ Phách
 look.banner_grove,Cờ Rừng Xanh

@@ -10,6 +10,9 @@ namespace IMS.Domain
         public HashSet<string> Receipts { get; }
         public int Coins { get; set; }
         public HashSet<string> OwnedCosmetics { get; }
+        public HashSet<string> ActiveCosmetics { get; }
+        public HashSet<string> SeenUnlocks { get; }
+        public bool SeenUnlocksInitialized { get; set; }
         public long LastClaimUtc { get; set; }
         public long LastKnownUtc { get; set; }
 
@@ -20,8 +23,62 @@ namespace IMS.Domain
             Receipts = new HashSet<string>(StringComparer.Ordinal);
             Coins = initialCoins;
             OwnedCosmetics = new HashSet<string>(StringComparer.Ordinal);
+            ActiveCosmetics = new HashSet<string>(StringComparer.Ordinal);
+            SeenUnlocks = new HashSet<string>(StringComparer.Ordinal);
+            SeenUnlocksInitialized = true;
             LastClaimUtc = 0L;
             LastKnownUtc = 0L;
+        }
+
+        public bool OwnsCosmetic(string id)
+        {
+            return !string.IsNullOrEmpty(id) && OwnedCosmetics.Contains(id);
+        }
+
+        public bool IsCosmeticActive(string id)
+        {
+            return !string.IsNullOrEmpty(id) && OwnedCosmetics.Contains(id) && ActiveCosmetics.Contains(id);
+        }
+
+        public int CleanCosmetics(EconomyDef economy)
+        {
+            int removed = 0;
+
+            var invalidOwned = new List<string>();
+            foreach (string id in OwnedCosmetics)
+            {
+                if (string.IsNullOrEmpty(id) || (economy != null && economy.GetCosmetic(id) == null))
+                {
+                    invalidOwned.Add(id);
+                }
+            }
+            for (int i = 0; i < invalidOwned.Count; i++)
+            {
+                if (OwnedCosmetics.Remove(invalidOwned[i]))
+                {
+                    removed++;
+                }
+            }
+
+            var invalidActive = new List<string>();
+            foreach (string id in ActiveCosmetics)
+            {
+                if (string.IsNullOrEmpty(id)
+                    || (economy != null && economy.GetCosmetic(id) == null)
+                    || !OwnedCosmetics.Contains(id))
+                {
+                    invalidActive.Add(id);
+                }
+            }
+            for (int i = 0; i < invalidActive.Count; i++)
+            {
+                if (ActiveCosmetics.Remove(invalidActive[i]))
+                {
+                    removed++;
+                }
+            }
+
+            return removed;
         }
 
         public int GetBestStars(string nodeId)

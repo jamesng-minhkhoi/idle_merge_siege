@@ -46,6 +46,7 @@ book.use,Użyj wyglądu
 book.used,Używany
 book.from,Od fortu {0}
 buy.trade,Wymień
+buy.keep,Zachowaj monety
 buy.short,Brakuje {0} monet
 look.frame_amber,Bursztynowa ramka
 look.banner_grove,Sztandar Gaju

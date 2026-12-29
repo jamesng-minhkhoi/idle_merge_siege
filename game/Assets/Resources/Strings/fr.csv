@@ -1,0 +1,137 @@
+key,text
+tutorial.merge,Glisse et fusionne deux troupes égales.
+tutorial.merge_fail,Associe la même troupe et le même rang.
+tutorial.choose,"Fusionne en une, ou garde les deux."
+tutorial.recruit,Touche une troupe en bas pour recruter.
+tutorial.pack,"Observe l'ennemi, puis choisis ton clan."
+tutorial.rows,Glisse une troupe pour la déplacer.
+tutorial.affinity,Les formes montrent qui bat qui.
+tutorial.draft,Recruter une troupe renouvelle les choix.
+tutorial.pity,L'une d'elles va avec tes troupes.
+tutorial.siege,Les troupes debout brisent le sceau.
+battle.start,Bataille
+battle.pause,Pause
+battle.field,Bataille ouverte
+battle.siege,Siège
+battle.speed,Vitesse
+result.next,Fort suivant
+result.retry,Réessayer
+result.complete,Fort pris
+result.partial,Essaie encore
+result.broken,{0} % fait
+result.again,Rejouer
+result.map,Carte
+error.full,Plus de place. Fusionne ou déplace une troupe.
+error.credits,Plus de recrues pour cette bataille.
+error.tier,Cette troupe a déjà le rang maximal.
+map.title,Carte de campagne
+map.next,Fort suivant
+map.locked,Prends d'abord le fort précédent.
+map.need_stars,Deux étoiles ouvrent le fort suivant.
+map.finished,Tous les forts sont à toi.
+idle.title,Gains en ton absence
+idle.claim,Prendre
+idle.full,La bourse est pleine.
+scout.title,Rapport d'éclaireur
+scout.likes,Faible contre
+scout.changes,La faiblesse change à chaque phase
+scout.pack,Ton clan
+scout.go,En marche
+scout.locked,Dès le fort {0}
+fort.level,Fort {0}
+book.title,Collection
+book.squads,Escouades
+book.looks,Décors
+book.use,Utiliser ce décor
+book.used,En usage
+book.from,Arrive au fort {0}
+buy.trade,Échanger
+buy.keep,Garder mes pièces
+buy.short,Il manque {0} pièces
+look.frame_amber,Cadre d'ambre
+look.banner_grove,Bannière du Bosquet
+look.fort_crystal,Fort de cristal
+look.champion_skin,Couleurs de fête
+unlock.welcome,Bienvenue
+unlock.pack,Nouveau clan
+unlock.rank,Nouveau rang : {0}
+help.title,Nia peut t'aider
+help.show,Montre
+help.no_cost,Gratuit et sans perdre d'étoiles.
+pause.title,En pause
+pause.resume,Reprendre
+leave.action,Quitter la bataille
+leave.line1,Cette tentative s'arrête.
+leave.line2,Tes étoiles et pièces restent.
+leave.stay,Rester
+settings.title,Réglages
+settings.sound,Son
+settings.music,Musique
+settings.vibration,Vibration
+settings.motion,Moins de mouvements
+settings.language,Langue
+settings.help,Revoir le tutoriel
+settings.privacy,Vie privée
+settings.support,Aide
+settings.close,Fermer
+language.title,Langue
+language.phone,Langue du téléphone
+common.back,Retour
+common.coins,Pièces
+common.stars,Étoiles
+common.rank,Rang {0}
+common.on,Oui
+common.off,Non
+faction.Ember,Braise
+faction.Grove,Bosquet
+faction.Frost,Givre
+role.Tank,Défenseur
+role.Melee,Combattant
+role.Ranged,Archer
+role.Mage,Mage
+role.Support,Soutien
+role.Special,Chasseur
+unit.E01,Garde de Braise
+unit.E02,Chevalier de Flamme
+unit.E03,Mage de Feu
+unit.E04,Phénix
+unit.G01,Tréant
+unit.G02,Archer d'Épine
+unit.G03,Fée
+unit.G04,Gardien de Mousse
+unit.F01,Chevalier de Glace
+unit.F02,Sorcière de Givre
+unit.F03,Golem de Neige
+unit.F04,Esprit d'Hiver
+ability.E01,Adoucit le premier coup sur l'allié le plus proche.
+ability.E02,Son premier coup est plus fort.
+ability.E03,Son feu touche aussi un voisin de la cible.
+ability.E04,Vole vers l'ennemi le plus loin.
+ability.G01,Commence chaque moitié du combat avec un bouclier.
+ability.G02,Frappe fort de loin.
+ability.G03,Soigne l'allié le plus blessé.
+ability.G04,Adoucit le premier coup subi.
+ability.F01,Commence la bataille ouverte avec un bouclier.
+ability.F02,Son premier coup fait passer un tour à l'ennemi.
+ability.F03,Plus fort sans allié dans sa colonne.
+ability.F04,Protège l'allié le plus faible avec un bouclier.
+fort.GATE,Porte d'Ambre
+fort.RUNE,Citadelle des Runes
+fort.TWIN,Flèches Jumelles
+fort.LIVING,Forteresse Vivante
+fort.CRYSTAL,Sanctuaire de Cristal
+rule.GATE,Chaque troupe debout aide à briser le sceau.
+rule.RUNE,Le bon clan le brise deux fois plus vite.
+rule.TWIN,Deux sceaux : tes troupes se partagent le travail.
+rule.LIVING,Le sceau repousse un peu. Fais vite.
+rule.CRYSTAL,Sa faiblesse change à chaque phase.
+chapter.1,Route d'Ambre
+chapter.2,Cour Verdoyante
+chapter.3,Val de Givre
+chapter.4,Marais aux Lanternes
+chapter.5,Bois de Cuivre
+chapter.6,Rive de Cristal
+chapter.7,Clairière Engloutie
+chapter.8,Marche des Nuages
+chapter.9,Verger de la Lune
+chapter.10,Couronne de l'Aube

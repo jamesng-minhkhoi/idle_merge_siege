@@ -46,6 +46,7 @@ book.use,Usa aspetto
 book.used,In uso
 book.from,Arriva al forte {0}
 buy.trade,Scambia
+buy.keep,Tengo le monete
 buy.short,Servono altre {0} monete
 look.frame_amber,Cornice d'ambra
 look.banner_grove,Vessillo del Bosco

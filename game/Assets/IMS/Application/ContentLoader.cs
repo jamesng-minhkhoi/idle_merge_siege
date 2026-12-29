@@ -256,6 +256,40 @@ namespace IMS.App
                 }
             }
 
+            var econCosmetics = new List<CosmeticDef>();
+            var cosmeticIds = new HashSet<string>(StringComparer.Ordinal);
+            JArray cosmeticsArray = econRoot["cosmetics"] as JArray;
+            if (cosmeticsArray != null)
+            {
+                for (int i = 0; i < cosmeticsArray.Count; i++)
+                {
+                    JObject co = cosmeticsArray[i] as JObject;
+                    if (co == null)
+                    {
+                        errors.Add("economy.json: cosmetic entry " + i + " is not an object.");
+                        continue;
+                    }
+                    string cid = ReadString(co, "id");
+                    if (string.IsNullOrEmpty(cid))
+                    {
+                        errors.Add("economy.json: cosmetic entry " + i + " missing id.");
+                        continue;
+                    }
+                    if (!cosmeticIds.Add(cid))
+                    {
+                        errors.Add("economy.json: duplicate cosmetic id '" + cid + "'.");
+                        continue;
+                    }
+                    int cost = ReadInt(co, "coin");
+                    if (cost < 0)
+                    {
+                        errors.Add("economy.json: cosmetic '" + cid + "' coin cost must be >= 0.");
+                        continue;
+                    }
+                    econCosmetics.Add(new CosmeticDef(cid, cost));
+                }
+            }
+
             EconomyDef economy = (coinObj != null && idleObj != null)
                 ? new EconomyDef(
                     ReadInt(coinObj, "first_clear_normal"),
@@ -269,7 +303,8 @@ namespace IMS.App
                     ReadInt(idleObj, "plus_per_cleared_chapter"),
                     ReadInt(idleObj, "max_rate"),
                     ReadInt(idleObj, "cap_hours"),
-                    econUnlocks)
+                    econUnlocks,
+                    econCosmetics)
                 : null;
 
             // 4. Campaign nodes.

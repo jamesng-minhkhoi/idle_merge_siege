@@ -46,6 +46,7 @@ book.use,Stil nutzen
 book.used,Aktiv
 book.from,Ab Festung {0}
 buy.trade,Tauschen
+buy.keep,Münzen behalten
 buy.short,Noch {0} Münzen nötig
 look.frame_amber,Bernsteinrahmen
 look.banner_grove,Hainbanner

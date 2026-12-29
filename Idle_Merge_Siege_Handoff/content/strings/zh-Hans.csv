@@ -46,6 +46,7 @@ book.use,使用装扮
 book.used,使用中
 book.from,堡垒{0}加入
 buy.trade,兑换
+buy.keep,先不换
 buy.short,还差{0}枚金币
 look.frame_amber,琥珀边框
 look.banner_grove,林地旗帜

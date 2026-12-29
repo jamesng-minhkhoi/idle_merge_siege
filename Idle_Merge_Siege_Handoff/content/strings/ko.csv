@@ -46,6 +46,7 @@ book.use,이 모습 쓰기
 book.used,사용 중
 book.from,성채 {0}에서 합류
 buy.trade,교환
+buy.keep,코인 아끼기
 buy.short,코인 {0}개 더 필요해요
 look.frame_amber,호박석 테두리
 look.banner_grove,숲 깃발

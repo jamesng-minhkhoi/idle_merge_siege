@@ -126,37 +126,52 @@ namespace IMS.App
                 return false;
             }
 
-            // Never clobber a valid newer-schema save, and never overwrite a good backup with a damaged primary.
-            if (_fs.Exists(_primaryPath))
+            try
             {
-                SaveLoadResult existing = InspectFile(_primaryPath);
-                if (existing.Status == SaveLoadStatus.UnsupportedNewerSchema)
+                // Never clobber a valid newer-schema save, and never overwrite a good backup with a damaged primary.
+                if (_fs.Exists(_primaryPath))
                 {
-                    error = existing.Error;
-                    return false;
+                    SaveLoadResult existing = InspectFile(_primaryPath);
+                    if (existing.Status == SaveLoadStatus.UnsupportedNewerSchema)
+                    {
+                        error = existing.Error;
+                        return false;
+                    }
+                    if (existing.Status == SaveLoadStatus.Ok)
+                    {
+                        _fs.CopyOverwrite(_primaryPath, _backupPath);
+                    }
                 }
-                if (existing.Status == SaveLoadStatus.Ok)
+
+                data.SchemaVersion = SaveData.CurrentSchemaVersion;
+                string payload = JsonConvert.SerializeObject(data, Formatting.None);
+                string checksum = ComputeSha256Hex(payload);
+
+                var envelope = new SaveEnvelope
                 {
-                    _fs.CopyOverwrite(_primaryPath, _backupPath);
-                }
+                    SchemaVersion = data.SchemaVersion,
+                    Checksum = checksum,
+                    Payload = payload
+                };
+
+                byte[] bytes = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(envelope, Formatting.None));
+                _fs.EnsureDirectoryForFile(_tempPath);
+                _fs.WriteAllBytes(_tempPath, bytes);
+                _fs.MoveOverwrite(_tempPath, _primaryPath);
+                return true;
             }
-
-            data.SchemaVersion = SaveData.CurrentSchemaVersion;
-            string payload = JsonConvert.SerializeObject(data, Formatting.None);
-            string checksum = ComputeSha256Hex(payload);
-
-            var envelope = new SaveEnvelope
+            catch (Exception ex)
             {
-                SchemaVersion = data.SchemaVersion,
-                Checksum = checksum,
-                Payload = payload
-            };
-
-            byte[] bytes = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(envelope, Formatting.None));
-            _fs.EnsureDirectoryForFile(_tempPath);
-            _fs.WriteAllBytes(_tempPath, bytes);
-            _fs.MoveOverwrite(_tempPath, _primaryPath);
-            return true;
+                try
+                {
+                    _fs.Delete(_tempPath);
+                }
+                catch
+                {
+                }
+                error = ex.Message;
+                return false;
+            }
         }
 
         private SaveLoadResult InspectFile(string path)

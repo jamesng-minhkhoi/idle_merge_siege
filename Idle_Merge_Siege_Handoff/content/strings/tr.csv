@@ -46,6 +46,7 @@ book.use,Bu görünümü seç
 book.used,Kullanımda
 book.from,Kale {0} ile katılır
 buy.trade,Takas et
+buy.keep,Altınlarımı tut
 buy.short,{0} altın daha gerekli
 look.frame_amber,Kehribar çerçeve
 look.banner_grove,Orman sancağı

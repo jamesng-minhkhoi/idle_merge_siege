@@ -46,6 +46,7 @@ book.use,Usar aspecto
 book.used,En uso
 book.from,Se une en fuerte {0}
 buy.trade,Canjear
+buy.keep,Guardar monedas
 buy.short,Faltan {0} monedas
 look.frame_amber,Marco ámbar
 look.banner_grove,Estandarte del Bosque
