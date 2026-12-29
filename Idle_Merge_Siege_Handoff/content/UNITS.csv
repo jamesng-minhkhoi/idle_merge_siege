@@ -1,0 +1,13 @@
+unit_id,pack,name,role,hp_t1,attack_t1,range_cells,candidate_trait,silhouette
+E01,Ember,Ember Guard,Tank,18,3,1,Guard aura: absorbs 2 damage from nearest ally once per phase,"Anvil shield, round helmet"
+E02,Ember,Flame Knight,Melee,13,5,1,Vanguard: +1 first hit,"Broad shoulders, short flame crest"
+E03,Ember,Fire Mage,Mage,9,4,3,Spark splash: 35% to one adjacent enchanted token,Pointed amber hat and round orb
+E04,Ember,Phoenix,Special,10,4,3,Backline Hunter: furthest eligible target only,Wing and crest silhouette
+G01,Grove,Treant,Tank,20,2,1,Roots: gain 2 shield at phase start,"Trunk, leafy crown"
+G02,Grove,Thorn Archer,Ranged,10,5,3,Standard targeting; no special row preference,Long leaf bow
+G03,Grove,Fairy,Support,8,2,2,Every 3 actions heal most wounded ally 2 HP; never revive,Petal wings
+G04,Grove,Moss Guardian,Melee,14,4,1,Armor: reduce first hit by 2,Mossy chunky stone shape
+F01,Frost,Ice Knight,Tank,17,3,1,Guard: +2 shield first phase,Ice wedge shield
+F02,Frost,Frost Witch,Mage,9,4,3,Chill: next target swing delayed one tick once,Crescent ice wand
+F03,Frost,Snow Golem,Melee,15,4,1,Sturdy: +1 damage when only ally in column,Round stone body
+F04,Frost,Winter Spirit,Support,9,2,2,Shield lowest HP ally by 2 every 3 actions,Floating crystal halo

@@ -1,0 +1,12 @@
+item_id,needed_from,question,answer,answered_by,answered_date,evidence_path
+STUDIED,content,"Which pages of the closest games were opened (five addresses or more), and what does the best one do well?",,,,
+ONLY_OURS,content,"Which world, materials and things belong to this game and no other?",,,,
+ACTION,content,"What does the player do again and again, and which moment of it feels best?",,,,
+VISITOR,content,"Who opens this page, and what do they doubt?",,,,
+IDEA_1,content,The page is ... and the visitor ...,,,,
+IDEA_2,content,A second idea of another kind,,,,
+PICK,content,"Which idea was chosen, by whom, why, and why not the other?",,,,
+NOT_THE_SAME,content,How does it differ from the pages studied and from our earlier games' pages?,,,,
+FIVE_SECONDS,release,"After five seconds of the first screen, what did someone new say the player does? Their words",,,,
+LARGEST_GAP,release,"Beside the best page studied, what was the largest gap, and what was repaired?",,,,
+SCORE,release,"Score out of 10 (number first), then what the reviewer saw",,,,

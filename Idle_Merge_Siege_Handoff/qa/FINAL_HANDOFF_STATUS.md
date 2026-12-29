@@ -1,0 +1,6 @@
+# Handoff readiness
+Documentation, five original concept boards, approved A reference, 240 draft level records, 12 unit definitions, draft/siege/FTUE, economy, Unity strategy, two offline prototypes, test kit and gate plan delivered. This is HANDOFF ONLY. 
+GC blocked on 5 independent promise results, 3 real core testers, comparative appeal sample and production go after evidence. No native app, no GS/GM/GR pass. No audio license acquisition; store accounts, scope lock after test, pricing, native build, player validation pending. Code/style proof of concept does not satisfy real device gates. Review prototype fixtures and actual checker output. Recheck current market/store/Unity requirements before production.
+
+## Template update 2026-12-30 (v2.4 to v2.12)
+Process files, checker and forms updated; no gate passed. Decided 2026-12-30: all 15 usual launch languages (D18), and James does the store work in release/STORE_PLAN.csv with Claude in the browser (steps in release/STORE_RUNBOOK.md, "Store setup in the browser"). New open work: translate after the finished slice; start the name and store art direction rows; pass gate GU with spec/UI_MOMENTS.csv before styling the interface; fill spec/FIRST_STEPS.csv and release/SITE_BRIEF.csv before --stage content. Current output: qa/CHECKER_HANDOFF.txt.

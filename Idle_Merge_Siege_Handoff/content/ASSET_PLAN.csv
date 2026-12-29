@@ -1,0 +1,25 @@
+id,name,category,deliverable,direction,budget,proposed_path,status
+E01,Ember Guard,Character,FBX + atlas + 4-5 animations,"Anvil shield, round helmet",1.2–2.5k tris; 512x512 pack atlas candidate,art/models/E01,PLANNED_NO_MESH
+E02,Flame Knight,Character,FBX + atlas + 4-5 animations,"Broad shoulders, short flame crest",1.2–2.5k tris; 512x512 pack atlas candidate,art/models/E02,PLANNED_NO_MESH
+E03,Fire Mage,Character,FBX + atlas + 4-5 animations,Pointed amber hat and round orb,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/E03,PLANNED_NO_MESH
+E04,Phoenix,Character,FBX + atlas + 4-5 animations,Wing and crest silhouette,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/E04,PLANNED_NO_MESH
+G01,Treant,Character,FBX + atlas + 4-5 animations,"Trunk, leafy crown",1.2–2.5k tris; 512x512 pack atlas candidate,art/models/G01,PLANNED_NO_MESH
+G02,Thorn Archer,Character,FBX + atlas + 4-5 animations,Long leaf bow,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/G02,PLANNED_NO_MESH
+G03,Fairy,Character,FBX + atlas + 4-5 animations,Petal wings,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/G03,PLANNED_NO_MESH
+G04,Moss Guardian,Character,FBX + atlas + 4-5 animations,Mossy chunky stone shape,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/G04,PLANNED_NO_MESH
+F01,Ice Knight,Character,FBX + atlas + 4-5 animations,Ice wedge shield,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/F01,PLANNED_NO_MESH
+F02,Frost Witch,Character,FBX + atlas + 4-5 animations,Crescent ice wand,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/F02,PLANNED_NO_MESH
+F03,Snow Golem,Character,FBX + atlas + 4-5 animations,Round stone body,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/F03,PLANNED_NO_MESH
+F04,Winter Spirit,Character,FBX + atlas + 4-5 animations,Floating crystal halo,1.2–2.5k tris; 512x512 pack atlas candidate,art/models/F04,PLANNED_NO_MESH
+GATE,Amber Gate,Fort,"Modular FBX, atlas, progress states",One fantasy seal; all survivors contribute one progress unit per action. Intro can auto-celebrate without prolonged phase.,"6–10 modules, 1024 atlas",art/environment/GATE,PLANNED_NO_MESH
+RUNE,Rune Citadel,Fort,"Modular FBX, atlas, progress states","A seal of visible affinity; matching token contributes 2 progress, all others 1.","6–10 modules, 1024 atlas",art/environment/RUNE,PLANNED_NO_MESH
+TWIN,Twin Spires,Fort,"Modular FBX, atlas, progress states",Two parallel enchanted seals split total progress. Distinct squads can activate both concurrently; single squad can alternate.,"6–10 modules, 1024 atlas",art/environment/TWIN,PLANNED_NO_MESH
+LIVING,Living Fortress,Fort,"Modular FBX, atlas, progress states",A magical core regains 1 point every 3 beats; cumulative survivor contribution outruns regeneration.,"6–10 modules, 1024 atlas",art/environment/LIVING,PLANNED_NO_MESH
+CRYSTAL,Crystal Sanctuary,Fort,"Modular FBX, atlas, progress states","Each of 3 beats changes preferred affinity in cyclic order. Any squad 1, preferred affinity 2.","6–10 modules, 1024 atlas",art/environment/CRYSTAL,PLANNED_NO_MESH
+HUD,HUD components,UI/VFX,Editable SVG/PNG prefab or particle asset,A style scalable,48dp touch; budget in ART_ASSET_BIBLE,art/ui/HUD,PLANNED_NO_RUNTIME
+CARD,Draft cards,UI/VFX,Editable SVG/PNG prefab or particle asset,A style scalable,48dp touch; budget in ART_ASSET_BIBLE,art/ui/CARD,PLANNED_NO_RUNTIME
+BADGE,Pack/role badges,UI/VFX,Editable SVG/PNG prefab or particle asset,A style scalable,48dp touch; budget in ART_ASSET_BIBLE,art/ui/BADGE,PLANNED_NO_RUNTIME
+BUTTON,Button states,UI/VFX,Editable SVG/PNG prefab or particle asset,A style scalable,48dp touch; budget in ART_ASSET_BIBLE,art/ui/BUTTON,PLANNED_NO_RUNTIME
+RESULT,Stars and results,UI/VFX,Editable SVG/PNG prefab or particle asset,A style scalable,48dp touch; budget in ART_ASSET_BIBLE,art/ui/RESULT,PLANNED_NO_RUNTIME
+MAP,Chapter nodes,UI/VFX,Editable SVG/PNG prefab or particle asset,A style scalable,48dp touch; budget in ART_ASSET_BIBLE,art/ui/MAP,PLANNED_NO_RUNTIME
+FX,Merge/fort reveal VFX,UI/VFX,Editable SVG/PNG prefab or particle asset,A style scalable,48dp touch; budget in ART_ASSET_BIBLE,art/ui/FX,PLANNED_NO_RUNTIME

@@ -1,0 +1,16 @@
+module,check_id,area,question,floor,process
+online,ONL1,Online play,"Do two real phones on different networks play a full unit together, including one that drops out and returns?","Works on slow mobile data; a player who drops out gets a clear, fair result",yes
+online,ONL2,Online play,What happens when nobody else is waiting?,Longest wait stated and measured; an honest answer after it (a computer opponent is called one),no
+online,ONL3,Online play,"Is the outcome decided where players cannot change it, and are matches fair?",Server or agreed check decides; paid advantages and skill gaps measured against the closest games,no
+online,ONL4,Online play,"Can old and new versions meet, and does the server hold the expected crowd at a known cost?",Version rule tested; load test at three times the expected peak; monthly cost within the owner's limit,yes
+online,ONL5,Online play,What happens to players and purchases if the servers are closed one day?,Written plan and notice period; what stays playable is stated,yes
+children,KID1,Children,"Which family rules of each store and country apply, and are they all met?",Current official pages read and saved; age groups in the store match the game,yes
+children,KID2,Children,"Are links, purchases and settings behind a check for a grown-up?",Every way out of the game tested by a child-age task,yes
+children,KID3,Children,"Is only the data allowed for children collected, by us and by every added service?","Network log of the store build shows nothing else; adverts, if any, are approved for children",yes
+children,KID4,Children,"Did children of the target age play it, with a parent's written yes?","At least 3 children, parent present; no recordings kept without permission",yes
+user_content,UGC1,Player content,"Can bad names, texts or pictures be stopped, reported and removed, and players blocked?",Filter in every launch language; report answered within a stated time by a named person,yes
+user_content,UGC2,Player content,"Is it clear who can see what a player makes, and can they delete it?",Private unless the player shares; deletion tested,yes
+paid_once,PAY1,Paid game,Is the price fair beside the closest paid games?,"Price, length and content compared with at least 5 paid games",no
+paid_once,PAY2,Paid game,Can a buyer tell from the store page exactly what they get?,3 people describe the content correctly after reading the page; no later charge that the page does not mention,yes
+adverts,ADV1,Adverts,"Does each kind of advert appear only at a natural pause, and no more often than in the closest games?",Seconds between adverts and adverts per hour stated and measured; never during play,no
+adverts,ADV2,Adverts,"Is every session good without an advert, offline and after refusing tracking?","Tested in all three cases; nothing blocked, no empty waiting screen",yes

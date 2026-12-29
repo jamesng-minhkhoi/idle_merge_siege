@@ -1,0 +1,110 @@
+{
+  "status": "SPEC_CANDIDATE_NOT_VALIDATED",
+  "currencies": {
+    "recruit_credit": {
+      "match_only": true,
+      "cost": 1,
+      "paid": false,
+      "carry": false
+    },
+    "coin": {
+      "persistent": true,
+      "first_clear_normal": 25,
+      "elite": 30,
+      "boss": 40,
+      "third_star_bonus_once": 5,
+      "replay": 0,
+      "initial": 0
+    },
+    "idle": {
+      "starts_after_level": 4,
+      "coins_per_hour_base": 6,
+      "plus_per_cleared_chapter": 2,
+      "max_rate": 24,
+      "cap_hours": 12
+    }
+  },
+  "unlocks": [
+    {
+      "level": 5,
+      "grant": "Ember Guard",
+      "coin_cost": 0
+    },
+    {
+      "level": 6,
+      "grant": "Fire Mage",
+      "coin_cost": 0
+    },
+    {
+      "level": 8,
+      "grant": "Grove Pack base",
+      "coin_cost": 0
+    },
+    {
+      "level": 12,
+      "grant": "Fairy",
+      "coin_cost": 0
+    },
+    {
+      "level": 13,
+      "grant": "Phoenix",
+      "coin_cost": 0
+    },
+    {
+      "level": 21,
+      "grant": "Frost Pack",
+      "coin_cost": 0
+    },
+    {
+      "level": 41,
+      "grant": "T4 in-match",
+      "coin_cost": 0
+    },
+    {
+      "level": 101,
+      "grant": "T5 in-match",
+      "coin_cost": 0
+    }
+  ],
+  "cosmetics": [
+    {
+      "id": "frame_amber",
+      "coin": 150
+    },
+    {
+      "id": "banner_grove",
+      "coin": 300
+    },
+    {
+      "id": "fort_crystal",
+      "coin": 600
+    },
+    {
+      "id": "champion_skin",
+      "coin": 1200
+    }
+  ],
+  "ads": {
+    "optional": true,
+    "first_seen_at_level": 16,
+    "cap_per_day": 3,
+    "reward_coin": 25,
+    "no_fill": 0,
+    "power": false
+  },
+  "paid_proposals": [
+    {
+      "sku": "ims.cosmetic.starter",
+      "usd_candidate": 1.99,
+      "grant": "skin/banner only",
+      "repeat": false
+    },
+    {
+      "sku": "ims.cosmetic.fort",
+      "usd_candidate": 2.99,
+      "grant": "fort cosmetic only",
+      "repeat": false
+    }
+  ],
+  "note": "All progression grants are free on 2-star clear; cosmetics only spend, no real price authorized, optional ad no force and no paid reroll."
+}

@@ -1,0 +1,27 @@
+key,en
+tutorial.merge,Drag two matching troops together.
+tutorial.merge_fail,Match the same troop and tier.
+tutorial.choose,Merge one or keep both.
+tutorial.recruit,Recruit with your battle credits.
+tutorial.pack,"Scout the enemy, then choose a pack."
+tutorial.rows,Move a troop to see its target.
+tutorial.affinity,Match the shape for an advantage.
+tutorial.draft,Buy a troop to refresh the choices.
+tutorial.pity,A match is available!
+tutorial.siege,Clear the rune with surviving troops.
+battle.start,Battle
+battle.pause,Pause
+battle.field,Field Battle
+battle.siege,Siege
+result.next,Next
+result.retry,Retry
+result.complete,Fort captured
+result.partial,Keep trying
+result.survive,Squads surviving
+error.full,No space. Merge or move a troop.
+error.credits,Not enough battle credits.
+error.tier,Maximum tier reached.
+map.claim,Claim coins
+map.offline,Income while away
+settings.help,Replay tutorial
+daily.challenge,Daily Siege

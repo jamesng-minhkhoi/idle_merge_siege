@@ -1,0 +1,3 @@
+store,language,store_locale,app_name,subtitle_or_short,search_words,promotional_text,description_path,pictures_in_language,written_by,checked_by,checked_date,left_untranslated,status
+ios,en,en-US,Idle Merge Siege,"Merge, scout and conquer","merge,army,strategy,castle,formation,puzzle",Draft only; actual store claims require real build.,release/drafts/STORE_DESCRIPTION_EN.txt,pending real English captures,IO,,,none,DRAFT
+android,en,en-US,Idle Merge Siege,"Merge, scout and conquer",,Draft only; actual store claims require real build.,release/drafts/STORE_DESCRIPTION_EN.txt,pending real English captures,IO,,,none,DRAFT

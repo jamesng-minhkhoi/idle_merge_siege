@@ -1,0 +1,5 @@
+video_id,platform,scene_id,start_seconds,end_seconds,gameplay_capture_id,visual_action,hud_state,overlay_copy,voice_or_caption,audio_source,reference_ids,transition,acceptance,status
+TR01,youtube draft,01,0,3,pending,Real merge action + result,prep,MERGE YOUR SQUADS,caption,licensed pending,"G03,G04",cut,Actual GS/GM capture only,PLANNED
+TR01,youtube draft,02,3,12,pending,"Scout enemy then choose packs, shop, drag",draft,BUILD YOUR LINEUP,caption,licensed pending,"G01,G03",cut,Real gameplay,PLANNED
+TR01,youtube draft,03,12,22,pending,"Field resolves, seal objective, fort reveal",battle,CONQUER THE KEEP,caption,licensed pending,"G08,G23",cut,Real gameplay,PLANNED
+TR01,youtube draft,04,22,28,pending,"Map capture, chapter, collection",results,EXPAND YOUR KINGDOM,caption,licensed pending,"G01,G13",fade,No promise of unshipped features,PLANNED

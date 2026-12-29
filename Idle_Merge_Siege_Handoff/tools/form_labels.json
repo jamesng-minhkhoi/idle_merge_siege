@@ -1,0 +1,278 @@
+{
+ "creative/CREATIVE_PACK.md": {
+  "prompts": [
+   "Final creative concept, exact dimensions, set counts, palette, source references, capture list and paths:"
+  ],
+  "tables": []
+ },
+ "creative/SOCIAL_COPY.md": {
+  "prompts": [
+   "- Entry ID / channel/community / actual current rules URL / audience and purpose:",
+   "- Native format / image/video asset IDs / export size/aspect / alt text:",
+   "- Title or opening hook / full copy / CTA / validated URL / developer affiliation/disclosure:",
+   "- Supporting build or source proof, locale, approval state and scheduled publish date (if approved):"
+  ],
+  "tables": []
+ },
+ "release/STORE_RUNBOOK.md": {
+  "prompts": [
+   "Store-specific configuration, status and release decisions:"
+  ],
+  "tables": [
+   {
+    "header": [
+     "Step",
+     "Who"
+    ],
+    "rows": [
+     "Sign in to App Store Connect and Play Console, passwords, passkeys, codes",
+     "Read which account and team is open, its type, age, open notices and the tester rule",
+     "Create the private app record: name, language, app id, free or paid",
+     "Text, category, pictures, website addresses, test groups",
+     "Privacy, data safety, age rating, adverts, export",
+     "Agreements, tax, bank, trader status, identity",
+     "Upload a test build, invite testers",
+     "Send for review, release, change a price or a country"
+    ],
+    "free": false
+   },
+   {
+    "header": [
+     "Item",
+     "Why early"
+    ],
+    "rows": [
+     "Google Play personal account made after 13 November 2023",
+     "Countries that need a game licence or local rating",
+     "Company or personal account, tax, bank, trader status",
+     "Website with privacy, support and deletion pages (`release/WEBSITE.md`), payment service, adverts account",
+     "Products for sale",
+     "Licences for music, fonts and engine"
+    ],
+    "free": false
+   }
+  ]
+ },
+ "spec/ART_ASSET_BIBLE.md": {
+  "prompts": [
+   "Asset manifests, first exemplar and exact style/pipeline:"
+  ],
+  "tables": []
+ },
+ "spec/ECONOMY_MONETIZATION.md": {
+  "prompts": [
+   "Numeric economy tables and decisions:"
+  ],
+  "tables": []
+ },
+ "spec/GAME_DESIGN.md": {
+  "prompts": [
+   "Decisions and exact values:"
+  ],
+  "tables": [
+   {
+    "header": [
+     "Amount",
+     "Ours",
+     "Reference 1",
+     "Reference 2",
+     "Reference 3",
+     "Evidence IDs"
+    ],
+    "rows": [
+     "Things the player does and decides during play, and how often per minute",
+     "Choices offered and taken per run",
+     "Choices that change how the game plays / only raise numbers",
+     "Combinations of two or more choices",
+     "Clearly different ways to succeed",
+     "Kinds of pressure and their harder versions (and what each forces the player to do)",
+     "Minutes of play before content repeats",
+     "Things to collect or complete, how many are rare, and days for a free player to earn the rarest",
+     "Goals after the main content; reasons to return tomorrow"
+    ],
+    "free": false
+   }
+  ]
+ },
+ "spec/GAME_FEEL.md": {
+  "prompts": [],
+  "tables": [
+   {
+    "header": [
+     "Event",
+     "What the player sees",
+     "Hears",
+     "Feels (vibration, camera, short pause)",
+     "Length",
+     "Priority when busy",
+     "Reduced-motion version",
+     "Capture"
+    ],
+    "rows": [
+     "Core action performed: small, normal, best possible",
+     "Core action succeeds: easy, hard and hardest case",
+     "Payoff: once, several in a row, the biggest one",
+     "Setback: small, nearly lost, lost",
+     "Pressure announced, arrives, avoided or solved",
+     "Reward earned, counted, opened",
+     "Upgrade chosen, combination completed",
+     "Unit of play completed, first time, new record",
+     "Button pressed, refused, screen opened",
+     "Nothing happening: home screen, setting, focus"
+    ],
+    "free": true
+   }
+  ]
+ },
+ "spec/GAME_PROFILE.md": {
+  "prompts": [
+   "- Two or three things this game must do better than its closest games, in one line each:",
+   "- Business model: free with purchases, free with ads, paid once, subscription, or none; and why it fits this game:",
+   "- Played alone, with others at the same time, or with others in turns; online needed or not:",
+   "- Natural length: a game to finish, or a game to return to for months or years:",
+   "- Audience age, and whether children are likely players (changes ads, data and chat rules):",
+   "- What must be made separately for each language, not only translated (word lists, letters, difficulty, humour, bad-word filter), or `none`:",
+   "- **Platforms at launch:**",
+   "- **Launch languages:**",
+   "- **Players have accounts:**",
+   "- **Online with other people:**",
+   "- **Children are likely players:**",
+   "- **Players make things others can see:**",
+   "- **Costs money to download:**",
+   "- **Shows adverts:**",
+   "Extra rows and their reasons:"
+  ],
+  "tables": [
+   {
+    "header": [
+     "Neutral word",
+     "Meaning",
+     "In this game"
+    ],
+    "rows": [
+     "Core action",
+     "Unit of play",
+     "Pressure",
+     "Setback",
+     "Payoff",
+     "Focus",
+     "Setting",
+     "Progress",
+     "Finished slice"
+    ],
+    "free": false
+   },
+   {
+    "header": [
+     "Word",
+     "Match puzzle",
+     "Racing",
+     "Idle builder",
+     "Story game",
+     "Card duel",
+     "Action"
+    ],
+    "rows": [
+     "Core action",
+     "Unit of play",
+     "Pressure",
+     "Setback",
+     "Payoff",
+     "Focus"
+    ],
+    "free": false
+   }
+  ]
+ },
+ "spec/HUD_UI_BIBLE.md": {
+  "prompts": [
+   "Screen/state matrix, annotated wireframes, token tables, thresholds and decisions:"
+  ],
+  "tables": []
+ },
+ "spec/OWNER_INTAKE.md": {
+  "prompts": [],
+  "tables": [
+   {
+    "header": [
+     "#",
+     "Question",
+     "Answer"
+    ],
+    "rows": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12",
+     "13",
+     "14",
+     "15"
+    ],
+    "free": false
+   }
+  ]
+ },
+ "spec/PLAN_BUDGET.md": {
+  "prompts": [
+   "- Running costs each month after release (server, services, tools), and who pays:",
+   "- What is cut first if time or money runs out; never the finished slice, saved progress or purchases:",
+   "- Actual cost and date at each gate passed so far, or `none yet`:"
+  ],
+  "tables": [
+   {
+    "header": [
+     "Gate",
+     "What exists when it is passed",
+     "Expected by",
+     "Cost limit so far",
+     "Stop or shrink if"
+    ],
+    "rows": [
+     "GC Idea",
+     "GS Slice",
+     "GM Mature",
+     "GR Release candidate",
+     "G6 Live"
+    ],
+    "free": false
+   }
+  ]
+ },
+ "spec/PRODUCT_BRIEF.md": {
+  "prompts": [
+   "- Working title / validated store names / bundle IDs / separate repo:",
+   "- Genre, positioning, elevator pitch, player fantasy, reference titles, target audience:",
+   "- Three design pillars, non-goals, intended differences, production scope vs stretch:",
+   "- Platforms, orientation, visual form (true 3D/2D/2.5D), camera, input, device floor:",
+   "- Intended launch countries, supported languages, age/content suitability, accessibility:",
+   "- Business model, free path, optional IAP and ads, excluded patterns, target economy:",
+   "- Play session length, retention/progression, difficulty, failure, return flow:",
+   "- Team/engine/asset budget constraints, production date assumptions:",
+   "- Release criteria, beta vs public, acquisition limits, required owner approvals:",
+   "- Planned amounts beside the three closest games, before any limit is locked: choices per unit of play, kinds of pressure, amount of content, minutes of play, languages, long-term goals:",
+   "- Content the lead may add without asking (see OWNER_INTAKE.md, question 9):",
+   "- Research/decision IDs and evidence limits:"
+  ],
+  "tables": []
+ },
+ "spec/SOUND_MUSIC_BIBLE.md": {
+  "prompts": [
+   "Game-specific cue/mix state map, benchmark/decision IDs, paths and thresholds:"
+  ],
+  "tables": []
+ },
+ "spec/TECH_ARCHITECTURE.md": {
+  "prompts": [
+   "Architecture diagram, version matrix, API/schema, config paths and acceptance tests:"
+  ],
+  "tables": []
+ }
+}

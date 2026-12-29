@@ -1,0 +1,10 @@
+PASS: 240 unique IDs/seeds/encounter signatures, 200 public +40 reserve, 15 FTUE/145 normal/30 elite/10 boss.
+PASS: 12 units, 3 packs, 5 fort definitions; all enemy IDs and slots valid.
+PASS: draft gates L9, tiers L16/41/101; prerequisite chain; JSON/CSV IDs consistent.
+PASS: first-clear coins 5300, cosmetic candidates 2250, optional stars +1000.
+casual: 2.160 new nodes per active day; 85.65 post-FTUE active days to 200.
+engaged: 4.784 new nodes per active day; 38.67 post-FTUE active days to 200.
+heavy: 13.069 new nodes per active day; 14.16 post-FTUE active days to 200.
+30min: 6.240 new nodes per active day; 29.65 post-FTUE active days to 200.
+PASS: PNG file signatures. Concept art only.
+NOT TESTED: actual per-node solvability, balance, normal browser/touch, Unity/device, audio rights or any release gate.

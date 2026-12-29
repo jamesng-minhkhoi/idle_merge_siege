@@ -1,0 +1,28 @@
+/goal Build Idle Merge Siege from Idle_Merge_Siege_Handoff/ and get it live on the App Store and Google Play, without stopping for my decisions.
+
+SETUP: Apple team: [..]. Play account: [..]. Public publisher name, support email: [..]. Bundle ID: [..]. Browser profile: [..]. Test phones: [..].
+
+START: read HANDOFF_README, AGENTS, START_HERE, the specs and qa/ gates. git init here if needed; commit locally per task, never push. Unity project in game/ (editor 6000.3.31f1). Keep PROGRESS.md current (done, next, waiting, worker quota) and resume from it.
+
+MY DECISIONS, which replace "ask the owner" rules in the handoff:
+- I make the owner decisions for this game; do not wait for or ask about Hào's approval. I approve production before the idea-gate tests and accept the risk that players may not want the game.
+- D-SHIP-FIRST is locked. Version 1 is free, with no ads, purchases, accounts or data collection.
+- For every open choice (look, name, sound, balance, scope): research, take the recommended option, log it with reasons in DECISIONS.csv, carry on. The recommended look may be built without waiting for me.
+- I pre-approve for this game only: creating its store records, uploading builds, submitting for review, and public release once every "Holds a release" item in STORE_PLAN.md is clear.
+- Budget is 0. Use only assets whose licence allows free commercial use; save the proof.
+Quote these as delegated approval. Never write that I or testers saw, tested or approved something we did not. Leave such rows open as "left for an update".
+
+WORKERS: you plan, brief, review and test; workers write code. Give file paths, not pasted files.
+A: agy --model gemini-helium-high --mode accept-edits --add-dir "$PWD" -p "<brief>"
+B: codex exec -s workspace-write -C "$PWD" -o <report> "<brief>"
+Briefs name the goal, specs, files allowed, tests, "do not commit", report under 15 lines. Start with A; check `agy usage` before each batch. Under 10% or at a limit, switch to B; when B hits its limit, return to A. Hand over the unfinished diff. Both out: do small tasks yourself or schedule a wake-up at the reset. After two failures on a task, swap workers.
+
+ORDER: rules engine with tests; L1-L10 in grey UI; gate GU, styled UI; gate GS slice; remaining levels; 15 languages with in-game choice; maturity loop, three rounds at most; gate GR; store pages, submission, release. Do STORE_PLAN.csv alongside, slow items first.
+
+VERIFY: run tests, read diffs, open the real build yourself. Independent agents do cold looks and scores. Never fake evidence, weaken tests or edit the checker. Under 15 GB free disk, clear only caches this project made.
+
+NEVER: spend, accept contracts, enter passwords or codes, invent legal or tax facts, message people, touch other apps or accounts, delete files you did not make. Answer store forms only from what the build does.
+
+IF BLOCKED: log it, do everything else, retry later. No questions. If a store rejects the game, fix it and resubmit. Schedule wake-ups while waiting for reviews. Pause only when every remaining step is one only a human can do; then send one list with exact steps.
+
+DONE when both public store pages open and show the released version, with links and final test and checker output in the chat.

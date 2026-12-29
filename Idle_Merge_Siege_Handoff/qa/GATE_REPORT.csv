@@ -1,0 +1,7 @@
+gate_id,check_id,platform,build,device_or_environment,observed_date,expected,observed,evidence_path,status,blocker,next_action
+GC,PROMISE,all,concept_v0.5,conversation,2026-12-29,5 independent participants repeat promise,Draft promise; user approved design only,,BLOCKED,No 5 independent responses,Use GC_TEST_KIT
+GC,CORE_TEST,all,greybox_v0.3 / v0.5 demo,desktop browser/Node,2026-12-29,3 real participants want repeat,Developer smoke and Node fixtures only,qa/evidence/mechanics_demo_test.txt,BLOCKED,No external participants,Recruit 3 consenting adult testers
+GC,APPEAL,all,A concept board,ImageGen proposal,2026-12-29,Target casual players compare game ideas,"Owner selected A, no independent comparative appeal sample",,BLOCKED,No real audience panel,5 interviews
+GC,OWNER_GO,all,handoff_v0.5,ChatGPT,2026-12-29,Owner sees GC results explicitly approves production,Hào requested HANDOFF ONLY; art A approved. Not production GO.,,BLOCKED,No owner GC override requested/authorized,Show results and risk before any production start
+GS,OWNER_YES,all,none,none,2026-12-29,Real device 60s footage with sound and approval,No production build,,BLOCKED,GC and real device pending,First L1–10 real Unity slice after GC
+GR,READY,all,none,none,2026-12-29,Exact release candidate and native evidence,Not requested,,BLOCKED,No production build,Run actual GR later

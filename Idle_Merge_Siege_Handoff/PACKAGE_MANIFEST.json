@@ -1,0 +1,406 @@
+{
+  "version": "IMS-v0.5-handoff",
+  "template_commit": "071155c82e70bf9a078bd08091293a456fcb9a8a",
+  "files": {
+    "AGENTS.md": {
+      "bytes": 8249,
+      "sha256": "92479e6b047841a68dcaf67386fb42debe0f4f39562e25e64aa0491278715faf"
+    },
+    "CHANGELOG.md": {
+      "bytes": 12688,
+      "sha256": "b3ebe92ed6cb6ff4f499ab296c423421124e940e6aa450b53abfb8b9cfd14fce"
+    },
+    "CLAUDE.md": {
+      "bytes": 802,
+      "sha256": "19839db8c65110cb7dced39a7a79fdc5413202a23691e542e0f44741113e6aae"
+    },
+    "CLAUDE_START_PROMPT.md": {
+      "bytes": 1687,
+      "sha256": "dfce11b3eb3ccf1cc60ed834a3a26e2d95a036b80ce73b7bf239a24815c84337"
+    },
+    "HANDOFF_README.md": {
+      "bytes": 2278,
+      "sha256": "87cfaf85a7dd7ed39c57e6345492362450dd08a335d77cf782f6b7e8b0901e94"
+    },
+    "PROTOTYPE_LIMITATIONS.md": {
+      "bytes": 912,
+      "sha256": "4e19db583618ca8ae1e0b8cc87644cfcfedb784b032d0ebc80cedd652b36c497"
+    },
+    "START_HERE.md": {
+      "bytes": 4792,
+      "sha256": "ffa90f4f0431a44cb1b7c1e499608ac3c86144e8d1e0aeae178acc6b277c548a"
+    },
+    "UPSTREAM_TEMPLATE_MANIFEST.json": {
+      "bytes": 8692,
+      "sha256": "c931d71e125fa9fdc58726c1b98e965809c49eeadcc02e149669b29443301e45"
+    },
+    "content/ASSET_PLAN.csv": {
+      "bytes": 4208,
+      "sha256": "9f23da9be3fcacca02aaf1b56a4b05f6333d5219c65e92d7bc55d2205aa6b933"
+    },
+    "content/LEVELS.csv": {
+      "bytes": 51614,
+      "sha256": "13b82cb1f959d8a4628e652896d5da7dffaaede162b43056c4700d2eee4108c0"
+    },
+    "content/STRINGS_EN.csv": {
+      "bytes": 954,
+      "sha256": "3631e6d2ba051988c75dc0014d29329372a5147aa5f65ada3ac9690446d3727b"
+    },
+    "content/UNITS.csv": {
+      "bytes": 1279,
+      "sha256": "8723258d52b64fc10615b0cffbc11eb603c6fe1442825f86c5d4c2cfa3c340e1"
+    },
+    "content/campaign.json": {
+      "bytes": 325897,
+      "sha256": "62cca299c751c619bde988dbc77b0daf92f9cc31883bb43aee21186267b0e8f7"
+    },
+    "content/economy.json": {
+      "bytes": 2067,
+      "sha256": "5c9079dda46e5c31ebda0a0685dbabadd20340b0ef7a5c754a5deb2f968c027a"
+    },
+    "content/forts.json": {
+      "bytes": 1527,
+      "sha256": "ce5b270ba8c726ed2e91a6cbc6eb9d649b94ed89924b58e45d36e3ac7ffd007d"
+    },
+    "content/units.json": {
+      "bytes": 4016,
+      "sha256": "3cfffaeebfd84c067762a36b91832007e92ec320d910d45906c3b4022aeea634"
+    },
+    "creative/ASSET_MANIFEST.csv": {
+      "bytes": 4547,
+      "sha256": "1f4b5315c24ef47cacb93fde30ae6635eebc4c6737a4563913cebb8d7fb686db"
+    },
+    "creative/AUDIO_CUE_MANIFEST.csv": {
+      "bytes": 3842,
+      "sha256": "39d487997aae47376d1c90dd9368fdabbe36cd06847680c9fa8a496acd92da7c"
+    },
+    "creative/CREATIVE_PACK.md": {
+      "bytes": 8001,
+      "sha256": "a02c8d836e13f09b49da459587fe2d4a26b71c7f2ea2ed30a4b04e5b420b2c92"
+    },
+    "creative/OWNER_BOARD.md": {
+      "bytes": 888,
+      "sha256": "7ad7129cbefcd3d5ccc362df862d17a8736dc68036cf3cdc6b19db40a0aa40b7"
+    },
+    "creative/SOCIAL_COPY.md": {
+      "bytes": 1263,
+      "sha256": "fb99d1777f0e0ee4e03716a0a5ea9b815be42fae1a7a32fb2a281a024de80246"
+    },
+    "creative/STORYBOARD.csv": {
+      "bytes": 856,
+      "sha256": "aca8d768721159bffa82e6536cbdb161e33435d5570f9b7ecfd572bccbb5dc5f"
+    },
+    "creative/concepts/approved_direction/A_Detailed_Unit_Fort_HUD_Concept.png": {
+      "bytes": 2298393,
+      "sha256": "7ee881b40a4b9a12f56cbdb5d8c9d35470fcea5e4592e4396056ff61ac171fa3"
+    },
+    "creative/concepts/approved_direction/A_Sample_Gameplay_Flow.png": {
+      "bytes": 2550938,
+      "sha256": "fc1d5a5ee2ebdf0d020eaa8be75971e62b240834950662dcd7b532123f1ef0b3"
+    },
+    "creative/concepts/approved_direction/Concept_A_Hand_Painted_Miniature.png": {
+      "bytes": 2691440,
+      "sha256": "590a34b01280ab742dfb9c177bb7769a17b84aea2d068676978f900aeb11c6e7"
+    },
+    "creative/concepts/archive/Concept_B_Low_Poly_Toys.png": {
+      "bytes": 2107046,
+      "sha256": "9613d0b4ae2e97d5ae6ce3595f75cee3c4bec06f630311e35148ca13be4dcef2"
+    },
+    "creative/concepts/archive/Concept_C_Illustrated_Isometric.png": {
+      "bytes": 2582388,
+      "sha256": "e1e912ec53ce12ef52909f2845979666bc40df4b57164c1d54cfa47d575de19c"
+    },
+    "creative/wireframes/HUD_contract.html": {
+      "bytes": 2885,
+      "sha256": "2672d67fa88f8194afbc77454cae0677067271db27f6e5f7f58857c28ebd3c0c"
+    },
+    "prototypes/Greybox_v0.3.html": {
+      "bytes": 30483,
+      "sha256": "61db1268aedb6f0d891ad85df1771262ccb9987d56907e4e8f1054a14b70b629"
+    },
+    "prototypes/IMS_v05_mechanics_demo.html": {
+      "bytes": 16826,
+      "sha256": "f053adbe1026ad956a77d927ad7c42d60509a7519144666216e35fe54f45d661"
+    },
+    "prototypes/IMS_v05_test.js": {
+      "bytes": 4367,
+      "sha256": "4a7efa67d64ab0d81988ecf827c45559d18093dcc0c99a81036e09a6cce43e9b"
+    },
+    "prototypes/IMS_v05_test_report.txt": {
+      "bytes": 2367,
+      "sha256": "5ddec29a71de0d0695a4707198dd67002ce31c58e56c6f06a308470ccc6a16a5"
+    },
+    "qa/CHECKER_HANDOFF.txt": {
+      "bytes": 868,
+      "sha256": "97b5b692a93cc567a565ae7a1516fb5229e15bcee308ce47199fa586f28aa70b"
+    },
+    "qa/CHECKER_TEMPLATE.txt": {
+      "bytes": 251,
+      "sha256": "5ec3d95a8b4d1865b28699237c1259a915eb94ce83cd0ea0f5b02930aaa830fb"
+    },
+    "qa/CONCEPT_GATE.md": {
+      "bytes": 1757,
+      "sha256": "7bd3fc8e6c8a09b4606c65d91ab95a39093002b1ae93e46f687e929999f2b0d3"
+    },
+    "qa/DEMO_TEST_RESULTS.txt": {
+      "bytes": 684,
+      "sha256": "9b6266bfbd5e4c6f40e998d0da362ac7bc46523b32f438733b19dbeb20d5601b"
+    },
+    "qa/DESIGN_VALIDATION.txt": {
+      "bytes": 818,
+      "sha256": "5f42a61d896dfb205da0584dde2fb8639a3075be68e753874555eb6810b8b677"
+    },
+    "qa/FINAL_HANDOFF_STATUS.md": {
+      "bytes": 1312,
+      "sha256": "2a0ccb901a2f0d94f6cc803f31fdf12bc144488d6557ec3c939e0a2016d09001"
+    },
+    "qa/FIRST_LEVEL_GATE.md": {
+      "bytes": 4467,
+      "sha256": "63ab24b521f0f8fff41d1b63f2f0d986ac025dd5a0a9cb19cb22780abe022c9b"
+    },
+    "qa/GATE_REPORT.csv": {
+      "bytes": 1365,
+      "sha256": "c741f72d1e2f7cad94d3aaf2c9e6d34fb77e49bbacb58ef4b2f2c8105ef01172"
+    },
+    "qa/GC_RESULTS_EMPTY.csv": {
+      "bytes": 168,
+      "sha256": "3f2d060e9ecb21f8c287fd33d9e08bbca84b1b85d62314e19da590e3ab26910c"
+    },
+    "qa/GC_TEST_KIT.md": {
+      "bytes": 1403,
+      "sha256": "a3211d6f2a7765d9c086c2f2516bc08a2a0c4f89d7d9bdbf1d9d14391dd9f96f"
+    },
+    "qa/MATURITY_LOOP.md": {
+      "bytes": 7240,
+      "sha256": "5ada9dede7abf7e3866a71f7bf6ca325fc748591658dcaeba092218b7177fdb1"
+    },
+    "qa/MATURITY_SCORECARD.csv": {
+      "bytes": 26023,
+      "sha256": "939ecfe45d5982894b7a51a4665e5fd424fbcbd712e2192bf0676b0768da49b2"
+    },
+    "qa/MODULE_ROWS.csv": {
+      "bytes": 2831,
+      "sha256": "80317d351a0e1e2aad7975fdb6be257fd7b7e274ab66a30672407c4781c8339d"
+    },
+    "qa/QA_GATES.md": {
+      "bytes": 5068,
+      "sha256": "974003ac47d77140d2d6d9879a776dfcc48f1bbddd46e9b92b2724d448cfb701"
+    },
+    "qa/QA_TEST_MATRIX.md": {
+      "bytes": 2291,
+      "sha256": "59d089ba541cba6ff63ca0643a05194f3f61ee603e86df14056eb04fb7a8391d"
+    },
+    "qa/RELEASE_CANDIDATE_GATE.md": {
+      "bytes": 3573,
+      "sha256": "e56d2b03d4a167a6f9e3c42d2ea011236df03b72d83ac1aeeff37b93c4e584a7"
+    },
+    "qa/ROUND_LOG.csv": {
+      "bytes": 194,
+      "sha256": "fe103a09f482564a2c60c99bec622935ba2f93bb62cfd97bccc4176321141bd6"
+    },
+    "qa/UI_LOOK_GATE.md": {
+      "bytes": 3839,
+      "sha256": "0c45c72736fcdc150cb5f5adb9065c8445c8cc789c8f1d6c6e4a180b3031a42a"
+    },
+    "qa/evidence/mechanics_demo_test.txt": {
+      "bytes": 2187,
+      "sha256": "bc2678b7345f149d9bf172fac11c1bf19a321df233e924634e768b28dc34054b"
+    },
+    "release/ASO_LOCALIZATION.md": {
+      "bytes": 9123,
+      "sha256": "abecc162d0faebcbda7dace6eda6db21b09e03254aef30cf1f848ee0467bae32"
+    },
+    "release/KEYWORDS.csv": {
+      "bytes": 2189,
+      "sha256": "448628d9329b95b06b5c1e6bda52dfa328b7c5d360df2542c9a82b08dfcc89ad"
+    },
+    "release/LISTINGS.csv": {
+      "bytes": 627,
+      "sha256": "e8306d283f3c2357d0bcc053b80d8dfc8d30cdcd6ef749b7520269d5c50ef112"
+    },
+    "release/LIVE_LOOP.md": {
+      "bytes": 3121,
+      "sha256": "10d9ebaeb5cb60394fdf207e93b63697baab844cb7a29a01a52c97f04f1079ad"
+    },
+    "release/LIVE_PLAN.csv": {
+      "bytes": 1772,
+      "sha256": "2af754046c5eee9e43e935673a2646eb988acef61815d3fb7fa280c6662b1684"
+    },
+    "release/SITE_BRIEF.csv": {
+      "bytes": 1063,
+      "sha256": "5cc991f366716771fe5aabe87bd6fde00da7778f8a356626cc944552bbbd4a89"
+    },
+    "release/STORE_PLAN.csv": {
+      "bytes": 5490,
+      "sha256": "663e18bde1037d1448cc1008037722e3590c7d5cd6c19de77fa296151200d7e1"
+    },
+    "release/STORE_PLAN.md": {
+      "bytes": 3407,
+      "sha256": "2b77b0790b6cca953580659b5336ca40c2848ec66e5b532bdcc9f672a61ea5eb"
+    },
+    "release/STORE_RUNBOOK.md": {
+      "bytes": 8141,
+      "sha256": "d7653a8259db4388bab67b33e9cb6dee8d81841d77e5ebc71206808672f2447e"
+    },
+    "release/WEBSITE.md": {
+      "bytes": 6323,
+      "sha256": "9c878fee7590a239799c3eb7aca9bbebde0eb70ae792a6138469664bf7423836"
+    },
+    "release/WEBSITE_PAGES.csv": {
+      "bytes": 417,
+      "sha256": "a84e793444557386bd075d9bbcb69e40e2284b57539910afddbc4d0ce7f9f34a"
+    },
+    "release/drafts/STORE_DESCRIPTION_EN.txt": {
+      "bytes": 457,
+      "sha256": "0855db08336dd690d3c2708f19dd842d32f471e510efcb77142ad841483b67f2"
+    },
+    "research/BENCHMARK.csv": {
+      "bytes": 19723,
+      "sha256": "8eb40175ca18403498fdc24ae0ea66e0d7c7fc3fd7096775dd0d52da4032f2b5"
+    },
+    "research/DECISIONS.csv": {
+      "bytes": 7052,
+      "sha256": "466c28e56fc1cdc19d9cae8bfd33997b1a8d76602212cf7401d553a5658b94d0"
+    },
+    "research/FIRST_MINUTES.md": {
+      "bytes": 8068,
+      "sha256": "1ae62e379250013e5f7354b614301909d593c1bca612d11be9143441a3f7eae0"
+    },
+    "research/LESSONS.md": {
+      "bytes": 11301,
+      "sha256": "06a6c380f9ccc71408de9ef3b94a25dc61455293bdf42ba3a7ded1ef1cc368ac"
+    },
+    "research/MARKET_READOUT.md": {
+      "bytes": 1573,
+      "sha256": "c149c384c023f7b972a1e670a6fad5f9629e95e795f8ac727dc3138293bd0db7"
+    },
+    "research/NAMING.md": {
+      "bytes": 5342,
+      "sha256": "a8f864c12e879ef650e45b0ef7bb3c8d9b735351598cca585742be2d144d6934"
+    },
+    "research/QUESTIONS.csv": {
+      "bytes": 7326,
+      "sha256": "a7bd4a6f3ec4fc27f7dd5152cf6cee3a21e939b6fc0a719122e6c5fbfefae362"
+    },
+    "research/RESEARCH_LOOP.md": {
+      "bytes": 6191,
+      "sha256": "340c985b6d22e8ea7e8558992f03d8d7e181ef1307d717438a018095ca5789f6"
+    },
+    "research/RESEARCH_PROTOCOL.md": {
+      "bytes": 4403,
+      "sha256": "83c62e852baa6c2a3d63202842acb50ef6e06ea05a64116a2fb7e676b65c5850"
+    },
+    "research/SOURCE_CATALOG.md": {
+      "bytes": 4706,
+      "sha256": "383427218e6b9d5ccf6d579c4492d446d61e6c4c0ffe2f046a4bf74b946245c0"
+    },
+    "research/UI_CRAFT.md": {
+      "bytes": 6249,
+      "sha256": "74f187633b90903a72968021340f454fa54249836dc4400fa2844d6333f67cfe"
+    },
+    "research/WEBSITE_CRAFT.md": {
+      "bytes": 7479,
+      "sha256": "6926bfa4469d3cf2c0e247d263f15e998ab7a655e81b12854ff4abeef503d5ee"
+    },
+    "spec/ART_ASSET_BIBLE.md": {
+      "bytes": 5273,
+      "sha256": "e3600fda943d40931ac3914c1abd7420eec4ac5cf3d53504ac07ba4095c7faa5"
+    },
+    "spec/COMBAT_RULES.md": {
+      "bytes": 2049,
+      "sha256": "e34452deb2bcde0232e5311fbaf3138bf7e50bde3cac7be01a219a4f0a34eecf"
+    },
+    "spec/DATA_CONTRACTS.md": {
+      "bytes": 1202,
+      "sha256": "c611327012c909e581926c73bbba33f715a36b3595e3d7b843b17f473f35019c"
+    },
+    "spec/DRAFT_AND_SIEGE.md": {
+      "bytes": 4583,
+      "sha256": "95692e7a76015a6f193412dd5450f3a1a58fd6e1653daa820e21977aa808a06a"
+    },
+    "spec/ECONOMY_MONETIZATION.md": {
+      "bytes": 6878,
+      "sha256": "7aa8dd39514fdb7105795b968ec7f18238b2aab82557698af0e20f6dc3d7d98a"
+    },
+    "spec/FIRST_STEPS.csv": {
+      "bytes": 117,
+      "sha256": "4fe73dccfc8f3c9ed481361673beffda121129c93777d2874e9bab2345636f34"
+    },
+    "spec/FTUE.md": {
+      "bytes": 4679,
+      "sha256": "1ab879fa05153bf37f8a9bd35c575fe0bca7957fd40acfc5cfe6a27bb87bc2d0"
+    },
+    "spec/GAME_DESIGN.md": {
+      "bytes": 6470,
+      "sha256": "085fbdcb0705421cdd452d7671dd6c6b747a16fd5e94b7ae4458574f8d6a040d"
+    },
+    "spec/GAME_FEEL.md": {
+      "bytes": 4131,
+      "sha256": "592ec49b57467b45a551e2e0f5fa4b64918a94320174e76dc872245c82f754b0"
+    },
+    "spec/GAME_PROFILE.md": {
+      "bytes": 6964,
+      "sha256": "6d41fb878e52aa2ba35d9af21d765eb3a11bebf830bc4de754aaca65e7273f13"
+    },
+    "spec/HUD_UI_BIBLE.md": {
+      "bytes": 9954,
+      "sha256": "6f34458ccf9a877cc8c66fdca27b77da8109df47e86f15701f7ce181b6df6045"
+    },
+    "spec/LEVEL_DESIGN.md": {
+      "bytes": 1759,
+      "sha256": "1ff74d7fae714e0e5bd9f4502a8e889fa76163befc9b5d3227c81e9a99f9d10f"
+    },
+    "spec/OFFERS.csv": {
+      "bytes": 871,
+      "sha256": "c1c9f89801434a78dc7cea0acaeb59c9dfb6915d33835d809d7cc65444050e28"
+    },
+    "spec/OWNER_INTAKE.md": {
+      "bytes": 4886,
+      "sha256": "d6ef96c3b975b76cec010cbe7d00fb27ba3f4e2b35f0d788fef26cffd0245692"
+    },
+    "spec/PLAN_BUDGET.md": {
+      "bytes": 1938,
+      "sha256": "9d19fd5a503f1090219a79c91b2c503ca3dc501c7de846cfddd2a364dc0f88bc"
+    },
+    "spec/PRODUCT_BRIEF.md": {
+      "bytes": 3405,
+      "sha256": "e9868b6dde473de2896a6f0bb2fe59869a5a41f91051bf30807386154cbb38de"
+    },
+    "spec/SOUND_MUSIC_BIBLE.md": {
+      "bytes": 11554,
+      "sha256": "0b719bad2de8c18fefabaeae2058ee1af5fedde68606d8058e2c40657cbdb639"
+    },
+    "spec/TECH_ARCHITECTURE.md": {
+      "bytes": 4091,
+      "sha256": "886d13f7a24bae8bedb5467170ecf79a94c5bbaacfca04d9d68c22589d302ab3"
+    },
+    "spec/UI_MOMENTS.csv": {
+      "bytes": 167,
+      "sha256": "f5a62aa84e862f11ec1586b9733926ae3d2e23497c84ec9ebe1476c5065a0137"
+    },
+    "tools/check_handoff.py": {
+      "bytes": 45017,
+      "sha256": "98e50ed679003ab0b6bd5e46d55925c7dabe62628d8feeee6ea64cd913fa0085"
+    },
+    "tools/form_labels.json": {
+      "bytes": 8055,
+      "sha256": "fc04e9b9ad32701725a62d72a0a46bb0b0089d33889d44fbbb34d544632feafe"
+    },
+    "tools/name_check.py": {
+      "bytes": 2500,
+      "sha256": "57476a96c18d7bdbea4366057af8526b778f54a7c7aa2d329b4fe336979b621b"
+    },
+    "tools/test_checker.py": {
+      "bytes": 37904,
+      "sha256": "0b82d4d1c97e58d4d8a310fecf493eb3af47780669cd340f4abe92475bc6fabf"
+    },
+    "tools/update_manifest.py": {
+      "bytes": 1872,
+      "sha256": "5922bb7431e0360bf013be5010a08b8d0fd383b903fdd8099794f70e88e9b695"
+    },
+    "tools/validate_design.py": {
+      "bytes": 2921,
+      "sha256": "db12b7c1bd7ef21e2ba1d40e5ce9b766b6f516c3f1ebe881d92bfbf42cbfd708"
+    }
+  }
+}

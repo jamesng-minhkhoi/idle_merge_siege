@@ -1,0 +1,4 @@
+# Prototype evidence boundaries
+Greybox_v0.3.html: existing prior browser prototype supports selected abstract pools, three levels, drag/tap merge, star rating and map; no multiple unit classes, genuine 3-offer seeded draft, idle, 15-stage FTUE, native art. Earlier developer smoke on desktop; not GC.
+IMS_v05_mechanics_demo.html: standalone sample, 3 illustrative levels. A-inspired CSS and placeholder icons. Simplified squad simulation, seeded shop/pity, drag/tap and stars, fantasy seals. Review images are not its rendered frames. Node test fixtures exercise 12 cases; no actual Chromium/device test, no Unity, no complete 240 levels, full FTUE or full idle/economy. Living Keep is approximated with two seals, not final regeneration logic. Mechanics demo not exact final rules or statistical balance. 
+Do not present output as final app or actual user retention; checker intentionally reports GC blockers.

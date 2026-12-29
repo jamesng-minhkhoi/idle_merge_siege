@@ -1,0 +1,3 @@
+Stage: template; required files: 57; structural errors: 0
+Store work: 0 done, 3 working, 0 waiting owner, 1 blocked, 17 not started, 0 not applicable
+Structure only. Verify cohort relevance, evidence, quality, real builds and approvals independently.

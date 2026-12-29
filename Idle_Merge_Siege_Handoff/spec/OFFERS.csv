@@ -1,0 +1,4 @@
+offer_id,kind,name,what_player_gets,why_they_want_it,first_seen_when,price_or_reward,limit,free_way,reference_ids,decision_id,store_ids,status
+P01,purchase,Miniature starter cosmetic,Original cosmetic skin/banner only,Personalize army,After L15 optional store,USD 1.99 candidate,One entitlement,Earn other cosmetics with coins,"G04,G05",D10,pending owner/store configuration,PLANNED
+P02,purchase,Fort appearance cosmetic,One alternate fort visual only,Customize territory,After L20 optional store,USD 2.99 candidate,One entitlement,Earn other cosmetics with coins,"G04,G05",D10,pending owner/store configuration,PLANNED
+A01,advert,Optional extra coin reward,25 cosmetic coins,Optional faster appearance collection,"After L15, result or idle menu only",25 coins candidate,3/day,Normal free first-clear and offline coins,"G06,G07,G12",D10,pending test SDK unit,PLANNED

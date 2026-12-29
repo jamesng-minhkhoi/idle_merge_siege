@@ -1,0 +1,16 @@
+PASS seed + pack constraints
+PASS shop refresh and cost; all 3 offers tier 1; no overspend
+PASS duplicate protection on last credit
+PASS duplicate protection no more than two eligible misses
+PASS merge exact unit and tier, move distinct types, no tier 4
+PASS real stage1 seeded purchases + merge → field and rune, 3 stars
+PASS stage2 Twin left/right coverage, 3 star simulation fixture
+PASS partial score with one twin seal incomplete
+PASS zero score if field lost
+PASS actual stage2 reproducible purchases and moves (not injected)
+PASS actual stage3 reproducible purchases and moves
+PASS two stars full objectives but ally defeated (isolated fixture)
+12 deterministic tests passed
+
+Evidence: Node v24.24.0, extracted exactly the self-contained HTML script and used stage seed, legal purchases and move operations on all three sample levels. All three have a 3-star deterministic legal path. Isolated fixtures cover partial/zero/two-star scoring, duplicate protection, tier cap and credits. The browser test could not launch in this computer: Chromium wrapper references a missing executable, and Playwright cache is not installed. No actual browser, touch-device or usability pass is claimed. Open HTML offline in a normal modern browser; no external libraries, assets, music, ad, IAP or backend.
+Simplifications: twelve illustrative troop definitions share a compact deterministic damage/targeting engine. Role labels are illustrative, not distinct full skill implementations. All units target by frontline priority, nearest column; combat report resolves instantly with a trace, not an animated field. Two rows × four columns, no bench; merge cap tier 3. Siege is a fantasy elemental score puzzle from surviving units; no extra recruit. Stage 3 named Living Keep simulates two runes, not regenerative effects. Each node accessible freely in demo. UI uses HTML/CSS and system emoji placeholders, no generated concept art production meshes; visuals only inspired by approved A palette. No full 240-level content, tutorial sequence, idle economy, device/profile measurements, GC, GS, balance validation or live-site update. All numerical values are provisional prototype parameters. 

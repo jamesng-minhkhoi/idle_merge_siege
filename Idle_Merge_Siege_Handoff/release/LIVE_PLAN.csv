@@ -1,0 +1,12 @@
+measure_id,stage,area,measure,definition,go_value,stop_value,min_players,target_source,observed_date,observed_value,players_counted,decision,evidence_path
+FTUE1,soft,onboarding,L1 completion,% new FTUE starters clear L1,>=90%,<80%,200 starters,internal target E01/E05,,,,iterate,
+FTUE3,soft,onboarding,L3 completion,% FTUE starters clear L3,>=80%,<65%,200 starters,internal target,,,,iterate,
+FTUE10,soft,onboarding,L10 completion,% FTUE starters clear L10,>=60%,<45%,200 starters,internal target,,,,iterate,
+RET_D1,soft,retention,D1,% new cohort return day1,>=35%,<22%,500 cohort matured D1,E09 and internal,,,,iterate,
+RET_D7,soft,retention,D7,% new cohort return day7,>=10%,<4%,500 cohort matured D7,E09 and internal,,,,iterate,
+RET_D30,soft,retention,D30,% new cohort return day30,>=4%,<1%,500 cohort matured D30,E09 and internal,,,,iterate,
+LPROG_D7,soft,progression,P90 active D7 level,P90 highest 2-star node among D7 active,<75 available,>=75/100,200 D7 actives if feasible,capacity model,,,,forecast reserve,
+STAR3,soft,progression,3-star distribution,% clears with optional 3 star by node/role,monitor,clear build dominates,200 clears per sample,candidate,,,,balance,
+RETRY,soft,fairness,retry by failure reason,attempts per node and draft drought,monitor,forced RNG complaints,200 attempts per sample,candidate,,,,tune,
+ADOPT,soft,monetization,ad refusal and grants,"optional ads only, grant once, no game block",100% safe path,any duplicate/missing required reward,all scripted cases,D10,,,,disable placement if fail,
+STORE_CVR,soft,discovery,product page conversion,eligible visitors to installs by locale/variant,baseline then compare,false claim/poor UX,500 valid visitors each,candidate no UA authorized,,,,do not buy traffic without approval,

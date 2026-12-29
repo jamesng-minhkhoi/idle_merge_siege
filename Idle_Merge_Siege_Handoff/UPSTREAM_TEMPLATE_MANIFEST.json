@@ -1,0 +1,249 @@
+{
+  "version": "2.12",
+  "files": {
+    "AGENTS.md": {
+      "bytes": 7567,
+      "sha256": "be47d376046191c5c35528e293fa22ba19638ad9373961bf8e8c3e33f84d6ba4"
+    },
+    "CHANGELOG.md": {
+      "bytes": 12688,
+      "sha256": "b3ebe92ed6cb6ff4f499ab296c423421124e940e6aa450b53abfb8b9cfd14fce"
+    },
+    "CLAUDE.md": {
+      "bytes": 802,
+      "sha256": "19839db8c65110cb7dced39a7a79fdc5413202a23691e542e0f44741113e6aae"
+    },
+    "CLAUDE_START_PROMPT.md": {
+      "bytes": 3450,
+      "sha256": "9a9a747db838416c3fcb3c0b52792ef4a64920296067d2118d212d709a29a79d"
+    },
+    "START_HERE.md": {
+      "bytes": 4731,
+      "sha256": "e1a3f89a59eb5e1ece7836bc66d0baaa9be6ed635b26beb6cbaccbcddb382f11"
+    },
+    "creative/ASSET_MANIFEST.csv": {
+      "bytes": 218,
+      "sha256": "658f7268be0dfc45450a18e37e8444d51931ea88a502c39b424259ae97785851"
+    },
+    "creative/AUDIO_CUE_MANIFEST.csv": {
+      "bytes": 303,
+      "sha256": "ce4cd4f12f7223ef9413548a8e9acfaea410408e1f794a463ab3c9cdd64a0078"
+    },
+    "creative/CREATIVE_PACK.md": {
+      "bytes": 7657,
+      "sha256": "c59a483d38fba22549a7316bebe0c187a6ca810557a8fbbda06ecc33c0dd147a"
+    },
+    "creative/SOCIAL_COPY.md": {
+      "bytes": 835,
+      "sha256": "3ac83a260b4cad67ee7db4112e5527518e50a4dfb5fe6e7893e8f77a5ea59570"
+    },
+    "creative/STORYBOARD.csv": {
+      "bytes": 183,
+      "sha256": "9175645fc6eed56837071a6d0b931ab049d0bf64ce8e6778808e391897cef95c"
+    },
+    "qa/CONCEPT_GATE.md": {
+      "bytes": 1757,
+      "sha256": "7bd3fc8e6c8a09b4606c65d91ab95a39093002b1ae93e46f687e929999f2b0d3"
+    },
+    "qa/FIRST_LEVEL_GATE.md": {
+      "bytes": 4467,
+      "sha256": "63ab24b521f0f8fff41d1b63f2f0d986ac025dd5a0a9cb19cb22780abe022c9b"
+    },
+    "qa/GATE_REPORT.csv": {
+      "bytes": 127,
+      "sha256": "3650938c25a573ca1d05eaa76318018d19620a5ea8ddfc66a6b52a335777a239"
+    },
+    "qa/MATURITY_LOOP.md": {
+      "bytes": 7240,
+      "sha256": "5ada9dede7abf7e3866a71f7bf6ca325fc748591658dcaeba092218b7177fdb1"
+    },
+    "qa/MATURITY_SCORECARD.csv": {
+      "bytes": 10944,
+      "sha256": "87516875202c0f1e1666390354e699569ad3f7b8414012deb854432a39ca46be"
+    },
+    "qa/MODULE_ROWS.csv": {
+      "bytes": 2831,
+      "sha256": "80317d351a0e1e2aad7975fdb6be257fd7b7e274ab66a30672407c4781c8339d"
+    },
+    "qa/QA_GATES.md": {
+      "bytes": 5068,
+      "sha256": "974003ac47d77140d2d6d9879a776dfcc48f1bbddd46e9b92b2724d448cfb701"
+    },
+    "qa/RELEASE_CANDIDATE_GATE.md": {
+      "bytes": 3573,
+      "sha256": "e56d2b03d4a167a6f9e3c42d2ea011236df03b72d83ac1aeeff37b93c4e584a7"
+    },
+    "qa/ROUND_LOG.csv": {
+      "bytes": 194,
+      "sha256": "fe103a09f482564a2c60c99bec622935ba2f93bb62cfd97bccc4176321141bd6"
+    },
+    "qa/UI_LOOK_GATE.md": {
+      "bytes": 3839,
+      "sha256": "0c45c72736fcdc150cb5f5adb9065c8445c8cc789c8f1d6c6e4a180b3031a42a"
+    },
+    "release/ASO_LOCALIZATION.md": {
+      "bytes": 9123,
+      "sha256": "abecc162d0faebcbda7dace6eda6db21b09e03254aef30cf1f848ee0467bae32"
+    },
+    "release/KEYWORDS.csv": {
+      "bytes": 138,
+      "sha256": "bda9fb9d6f20ac927545cabd0858bcd16c0fa7d136084686116a2824e8dd704c"
+    },
+    "release/LISTINGS.csv": {
+      "bytes": 183,
+      "sha256": "2e7d0815e52021a661a66c5f0bb381abddd85d0f4e433495455741bad897547c"
+    },
+    "release/LIVE_LOOP.md": {
+      "bytes": 3121,
+      "sha256": "10d9ebaeb5cb60394fdf207e93b63697baab844cb7a29a01a52c97f04f1079ad"
+    },
+    "release/LIVE_PLAN.csv": {
+      "bytes": 155,
+      "sha256": "1f81403cf44cd332bf373e3af00c9d8d1a2db7d09c8af29647afdf94f1c9a430"
+    },
+    "release/SITE_BRIEF.csv": {
+      "bytes": 1063,
+      "sha256": "5cc991f366716771fe5aabe87bd6fde00da7778f8a356626cc944552bbbd4a89"
+    },
+    "release/STORE_PLAN.csv": {
+      "bytes": 4770,
+      "sha256": "6bb56807a7de87c74b81dbe0e3f1a45533be8fcb8757599ee4494c0584fbed7f"
+    },
+    "release/STORE_PLAN.md": {
+      "bytes": 3407,
+      "sha256": "2b77b0790b6cca953580659b5336ca40c2848ec66e5b532bdcc9f672a61ea5eb"
+    },
+    "release/STORE_RUNBOOK.md": {
+      "bytes": 7892,
+      "sha256": "45e6acbf42d5f7e9b391f665da324b0e99309b578d97b17265377afd824b0a1b"
+    },
+    "release/WEBSITE.md": {
+      "bytes": 6323,
+      "sha256": "9c878fee7590a239799c3eb7aca9bbebde0eb70ae792a6138469664bf7423836"
+    },
+    "release/WEBSITE_PAGES.csv": {
+      "bytes": 101,
+      "sha256": "b35bd0131138cb01d6594b73c32cae3754f960f0323f8c27f04bdc485b415d16"
+    },
+    "research/BENCHMARK.csv": {
+      "bytes": 215,
+      "sha256": "4702e403adf119cd92a76db350f72b754827dc30a48740e181d41d412a54d395"
+    },
+    "research/DECISIONS.csv": {
+      "bytes": 149,
+      "sha256": "8c52c93b4d882be14048ff9827eff9df13dbb1a274bc2aa71c550322316bc14d"
+    },
+    "research/FIRST_MINUTES.md": {
+      "bytes": 8068,
+      "sha256": "1ae62e379250013e5f7354b614301909d593c1bca612d11be9143441a3f7eae0"
+    },
+    "research/LESSONS.md": {
+      "bytes": 11301,
+      "sha256": "06a6c380f9ccc71408de9ef3b94a25dc61455293bdf42ba3a7ded1ef1cc368ac"
+    },
+    "research/NAMING.md": {
+      "bytes": 5342,
+      "sha256": "a8f864c12e879ef650e45b0ef7bb3c8d9b735351598cca585742be2d144d6934"
+    },
+    "research/QUESTIONS.csv": {
+      "bytes": 252,
+      "sha256": "ce7afa15d80d8f62bfdc515b9f30860fb3637b4819b025921e7e6abc956026bb"
+    },
+    "research/RESEARCH_LOOP.md": {
+      "bytes": 6191,
+      "sha256": "340c985b6d22e8ea7e8558992f03d8d7e181ef1307d717438a018095ca5789f6"
+    },
+    "research/RESEARCH_PROTOCOL.md": {
+      "bytes": 4403,
+      "sha256": "83c62e852baa6c2a3d63202842acb50ef6e06ea05a64116a2fb7e676b65c5850"
+    },
+    "research/SOURCE_CATALOG.md": {
+      "bytes": 4706,
+      "sha256": "383427218e6b9d5ccf6d579c4492d446d61e6c4c0ffe2f046a4bf74b946245c0"
+    },
+    "research/UI_CRAFT.md": {
+      "bytes": 6249,
+      "sha256": "74f187633b90903a72968021340f454fa54249836dc4400fa2844d6333f67cfe"
+    },
+    "research/WEBSITE_CRAFT.md": {
+      "bytes": 7479,
+      "sha256": "6926bfa4469d3cf2c0e247d263f15e998ab7a655e81b12854ff4abeef503d5ee"
+    },
+    "spec/ART_ASSET_BIBLE.md": {
+      "bytes": 2703,
+      "sha256": "e60ff749c7813bb61abae2b42117c04c8888765a4c8b503dce2f2fea67659fbc"
+    },
+    "spec/ECONOMY_MONETIZATION.md": {
+      "bytes": 4869,
+      "sha256": "6fd16562c862422e0b518928080c594a75b452ddfef33e528c0a62bf308901b9"
+    },
+    "spec/FIRST_STEPS.csv": {
+      "bytes": 117,
+      "sha256": "4fe73dccfc8f3c9ed481361673beffda121129c93777d2874e9bab2345636f34"
+    },
+    "spec/GAME_DESIGN.md": {
+      "bytes": 3516,
+      "sha256": "900eb86852aa4ce9c077b0de5033134242eeff6516d0b8ee002271a6505b03f0"
+    },
+    "spec/GAME_FEEL.md": {
+      "bytes": 2472,
+      "sha256": "10447e657c4fb09ebdd771e47374d2aa73aad9b2d571378e2b648f7462bb5b1c"
+    },
+    "spec/GAME_PROFILE.md": {
+      "bytes": 4893,
+      "sha256": "26abc66f172328d4231936147774c0e3db701bce0682f11036c7a7b31f12e90c"
+    },
+    "spec/HUD_UI_BIBLE.md": {
+      "bytes": 5875,
+      "sha256": "68c24aab04bdb995239a8a008a1bac9d718d56e1332fb40e801e6526af7726f9"
+    },
+    "spec/OFFERS.csv": {
+      "bytes": 143,
+      "sha256": "66c761f24afaa39bdbc88e4a6be4a8061a18ca4ad8e2df95b2872982c631692d"
+    },
+    "spec/OWNER_INTAKE.md": {
+      "bytes": 2889,
+      "sha256": "84da5ea5ea234f386e12c482957c634a522f7b846c31a4ad6af99529b4b4a8db"
+    },
+    "spec/PLAN_BUDGET.md": {
+      "bytes": 875,
+      "sha256": "9e6b748b7bf1f3e480df24f9f8904d63d6fbf86867841aa4495ca087b2989804"
+    },
+    "spec/PRODUCT_BRIEF.md": {
+      "bytes": 1149,
+      "sha256": "22e0c5bfd89e4faeacc0a6e27fdf7f8f8766f0e0105b22244fa25c0594247e12"
+    },
+    "spec/SOUND_MUSIC_BIBLE.md": {
+      "bytes": 10443,
+      "sha256": "7a6eae9730634c47db4194bad90ad8612e380554120a5bbb1ab9b3fe6cbe02aa"
+    },
+    "spec/TECH_ARCHITECTURE.md": {
+      "bytes": 1676,
+      "sha256": "3f446d7745a37a0dda1fffe41d0a37364aae78c0b64a08ab18d3c572c0a8526e"
+    },
+    "spec/UI_MOMENTS.csv": {
+      "bytes": 167,
+      "sha256": "f5a62aa84e862f11ec1586b9733926ae3d2e23497c84ec9ebe1476c5065a0137"
+    },
+    "tools/check_handoff.py": {
+      "bytes": 45017,
+      "sha256": "98e50ed679003ab0b6bd5e46d55925c7dabe62628d8feeee6ea64cd913fa0085"
+    },
+    "tools/form_labels.json": {
+      "bytes": 8055,
+      "sha256": "fc04e9b9ad32701725a62d72a0a46bb0b0089d33889d44fbbb34d544632feafe"
+    },
+    "tools/name_check.py": {
+      "bytes": 2500,
+      "sha256": "57476a96c18d7bdbea4366057af8526b778f54a7c7aa2d329b4fe336979b621b"
+    },
+    "tools/test_checker.py": {
+      "bytes": 37904,
+      "sha256": "0b82d4d1c97e58d4d8a310fecf493eb3af47780669cd340f4abe92475bc6fabf"
+    },
+    "tools/update_manifest.py": {
+      "bytes": 1872,
+      "sha256": "5922bb7431e0360bf013be5010a08b8d0fd383b903fdd8099794f70e88e9b695"
+    }
+  }
+}

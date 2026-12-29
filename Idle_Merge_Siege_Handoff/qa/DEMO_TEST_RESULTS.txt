@@ -1,0 +1,13 @@
+PASS seed + pack constraints
+PASS shop refresh and cost; all 3 offers tier 1; no overspend
+PASS duplicate protection on last credit
+PASS duplicate protection no more than two eligible misses
+PASS merge exact unit and tier, move distinct types, no tier 4
+PASS real stage1 seeded purchases + merge → field and rune, 3 stars
+PASS stage2 Twin left/right coverage, 3 star simulation fixture
+PASS partial score with one twin seal incomplete
+PASS zero score if field lost
+PASS actual stage2 reproducible purchases and moves (not injected)
+PASS actual stage3 reproducible purchases and moves
+PASS two stars full objectives but ally defeated (isolated fixture)
+12 deterministic tests passed
