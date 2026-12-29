@@ -2,17 +2,24 @@
 Updated 2026-12-30. Resume from here.
 
 ## Now
-Step 2 of 9: worker A writes the level solver (`.worker/T02_solver.md`) and the grey playable L1-L10 (`.worker/T03_grey_ui.md`).
+Step 3 of 9 (gate GU) with step 4 prepared. Worker A runs three tasks; reports in `.worker/T0x_report.txt`:
+- T06 interface parts and drawings: `game/ArtSource/ui/**`
+- T07 repairs to Phoenix, Fire Mage, Living Fortress: `game/ArtSource/blender/**`
+- T08 3D world, movement, effects and sound in Unity: `game/Assets/IMS/View/**`
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
-- Delegated owner decisions logged: D-SHIP-FIRST, D-DELEGATE, D19. Gate row GC/OWNER_GO added.
+- Delegated owner decisions logged: D-SHIP-FIRST, D-DELEGATE, D19 to D22. Gate row GC/OWNER_GO added.
 - `game/Docs/RULES_CONTRACT.md`: exact rules, with the gaps in the specs settled.
-
-- Rules engine, save store and session: `game/Assets/IMS/Domain`, `Application`. 41 tests pass (`dotnet test game/Tools/DomainTests`).
+- Rules engine, save store and session. 41 tests pass (`dotnet test game/Tools/DomainTests`, and in Unity).
+- Solver and tuner (`game/Tools/Solver`). All 240 levels and all legal pack choices have a 2-star solution. L003, L038, L208 have no 3-star solution found.
+- Grey playable game, map to result. 6 PlayMode tests pass; tour captures looked at. Nobody has played it by hand yet.
+- 12 squads, 5 forts and scenery as models (`game/ArtSource/blender`), in budget. Committed only up to the sample; the full set waits for T07.
+- Sound and music from CC0 recordings, proof in `qa/evidence/audio`. Not heard by a person yet.
+- `spec/UI_MOMENTS.csv`: 16 moments planned.
 
 ## Next
-1. Run the solver, balance nodes nobody can win. 2. Open the Unity project, run ProjectSetup, PlayMode tests and the tour. 3. Play it. 4. Gate GU.
+1. Render T06, look at every drawing, repair, cold look by an independent agent, gate GU. 2. Render T07, import models. 3. Compile and test T08, tour. 4. Styled UI in Unity.
 
 ## Waiting (human only, collected for one list at the end)
 - The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.
@@ -26,7 +33,7 @@ Step 2 of 9: worker A writes the level solver (`.worker/T02_solver.md`) and the 
 ## Workers
 - A = agy gemini-helium-high. No shell in headless mode: briefs start with `.worker/RULES_A.md`; the lead runs the tests.
 - B = codex. Not used yet.
-- Quota 2026-12-30: A weekly 68%, five-hour 95%.
+- Quota 2026-12-30 05:28: A weekly 62%, five-hour 82%.
 
 ## Disk
-15 GB free at the start. Check before every native build.
+13 GB free on 2026-12-30, under the 15 GB floor. This project uses about 2 GB, all needed. A phone build needs several GB: check first.
