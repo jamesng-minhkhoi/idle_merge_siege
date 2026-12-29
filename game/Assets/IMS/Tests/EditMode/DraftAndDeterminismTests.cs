@@ -1,0 +1,495 @@
+using System;
+using System.Collections.Generic;
+using IMS.Domain;
+using NUnit.Framework;
+
+namespace IMS.Tests.EditMode
+{
+    [TestFixture]
+    public sealed class DraftAndDeterminismTests
+    {
+        [Test]
+        public void Xorshift32_And_RejectionSampling_Exact()
+        {
+            var rng = new Xorshift32(1u);
+            uint x = 1u;
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            Assert.AreEqual(x, rng.NextUInt32());
+
+            var zeroSeed = new Xorshift32(0u);
+            Assert.AreEqual(1u, zeroSeed.State);
+
+            // n == 1 must not infinite-loop and must consume exactly 1 step returning 0.
+            var oneRng = new Xorshift32(42u);
+            Assert.AreEqual(0, oneRng.Next(1));
+            var refRng = new Xorshift32(42u);
+            refRng.NextUInt32();
+            Assert.AreEqual(refRng.State, oneRng.State);
+
+            var boundRng = new Xorshift32(12345u);
+            for (int i = 0; i < 500; i++)
+            {
+                int v = boundRng.Next(3);
+                Assert.IsTrue(v >= 0 && v < 3);
+            }
+        }
+
+        [Test]
+        public void SeedDerivation_IsOrderIndependentAndCanonical()
+        {
+            uint s1 = SeedDeriver.DeriveDraftSeed(
+                "v1", "L011",
+                new Faction[] { Faction.Grove, Faction.Ember },
+                new string[] { "E02", "E01", "G01" },
+                1017111);
+            uint s2 = SeedDeriver.DeriveDraftSeed(
+                "v1", "L011",
+                new Faction[] { Faction.Ember, Faction.Grove },
+                new string[] { "G01", "E01", "E02" },
+                1017111);
+            uint s3 = SeedDeriver.DeriveDraftSeed(
+                "v1", "L011",
+                new Faction[] { Faction.Ember },
+                new string[] { "E01", "E02", "G01" },
+                1017111);
+
+            Assert.AreNotEqual(0u, s1);
+            Assert.AreEqual(s1, s2);
+            Assert.AreNotEqual(s1, s3);
+        }
+
+        [Test]
+        public void L001_InitializesWithTwoE02InReserve_NoShop()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            var draft = new DraftSession(catalog, catalog.GetNode("L001"), new Faction[] { Faction.Ember }, UnlockRules.GetUnlockedUnits(1));
+
+            Assert.AreEqual(0, draft.Credits);
+            Assert.IsTrue(draft.ShopClosed);
+            Assert.AreEqual(0, draft.Offers.Count);
+            Assert.AreEqual(3, draft.NextSquadId);
+            Assert.IsFalse(draft.CanStartBattle);
+
+            DraftSquad r0 = draft.GetSquadAt(CellRef.Reserve(0));
+            DraftSquad r1 = draft.GetSquadAt(CellRef.Reserve(1));
+            Assert.IsNotNull(r0);
+            Assert.IsNotNull(r1);
+            Assert.AreEqual(1, r0.Id);
+            Assert.AreEqual("E02", r0.UnitId);
+            Assert.AreEqual(1, r0.Tier);
+            Assert.AreEqual(2, r1.Id);
+            Assert.AreEqual("E02", r1.UnitId);
+            Assert.AreEqual(1, r1.Tier);
+        }
+
+        [Test]
+        public void MoveMergeSwap_And_RefusedActions_Exact()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            NodeDef l002 = catalog.GetNode("L002"); // slots 2 -> open [1, 2], max_tier 2
+            var draft = new DraftSession(catalog, l002, new Faction[] { Faction.Ember }, UnlockRules.GetUnlockedUnits(2));
+
+            // Move onto closed cell refused.
+            uint rngBefore = draft.RngState;
+            DraftResult closed = draft.MoveOrMerge(CellRef.Reserve(0), CellRef.Board(0));
+            Assert.IsFalse(closed.Success);
+            Assert.AreEqual(DraftResultCode.CellClosed, closed.Code);
+            Assert.AreEqual(rngBefore, draft.RngState);
+
+            // Empty source refused.
+            DraftResult empty = draft.MoveOrMerge(CellRef.Board(1), CellRef.Board(2));
+            Assert.AreEqual(DraftResultCode.SourceEmpty, empty.Code);
+
+            // Same cell refused.
+            DraftResult same = draft.MoveOrMerge(CellRef.Reserve(0), CellRef.Reserve(0));
+            Assert.AreEqual(DraftResultCode.SameCell, same.Code);
+
+            // Valid move R0 -> B1 (ID 1) and R1 -> B2 (ID 2).
+            Assert.IsTrue(draft.MoveOrMerge(CellRef.Reserve(0), CellRef.Board(1)).Success);
+            Assert.IsTrue(draft.MoveOrMerge(CellRef.Reserve(1), CellRef.Board(2)).Success);
+            Assert.IsTrue(draft.CanStartBattle);
+
+            // Merge ID 1 onto ID 2 -> lower ID (1) survives in DROP TARGET cell (B2) at tier 2, full HP (22).
+            DraftResult merge = draft.MoveOrMerge(CellRef.Board(1), CellRef.Board(2));
+            Assert.IsTrue(merge.Success);
+            Assert.IsTrue(merge.Merged);
+            Assert.AreEqual(1, merge.AffectedSquadId);
+            Assert.IsNull(draft.GetSquadAt(CellRef.Board(1)));
+            DraftSquad merged = draft.GetSquadAt(CellRef.Board(2));
+            Assert.IsNotNull(merged);
+            Assert.AreEqual(1, merged.Id);
+            Assert.AreEqual(2, merged.Tier);
+            Assert.AreEqual(22, merged.Hp);
+        }
+
+        [Test]
+        public void SwapDifferentSquad_And_MaxTierMergeRefused()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            NodeDef l005 = catalog.GetNode("L005"); // slots 3 -> [1,2,0], budget 4, fixed Ember
+            var draft = new DraftSession(catalog, l005, new Faction[] { Faction.Ember }, UnlockRules.GetUnlockedUnits(5));
+
+            // L005 shop 1: [E01, E02, E02]; shop 2: [E01, E02, E01]; shop 3: [E02, E01, E02]
+            Assert.IsTrue(draft.Buy(0).Success); // E01 -> B1 (ID 1)
+            Assert.IsTrue(draft.Buy(1).Success); // E02 -> B2 (ID 2)
+
+            // Swap E01 (B1) and E02 (B2).
+            DraftResult swap = draft.MoveOrMerge(CellRef.Board(1), CellRef.Board(2));
+            Assert.IsTrue(swap.Success);
+            Assert.IsFalse(swap.Merged);
+            Assert.AreEqual("E02", draft.GetSquadAt(CellRef.Board(1)).UnitId);
+            Assert.AreEqual("E01", draft.GetSquadAt(CellRef.Board(2)).UnitId);
+
+            // Buy another E01 (shop 3 offer 1) -> B0 (ID 3), merge into T2 at B2.
+            Assert.IsTrue(draft.Buy(1).Success); // E01 -> B0 (ID 3)
+            Assert.IsTrue(draft.MoveOrMerge(CellRef.Board(0), CellRef.Board(2)).Merged);
+            Assert.AreEqual(2, draft.GetSquadAt(CellRef.Board(2)).Tier);
+
+            // Buy another E01 (shop 4 offer 0) -> B0 (ID 4), T1 E01 vs T2 E01 -> swaps (different tier does NOT merge!).
+            Assert.IsTrue(draft.Buy(0).Success); // E01 -> B0 (ID 4)
+            DraftResult diffTier = draft.MoveOrMerge(CellRef.Board(0), CellRef.Board(2));
+            Assert.IsTrue(diffTier.Success);
+            Assert.IsFalse(diffTier.Merged);
+            Assert.AreEqual(2, draft.GetSquadAt(CellRef.Board(0)).Tier);
+            Assert.AreEqual(1, draft.GetSquadAt(CellRef.Board(2)).Tier);
+            Assert.AreEqual(0, draft.Credits);
+            Assert.IsTrue(draft.ShopClosed);
+
+            // Buying at 0 credits refused without changing RNG or state.
+            uint rngBefore = draft.RngState;
+            DraftResult buyClosed = draft.Buy(0);
+            Assert.AreEqual(DraftResultCode.ShopClosed, buyClosed.Code);
+            Assert.AreEqual(rngBefore, draft.RngState);
+        }
+
+        [Test]
+        public void FullBoardAndReserve_ImmediateMergeOrRefused()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            // L003 has 2 board slots + 2 reserve slots = 4 spaces; budget 3.
+            // Use L009 (4 board + 2 reserve = 6 spaces, budget 6) to fill all 6 spaces then buy matching / non-matching.
+            NodeDef l009 = catalog.GetNode("L009");
+            var draft = new DraftSession(catalog, l009, new Faction[] { Faction.Ember }, UnlockRules.GetUnlockedUnits(9));
+
+            // Make a custom L004-like node with 1 board slot, budget 5, allowed E01/E02/E03, max_tier 2.
+            var tightNode = new NodeDef(
+                "T_FULL", 9, 1, "Test", 1, "PUBLIC", NodeCategory.NORMAL, "Full", "",
+                999, 1, 5, DraftMode.Seeded, new List<string> { "E01", "E02", "E03" },
+                1, 2, new List<EnemySpawnDef> { new EnemySpawnDef(0, "E02", 1) },
+                FortRule.GATE, 2, 25, "", null, 2, "");
+            var tightCatalog = new ContentCatalog(
+                catalog.ContentVersion,
+                new List<UnitDef>(catalog.Units),
+                new List<TierDef>(catalog.Tiers),
+                catalog.Affinity,
+                new List<FortDef>(catalog.Forts),
+                catalog.FortPhase2TickCap,
+                new List<NodeDef> { tightNode },
+                catalog.Economy,
+                catalog.FixedOffers,
+                catalog.PlayerTierMaxAtLaunch,
+                new Dictionary<int, int>());
+
+            var d = new DraftSession(tightCatalog, tightNode, new Faction[] { Faction.Ember }, new string[] { "E01", "E02", "E03" });
+            // Fill 1 board slot + 2 reserve slots = 3 squads.
+            Assert.IsTrue(d.Buy(0).Success);
+            Assert.IsTrue(d.Buy(0).Success);
+            Assert.IsTrue(d.Buy(0).Success);
+            Assert.AreEqual(3, d.Squads.Count);
+            Assert.AreEqual(2, d.Credits);
+
+            // Find a matching offer and verify it merges immediately without taking a 4th slot.
+            int matchIdx = -1;
+            for (int i = 0; i < d.Offers.Count; i++)
+            {
+                for (int s = 0; s < d.Squads.Count; s++)
+                {
+                    if (d.Squads[s].Tier == 1 && d.Squads[s].UnitId == d.Offers[i])
+                    {
+                        matchIdx = i;
+                        break;
+                    }
+                }
+                if (matchIdx >= 0) break;
+            }
+            if (matchIdx >= 0)
+            {
+                DraftResult res = d.Buy(matchIdx);
+                Assert.IsTrue(res.Success);
+                Assert.IsTrue(res.Merged);
+                Assert.AreEqual(3, d.Squads.Count);
+                Assert.AreEqual(1, d.Credits);
+            }
+
+            // Now test invalid offer index leaves RNG and credits unchanged.
+            uint rngBefore = d.RngState;
+            int creditsBefore = d.Credits;
+            DraftResult badIdx = d.Buy(99);
+            Assert.AreEqual(DraftResultCode.InvalidOfferIndex, badIdx.Code);
+            Assert.AreEqual(rngBefore, d.RngState);
+            Assert.AreEqual(creditsBefore, d.Credits);
+        }
+
+        [Test]
+        public void FullBoardAndReserve_NoMatch_RefusesPurchaseAndPreservesRng()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            // Create a synthetic seeded node where all 3 spaces are occupied by T2 squads (cannot merge with any T1 offer!).
+            var tightNode = new NodeDef(
+                "T_NOSPACE", 9, 1, "Test", 1, "PUBLIC", NodeCategory.NORMAL, "NoSpace", "",
+                777, 1, 10, DraftMode.Seeded, new List<string> { "E01", "E02", "E03" },
+                1, 2, new List<EnemySpawnDef> { new EnemySpawnDef(0, "E02", 1) },
+                FortRule.GATE, 2, 25, "", null, 2, "");
+            var tightCatalog = new ContentCatalog(
+                catalog.ContentVersion,
+                new List<UnitDef>(catalog.Units),
+                new List<TierDef>(catalog.Tiers),
+                catalog.Affinity,
+                new List<FortDef>(catalog.Forts),
+                catalog.FortPhase2TickCap,
+                new List<NodeDef> { tightNode },
+                catalog.Economy,
+                catalog.FixedOffers,
+                catalog.PlayerTierMaxAtLaunch,
+                new Dictionary<int, int>());
+
+            var d = new DraftSession(tightCatalog, tightNode, new Faction[] { Faction.Ember }, new string[] { "E01", "E02", "E03" });
+            // Fill via snapshot with 3 T2 squads so no T1 merge exists.
+            DraftSnapshot snap = d.Snapshot();
+            snap.Squads = new List<DraftSquadSnapshot>
+            {
+                new DraftSquadSnapshot { Id = 1, UnitId = "E01", Tier = 2, Hp = 31, CellKind = CellKind.Board, CellIndex = 1 },
+                new DraftSquadSnapshot { Id = 2, UnitId = "E02", Tier = 2, Hp = 22, CellKind = CellKind.Reserve, CellIndex = 0 },
+                new DraftSquadSnapshot { Id = 3, UnitId = "E03", Tier = 2, Hp = 15, CellKind = CellKind.Reserve, CellIndex = 1 }
+            };
+            snap.NextSquadId = 4;
+            d = DraftSession.Restore(tightCatalog, snap);
+
+            uint rngBefore = d.RngState;
+            int creditsBefore = d.Credits;
+            var offersBefore = new List<string>(d.Offers);
+
+            DraftResult refused = d.Buy(0);
+            Assert.IsFalse(refused.Success);
+            Assert.AreEqual(DraftResultCode.NoSpace, refused.Code);
+            Assert.AreEqual(rngBefore, d.RngState);
+            Assert.AreEqual(creditsBefore, d.Credits);
+            CollectionAssert.AreEqual(offersBefore, d.Offers);
+        }
+
+        [Test]
+        public void Pity_AfterTwoMisses_ReplacesThirdOfferAndResetsDrought()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            // Pool: E01, E02, E03, E04 (4 Ember units unlocked at L13) so misses happen naturally!
+            var node = new NodeDef(
+                "T_PITY2", 13, 1, "Test", 1, "PUBLIC", NodeCategory.NORMAL, "Pity", "",
+                1, 4, 6, DraftMode.Seeded, new List<string> { "ALL_EMBER" },
+                1, 2, new List<EnemySpawnDef> { new EnemySpawnDef(0, "E02", 1) },
+                FortRule.GATE, 2, 25, "", null, 2, "");
+            var cat = new ContentCatalog(
+                catalog.ContentVersion,
+                new List<UnitDef>(catalog.Units),
+                new List<TierDef>(catalog.Tiers),
+                catalog.Affinity,
+                new List<FortDef>(catalog.Forts),
+                catalog.FortPhase2TickCap,
+                new List<NodeDef> { node },
+                catalog.Economy,
+                catalog.FixedOffers,
+                catalog.PlayerTierMaxAtLaunch,
+                new Dictionary<int, int>());
+
+            bool observedPity = false;
+            for (long seed = 1; seed <= 500; seed++)
+            {
+                var n = new NodeDef(
+                    "T_PITY2", 13, 1, "Test", 1, "PUBLIC", NodeCategory.NORMAL, "Pity", "",
+                    seed, 4, 6, DraftMode.Seeded, new List<string> { "ALL_EMBER" },
+                    1, 2, new List<EnemySpawnDef> { new EnemySpawnDef(0, "E02", 1) },
+                    FortRule.GATE, 2, 25, "", null, 2, "");
+                var c = new ContentCatalog(
+                    catalog.ContentVersion,
+                    new List<UnitDef>(catalog.Units),
+                    new List<TierDef>(catalog.Tiers),
+                    catalog.Affinity,
+                    new List<FortDef>(catalog.Forts),
+                    catalog.FortPhase2TickCap,
+                    new List<NodeDef> { n },
+                    catalog.Economy,
+                    catalog.FixedOffers,
+                    catalog.PlayerTierMaxAtLaunch,
+                    new Dictionary<int, int>());
+
+                var d = new DraftSession(c, n, new Faction[] { Faction.Ember }, new string[] { "E01", "E02", "E03", "E04" });
+                // Buy offer 0 -> creates T1.
+                Assert.IsTrue(d.Buy(0).Success);
+                if (d.Drought != 1) continue;
+                // Buy non-matching offer if available to reach drought == 2.
+                int nonMatch = FindNonMatchingOffer(d);
+                if (nonMatch < 0) continue;
+                Assert.IsTrue(d.Buy(nonMatch).Success);
+                if (d.Drought != 2) continue;
+
+                // Now credits == 4, drought == 2! Next buy MUST trigger pity replacing offer[2] and resetting drought to 0!
+                int nonMatch2 = FindNonMatchingOffer(d);
+                if (nonMatch2 < 0) continue;
+                Assert.IsTrue(d.Buy(nonMatch2).Success);
+                Assert.AreEqual(0, d.Drought);
+                List<string> eligible = d.GetEligiblePityTypes();
+                Assert.IsTrue(eligible.Contains(d.Offers[2]), "Offer[2] must be an eligible match after 2 misses.");
+                observedPity = true;
+                break;
+            }
+            Assert.IsTrue(observedPity, "Expected to observe 2-miss pity trigger within 500 seeds.");
+        }
+
+        [Test]
+        public void Pity_OnLastCredit_AlwaysProvidesMatch()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            bool testedLastCredit = false;
+
+            for (long seed = 1; seed <= 200; seed++)
+            {
+                var n = new NodeDef(
+                    "T_LAST", 13, 1, "Test", 1, "PUBLIC", NodeCategory.NORMAL, "Last", "",
+                    seed, 6, 4, DraftMode.Seeded, new List<string> { "ALL_EMBER" },
+                    1, 2, new List<EnemySpawnDef> { new EnemySpawnDef(0, "E02", 1) },
+                    FortRule.GATE, 2, 25, "", null, 2, "");
+                var c = new ContentCatalog(
+                    catalog.ContentVersion,
+                    new List<UnitDef>(catalog.Units),
+                    new List<TierDef>(catalog.Tiers),
+                    catalog.Affinity,
+                    new List<FortDef>(catalog.Forts),
+                    catalog.FortPhase2TickCap,
+                    new List<NodeDef> { n },
+                    catalog.Economy,
+                    catalog.FixedOffers,
+                    catalog.PlayerTierMaxAtLaunch,
+                    new Dictionary<int, int>());
+
+                var d = new DraftSession(c, n, new Faction[] { Faction.Ember }, new string[] { "E01", "E02", "E03", "E04" });
+                Assert.IsTrue(d.Buy(0).Success); // 3 left
+                Assert.IsTrue(d.Buy(0).Success); // 2 left
+                Assert.IsTrue(d.Buy(0).Success); // 1 left -> last credit shop!
+
+                Assert.AreEqual(1, d.Credits);
+                List<string> eligible = d.GetEligiblePityTypes();
+                if (eligible.Count > 0)
+                {
+                    bool anyMatch = eligible.Contains(d.Offers[0]) || eligible.Contains(d.Offers[1]) || eligible.Contains(d.Offers[2]);
+                    Assert.IsTrue(anyMatch, "Last credit shop must contain a match for seed " + seed);
+                    Assert.AreEqual(0, d.Drought);
+                    testedLastCredit = true;
+                }
+            }
+            Assert.IsTrue(testedLastCredit);
+        }
+
+        [Test]
+        public void Determinism_1000Seeds_IdenticalAndSaveRestoreExact()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            NodeDef baseNode = catalog.GetNode("L009");
+            List<string> unlocked = UnlockRules.GetUnlockedUnits(baseNode.Level);
+
+            for (int seed = 1; seed <= 1000; seed++)
+            {
+                var node = new NodeDef(
+                    baseNode.Id, baseNode.Level, baseNode.Chapter, baseNode.ChapterName, baseNode.Position,
+                    baseNode.ReleaseBand, baseNode.Category, baseNode.Label, baseNode.Challenge,
+                    seed, baseNode.Slots, baseNode.Budget, baseNode.Draft,
+                    new List<string>(baseNode.Allowed), baseNode.PackLimit, baseNode.MaxTier,
+                    new List<EnemySpawnDef>(baseNode.Enemies), baseNode.Fort, baseNode.FortGoal,
+                    baseNode.RewardCoinFirstClear, baseNode.ThirdStar, baseNode.Prerequisite,
+                    baseNode.PrereqStars, baseNode.FirstLevelSetup);
+
+                var cat = new ContentCatalog(
+                    catalog.ContentVersion,
+                    new List<UnitDef>(catalog.Units),
+                    new List<TierDef>(catalog.Tiers),
+                    catalog.Affinity,
+                    new List<FortDef>(catalog.Forts),
+                    catalog.FortPhase2TickCap,
+                    new List<NodeDef> { node },
+                    catalog.Economy,
+                    catalog.FixedOffers,
+                    catalog.PlayerTierMaxAtLaunch,
+                    new Dictionary<int, int>());
+
+                var runA = new DraftSession(cat, node, new Faction[] { Faction.Ember }, unlocked);
+                var runB = new DraftSession(cat, node, new Faction[] { Faction.Ember }, unlocked);
+                var runC = new DraftSession(cat, node, new Faction[] { Faction.Ember }, unlocked);
+
+                for (int step = 0; step < node.Budget; step++)
+                {
+                    int offerIdx = (seed + step) % 3;
+                    Assert.AreEqual(runA.RngState, runB.RngState);
+                    CollectionAssert.AreEqual(runA.Offers, runB.Offers);
+                    CollectionAssert.AreEqual(runA.Offers, runC.Offers);
+
+                    DraftResult rA = runA.Buy(offerIdx);
+                    DraftResult rB = runB.Buy(offerIdx);
+                    DraftResult rC = runC.Buy(offerIdx);
+
+                    Assert.AreEqual(rA.Code, rB.Code);
+                    Assert.AreEqual(rA.Code, rC.Code);
+                    Assert.AreEqual(rA.AffectedSquadId, rB.AffectedSquadId);
+                    Assert.AreEqual(rA.AffectedSquadId, rC.AffectedSquadId);
+
+                    // Save/restore after EVERY action on runC.
+                    DraftSnapshot snap = runC.Snapshot();
+                    runC = DraftSession.Restore(cat, snap);
+
+                    Assert.AreEqual(runA.Credits, runC.Credits);
+                    Assert.AreEqual(runA.NextSquadId, runC.NextSquadId);
+                    Assert.AreEqual(runA.RngState, runC.RngState);
+                    Assert.AreEqual(runA.Drought, runC.Drought);
+                    Assert.AreEqual(runA.ShopClosed, runC.ShopClosed);
+                    CollectionAssert.AreEqual(runA.Offers, runC.Offers);
+                }
+
+                // Compare full battle event logs across A, B, and C.
+                BattleResult resA = BattleRunner.RunFromDraft(cat, runA);
+                BattleResult resB = BattleRunner.RunFromDraft(cat, runB);
+                BattleResult resC = BattleRunner.RunFromDraft(cat, runC);
+
+                Assert.AreEqual(resA.Percent, resB.Percent);
+                Assert.AreEqual(resA.Stars, resB.Stars);
+                Assert.AreEqual(resA.Percent, resC.Percent);
+                Assert.AreEqual(resA.Stars, resC.Stars);
+                Assert.AreEqual(resA.Events.Count, resB.Events.Count);
+                Assert.AreEqual(resA.Events.Count, resC.Events.Count);
+
+                for (int e = 0; e < resA.Events.Count; e++)
+                {
+                    BattleEvent evA = resA.Events[e];
+                    BattleEvent evC = resC.Events[e];
+                    Assert.AreEqual(evA.Type, evC.Type);
+                    Assert.AreEqual(evA.Tick, evC.Tick);
+                    Assert.AreEqual(evA.SourceId, evC.SourceId);
+                    Assert.AreEqual(evA.TargetId, evC.TargetId);
+                    Assert.AreEqual(evA.Amount, evC.Amount);
+                    Assert.AreEqual(evA.HpAfter, evC.HpAfter);
+                }
+            }
+        }
+
+        private static int FindNonMatchingOffer(DraftSession d)
+        {
+            List<string> eligible = d.GetEligiblePityTypes();
+            for (int i = 0; i < d.Offers.Count; i++)
+            {
+                if (!eligible.Contains(d.Offers[i]))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+    }
+}

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Assets/IMS/Domain/**/*.cs" LinkBase="Domain" />
+    <Compile Include="../../Assets/IMS/Application/**/*.cs" LinkBase="Application" />
+    <Compile Include="../../Assets/IMS/Tests/EditMode/**/*.cs" LinkBase="Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../../Idle_Merge_Siege_Handoff/content/campaign.json" Link="Content/campaign.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../Idle_Merge_Siege_Handoff/content/units.json" Link="Content/units.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../Idle_Merge_Siege_Handoff/content/forts.json" Link="Content/forts.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../Idle_Merge_Siege_Handoff/content/economy.json" Link="Content/economy.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Assets/Resources/Content/fixed_offers.json" Link="Content/fixed_offers.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -45,7 +45,7 @@ Depth of a front squad = 0. Depth of a rear squad = 1 only while a living squad 
 **Each tick**
 1. Expire statuses.
 2. From one snapshot, every living squad decides: skip (chilled), support action, attack, or step.
-3. Steps resolve in squad ID order. If the cell is taken, the squad stays.
+3. Steps resolve one after another in squad ID order, each decided again from the positions at that moment: a squad that now has an enemy in range stays, and a taken cell is never entered. **[C]** Without this, two melee squads side-step past each other for ever.
 4. Attacks and heals from the snapshot are applied together. Deaths are simultaneous; HP never goes below 0.
 Player squad IDs are 1..n; enemy IDs are 1001.. in the order of the node's list. "Stable order" = ascending ID.
 
