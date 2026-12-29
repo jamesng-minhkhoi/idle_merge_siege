@@ -84,15 +84,19 @@ UI_STYLES: Dict[str, kit.PaintStyle] = {
     "ui_leather": _ms("#744A2C", warm_shadow=True, top_shift=0.18, edge_shift=0.24, bottom_dark=0.68, crease_dark=0.46, ao_strength=0.44, height_strength=0.09, variation=0.026),
     "ui_leather_dark": _ms("#4E301B", warm_shadow=True, top_shift=0.14, edge_shift=0.18, bottom_dark=0.64, crease_dark=0.42, ao_strength=0.50, height_strength=0.08, variation=0.020),
     "ui_leather_soft": _ms("#8E5D38", warm_shadow=True, top_shift=0.20, edge_shift=0.26, bottom_dark=0.70, crease_dark=0.48, ao_strength=0.40, height_strength=0.09, variation=0.026),
-    "ui_felt": _ms("#2F4540", warm_shadow=False, top_shift=0.12, edge_shift=0.14, bottom_dark=0.68, crease_dark=0.48, ao_strength=0.50, height_strength=0.06, variation=0.018),
-    "ui_felt_recess": _ms("#20302C", warm_shadow=False, top_shift=0.08, edge_shift=0.10, bottom_dark=0.64, crease_dark=0.44, ao_strength=0.56, height_strength=0.04, variation=0.010),
+    "ui_felt": _ms("#486B58", warm_shadow=False, top_shift=0.12, edge_shift=0.14, bottom_dark=0.72, crease_dark=0.54, ao_strength=0.40, height_strength=0.06, variation=0.018),
+    "ui_felt_recess": _ms("#3B5C4B", warm_shadow=False, top_shift=0.10, edge_shift=0.12, bottom_dark=0.70, crease_dark=0.50, ao_strength=0.44, height_strength=0.04, variation=0.014),
+    "ui_felt_on": _ms("#3D7452", warm_shadow=False, top_shift=0.16, edge_shift=0.20, bottom_dark=0.74, crease_dark=0.54, ao_strength=0.38, height_strength=0.06, variation=0.018),
     "ui_wax_red": _ms("#A64236", warm_shadow=True, top_shift=0.20, edge_shift=0.26, bottom_dark=0.66, crease_dark=0.44, ao_strength=0.42, height_strength=0.08, variation=0.020),
     "ui_wax_dark": _ms("#762B22", warm_shadow=True, top_shift=0.14, edge_shift=0.18, bottom_dark=0.62, crease_dark=0.40, ao_strength=0.48, height_strength=0.07, variation=0.016),
     "ui_thread_red": _ms("#B83E30", warm_shadow=True, top_shift=0.18, edge_shift=0.22, bottom_dark=0.70, crease_dark=0.50, ao_strength=0.32, height_strength=0.06, variation=0.010),
     "ui_twine": _ms("#C2AA7E", warm_shadow=True, top_shift=0.16, edge_shift=0.20, bottom_dark=0.74, crease_dark=0.54, ao_strength=0.36, height_strength=0.06, variation=0.020),
     "ui_straw": _ms("#DCBF72", warm_shadow=True, top_shift=0.22, edge_shift=0.28, bottom_dark=0.72, crease_dark=0.52, ao_strength=0.40, height_strength=0.08, variation=0.028),
     "ui_sand": _ms("#DFC68E", warm_shadow=True, top_shift=0.18, edge_shift=0.22, bottom_dark=0.78, crease_dark=0.60, ao_strength=0.34, height_strength=0.07, variation=0.024),
+    "ui_sand_warm": _ms("#EFC24A", warm_shadow=True, top_shift=0.22, edge_shift=0.26, bottom_dark=0.78, crease_dark=0.60, ao_strength=0.28, height_strength=0.06, variation=0.018),
     "ui_iron": _ms("#5E6668", warm_shadow=False, top_shift=0.26, edge_shift=0.34, bottom_dark=0.60, crease_dark=0.40, ao_strength=0.42, height_strength=0.09, variation=0.020),
+    "ui_prop_iron": _ms("#484F52", warm_shadow=False, top_shift=0.12, edge_shift=0.16, bottom_dark=0.68, crease_dark=0.48, ao_strength=0.44, height_strength=0.06, variation=0.018),
+    "ui_prop_bronze": _ms("#8F6C3E", warm_shadow=True, top_shift=0.14, edge_shift=0.18, bottom_dark=0.68, crease_dark=0.48, ao_strength=0.42, height_strength=0.06, variation=0.018),
 
     # Faction colours (exact spec hexes)
     "ui_ember": _ms("#C85B46", warm_shadow=True, top_shift=0.22, edge_shift=0.30, bottom_dark=0.68, crease_dark=0.46, ao_strength=0.38, height_strength=0.08, variation=0.018),
@@ -516,7 +520,7 @@ def _make_level_sand(
 
 
 def _make_glass_material() -> bpy.types.Material:
-    """Milky, opaque frosted glass so no battle details bleed through the pause timer."""
+    """Semi-transparent frosted glass so warm yellow standing sand reads clearly inside."""
     name = "UI_Mat_Glass"
     mat = bpy.data.materials.get(name)
     if mat is None:
@@ -527,12 +531,12 @@ def _make_glass_material() -> bpy.types.Material:
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Base Color"].default_value = (0.91, 0.90, 0.85, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.44
+    bsdf.inputs["Base Color"].default_value = (0.95, 0.96, 0.94, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.16
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.36
+        bsdf.inputs["Specular IOR Level"].default_value = 0.45
     if "Alpha" in bsdf.inputs:
-        bsdf.inputs["Alpha"].default_value = 1.0
+        bsdf.inputs["Alpha"].default_value = 0.24
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
@@ -883,15 +887,22 @@ def build_linen_tag_button() -> bpy.types.Object:
     # Small bronze eyelet grommet near pointed left end
     pb.add(_make_torus_ring(0.085, 0.028, major_segs=18, minor_segs=8, normal_axis="Y", mat=kit.xform((-0.84, -0.032, 0.0))), "ui_bronze")
     pb.add(kit.make_cylinder(0.062, 0.062, 0.085, segments=14, mat=kit.xform((-0.84, 0.0, 0.0), (90.0, 0.0, 0.0))), "ui_walnut_dark")
-    # Short twine loop trailing left
-    twine_pts = [
-        (-0.89, -0.01, 0.04),
-        (-1.08, -0.02, 0.14),
-        (-1.26, -0.01, 0.04),
-        (-1.10, -0.02, -0.08),
-        (-0.89, -0.01, -0.04),
-    ]
-    pb.add(kit.make_tapered_tube(twine_pts, [0.020, 0.019, 0.019, 0.019, 0.020], segments=7), "ui_twine")
+    # Soft rounded twine loop trailing left (20 smooth points, natural cotton drape)
+    twine_pts: List[Tuple[float, float, float]] = []
+    twine_rads: List[float] = []
+    n_tw = 20
+    for i in range(n_tw + 1):
+        t = i / n_tw
+        ang = math.radians(-28.0 + t * (360.0 + 56.0))
+        # Teardrop loop anchored at eyelet (-0.88, 0.0), sweeping softly left & slightly down
+        rx = 0.19 * (1.0 - 0.18 * math.cos(ang))
+        rz = 0.115 * math.sin(ang) - 0.025 * (1.0 - math.cos(ang)) * 0.5
+        tx = -1.06 + math.cos(ang) * rx
+        ty = -0.015 - 0.008 * math.sin(ang * 2.0)
+        tz = rz
+        twine_pts.append((tx, ty, tz))
+        twine_rads.append(0.019)
+    pb.add(kit.make_tapered_tube(twine_pts, twine_rads, segments=8, cap_start=True, cap_end=True), "ui_twine")
     parts.append(pb)
     return kit.finalize_model("UI_Btn_TagLinen", parts, ao_dist=0.14, ao_rays=16, single_mesh_join=True)
 
@@ -901,9 +912,14 @@ def build_strap_switch(on: bool = True) -> bpy.types.Object:
     parts: List[kit.PartBuilder] = []
     pb = kit.PartBuilder("strap_switch", pivot=(0.0, 0.0, 0.0))
 
-    # Bronze mounting plate on trunk wood
-    pb.add(kit.make_bevel_box((1.56, 0.08, 0.44), bevel=0.024, segments=2, mat=kit.xform((0.0, 0.04, 0.0))), "ui_bronze")
-    _add_rivets(pb, [(-0.64, 0.11), (-0.64, -0.11), (0.64, 0.11), (0.64, -0.11)], y=-0.01, r=0.028, style="ui_bronze_dark")
+    # Bronze mounting frame plate on trunk wood
+    pb.add(kit.make_bevel_box((1.56, 0.08, 0.46), bevel=0.024, segments=2, mat=kit.xform((0.0, 0.04, 0.0))), "ui_bronze")
+    # Distinct inlaid surface: green felt when ON, bare wood when OFF!
+    pb.add(
+        kit.make_bevel_box((1.38, 0.07, 0.34), bevel=0.014, segments=1, mat=kit.xform((0.0, 0.008, 0.0))),
+        "ui_felt_on" if on else "ui_wood_bare",
+    )
+    _add_rivets(pb, [(-0.68, 0.13), (-0.68, -0.13), (0.68, 0.13), (0.68, -0.13)], y=-0.01, r=0.026, style="ui_bronze_dark")
 
     if on:
         # Taut leather strap buckled cleanly on right
@@ -967,15 +983,15 @@ def build_wax_tag(back_gold: bool = False) -> bpy.types.Object:
 
 
 def build_health_bar() -> bpy.types.Object:
-    """44 x 6 dp modelled health bar track: dark walnut trough with thin crisp linen rim."""
+    """54 x 8 dp modelled health bar track: dark walnut trough with thin crisp linen rim."""
     parts: List[kit.PartBuilder] = []
     pb = kit.PartBuilder("health_bar", pivot=(0.0, 0.0, 0.0))
 
-    bw, bh = 2.20, 0.30
+    bw, bh = 2.70, 0.40
     # Outer thin crisp linen edge rim (ensures >3:1 contrast on grass, stone tile, and base!)
-    pb.add(kit.make_bevel_box((bw, 0.06, bh), bevel=0.028, segments=1, mat=kit.xform((0.0, 0.02, 0.0))), "ui_linen_tag")
+    pb.add(kit.make_bevel_box((bw, 0.07, bh), bevel=0.032, segments=1, mat=kit.xform((0.0, 0.02, 0.0))), "ui_linen_tag")
     # Dark walnut recessed inner track (fill cream/wax red overlays inside this track in HTML)
-    pb.add(kit.make_bevel_box((bw - 0.10, 0.07, bh - 0.09), bevel=0.016, segments=1, mat=kit.xform((0.0, -0.015, 0.0))), "ui_health_track")
+    pb.add(kit.make_bevel_box((bw - 0.12, 0.08, bh - 0.11), bevel=0.018, segments=1, mat=kit.xform((0.0, -0.015, 0.0))), "ui_health_track")
     parts.append(pb)
     return kit.finalize_model("UI_HealthBar", parts, ao_dist=0.08, ao_rays=12, single_mesh_join=True)
 
@@ -983,9 +999,8 @@ def build_health_bar() -> bpy.types.Object:
 def build_scene_table() -> bpy.types.Object:
     """1080 x 2340 full-bleed walnut war table seen from above (XZ plane facing -Y).
 
-    Calm low-contrast middle so every object on top reads first; border-only props:
-    folded corner of teal cloth (upper right), wooden pencil (left upper edge),
-    brass compass (bottom left corner), small wooden cube (mid-right outer edge).
+    Pure calm low-contrast walnut planks with no loose shared props (each screen
+    places its own single border prop_* part).
     """
     parts: List[kit.PartBuilder] = []
     pb = kit.PartBuilder("scene_table", pivot=(0.0, 0.0, 0.0))
@@ -1014,44 +1029,252 @@ def build_scene_table() -> bpy.types.Object:
         "ui_table_worn",
     )
 
-    # Folded corner of deep teal cloth in the UPPER-RIGHT border corner only
-    cloth_outer = [
-        (0.92, th * 0.5 + 0.20),
-        (tw * 0.5 + 0.20, th * 0.5 + 0.20),
-        (tw * 0.5 + 0.20, th * 0.5 - 1.56),
-        (1.66, th * 0.5 - 1.10),
-    ]
-    pb.add(kit.make_extruded_plate(cloth_outer, thickness=0.05, bevel=0.016, normal_axis="Y", smooth=True, mat=kit.xform((0.0, -0.055, 0.0))), "ui_teal")
-    cloth_fold = [
-        (1.06, th * 0.5 + 0.20),
-        (1.38, th * 0.5 + 0.20),
-        (1.84, th * 0.5 - 1.02),
-        (1.64, th * 0.5 - 1.12),
-    ]
-    pb.add(kit.make_extruded_plate(cloth_fold, thickness=0.038, bevel=0.012, normal_axis="Y", smooth=True, mat=kit.xform((0.0, -0.088, 0.0))), "ui_teal_pressed")
-
-    # Carpenter pencil resting along the LEFT upper outer edge only
-    pen_mat = kit.xform((-2.02, -0.085, 2.25), (0.0, 14.0, 0.0))
-    pb.add(kit.make_cylinder(0.068, 0.068, 1.95, segments=6, mat=pen_mat), "ui_pencil_cedar")
-    pb.add(kit.make_cylinder(0.068, 0.016, 0.26, segments=6, mat=pen_mat @ kit.xform((0.0, 0.0, -1.10))), "ui_wood_bare")
-    pb.add(kit.make_cylinder(0.018, 0.004, 0.08, segments=6, mat=pen_mat @ kit.xform((0.0, 0.0, -1.26))), "ui_graphite")
-    # Brass ferrule at top of pencil
-    pb.add(kit.make_cylinder(0.072, 0.072, 0.16, segments=10, mat=pen_mat @ kit.xform((0.0, 0.0, 1.04))), "ui_bronze")
-
-    # Small brass compass resting in the BOTTOM-LEFT border corner only
-    cx, cz = -1.78, -4.22
-    pb.add(kit.make_cylinder(0.32, 0.32, 0.09, segments=22, bevel=0.018, mat=kit.xform((cx, -0.075, cz), (90.0, 0.0, 0.0))), "ui_bronze")
-    pb.add(kit.make_cylinder(0.25, 0.25, 0.095, segments=22, mat=kit.xform((cx, -0.082, cz), (90.0, 0.0, 0.0))), "ui_linen_warm")
-    pb.add(kit.make_extruded_plate([(0.0, 0.19), (0.045, 0.0), (-0.045, 0.0)], thickness=0.02, bevel=0.004, normal_axis="Y", mat=kit.xform((cx, -0.135, cz), (0.0, -32.0, 0.0))), "ui_wax_red")
-    pb.add(kit.make_extruded_plate([(0.0, -0.19), (0.045, 0.0), (-0.045, 0.0)], thickness=0.02, bevel=0.004, normal_axis="Y", mat=kit.xform((cx, -0.135, cz), (0.0, -32.0, 0.0))), "ui_ink")
-    pb.add(kit.make_sphere(0.036, u_segments=8, v_segments=5, mat=kit.xform((cx, -0.145, cz))), "ui_gold_leaf")
-    pb.add(_make_torus_ring(0.07, 0.018, major_segs=14, minor_segs=6, normal_axis="Y", mat=kit.xform((cx, -0.075, cz + 0.38))), "ui_bronze")
-
-    # Single tiny wooden cube tucked along the MID-RIGHT outer border only
-    pb.add(kit.make_bevel_box((0.36, 0.32, 0.36), bevel=0.038, segments=2, mat=kit.xform((2.06, -0.16, -0.58), (0.0, 22.0, 0.0))), "ui_wood_bare")
-
     parts.append(pb)
     return kit.finalize_model("UI_Scene_Table", parts, ao_dist=0.18, ao_rays=12, single_mesh_join=True)
+
+
+# ---------------------------------------------------------------------------
+# Per-screen matte border props (Item 3: not tappable-looking)
+# ---------------------------------------------------------------------------
+
+def build_prop(name: str) -> bpy.types.Object:
+    parts: List[kit.PartBuilder] = []
+    pb = kit.PartBuilder(f"prop_{name}", pivot=(0.0, 0.0, 0.0))
+
+    if name == "compass":
+        # Small aged matte pocket compass
+        pb.add(kit.make_cylinder(0.46, 0.46, 0.12, segments=24, bevel=0.02, mat=kit.xform((0.0, 0.0, 0.0), (90.0, 0.0, 0.0))), "ui_prop_bronze")
+        pb.add(kit.make_cylinder(0.36, 0.36, 0.13, segments=24, mat=kit.xform((0.0, -0.01, 0.0), (90.0, 0.0, 0.0))), "ui_linen_warm")
+        pb.add(kit.make_extruded_plate([(0.0, 0.28), (0.065, 0.0), (-0.065, 0.0)], thickness=0.025, bevel=0.004, normal_axis="Y", mat=kit.xform((0.0, -0.085, 0.0), (0.0, -34.0, 0.0))), "ui_wax_dark")
+        pb.add(kit.make_extruded_plate([(0.0, -0.28), (0.065, 0.0), (-0.065, 0.0)], thickness=0.025, bevel=0.004, normal_axis="Y", mat=kit.xform((0.0, -0.085, 0.0), (0.0, -34.0, 0.0))), "ui_ink")
+        pb.add(kit.make_sphere(0.052, u_segments=8, v_segments=5, mat=kit.xform((0.0, -0.095, 0.0))), "ui_prop_bronze")
+        pb.add(_make_torus_ring(0.10, 0.024, major_segs=16, minor_segs=6, normal_axis="Y", mat=kit.xform((0.0, 0.0, 0.54))), "ui_prop_bronze")
+
+    elif name == "spyglass":
+        # Folding matte leather-and-bronze spyglass lying diagonally
+        rot = kit.xform((0.0, 0.0, 0.0), (0.0, -14.0, 0.0))
+        pb.add(kit.make_cylinder(0.18, 0.15, 0.72, segments=16, bevel=0.016, mat=rot @ kit.xform((0.46, 0.0, 0.0), (0.0, 90.0, 0.0))), "ui_leather_dark")
+        pb.add(kit.make_cylinder(0.20, 0.20, 0.10, segments=16, bevel=0.012, mat=rot @ kit.xform((0.84, 0.0, 0.0), (0.0, 90.0, 0.0))), "ui_prop_bronze")
+        pb.add(kit.make_cylinder(0.14, 0.12, 0.62, segments=16, bevel=0.014, mat=rot @ kit.xform((-0.14, 0.0, 0.0), (0.0, 90.0, 0.0))), "ui_prop_bronze")
+        pb.add(kit.make_cylinder(0.10, 0.085, 0.50, segments=16, bevel=0.012, mat=rot @ kit.xform((-0.64, 0.0, 0.0), (0.0, 90.0, 0.0))), "ui_leather_dark")
+        pb.add(kit.make_cylinder(0.115, 0.115, 0.08, segments=16, mat=rot @ kit.xform((-0.90, 0.0, 0.0), (0.0, 90.0, 0.0))), "ui_prop_bronze")
+        pb.add(kit.make_cylinder(0.15, 0.15, 0.04, segments=14, mat=rot @ kit.xform((0.89, 0.0, 0.0), (0.0, 90.0, 0.0))), "ui_slate")
+
+    elif name == "felt_cloth":
+        # Small softly folded square of matte green felt cloth
+        pb.add(kit.make_bevel_box((1.16, 0.06, 0.86), bevel=0.024, segments=2, mat=kit.xform((0.0, 0.03, 0.0), (0.0, 8.0, 0.0))), "ui_felt_recess")
+        pb.add(kit.make_bevel_box((1.06, 0.055, 0.72), bevel=0.022, segments=2, mat=kit.xform((-0.05, -0.025, 0.06), (0.0, 14.0, 0.0))), "ui_felt")
+        # Subtle turned corner fold
+        fold = [(0.18, 0.36), (0.48, 0.36), (0.48, 0.08)]
+        pb.add(kit.make_extruded_plate(fold, thickness=0.045, bevel=0.012, normal_axis="Y", mat=kit.xform((-0.05, -0.068, 0.06), (0.0, 14.0, 0.0))), "ui_table_worn")
+
+    elif name == "oil_can":
+        # Tiny matte iron thumb oil can with long tapered spout
+        body_prof = [
+            (0.0, -0.34),
+            (0.38, -0.34),
+            (0.40, -0.26),
+            (0.34, 0.02),
+            (0.14, 0.14),
+            (0.11, 0.22),
+            (0.0, 0.22),
+        ]
+        pb.add(kit.make_lathe(body_prof, segments=20, smooth=True, sharp_angle_deg=50.0, mat=kit.xform((-0.14, 0.0, -0.04))), "ui_prop_iron")
+        pb.add(kit.make_cylinder(0.125, 0.125, 0.07, segments=14, mat=kit.xform((-0.14, 0.0, 0.20))), "ui_prop_bronze")
+        spout_pts = [(-0.14, 0.0, 0.24), (-0.02, 0.0, 0.42), (0.28, 0.0, 0.62), (0.48, 0.0, 0.72)]
+        pb.add(kit.make_tapered_tube(spout_pts, [0.068, 0.048, 0.028, 0.016], segments=10), "ui_prop_bronze")
+        # Small curved ear handle on left side
+        hdl_pts = [(-0.46, 0.0, 0.02), (-0.64, 0.0, -0.04), (-0.64, 0.0, -0.24), (-0.50, 0.0, -0.30)]
+        pb.add(kit.make_tapered_tube(hdl_pts, [0.032, 0.030, 0.030, 0.032], segments=8), "ui_prop_iron")
+
+    elif name == "quill_ink":
+        # Small matte ceramic ink pot + resting feather quill
+        pot_prof = [
+            (0.0, -0.38),
+            (0.34, -0.38),
+            (0.38, -0.20),
+            (0.34, 0.02),
+            (0.20, 0.10),
+            (0.22, 0.20),
+            (0.17, 0.22),
+            (0.14, 0.14),
+            (0.0, 0.14),
+        ]
+        pb.add(kit.make_lathe(pot_prof, segments=20, smooth=True, sharp_angle_deg=48.0, mat=kit.xform((-0.26, 0.0, -0.06))), "ui_slate")
+        pb.add(kit.make_cylinder(0.14, 0.14, 0.05, segments=14, mat=kit.xform((-0.26, 0.0, 0.12))), "ui_ink")
+        # Quill shaft leaning diagonally up-right out of the ink pot
+        shaft = [(-0.24, -0.02, 0.12), (-0.02, -0.04, 0.36), (0.28, -0.02, 0.62), (0.58, 0.0, 0.80)]
+        pb.add(kit.make_tapered_tube(shaft, [0.018, 0.024, 0.020, 0.010], segments=7), "ui_walnut_dark")
+        feather_pts = [
+            (-0.02, 0.0), (0.14, 0.20), (0.38, 0.30), (0.58, 0.22), (0.48, 0.06), (0.24, -0.04)
+        ]
+        pb.add(kit.make_extruded_plate(feather_pts, thickness=0.032, bevel=0.008, normal_axis="Y", mat=kit.xform((0.02, -0.02, 0.42), (0.0, -28.0, 0.0))), "ui_linen_warm")
+
+    elif name == "coins":
+        # 4 matte scattered worn coins lying flat on the walnut table
+        specs = [
+            ((-0.34, 0.0, 0.16), 0.22, (88.0, 0.0, 0.0), "ui_prop_bronze"),
+            ((0.12, -0.02, 0.24), 0.20, (88.0, 0.0, 0.0), "ui_coin"),
+            ((-0.02, -0.04, -0.18), 0.22, (84.0, 6.0, 0.0), "ui_prop_bronze"),
+            ((0.34, -0.08, -0.08), 0.21, (82.0, -8.0, 0.0), "ui_coin"),
+        ]
+        for loc, r, rot, st in specs:
+            pb.add(kit.make_cylinder(r, r, 0.055, segments=20, bevel=0.01, mat=kit.xform(loc, rot)), st)
+
+    elif name == "crowbar":
+        # Matte iron flat crate pry-bar with forked curved claw
+        bar_pts = [
+            (-0.78, 0.0, -0.18),
+            (-0.20, 0.0, -0.04),
+            (0.46, 0.0, 0.12),
+            (0.72, -0.04, 0.26),
+            (0.78, -0.08, 0.44),
+        ]
+        pb.add(kit.make_tapered_tube(bar_pts, [(0.068, 0.040), (0.064, 0.040), (0.062, 0.042), (0.072, 0.038), (0.092, 0.026)], segments=8), "ui_prop_iron")
+        # Forked claw notches
+        pb.add(kit.make_bevel_box((0.12, 0.05, 0.16), bevel=0.01, segments=1, mat=kit.xform((-0.82, -0.01, -0.22), (0.0, 68.0, 0.0))), "ui_prop_iron")
+
+    elif name == "weights":
+        # Pair of matte bronze apothecary balance weights with knob tops
+        for wx, wz, rad, h in ((-0.26, -0.06, 0.26, 0.44), (0.28, -0.12, 0.19, 0.34)):
+            prof = [
+                (0.0, -h * 0.5),
+                (rad, -h * 0.5),
+                (rad * 0.94, h * 0.32),
+                (rad * 0.58, h * 0.40),
+                (rad * 0.32, h * 0.46),
+                (rad * 0.42, h * 0.62),
+                (rad * 0.28, h * 0.74),
+                (0.0, h * 0.76),
+            ]
+            pb.add(kit.make_lathe(prof, segments=20, smooth=True, sharp_angle_deg=48.0, mat=kit.xform((wx, 0.0, wz))), "ui_prop_bronze")
+    else:
+        raise ValueError(f"Unknown prop: {name}")
+
+    parts.append(pb)
+    return kit.finalize_model(f"UI_Prop_{name}", parts, ao_dist=0.14, ao_rays=12, single_mesh_join=True)
+
+
+# ---------------------------------------------------------------------------
+# Scout cloth pennants & bronze holder (Item 2)
+# ---------------------------------------------------------------------------
+
+def _make_swallowtail_cloth(width: float, height: float, notch: float, thickness: float = 0.048) -> bmesh.types.BMesh:
+    n_rows = 7
+    n_cols = 9
+    rows = []
+    for r in range(n_rows):
+        v = r / (n_rows - 1)  # 0 top -> 1 bottom
+        row = []
+        for c in range(n_cols):
+            u = (c / (n_cols - 1)) * 2.0 - 1.0
+            x = u * (width * 0.5)
+            z_bot = -height + (1.0 - abs(u)) * notch
+            z = v * z_bot
+            # Gentle cloth ripples fading down from crossbar (real hanging fabric!)
+            wave = math.sin(u * math.pi * 2.0) * 0.045 * (0.25 + 0.75 * v) + math.cos(u * math.pi * 1.0) * 0.03 * v
+            row.append((x, -wave, z))
+        rows.append(row)
+    return kit.make_bent_ribbon(rows, thickness=thickness, smooth=True)
+
+
+def build_pennant(faction: str = "ember") -> bpy.types.Object:
+    """Real rippled cloth scout pennant with wooden staff, bronze crossbar, and sculpted cream emblem."""
+    parts: List[kit.PartBuilder] = []
+    pb = kit.PartBuilder(f"pennant_{faction}", pivot=(0.0, 0.0, 0.0))
+
+    cloth_style = {"ember": "ui_ember", "frost": "ui_frost", "grove": "ui_grove"}[faction]
+    # Vertical wooden staff pole + bronze finial
+    pb.add(kit.make_cylinder(0.068, 0.058, 2.48, segments=12, mat=kit.xform((0.0, 0.06, -0.02))), "ui_walnut")
+    pb.add(kit.make_cylinder(0.088, 0.088, 0.09, segments=12, bevel=0.014, mat=kit.xform((0.0, 0.06, 1.18))), "ui_bronze")
+    pb.add(kit.make_sphere(0.115, u_segments=12, v_segments=8, mat=kit.xform((0.0, 0.06, 1.32))), "ui_gold_leaf")
+
+    # Bronze horizontal crossbar + finials + hanging rings
+    pb.add(kit.make_cylinder(0.056, 0.056, 1.62, segments=12, mat=kit.xform((0.0, 0.0, 0.96), (0.0, 90.0, 0.0))), "ui_bronze")
+    for sx in (-0.84, 0.84):
+        pb.add(kit.make_sphere(0.082, u_segments=10, v_segments=6, mat=kit.xform((sx, 0.0, 0.96))), "ui_gold_leaf")
+    for rx in (-0.54, 0.0, 0.54):
+        pb.add(_make_torus_ring(0.072, 0.020, major_segs=14, minor_segs=8, normal_axis="Y", mat=kit.xform((rx, -0.01, 0.93))), "ui_gold_leaf")
+
+    # Rippled hanging swallowtail cloth attached directly under crossbar
+    cloth_bm = _make_swallowtail_cloth(1.36, 1.56, 0.42, thickness=0.052)
+    bmesh.ops.transform(cloth_bm, matrix=kit.xform((0.0, 0.0, 0.90)), verts=cloth_bm.verts)
+    pb.add(cloth_bm, cloth_style)
+    # Stitched top hem sleeve
+    pb.add(kit.make_bevel_box((1.38, 0.095, 0.11), bevel=0.018, segments=1, mat=kit.xform((0.0, 0.0, 0.88))), cloth_style)
+
+    # Raised cream sculpted faction emblem on the front face
+    ey = -0.068
+    ez = 0.24
+    if faction == "ember":
+        flame_out = [(0.0, 0.36), (0.16, 0.10), (0.24, -0.08), (0.16, -0.28), (0.0, -0.32), (-0.16, -0.28), (-0.24, -0.08), (-0.16, 0.10)]
+        pb.add(kit.make_extruded_plate(flame_out, thickness=0.048, bevel=0.012, normal_axis="Y", smooth=True, mat=kit.xform((0.0, ey, ez))), "ui_linen_tag")
+    elif faction == "frost":
+        for i in range(3):
+            pb.add(kit.make_bevel_box((0.095, 0.046 + i * 0.004, 0.68), bevel=0.012, segments=1, mat=kit.xform((0.0, ey, ez), (0.0, i * 60.0, 0.0))), "ui_linen_tag")
+        pb.add(kit.make_extruded_plate([(0.0, 0.18), (0.13, 0.0), (0.0, -0.18), (-0.13, 0.0)], thickness=0.056, bevel=0.010, normal_axis="Y", mat=kit.xform((0.0, ey - 0.01, ez))), "ui_linen_tag")
+    else:
+        pb.add(kit.make_leaf(length=0.64, width=0.38, thickness=0.048, arch=0.02, mat=kit.xform((0.0, ey, ez - 0.30))), "ui_linen_tag")
+        pb.add(kit.make_cylinder(0.020, 0.012, 0.44, segments=6, mat=kit.xform((0.0, ey - 0.028, ez - 0.06))), "ui_grove_dark")
+
+    parts.append(pb)
+    return kit.finalize_model(f"UI_Pennant_{faction}", parts, ao_dist=0.18, ao_rays=16, single_mesh_join=True)
+
+
+def build_pennant_furled() -> bpy.types.Object:
+    """Furled locked Grove cloth pennant wrapped tightly around its wooden staff with twine cord."""
+    parts: List[kit.PartBuilder] = []
+    pb = kit.PartBuilder("pennant_furled", pivot=(0.0, 0.0, 0.0))
+
+    pb.add(kit.make_cylinder(0.064, 0.056, 2.38, segments=12, mat=kit.xform((0.0, 0.0, 0.0))), "ui_walnut")
+    pb.add(kit.make_sphere(0.10, u_segments=10, v_segments=6, mat=kit.xform((0.0, 0.0, 1.24))), "ui_bronze")
+    # Pleated furled cloth cylinder wrapped loosely around pole
+    prof = [
+        (0.0, -0.66),
+        (0.16, -0.66),
+        (0.24, -0.44),
+        (0.22, -0.06),
+        (0.14, 0.06),  # cinch waist where twine binds it!
+        (0.25, 0.24),
+        (0.28, 0.64),
+        (0.20, 0.90),
+        (0.08, 0.98),
+    ]
+    pb.add(kit.make_lathe(prof, segments=24, smooth=True, scallop_amp=0.075, scallop_freq=6, mat=kit.xform((0.0, 0.0, 0.0))), "ui_grove")
+    # Double twine cord cinching the furled pennant cleanly at z = 0.06
+    for dz in (0.04, 0.09):
+        pb.add(_make_torus_ring(0.155, 0.028, major_segs=20, minor_segs=8, normal_axis="Z", mat=kit.xform((0.0, 0.0, dz))), "ui_twine")
+    # Small twine tie tails drooping right
+    pb.add(kit.make_tapered_tube([(0.12, -0.11, 0.06), (0.20, -0.16, -0.08), (0.22, -0.18, -0.26)], [0.024, 0.020, 0.015], segments=6), "ui_twine")
+    pb.add(kit.make_tapered_tube([(0.10, -0.13, 0.06), (0.14, -0.18, -0.12), (0.12, -0.20, -0.30)], [0.024, 0.020, 0.015], segments=6), "ui_twine")
+    parts.append(pb)
+    return kit.finalize_model("UI_Pennant_furled", parts, ao_dist=0.16, ao_rays=16, single_mesh_join=True)
+
+
+def build_pennant_holder() -> bpy.types.Object:
+    """Heavy cast-bronze pedestal socket stand holding the chosen scout pennant."""
+    parts: List[kit.PartBuilder] = []
+    pb = kit.PartBuilder("pennant_holder", pivot=(0.0, 0.0, 0.0))
+
+    prof = [
+        (0.0, 0.0),
+        (0.70, 0.0),
+        (0.74, 0.08),
+        (0.62, 0.22),
+        (0.36, 0.28),
+        (0.28, 0.44),
+        (0.24, 0.56),
+        (0.16, 0.56),
+        (0.14, 0.34),
+        (0.0, 0.34),
+    ]
+    pb.add(kit.make_lathe(prof, segments=24, smooth=True, sharp_angle_deg=50.0), "ui_bronze")
+    pb.add(_make_torus_ring(0.25, 0.042, major_segs=24, minor_segs=8, normal_axis="Z", mat=kit.xform((0.0, 0.0, 0.54))), "ui_gold_leaf")
+    for ang_deg in (30.0, 150.0, 270.0):
+        ang = math.radians(ang_deg)
+        pb.add(kit.make_sphere(0.055, u_segments=8, v_segments=5, mat=kit.xform((math.cos(ang) * 0.56, math.sin(ang) * 0.56, 0.22))), "ui_bronze_dark")
+    parts.append(pb)
+    return kit.finalize_model("UI_Pennant_holder", parts, ao_dist=0.16, ao_rays=16, single_mesh_join=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1265,10 +1488,10 @@ def _build_mini_case(cols: int = 3, rows: int = 4, name: str = "UI_Container_Min
     # Lower walnut case body
     pb.add(kit.make_bevel_box((cw, cd, ch), bevel=0.055, segments=2, mat=kit.xform((0.0, 0.18, body_z))), "ui_walnut")
 
-    # Open hinged lid tilted behind top edge (linen mounted in lid-local space so it never dips behind wood!)
-    lid_mat = kit.xform((0.0, 0.36, lid_z), (-14.0, 0.0, 0.0))
+    # Open hinged lid tilted behind top edge (calmer warm linen tone matching scout report!)
+    lid_mat = kit.xform((0.0, 0.36, lid_z), (-18.0, 0.0, 0.0))
     pb.add(kit.make_bevel_box((cw, 0.22, 1.28), bevel=0.048, segments=2, mat=lid_mat), "ui_walnut_warm")
-    pb.add(kit.make_bevel_box((cw - 0.36, 0.07, 0.96), bevel=0.020, segments=1, mat=lid_mat @ kit.xform((0.0, -0.11, 0.0))), "ui_linen")
+    pb.add(kit.make_bevel_box((cw - 0.36, 0.07, 0.96), bevel=0.020, segments=1, mat=lid_mat @ kit.xform((0.0, -0.11, 0.0))), "ui_linen_warm")
 
     # Brass hinges along seam + front clasp
     for hx in (-cw * 0.30, cw * 0.30):
@@ -1370,7 +1593,7 @@ def build_container_torn_pennant() -> bpy.types.Object:
         (0.62, -1.16),
         (-1.42, -1.24),
     ]
-    pb.add(kit.make_extruded_plate(pennant_pts, thickness=0.068, bevel=0.015, curve_x=0.010, normal_axis="Y", smooth=True), "ui_linen")
+    pb.add(kit.make_extruded_plate(pennant_pts, thickness=0.068, bevel=0.015, curve_x=0.0, normal_axis="Y", smooth=True), "ui_linen")
     # Dark muted wax stripe along pole side
     pb.add(kit.make_bevel_box((0.24, 0.082, 3.24), bevel=0.014, segments=1, mat=kit.xform((-1.26, -0.005, 0.40))), "ui_wax_red")
     parts.append(pb)
@@ -1378,9 +1601,16 @@ def build_container_torn_pennant() -> bpy.types.Object:
 
 
 def build_container_sand_timer() -> bpy.types.Object:
-    """pause: wooden & bronze sand timer laid on its side, sand resting level in both glass halves."""
+    """pause: wooden & bronze sand timer resting on a small walnut tray with clear warm yellow sand."""
     parts: List[kit.PartBuilder] = []
     pb_solid = kit.PartBuilder("timer_solid", pivot=(0.0, 0.0, 0.0))
+
+    # Small walnut backing tray covering battle details directly behind the timer
+    pb_solid.add(kit.make_bevel_box((4.46, 0.16, 2.26), bevel=0.055, segments=2, mat=kit.xform((0.0, 0.96, 0.0))), "ui_walnut")
+    pb_solid.add(kit.make_bevel_box((4.08, 0.12, 1.88), bevel=0.032, segments=1, mat=kit.xform((0.0, 0.88, 0.0))), "ui_walnut_dark")
+    for sx in (-2.04, 2.04):
+        for sz in (-0.94, 0.94):
+            pb_solid.add(kit.make_bevel_box((0.26, 0.22, 0.22), bevel=0.024, segments=1, mat=kit.xform((sx, 0.90, sz))), "ui_bronze")
 
     # Left and right hexagonal walnut end caps along X axis
     for side in (-1.0, 1.0):
@@ -1400,17 +1630,17 @@ def build_container_sand_timer() -> bpy.types.Object:
     # Central bronze collar around waist
     pb_solid.add(kit.make_cylinder(0.24, 0.24, 0.26, segments=16, bevel=0.02, mat=kit.xform((0.0, 0.0, 0.0), (0.0, 90.0, 0.0))), "ui_bronze")
 
-    # Level golden sand resting calmly along bottom half of BOTH glass bulbs!
-    pb_solid.add(_make_level_sand(1.0, 0.24, 1.62, 0.56, level_z=-0.09), "ui_sand")
-    pb_solid.add(_make_level_sand(-1.0, 0.24, 1.62, 0.56, level_z=-0.09), "ui_sand")
+    # Prominent level warm yellow sand resting clearly along bottom half of BOTH glass bulbs!
+    pb_solid.add(_make_level_sand(1.0, 0.24, 1.64, 0.58, level_z=-0.02), "ui_sand_warm")
+    pb_solid.add(_make_level_sand(-1.0, 0.24, 1.64, 0.58, level_z=-0.02), "ui_sand_warm")
     parts.append(pb_solid)
 
     root = kit.finalize_model("UI_Container_SandTimer", parts, ao_dist=0.18, ao_rays=16, single_mesh_join=True)
 
-    # Add translucent glass bulbs separately so level sand shows cleanly inside!
+    # Translucent glass bulbs added separately so warm yellow sand reads unmistakably inside!
     glass_mat = _make_glass_material()
     for side, tag in ((-1.0, "L"), (1.0, "R")):
-        bm_g = _make_sand_bulb_half(side, 0.14, 1.70, 0.16, 0.62, segs=20)
+        bm_g = _make_sand_bulb_half(side, 0.14, 1.70, 0.16, 0.62, segs=24)
         m_g = bpy.data.meshes.new(f"UI_SandTimer_Glass_{tag}")
         bm_g.to_mesh(m_g)
         bm_g.free()
@@ -1424,15 +1654,15 @@ def build_container_sand_timer() -> bpy.types.Object:
 
 
 def build_container_trunk() -> bpy.types.Object:
-    """settings: walnut campaign trunk with lid hinged open, bright linen lining, and outer straps."""
+    """settings: walnut campaign trunk with lid hinged open (~30% shorter, calmer warm linen)."""
     parts: List[kit.PartBuilder] = []
     pb = kit.PartBuilder("trunk", pivot=(0.0, 0.0, 0.0))
 
     tw, th, td = 3.56, 3.00, 0.85
-    # Open lid tilted up behind the trunk body (linen panel in lid-local space!)
-    lid_mat = kit.xform((0.0, 0.36, 1.78), (-18.0, 0.0, 0.0))
-    pb.add(kit.make_bevel_box((tw, 0.28, 1.18), bevel=0.055, segments=2, mat=lid_mat), "ui_walnut_warm")
-    pb.add(kit.make_bevel_box((tw - 0.58, 0.08, 0.88), bevel=0.020, segments=1, mat=lid_mat @ kit.xform((0.0, -0.14, 0.0))), "ui_linen")
+    # Open lid tilted up behind trunk body — 30% lower height and calmer warm linen tone!
+    lid_mat = kit.xform((0.0, 0.36, 1.66), (-18.0, 0.0, 0.0))
+    pb.add(kit.make_bevel_box((tw, 0.28, 0.88), bevel=0.055, segments=2, mat=lid_mat), "ui_walnut_warm")
+    pb.add(kit.make_bevel_box((tw - 0.58, 0.08, 0.64), bevel=0.020, segments=1, mat=lid_mat @ kit.xform((0.0, -0.14, 0.0))), "ui_linen_warm")
 
     # Main walnut trunk body (front face at y = 0.26 - 0.425 = -0.165)
     pb.add(kit.make_bevel_box((tw, td, th), bevel=0.065, segments=2, mat=kit.xform((0.0, 0.26, -0.22))), "ui_walnut")
@@ -1442,7 +1672,7 @@ def build_container_trunk() -> bpy.types.Object:
     # Bronze straps placed cleanly OUTSIDE the linen/text/icon area (inner edge ±1.51 vs linen ±1.47)
     for sx in (-1.60, 1.60):
         pb.add(kit.make_bevel_box((0.18, td + 0.12, th + 0.06), bevel=0.024, segments=1, mat=kit.xform((sx, 0.22, -0.22))), "ui_bronze")
-        pb.add(kit.make_bevel_box((0.18, 0.36, 1.20), bevel=0.024, segments=1, mat=lid_mat @ kit.xform((sx, -0.02, 0.0))), "ui_bronze")
+        pb.add(kit.make_bevel_box((0.18, 0.36, 0.90), bevel=0.024, segments=1, mat=lid_mat @ kit.xform((sx, -0.02, 0.0))), "ui_bronze")
     # Center brass latch plate at bottom front
     pb.add(kit.make_bevel_box((0.46, 0.18, 0.26), bevel=0.025, segments=1, mat=kit.xform((0.0, -0.16, -1.68))), "ui_bronze")
     # Side leather carry handles
@@ -1467,8 +1697,17 @@ def build_container_seal_rail() -> bpy.types.Object:
     pb.add(kit.make_cylinder(0.095, 0.095, 5.56, segments=12, mat=kit.xform((0.0, -0.02, 4.72), (0.0, 90.0, 0.0))), "ui_bronze")
     for sx in (-2.80, 2.80):
         pb.add(kit.make_sphere(0.145, u_segments=10, v_segments=6, mat=kit.xform((sx, -0.02, 4.72))), "ui_gold_leaf")
-    # Plain linen title header hanging cleanly from the top bronze rail
+    # Plain linen title header hanging cleanly from the top bronze rail + carved speech bubble!
     pb.add(kit.make_bevel_box((4.46, 0.075, 0.78), bevel=0.022, segments=1, mat=kit.xform((0.0, -0.02, 4.18))), "ui_linen")
+    # Carved speech-bubble outline recessed on the left of the linen title sheet
+    sb_pts = [
+        (-1.60, 4.38), (-1.10, 4.38), (-1.02, 4.30), (-1.02, 4.06),
+        (-1.10, 3.98), (-1.40, 3.98), (-1.54, 3.84), (-1.52, 3.98),
+        (-1.60, 3.98), (-1.68, 4.06), (-1.68, 4.30),
+    ]
+    pb.add(kit.make_extruded_plate(sb_pts, thickness=0.036, bevel=0.008, normal_axis="Y", mat=kit.xform((0.0, -0.052, 0.0))), "ui_linen_edge")
+    for dx in (-1.48, -1.35, -1.22):
+        pb.add(kit.make_sphere(0.036, u_segments=8, v_segments=5, scale=(1.0, 0.5, 1.0), mat=kit.xform((dx, -0.072, 4.18))), "ui_walnut")
     for rx in (-1.80, 0.0, 1.80):
         pb.add(_make_torus_ring(0.085, 0.024, major_segs=14, minor_segs=8, normal_axis="Y", mat=kit.xform((rx, -0.06, 4.66))), "ui_gold_leaf")
 
@@ -1518,91 +1757,213 @@ def build_container_seal_ring_tags() -> bpy.types.Object:
 
 
 def build_container_marching_order() -> bpy.types.Object:
-    """leave_run: folded marching order dispatch tied with twine below the squads and above the text."""
+    """leave_run: tighter folded dispatch with torn-off upper-right corner, string wrapped around + bow."""
     parts: List[kit.PartBuilder] = []
     pb = kit.PartBuilder("marching_order", pivot=(0.0, 0.0, 0.0))
 
-    # Taller folded linen dispatch packet (upper half for larger squads, lower half plain for 2 lines!)
-    pb.add(kit.make_bevel_box((3.28, 0.14, 2.90), bevel=0.04, segments=2, mat=kit.xform((0.0, 0.05, 0.0))), "ui_linen")
-    # Slight raised top envelope fold line cleanly above the string
-    flap_pts = [(-1.62, 1.43), (1.62, 1.43), (1.58, 0.44), (0.0, 0.18), (-1.58, 0.44)]
-    pb.add(kit.make_extruded_plate(flap_pts, thickness=0.055, bevel=0.015, normal_axis="Y", smooth=True, mat=kit.xform((0.0, -0.05, 0.0))), "ui_linen_warm")
+    # Height hugs content snugly (2.24 instead of 2.90); jagged tear across upper-right corner!
+    paper_pts = [
+        (-1.64, 1.12),
+        (0.96, 1.12),
+        (1.08, 0.90),
+        (1.24, 0.96),
+        (1.36, 0.74),
+        (1.52, 0.78),
+        (1.64, 0.56),
+        (1.64, -1.12),
+        (-1.64, -1.12),
+    ]
+    pb.add(kit.make_extruded_plate(paper_pts, thickness=0.11, bevel=0.026, normal_axis="Y", smooth=True, mat=kit.xform((0.0, 0.04, 0.0))), "ui_linen")
+    # Thin torn backing edge line giving paper thickness feel along the jagged tear
+    tear_edge = [
+        (0.96, -0.02, 1.12),
+        (1.08, -0.02, 0.90),
+        (1.24, -0.02, 0.96),
+        (1.36, -0.02, 0.74),
+        (1.52, -0.02, 0.78),
+        (1.64, -0.02, 0.56),
+    ]
+    pb.add(kit.make_tapered_tube(tear_edge, [0.022] * len(tear_edge), segments=6), "ui_linen_edge")
 
-    # Twine wrapping horizontally just below the flap; ALL ends rest flat INSIDE the paper edges!
-    left_twine = [
-        (-1.54, -0.095, -0.02),
-        (-1.00, -0.098, -0.02),
-        (-0.10, -0.098, -0.02),
-        (0.84, -0.098, -0.02),
+    # Twine goes ALL THE WAY ROUND the paper (curving backward over BOTH outer side edges!)
+    wrap_pts = [
+        (-1.64, 0.14, -0.10),
+        (-1.70, 0.02, -0.10),
+        (-1.64, -0.055, -0.10),
+        (-0.80, -0.058, -0.10),
+        (0.0, -0.058, -0.10),
+        (0.82, -0.058, -0.10),
+        (1.64, -0.055, -0.10),
+        (1.70, 0.02, -0.10),
+        (1.64, 0.14, -0.10),
     ]
-    pb.add(kit.make_tapered_tube(left_twine, [0.034, 0.034, 0.034, 0.034], segments=8), "ui_twine")
-    # Short curled ribbon tails resting flat on the paper (stay strictly within x <= 1.54!)
-    loose_a = [
-        (0.84, -0.098, -0.02),
-        (1.16, -0.102, -0.14),
-        (1.38, -0.100, -0.38),
-        (1.48, -0.098, -0.62),
-    ]
-    loose_b = [
-        (0.84, -0.098, -0.02),
-        (1.18, -0.100, 0.02),
-        (1.44, -0.098, -0.08),
-        (1.52, -0.096, -0.26),
-    ]
-    pb.add(kit.make_tapered_tube(loose_a, [0.033, 0.030, 0.026, 0.020], segments=7), "ui_twine")
-    pb.add(kit.make_tapered_tube(loose_b, [0.033, 0.030, 0.026, 0.020], segments=7), "ui_twine")
-    # Small wax knot resting on the right half of the twine
-    pb.add(kit.make_cylinder(0.145, 0.125, 0.08, segments=10, bevel=0.02, mat=kit.xform((0.84, -0.112, -0.02), (90.0, 0.0, 0.0))), "ui_wax_red")
+    pb.add(kit.make_tapered_tube(wrap_pts, [0.032] * len(wrap_pts), segments=8), "ui_twine")
+
+    # Neat tied twine bow centered on the front-right knot (two soft rounded loops + two curled tails)
+    kx, ky, kz = 0.86, -0.088, -0.10
+    for side in (-1.0, 1.0):
+        loop_pts = []
+        for i in range(13):
+            t = i / 12.0
+            ang = math.radians(t * 360.0)
+            lx = kx + side * (0.14 + 0.12 * math.cos(ang))
+            lz = kz + 0.085 * math.sin(ang) + side * 0.015 * math.cos(ang)
+            ly = ky - 0.024 * abs(math.sin(ang))
+            loop_pts.append((lx, ly, lz))
+        pb.add(kit.make_tapered_tube(loop_pts, [0.026] * len(loop_pts), segments=7), "ui_twine")
+    # Two soft short hanging bow tails resting flat on the paper
+    tail_l = [(kx - 0.02, ky, kz - 0.02), (kx - 0.14, ky - 0.008, kz - 0.18), (kx - 0.22, ky - 0.004, kz - 0.34)]
+    tail_r = [(kx + 0.03, ky, kz - 0.02), (kx + 0.16, ky - 0.008, kz - 0.17), (kx + 0.28, ky - 0.004, kz - 0.32)]
+    pb.add(kit.make_tapered_tube(tail_l, [0.026, 0.022, 0.016], segments=7), "ui_twine")
+    pb.add(kit.make_tapered_tube(tail_r, [0.026, 0.022, 0.016], segments=7), "ui_twine")
+    # Center knot / tiny red wax dot holding bow
+    pb.add(kit.make_cylinder(0.115, 0.105, 0.068, segments=14, bevel=0.018, mat=kit.xform((kx, ky - 0.01, kz), (90.0, 0.0, 0.0))), "ui_wax_red")
     parts.append(pb)
     return kit.finalize_model("UI_Container_MarchingOrder", parts, ao_dist=0.16, ao_rays=16, single_mesh_join=True)
 
 
+def _make_purse_body(
+    profile: Sequence[Tuple[float, float]],
+    segments: int = 48,
+    scale_xy: Tuple[float, float] = (1.0, 1.0),
+    cap_top: bool = True,
+) -> bmesh.types.BMesh:
+    """Smooth high-segment leather pouch lathe with soft pleated folds concentrated near the neck."""
+    bm = bmesh.new()
+    rings: List[Optional[List[bmesh.types.BMVert]]] = []
+    poles: List[Optional[bmesh.types.BMVert]] = []
+    sx, sy = scale_xy
+
+    for r, z in profile:
+        if r <= 1e-4:
+            rings.append(None)
+            poles.append(bm.verts.new(Vector((0.0, 0.0, z))))
+        else:
+            # Soft folds ramp smoothly up near the gathered neck (z > 0.10)
+            gather = max(0.0, min(1.0, (z - 0.05) / 0.55))
+            amp_body = 0.012 * (1.0 - gather)
+            amp_neck = 0.072 * gather
+            ring_verts: List[bmesh.types.BMVert] = []
+            for i in range(segments):
+                ang = (2.0 * math.pi * i) / segments
+                mod = 1.0 + amp_body * math.cos(ang * 5.0 + z * 1.4) + amp_neck * math.cos(ang * 7.0)
+                # Slight organic pouch asymmetry
+                rr = r * mod
+                ring_verts.append(bm.verts.new(Vector((math.cos(ang) * rr * sx, math.sin(ang) * rr * sy, z))))
+            rings.append(ring_verts)
+            poles.append(None)
+
+    for idx in range(len(profile) - 1):
+        r0, r1 = rings[idx], rings[idx + 1]
+        p0, p1 = poles[idx], poles[idx + 1]
+        if r0 is None and r1 is not None:
+            for i in range(segments):
+                ni = (i + 1) % segments
+                bm.faces.new([p0, r1[ni], r1[i]])
+        elif r0 is not None and r1 is None:
+            for i in range(segments):
+                ni = (i + 1) % segments
+                bm.faces.new([r0[i], r0[ni], p1])
+        elif r0 is not None and r1 is not None:
+            for i in range(segments):
+                ni = (i + 1) % segments
+                bm.faces.new([r0[i], r0[ni], r1[ni], r1[i]])
+
+    if cap_top and rings[-1] is not None:
+        bm.faces.new(list(rings[-1]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    return bm
+
+
 def build_container_purse(fill: int = 1) -> bpy.types.Object:
-    """idle_claim: tribute leather purse in 4 fill sizes; size 4 opens drawstring showing gold coins!"""
+    """idle_claim: smooth 48-segment leather purse, soft folds, drawstring, side seam, coins heaped."""
     parts: List[kit.PartBuilder] = []
     pb = kit.PartBuilder("purse", pivot=(0.0, 0.0, 0.0))
 
-    # Belly bulge scales from lean (1) -> overflowing plump (4)
-    belly_sx = {1: 0.62, 2: 0.80, 3: 0.96, 4: 1.12}[fill]
-    belly_sy = {1: 0.34, 2: 0.56, 3: 0.78, 4: 0.92}[fill]
-    neck_r = {1: 0.24, 2: 0.26, 3: 0.30, 4: 0.54}[fill]
+    belly_sx = {1: 0.68, 2: 0.84, 3: 0.98, 4: 1.12}[fill]
+    belly_sy = {1: 0.42, 2: 0.62, 3: 0.80, 4: 0.94}[fill]
+    neck_r = {1: 0.24, 2: 0.28, 3: 0.34, 4: 0.56}[fill]
+    lip_r = {1: 0.36, 2: 0.42, 3: 0.48, 4: 0.80}[fill]
 
     prof = [
         (0.0, -0.82),
-        (0.68, -0.80),
-        (0.92, -0.52),
-        (0.96, -0.12),
-        (0.66, 0.28),
-        (neck_r, 0.56),
-        (neck_r * 1.48 if fill < 4 else 0.78, 0.92),
+        (0.38, -0.81),
+        (0.64, -0.74),
+        (0.84, -0.58),
+        (0.95, -0.36),
+        (0.98, -0.14),
+        (0.92, 0.08),
+        (0.76, 0.28),
+        (0.54, 0.42),
+        (neck_r * 1.16, 0.50),
+        (neck_r, 0.58),
+        (neck_r * 1.18, 0.70),
+        (lip_r * 0.86, 0.82),
+        (lip_r, 0.94),
     ]
-    pb.add(
-        kit.make_lathe(prof, segments=16, smooth=True, cap_top=(fill < 4), scallop_amp=0.06, scallop_freq=6, scale_xy=(belly_sx, belly_sy)),
-        "ui_leather",
-    )
-    if fill == 4:
+    pb.add(_make_purse_body(prof, segments=48, scale_xy=(belly_sx, belly_sy), cap_top=(fill < 4)), "ui_leather")
+
+    # Subtle stitched vertical side seams along left & right edges (no bead in the middle!)
+    for side in (-1.0, 1.0):
+        seam_pts = [
+            (side * 0.66 * belly_sx, 0.0, -0.72),
+            (side * 0.95 * belly_sx, 0.0, -0.36),
+            (side * 0.98 * belly_sx, 0.0, -0.12),
+            (side * 0.80 * belly_sx, 0.0, 0.22),
+            (side * neck_r * 1.06 * belly_sx, 0.0, 0.54),
+        ]
+        pb.add(kit.make_tapered_tube(seam_pts, [0.022, 0.024, 0.024, 0.022, 0.020], segments=6), "ui_leather_dark")
+
+    # Double-wrapped drawstring cord around gathered neck + soft knot & tails
+    for dz in (0.55, 0.605):
         pb.add(
-            kit.make_cylinder(0.66, 0.62, 0.16, segments=16, mat=kit.xform((0.0, 0.0, 0.72), (0.0, 0.0, 0.0), (belly_sx * 0.90, belly_sy * 0.90, 1.0))),
+            _make_torus_ring(
+                neck_r * 1.03,
+                0.036,
+                major_segs=36,
+                minor_segs=10,
+                normal_axis="Z",
+                mat=kit.xform((0.0, 0.0, dz), (0.0, 0.0, 0.0), (belly_sx * 0.99, belly_sy * 0.99, 1.0)),
+            ),
+            "ui_twine",
+        )
+    ny = -neck_r * belly_sy * 1.08
+    pb.add(kit.make_sphere(0.056, u_segments=10, v_segments=6, mat=kit.xform((0.08, ny, 0.57))), "ui_twine")
+    pb.add(kit.make_tapered_tube([(0.08, ny, 0.57), (0.20, ny - 0.08, 0.36), (0.24, ny - 0.11, 0.14)], [0.026, 0.022, 0.018], segments=7), "ui_twine")
+    pb.add(kit.make_tapered_tube([(0.05, ny, 0.57), (-0.06, ny - 0.09, 0.34), (-0.08, ny - 0.13, 0.12)], [0.026, 0.022, 0.018], segments=7), "ui_twine")
+    # Tiny turned wooden aglet toggles at drawstring tips
+    pb.add(kit.make_sphere(0.036, u_segments=8, v_segments=5, mat=kit.xform((0.24, ny - 0.11, 0.12))), "ui_walnut_warm")
+    pb.add(kit.make_sphere(0.036, u_segments=8, v_segments=5, mat=kit.xform((-0.08, ny - 0.13, 0.10))), "ui_walnut_warm")
+
+    if fill == 4:
+        # Deep dark inner opening lining tucked below heaped coins
+        pb.add(
+            kit.make_cylinder(lip_r * 0.86, lip_r * 0.72, 0.24, segments=28, mat=kit.xform((0.0, 0.0, 0.76), (0.0, 0.0, 0.0), (belly_sx, belly_sy, 1.0))),
             "ui_leather_dark",
         )
-
-    # Leather drawstring cord around neck (open wide at fill == 4!)
-    cord_r = neck_r * 1.06
-    pb.add(_make_torus_ring(cord_r, 0.045, major_segs=20, minor_segs=8, normal_axis="Z", mat=kit.xform((0.0, 0.0, 0.56), (0.0, 0.0, 0.0), (belly_sx * 0.95, belly_sy * 0.95, 1.0))), "ui_twine")
-    # Small stitched leather patch at front bottom (bronze stud)
-    pb.add(kit.make_sphere(0.065, u_segments=8, v_segments=5, mat=kit.xform((0.0, -0.88 * belly_sy, -0.16))), "ui_bronze")
-
-    if fill == 4:
-        # Overflowing stacks of gold coins peeking straight out of the open wide mouth!
-        coin_spots = [
-            (-0.24, -0.06, 0.86),
-            (0.02, -0.12, 0.94),
-            (0.28, -0.04, 0.88),
-            (-0.12, 0.14, 0.90),
-            (0.16, 0.10, 0.98),
+        # Generous heaped mound of overlapping tilted gold coins spilling out of the mouth!
+        coin_specs = [
+            ((-0.44, -0.18, 0.86), (22.0, -24.0, 0.0), "ui_coin"),
+            ((-0.20, -0.28, 0.90), (26.0, 12.0, 0.0), "ui_gold_leaf"),
+            ((0.08, -0.30, 0.92), (18.0, -14.0, 0.0), "ui_coin"),
+            ((0.36, -0.22, 0.88), (24.0, 22.0, 0.0), "ui_coin"),
+            ((-0.52, 0.06, 0.88), (12.0, -30.0, 0.0), "ui_gold_leaf"),
+            ((-0.26, 0.02, 1.02), (14.0, 18.0, 0.0), "ui_coin"),
+            ((0.00, -0.06, 1.12), (8.0, -10.0, 0.0), "ui_gold_leaf"),
+            ((0.28, 0.00, 1.04), (16.0, 20.0, 0.0), "ui_coin"),
+            ((0.50, 0.10, 0.88), (10.0, 28.0, 0.0), "ui_coin"),
+            ((-0.34, 0.24, 0.96), (-14.0, -16.0, 0.0), "ui_coin"),
+            ((-0.06, 0.22, 1.08), (-10.0, 12.0, 0.0), "ui_gold_leaf"),
+            ((0.22, 0.24, 0.98), (-16.0, 18.0, 0.0), "ui_coin"),
+            ((-0.14, -0.14, 1.18), (20.0, 26.0, 0.0), "ui_gold_leaf"),
+            ((0.14, -0.08, 1.20), (-12.0, -22.0, 0.0), "ui_coin"),
+            ((0.02, 0.08, 1.26), (10.0, 8.0, 0.0), "ui_gold_leaf"),
         ]
-        for cx, cy, cz in coin_spots:
-            pb.add(kit.make_cylinder(0.18, 0.18, 0.065, segments=14, bevel=0.01, mat=kit.xform((cx, cy, cz), (14.0, -10.0, 0.0))), "ui_coin")
+        for loc, rot, st in coin_specs:
+            pb.add(kit.make_cylinder(0.20, 0.20, 0.068, segments=18, bevel=0.012, mat=kit.xform(loc, rot)), st)
 
     parts.append(pb)
     return kit.finalize_model(f"UI_Container_Purse_{fill}", parts, ao_dist=0.18, ao_rays=16, single_mesh_join=True)
@@ -1667,10 +2028,37 @@ def build_container_chalk_slate() -> bpy.types.Object:
     return kit.finalize_model("UI_Container_ChalkSlate", parts, ao_dist=0.18, ao_rays=16, single_mesh_join=True)
 
 
-def build_container_scales(balanced: bool = False) -> bpy.types.Object:
-    """buy_look: bronze merchant balance scales (level when player has enough coins, tilted when short)."""
+def build_container_scales(balanced: bool = False, front_chains_only: bool = False) -> bpy.types.Object:
+    """buy_look: bronze merchant balance scales (level when enough coins, tilted when short).
+
+    When `front_chains_only=True`, builds only the left pan's two front chains on the
+    exact same coordinate space so drawings.html sandwiches the fort cleanly between back/front strings!
+    """
     parts: List[kit.PartBuilder] = []
     pb = kit.PartBuilder("scales", pivot=(0.0, 0.0, 0.0))
+
+    tilt_deg = 0.0 if balanced else -4.8
+    tilt = math.radians(tilt_deg)
+    beam_len = 3.32
+    pan_r = 0.72
+
+    if front_chains_only:
+        hx = -(beam_len * 0.5 - 0.12)
+        attach_x = hx * math.cos(tilt)
+        attach_z = 1.18 - hx * math.sin(tilt)
+        pan_z = attach_z - 1.56
+        # Two front chains (angles 210 deg = front-left, 330 deg = front-right, since -Y is camera front!)
+        for ang_deg in (210.0, 330.0):
+            a = math.radians(ang_deg)
+            rx = attach_x + math.cos(a) * (pan_r - 0.04)
+            ry = math.sin(a) * (pan_r - 0.04)
+            pb.add(
+                kit.make_tapered_tube([(attach_x, 0.0, attach_z), (rx, ry, pan_z + 0.07)], [0.022, 0.020], segments=6),
+                "ui_bronze_dark",
+            )
+        parts.append(pb)
+        tag = "Level" if balanced else "Tilted"
+        return kit.finalize_model(f"UI_Container_Scales_{tag}_FrontChains", parts, ao_dist=0.0, ao_rays=10, single_mesh_join=True)
 
     # Walnut plinth base
     pb.add(kit.make_bevel_box((2.40, 0.90, 0.28), bevel=0.045, segments=2, mat=kit.xform((0.0, 0.0, -1.48))), "ui_walnut")
@@ -1680,38 +2068,35 @@ def build_container_scales(balanced: bool = False) -> bpy.types.Object:
     pb.add(kit.make_sphere(0.16, u_segments=10, v_segments=6, mat=kit.xform((0.0, 0.0, 1.44))), "ui_gold_leaf")
 
     # Beam: 0.0 deg LEVEL when player has enough coins, -4.8 deg tilted (left lower) when short
-    tilt_deg = 0.0 if balanced else -4.8
-    tilt = math.radians(tilt_deg)
-    beam_len = 3.16
     pb.add(
         kit.make_bevel_box((beam_len, 0.14, 0.14), bevel=0.032, segments=2, mat=kit.xform((0.0, 0.0, 1.18), (0.0, tilt_deg, 0.0))),
         "ui_bronze",
     )
-    # Two hanging bronze pans suspended straight down from beam ends
+    # Two hanging bronze pans suspended straight down from beam ends (wider for miniature fort!)
     for side in (-1.0, 1.0):
         hx = side * (beam_len * 0.5 - 0.12)
         attach_x = hx * math.cos(tilt)
         attach_z = 1.18 - hx * math.sin(tilt)
         pan_z = attach_z - 1.56
-        # 3 thin chains dropping vertically to pan rim
-        for ang_deg in (0.0, 120.0, 240.0):
+        # Back chain at 90 deg (+Y = behind fort), front chains at 210/330 deg (-Y = in front!)
+        for ang_deg in (90.0, 210.0, 330.0):
             a = math.radians(ang_deg)
-            rx = attach_x + math.cos(a) * 0.56
-            ry = math.sin(a) * 0.56
+            rx = attach_x + math.cos(a) * (pan_r - 0.04)
+            ry = math.sin(a) * (pan_r - 0.04)
             pb.add(
-                kit.make_tapered_tube([(attach_x, 0.0, attach_z), (rx, ry, pan_z + 0.06)], [0.020, 0.018], segments=6),
+                kit.make_tapered_tube([(attach_x, 0.0, attach_z), (rx, ry, pan_z + 0.07)], [0.022, 0.020], segments=6),
                 "ui_bronze_dark",
             )
-        # Shallow bronze weighing pan
+        # Shallow bronze weighing pan (wider rim)
         pan_prof = [
-            (0.0, -0.09),
-            (0.46, -0.07),
-            (0.60, 0.06),
-            (0.56, 0.08),
-            (0.42, -0.01),
+            (0.0, -0.10),
+            (pan_r * 0.78, -0.075),
+            (pan_r, 0.07),
+            (pan_r - 0.045, 0.09),
+            (pan_r * 0.72, -0.01),
             (0.0, -0.02),
         ]
-        pb.add(kit.make_lathe(pan_prof, segments=20, smooth=True, mat=kit.xform((attach_x, 0.0, pan_z))), "ui_bronze")
+        pb.add(kit.make_lathe(pan_prof, segments=28, smooth=True, mat=kit.xform((attach_x, 0.0, pan_z))), "ui_bronze")
         if side > 0:
             # Larger stack of gold coins in right pan (tall matching stack when balanced, short when short)
             n_coins = 8 if balanced else 3
@@ -2084,7 +2469,7 @@ def _build_asset_list() -> List[Tuple[str, int, int, float, float, float, Callab
     items.append(("switch_strap_off", 330, 132, 10.0, 0.0, 1.18, lambda: build_strap_switch(False)))
     items.append(("wax_tag_front", 360, 120, 8.0, 0.0, 1.14, lambda: build_wax_tag(False)))
     items.append(("wax_tag_back", 360, 120, 8.0, 0.0, 1.14, lambda: build_wax_tag(True)))
-    items.append(("health_bar", 132, 18, 0.0, 0.0, 1.04, build_health_bar))
+    items.append(("health_bar", 162, 24, 0.0, 0.0, 1.04, build_health_bar))
 
     # 3. The 16 containers of UI_MOMENTS.csv + title plaque & level scales variant
     items.append(("container_tray_drawer", 1080, 324, 14.0, 0.0, 1.10, build_container_tray_drawer))
@@ -2096,17 +2481,35 @@ def _build_asset_list() -> List[Tuple[str, int, int, float, float, float, Callab
     items.append(("container_victory_banner", 900, 1060, 8.0, 0.0, 1.10, build_container_victory_banner))
     items.append(("container_torn_pennant", 920, 1140, 8.0, 0.0, 1.10, build_container_torn_pennant))
     items.append(("container_sand_timer", 920, 560, 18.0, -8.0, 1.16, build_container_sand_timer))
-    items.append(("container_trunk", 980, 1160, 14.0, 0.0, 1.12, build_container_trunk))
+    items.append(("container_trunk", 980, 1040, 14.0, 0.0, 1.12, build_container_trunk))
     items.append(("container_seal_rail", 900, 1560, 6.0, 0.0, 1.06, build_container_seal_rail))
     items.append(("container_seal_ring_tags", 880, 960, 8.0, 0.0, 1.12, build_container_seal_ring_tags))
     items.append(("title_plaque_linen", 760, 240, 8.0, 0.0, 1.14, build_title_plaque_linen))
-    items.append(("container_marching_order", 960, 860, 10.0, 0.0, 1.12, build_container_marching_order))
+    items.append(("container_marching_order", 960, 680, 10.0, 0.0, 1.12, build_container_marching_order))
     for fill in (1, 2, 3, 4):
         items.append((f"container_purse_{fill}", 520, 520, 18.0, 0.0, 1.18, lambda f=fill: build_container_purse(f)))
     items.append(("container_crate", 920, 860, 18.0, -8.0, 1.14, build_container_crate))
     items.append(("container_chalk_slate", 900, 1040, 10.0, 0.0, 1.14, build_container_chalk_slate))
-    items.append(("container_scales", 940, 860, 10.0, 0.0, 1.14, lambda: build_container_scales(False)))
-    items.append(("container_scales_level", 940, 860, 10.0, 0.0, 1.14, lambda: build_container_scales(True)))
+
+    # 3b. Scout cloth pennants & bronze holder (Item 2)
+    items.append(("pennant_ember", 360, 460, 10.0, -6.0, 1.14, lambda: build_pennant("ember")))
+    items.append(("pennant_frost", 360, 460, 10.0, -6.0, 1.14, lambda: build_pennant("frost")))
+    items.append(("pennant_grove", 360, 460, 10.0, -6.0, 1.14, lambda: build_pennant("grove")))
+    items.append(("pennant_furled", 280, 420, 10.0, -6.0, 1.14, build_pennant_furled))
+    items.append(("pennant_holder", 240, 160, 16.0, 0.0, 1.16, build_pennant_holder))
+
+    # 3c. Per-screen matte border table props (Item 3)
+    for pn, pw, ph, ptx in (
+        ("compass", 200, 200, 4.0),
+        ("spyglass", 260, 140, 8.0),
+        ("felt_cloth", 240, 200, 6.0),
+        ("oil_can", 220, 220, 14.0),
+        ("quill_ink", 240, 220, 10.0),
+        ("coins", 220, 200, 6.0),
+        ("crowbar", 260, 180, 8.0),
+        ("weights", 220, 200, 16.0),
+    ):
+        items.append((f"prop_{pn}", pw, ph, ptx, 0.0, 1.18, lambda n=pn: build_prop(n)))
 
     # 4. Small modelled icons
     icon_names = (
@@ -2191,6 +2594,42 @@ def _render_seal_family(out_dir: str, samples: int, engine: str, only_set: Optio
         manifest[key] = {"file": f"{key}.png", "width": w, "height": h}
 
 
+def _render_scales_family(out_dir: str, samples: int, engine: str, only_set: Optional[set], manifest: Dict[str, dict]) -> None:
+    """Renders scales and their left-pan front chains on one locked orthographic frame per state."""
+    w, h = 940, 860
+    configs = [
+        ("container_scales_level", "scales_front_chains_level", True),
+        ("container_scales", "scales_front_chains_tilted", False),
+    ]
+    for main_key, chains_key, balanced in configs:
+        if only_set is not None and main_key not in only_set and chains_key not in only_set:
+            continue
+        kit.clear_scene()
+        scene = bpy.context.scene
+        _configure_render(scene, w, h, samples, engine)
+        _setup_lighting(scene)
+        root = build_container_scales(balanced=balanced, front_chains_only=False)
+        bmin, bmax = _visible_world_bbox(root)
+        _create_ortho_camera(scene, bmin, bmax, w, h, tilt_x_deg=10.0, yaw_z_deg=0.0, margin=1.14)
+        if only_set is None or main_key in only_set:
+            p = os.path.join(out_dir, f"{main_key}.png")
+            _render_to(scene, p)
+            manifest[main_key] = {"file": f"{main_key}.png", "width": w, "height": h}
+            print(f"[parts] rendered {main_key}.png ({w}x{h})", flush=True)
+
+        if only_set is None or chains_key in only_set:
+            kit.clear_scene()
+            scene = bpy.context.scene
+            _configure_render(scene, w, h, samples, engine)
+            _setup_lighting(scene)
+            build_container_scales(balanced=balanced, front_chains_only=True)
+            _create_ortho_camera(scene, bmin, bmax, w, h, tilt_x_deg=10.0, yaw_z_deg=0.0, margin=1.14)
+            p = os.path.join(out_dir, f"{chains_key}.png")
+            _render_to(scene, p)
+            manifest[chains_key] = {"file": f"{chains_key}.png", "width": w, "height": h}
+            print(f"[parts] rendered {chains_key}.png ({w}x{h})", flush=True)
+
+
 def _render_scene_table(out_dir: str, samples: int, engine: str, only_set: Optional[set], manifest: Dict[str, dict]) -> None:
     """Renders scene_table.png full-bleed 1080x2340 (opaque walnut table top seen from above)."""
     if only_set is not None and "scene_table" not in only_set:
@@ -2266,6 +2705,7 @@ def main() -> None:
             manifest = {}
 
     _render_seal_family(out_dir, samples, engine, only_set, manifest)
+    _render_scales_family(out_dir, samples, engine, only_set, manifest)
     _render_scene_table(out_dir, samples, engine, only_set, manifest)
 
     for stem, w, h, tilt_x, yaw_z, margin, builder in _build_asset_list():

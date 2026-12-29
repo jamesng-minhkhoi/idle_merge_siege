@@ -187,6 +187,35 @@ namespace IMS.View
             return visual;
         }
 
+        /// <summary>
+        /// Keeps tall figures compact so no front-row troop hides more than a third
+        /// of the troop behind it. Never scales below 0.85.
+        /// </summary>
+        public static float GetUnitVisualScale(UnitDef unit)
+        {
+            if (unit == null || string.IsNullOrEmpty(unit.Id))
+            {
+                return 1.0f;
+            }
+            switch (unit.Id)
+            {
+                case "F02": // Frost Witch (tall bent hat + moon staff ~1.74m)
+                case "F04": // Winter Spirit (halo top ~1.74m)
+                    return 0.86f;
+                case "G01": // Treant (tall leafy crown ~1.73m)
+                    return 0.87f;
+                case "G02": // Thorn Archer (tall twin-leaf bow ~1.70m)
+                case "E02": // Flame Knight (overhead greatsword ~1.88m)
+                    return 0.88f;
+                case "E03": // Fire Mage (flame orb staff ~1.60m)
+                case "E04": // Phoenix (tall crest ~1.60m)
+                case "F01": // Ice Knight (tall plume ~1.61m)
+                    return 0.90f;
+                default:
+                    return 1.0f;
+            }
+        }
+
         public void Configure(UnitVisual visual, UnitDef unit, int tier, TeamSide side)
         {
             if (visual == null)
@@ -207,16 +236,16 @@ namespace IMS.View
             visual.Tier = clampedTier;
             visual.Side = side;
 
-            float scale = 1.0f;
+            float scale = GetUnitVisualScale(unit);
             Color baseTint = Color.white;
             if (clampedTier == 4)
             {
-                scale = 1.06f;
+                scale *= 1.05f;
                 baseTint = ToyMaterialLibrary.BronzeRimTint;
             }
             else if (clampedTier >= 5)
             {
-                scale = 1.12f;
+                scale *= 1.10f;
                 baseTint = ToyMaterialLibrary.GoldRimTint;
             }
             visual.BaseScale = scale;
@@ -233,7 +262,7 @@ namespace IMS.View
             }
             if (visual.TeamRingRenderer != null)
             {
-                visual.TeamRingRenderer.transform.localScale = Vector3.one * scale;
+                visual.TeamRingRenderer.transform.localScale = Vector3.one * Mathf.Max(0.96f, scale);
                 ToyMaterialLibrary.ApplyBlock(visual.TeamRingRenderer, baseTint, 0f, 0f);
             }
 
@@ -252,7 +281,7 @@ namespace IMS.View
             }
 
             visual.LabelAnchorOffset = new Vector3(0f, 1.48f * scale, 0f);
-            visual.FootAnchorOffset = new Vector3(0f, 0.04f, -0.48f * scale);
+            visual.FootAnchorOffset = new Vector3(0f, 0.04f, -0.44f * Mathf.Max(0.95f, scale));
             visual.Root.name = unit != null ? ("Unit_" + side + "_" + unit.Id + "_T" + clampedTier) : "Unit";
             visual.ResetTransientAnimations();
         }

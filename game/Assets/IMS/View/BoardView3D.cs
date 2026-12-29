@@ -101,7 +101,10 @@ namespace IMS.View
         private static readonly Color MatchTileTint = new Color(1.24f, 1.12f, 0.68f, 1f);
         private static readonly Color SelectedTileTint = new Color(0.95f, 0.90f, 0.74f, 1f);
         private static readonly Color CapturedFlagTint = new Color(0.96f, 0.91f, 0.74f, 1f);
-        private static readonly Color DimGemTint = new Color(0.55f, 0.55f, 0.58f, 1f);
+        // Unchosen element gems stay vibrant and readable (>= 2:1 contrast vs dark recessed socket).
+        private static readonly Color DimGemTint = new Color(0.84f, 0.84f, 0.86f, 1f);
+        private static readonly float[] TileTurnDegrees = new float[] { -1.3f, 0.9f, -0.6f, 1.4f, 0.7f, -1.2f, 0.5f, -1.4f, 1.1f, -0.8f };
+        private const float MaxHitTint = 0.12f;
 
         private readonly GameObject _root;
         private readonly GameObject _playfieldGroup;
@@ -112,7 +115,14 @@ namespace IMS.View
 
         private readonly Dictionary<int, Renderer[]> _enemyTileRenderers = new Dictionary<int, Renderer[]>();
         private readonly Dictionary<CellRef, Renderer[]> _playerTileRenderers = new Dictionary<CellRef, Renderer[]>();
+        private readonly Dictionary<CellRef, GameObject> _playerOpenTileGos = new Dictionary<CellRef, GameObject>();
+        private readonly Dictionary<CellRef, GameObject> _playerLockedTileGos = new Dictionary<CellRef, GameObject>();
         private readonly Dictionary<CellRef, Renderer> _playerBorders = new Dictionary<CellRef, Renderer>();
+        private GameObject _capturedFlagL;
+        private GameObject _capturedFlagR;
+        private Quaternion _capturedFlagLRestRot = Quaternion.identity;
+        private Quaternion _capturedFlagRRestRot = Quaternion.identity;
+        private bool _capturedFlagActive;
 
         private readonly Dictionary<string, List<UnitVisual>> _unitPoolByKey = new Dictionary<string, List<UnitVisual>>(StringComparer.Ordinal);
         private readonly List<UnitVisual> _activeUnits = new List<UnitVisual>();
@@ -132,6 +142,7 @@ namespace IMS.View
         private FortVisual _fortVisual;
         private float _lastAspect = -1f;
         private const float BattleViewShift = 1.35f;
+        private const float ResultViewShift = 2.6f; // on top of the battle shift: survivors stand below the banner
         private float _battleView;
         private float _battleViewTarget;
         private float _animClock;
@@ -226,9 +237,9 @@ namespace IMS.View
         }
 
         /// <summary>In battle there is no tray, so the scene glides down and the free room goes above the fort.</summary>
-        public void SetBattleView(bool on, bool instant)
+        public void SetBattleView(bool on, bool instant, bool result = false)
         {
-            _battleViewTarget = on ? 1f : 0f;
+            _battleViewTarget = !on ? 0f : result ? 2f : 1f;
             if (instant)
             {
                 _battleView = _battleViewTarget;
@@ -254,7 +265,7 @@ namespace IMS.View
             Vector3 target = new Vector3(0f, 0f, -0.10f);
             _camera.transform.rotation = rot;
             _camera.transform.position = target - (rot * Vector3.forward) * 26f
-                + (rot * Vector3.up) * (BattleViewShift * Mathf.SmoothStep(0f, 1f, _battleView));
+                + (rot * Vector3.up) * (BattleViewShift * Mathf.SmoothStep(0f, 1f, _battleView) + ResultViewShift * Mathf.SmoothStep(0f, 1f, _battleView - 1f));
             // Fills height between top bar and bottom tray on 9:19.5, 9:16, and 3:4.
             _camera.orthographicSize = Mathf.Max(6.85f, 3.20f / safeAspect);
         }
@@ -299,10 +310,12 @@ namespace IMS.View
         public Vector3 GetSiegeStandPosition(int survivorIndex, int survivorCount)
         {
             int count = Mathf.Max(1, survivorCount);
-            float spacing = Mathf.Min(1.25f, 4.2f / count);
-            float x = (survivorIndex - (count - 1) * 0.5f) * spacing;
             int row = survivorIndex >= 4 ? 1 : 0;
-            float z = FortZ - 1.85f - row * 1.15f;
+            int colIdx = survivorIndex >= 4 ? (survivorIndex - 4) : survivorIndex;
+            int rowCount = row == 0 ? Mathf.Min(4, count) : Mathf.Max(1, count - 4);
+            float spacing = Mathf.Min(1.30f, 4.6f / Mathf.Max(1, rowCount));
+            float x = (colIdx - (rowCount - 1) * 0.5f) * spacing;
+            float z = FortZ - 1.85f - row * 1.42f;
             return new Vector3(x, 0f, z);
         }
 
@@ -404,6 +417,21 @@ namespace IMS.View
 
             if (_usesModelCells)
             {
+                GameObject openGo;
+                GameObject lockedGo;
+                bool hasLocked = _playerLockedTileGos.TryGetValue(cell, out lockedGo) && lockedGo != null;
+                bool hasOpen = _playerOpenTileGos.TryGetValue(cell, out openGo) && openGo != null;
+
+                if (highlight == CellHighlight.Closed && hasLocked)
+                {
+                    if (hasOpen) openGo.SetActive(false);
+                    lockedGo.SetActive(true);
+                    return;
+                }
+
+                if (hasLocked) lockedGo.SetActive(false);
+                if (hasOpen) openGo.SetActive(true);
+
                 switch (highlight)
                 {
                     case CellHighlight.Closed:
@@ -475,6 +503,19 @@ namespace IMS.View
             }
         }
 
+        /// <summary>During Field, Siege, and Result all 8 board cells are playable by rule, so none look locked.</summary>
+        public void ResetPlayerHighlightsForBattle()
+        {
+            for (int s = 0; s < BoardGeometry.BoardSlotCount; s++)
+            {
+                SetPlayerCellHighlight(CellRef.Board(s), CellHighlight.Open);
+            }
+            for (int r = 0; r < BoardGeometry.ReserveSlotCount; r++)
+            {
+                SetPlayerCellHighlight(CellRef.Reserve(r), CellHighlight.Open);
+            }
+        }
+
         public void SetFort(FortRule rule)
         {
             if (_fortVisual == null)
@@ -487,6 +528,8 @@ namespace IMS.View
                 _fortFactory.Configure(_fortVisual, rule);
                 _fortVisual.Root.transform.position = GetFortPosition();
             }
+            EnsureCapturedFlags(_fortVisual);
+            SetCapturedFlagVisible(_fortVisual, false);
             _fortVisual.Root.SetActive(true);
         }
 
@@ -511,9 +554,12 @@ namespace IMS.View
                 bool isEmber = preferred == Faction.Ember;
                 bool isGrove = preferred == Faction.Grove;
                 bool isFrost = preferred == Faction.Frost;
-                ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.GemEmberRenderers, isEmber ? Color.white : DimGemTint, isEmber ? 0.25f : 0f, isEmber ? 0f : 0.65f);
-                ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.GemGroveRenderers, isGrove ? Color.white : DimGemTint, isGrove ? 0.25f : 0f, isGrove ? 0f : 0.65f);
-                ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.GemFrostRenderers, isFrost ? Color.white : DimGemTint, isFrost ? 0.25f : 0f, isFrost ? 0f : 0.65f);
+                ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.GemEmberRenderers, isEmber ? Color.white : DimGemTint, isEmber ? 0.22f : 0f, isEmber ? 0f : 0.22f);
+                ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.GemGroveRenderers, isGrove ? Color.white : DimGemTint, isGrove ? 0.22f : 0f, isGrove ? 0f : 0.22f);
+                ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.GemFrostRenderers, isFrost ? Color.white : DimGemTint, isFrost ? 0.22f : 0f, isFrost ? 0f : 0.22f);
+                if (_fortVisual.GemEmber != null) _fortVisual.GemEmber.localScale = Vector3.one * (isEmber ? 1.32f : 1.12f);
+                if (_fortVisual.GemGrove != null) _fortVisual.GemGrove.localScale = Vector3.one * (isGrove ? 1.32f : 1.12f);
+                if (_fortVisual.GemFrost != null) _fortVisual.GemFrost.localScale = Vector3.one * (isFrost ? 1.32f : 1.12f);
             }
             else if (_fortVisual.Rule == FortRule.CRYSTAL && _fortVisual.CrystalRenderers != null)
             {
@@ -521,7 +567,7 @@ namespace IMS.View
                 for (int i = 0; i < _fortVisual.CrystalRenderers.Length; i++)
                 {
                     bool active = i == activeIdx;
-                    ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.CrystalRenderers[i], active ? Color.white : DimGemTint, active ? 0.22f : 0f, active ? 0f : 0.60f);
+                    ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.CrystalRenderers[i], active ? Color.white : DimGemTint, active ? 0.22f : 0f, active ? 0f : 0.22f);
                 }
             }
         }
@@ -574,6 +620,7 @@ namespace IMS.View
                 _fortVisual.DoorOpenAmount = 1f;
                 ApplyFortDoors(_fortVisual, 1f);
             }
+            SetCapturedFlagVisible(_fortVisual, true);
             if (_fortVisual.FlagRenderers != null)
             {
                 ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.FlagRenderers, CapturedFlagTint, 0.12f, 0f);
@@ -582,6 +629,83 @@ namespace IMS.View
             {
                 SpawnBurst(GetFortPosition() + new Vector3(0f, 1.5f, -0.5f), ParticleKind.Spark, 10);
             }
+        }
+
+        public void SetFortClosedForLoss()
+        {
+            if (_fortVisual == null || !_fortVisual.UsesModel)
+            {
+                return;
+            }
+            _fortVisual.DoorsOpening = false;
+            _fortVisual.DoorOpenAmount = 0f;
+            _fortVisual.FlagCaptured = false;
+            ApplyFortDoors(_fortVisual, 0f);
+            SetCapturedFlagVisible(_fortVisual, false);
+            if (_fortVisual.FlagRenderers != null)
+            {
+                ToyMaterialLibrary.ApplyBlockToMany(_fortVisual.FlagRenderers, Color.white, 0f, 0f);
+            }
+        }
+
+        private void EnsureCapturedFlags(FortVisual fv)
+        {
+            Transform left = fv != null && fv.UsesModel ? fv.Flag : null;
+            Transform right = fv != null && fv.UsesModel ? fv.FlagR : null;
+            Mesh mesh = ToyMaterialLibrary.GetPlayerBannerMesh(fv != null && fv.Rule == FortRule.GATE);
+            _capturedFlagL = PlaceCapturedFlag(_capturedFlagL, "PlayerCapturedFlag_L", left, mesh, ref _capturedFlagLRestRot);
+            _capturedFlagR = PlaceCapturedFlag(_capturedFlagR, "PlayerCapturedFlag_R", right, mesh, ref _capturedFlagRRestRot);
+        }
+
+        /// <summary>The two banners are made once and moved from fort to fort.</summary>
+        private GameObject PlaceCapturedFlag(GameObject go, string name, Transform source, Mesh mesh, ref Quaternion restRot)
+        {
+            if (source == null || source.parent == null)
+            {
+                if (go != null)
+                {
+                    go.transform.SetParent(_root.transform, false);
+                    go.SetActive(false);
+                }
+                return go;
+            }
+            if (go == null)
+            {
+                go = new GameObject(name);
+                go.AddComponent<MeshFilter>();
+                MeshRenderer mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = ToyMaterialLibrary.SharedMaterial;
+                mr.shadowCastingMode = ShadowCastingMode.On;
+                mr.receiveShadows = true;
+                mr.lightProbeUsage = LightProbeUsage.Off;
+                mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            go.transform.SetParent(source.parent, false);
+            go.transform.localPosition = source.localPosition;
+            go.transform.localRotation = source.localRotation;
+            go.transform.localScale = source.localScale;
+            go.SetActive(false);
+            restRot = source.localRotation;
+            return go;
+        }
+
+        private void SetCapturedFlagVisible(FortVisual fv, bool visible)
+        {
+            _capturedFlagActive = visible;
+            bool showCaptured = visible && (_capturedFlagL != null || _capturedFlagR != null);
+            if (fv != null && fv.FlagRenderers != null)
+            {
+                for (int i = 0; i < fv.FlagRenderers.Length; i++)
+                {
+                    if (fv.FlagRenderers[i] != null)
+                    {
+                        fv.FlagRenderers[i].enabled = !showCaptured;
+                    }
+                }
+            }
+            if (_capturedFlagL != null) _capturedFlagL.SetActive(showCaptured && fv != null && fv.Flag != null);
+            if (_capturedFlagR != null) _capturedFlagR.SetActive(showCaptured && fv != null && fv.FlagR != null);
         }
 
         public void ClearUnits()
@@ -679,6 +803,10 @@ namespace IMS.View
             if (_unitsById.TryGetValue(id, out v))
             {
                 v.FlashTimer = 0.08f;
+                if (!reducedMotion)
+                {
+                    v.SquashTimer = Mathf.Max(v.SquashTimer, 0.10f);
+                }
             }
             if (reducedMotion)
             {
@@ -697,6 +825,7 @@ namespace IMS.View
             v.FlashTimer = 0.08f;
             if (!reducedMotion)
             {
+                v.SquashTimer = Mathf.Max(v.SquashTimer, 0.11f);
                 Vector3 dir = v.Root.transform.position - fromPos;
                 dir.y = 0f;
                 if (dir.sqrMagnitude < 0.001f) dir = Vector3.forward;
@@ -1030,12 +1159,12 @@ namespace IMS.View
             float baseYaw = v.Side == TeamSide.Player ? 0f : 180f;
             float baseScale = v.BaseScale;
 
-            // Flash decay (80 ms, allowed in reduced motion as subtle tint fade).
-            float flash = 0f;
+            // Hit feedback: warm tint of at most 0.12 (never whitening / see-through).
+            float hitTint = 0f;
             if (v.FlashTimer > 0f)
             {
                 v.FlashTimer = Mathf.Max(0f, v.FlashTimer - dt);
-                flash = 0.25f * v.FlashTimer / 0.08f; // a tint: the figure stays readable
+                hitTint = MaxHitTint * (v.FlashTimer / 0.08f);
             }
 
             // Dying sequence: grey out, tip over, sink gently (no blood).
@@ -1056,7 +1185,7 @@ namespace IMS.View
                     mr.localPosition = new Vector3(0f, sink, 0f);
                     mr.localRotation = Quaternion.Euler(-tip, baseYaw, 0f);
                 }
-                ApplyUnitShaderState(v, flash, v.GreyAmount);
+                ApplyUnitShaderState(v, hitTint, v.GreyAmount);
                 if (v.DeathTimer <= 0f)
                 {
                     v.Dying = false;
@@ -1065,7 +1194,7 @@ namespace IMS.View
                 return;
             }
 
-            ApplyUnitShaderState(v, flash, v.GreyAmount);
+            ApplyUnitShaderState(v, hitTint, v.GreyAmount);
 
             if (reducedMotion)
             {
@@ -1168,24 +1297,28 @@ namespace IMS.View
             }
         }
 
-        private void ApplyUnitShaderState(UnitVisual v, float flash, float grey)
+        private void ApplyUnitShaderState(UnitVisual v, float hitTint, float grey)
         {
-            if (Mathf.Abs(flash - v.LastAppliedFlash) < 0.005f
+            if (Mathf.Abs(hitTint - v.LastAppliedFlash) < 0.005f
                 && Mathf.Abs(grey - v.LastAppliedGrey) < 0.005f)
             {
                 return;
             }
-            v.LastAppliedFlash = flash;
+            v.LastAppliedFlash = hitTint;
             v.LastAppliedGrey = grey;
 
-            ToyMaterialLibrary.ApplyBlockToMany(v.AllRenderers, Color.white, flash, grey);
+            // Warm subtle hit tint (<= 0.12 per channel), zero white flash.
+            Color bodyTint = hitTint > 0.001f
+                ? new Color(1.0f + hitTint, 1.0f - hitTint * 0.5f, 1.0f - hitTint, 1f)
+                : Color.white;
+            ToyMaterialLibrary.ApplyBlockToMany(v.AllRenderers, bodyTint, 0f, grey);
             if (v.Tier >= 4 && v.BaseRenderers != null)
             {
-                ToyMaterialLibrary.ApplyBlockToMany(v.BaseRenderers, v.BaseTierTint, flash, grey);
+                ToyMaterialLibrary.ApplyBlockToMany(v.BaseRenderers, v.BaseTierTint, 0f, grey);
             }
             if (v.TeamRingRenderer != null)
             {
-                ToyMaterialLibrary.ApplyBlock(v.TeamRingRenderer, v.BaseTierTint, flash, grey);
+                ToyMaterialLibrary.ApplyBlock(v.TeamRingRenderer, v.BaseTierTint, 0f, grey);
             }
         }
 
@@ -1228,6 +1361,17 @@ namespace IMS.View
                 if (_fortVisual.FlagR != null)
                 {
                     _fortVisual.FlagR.localRotation = _fortVisual.FlagRRestRot * Quaternion.Euler(0f, -wave, 0f);
+                }
+                if (_capturedFlagActive)
+                {
+                    if (_capturedFlagL != null)
+                    {
+                        _capturedFlagL.transform.localRotation = _capturedFlagLRestRot * Quaternion.Euler(0f, wave, 0f);
+                    }
+                    if (_capturedFlagR != null)
+                    {
+                        _capturedFlagR.transform.localRotation = _capturedFlagRRestRot * Quaternion.Euler(0f, -wave, 0f);
+                    }
                 }
             }
 
@@ -1450,7 +1594,20 @@ namespace IMS.View
         {
             GameObject cellAPrefab = Resources.Load<GameObject>("Models/IMS_Env_GroundCell_A");
             GameObject cellBPrefab = Resources.Load<GameObject>("Models/IMS_Env_GroundCell_B");
+            GameObject cellCPrefab = Resources.Load<GameObject>("Models/IMS_Env_GroundCell_C");
+            GameObject cellDPrefab = Resources.Load<GameObject>("Models/IMS_Env_GroundCell_D");
+            GameObject cellEPrefab = Resources.Load<GameObject>("Models/IMS_Env_GroundCell_E");
+            GameObject cellLockedPrefab = Resources.Load<GameObject>("Models/IMS_Env_GroundCell_Locked");
             _usesModelCells = cellAPrefab != null && cellBPrefab != null;
+
+            GameObject[] cellVariants = new GameObject[]
+            {
+                cellAPrefab,
+                cellBPrefab,
+                cellCPrefab != null ? cellCPrefab : cellAPrefab,
+                cellDPrefab != null ? cellDPrefab : cellBPrefab,
+                cellEPrefab != null ? cellEPrefab : cellAPrefab
+            };
 
             GameObject grassPrefab = Resources.Load<GameObject>("Models/IMS_Env_GrassGround");
             if (grassPrefab != null)
@@ -1458,7 +1615,7 @@ namespace IMS.View
                 // Seamless meadow skirt so no board edge is ever visible on 9:19.5, 9:16, or 3:4.
                 var meadowGo = new GameObject("MeadowSkirt");
                 meadowGo.transform.SetParent(_playfieldGroup.transform, false);
-                meadowGo.transform.position = new Vector3(0f, -0.095f, 0f);
+                meadowGo.transform.position = new Vector3(0f, -0.32f, 0f);
                 MeshFilter mf = meadowGo.AddComponent<MeshFilter>();
                 mf.sharedMesh = ToyMaterialLibrary.MeadowPlaneMesh;
                 MeshRenderer mr = meadowGo.AddComponent<MeshRenderer>();
@@ -1487,15 +1644,17 @@ namespace IMS.View
                 divider.GetComponent<Renderer>().sharedMaterial = GreyMaterialFactory.GetUnlit(0.35f);
             }
 
-            // Enemy 2x4 board
+            // Enemy 2x4 board (fixed deterministic variant + slight turn up to 1.5 deg)
             for (int s = 0; s < BoardGeometry.BoardSlotCount; s++)
             {
                 Vector3 pos = GetEnemySlotPosition(s);
                 int row = BoardGeometry.RowOf(s);
                 int col = BoardGeometry.ColOf(s);
-                bool alt = ((row + col) % 2) == 1;
+                int varIdx = (row * 3 + col * 2 + 1) % cellVariants.Length;
+                float turnDeg = TileTurnDegrees[(s + 2) % TileTurnDegrees.Length];
                 Renderer border;
-                Renderer[] rends = CreateTile("EnemyCell_" + s, pos, alt ? cellBPrefab : cellAPrefab, 0.56f, 0.30f, out border);
+                GameObject tileGo;
+                Renderer[] rends = CreateTile("EnemyCell_" + s, pos, cellVariants[varIdx], turnDeg, 0.56f, 0.30f, out border, out tileGo);
                 _enemyTileRenderers[s] = rends;
             }
 
@@ -1506,11 +1665,26 @@ namespace IMS.View
                 Vector3 pos = GetPlayerCellPosition(c);
                 int row = BoardGeometry.RowOf(s);
                 int col = BoardGeometry.ColOf(s);
-                bool alt = ((row + col) % 2) == 0;
+                int varIdx = (row * 3 + col * 2) % cellVariants.Length;
+                float turnDeg = TileTurnDegrees[s % TileTurnDegrees.Length];
                 Renderer border;
-                Renderer[] rends = CreateTile("PlayerCell_" + s, pos, alt ? cellBPrefab : cellAPrefab, 0.74f, 0.45f, out border);
+                GameObject tileGo;
+                Renderer[] rends = CreateTile("PlayerCell_" + s, pos, cellVariants[varIdx], turnDeg, 0.74f, 0.45f, out border, out tileGo);
                 _playerTileRenderers[c] = rends;
+                _playerOpenTileGos[c] = tileGo;
                 _playerBorders[c] = border;
+
+                if (_usesModelCells && cellLockedPrefab != null)
+                {
+                    GameObject lockedGo = UnityEngine.Object.Instantiate(cellLockedPrefab, _playfieldGroup.transform, false);
+                    lockedGo.name = "PlayerCellLocked_" + s;
+                    lockedGo.transform.position = new Vector3(pos.x, -0.09f, pos.z);
+                    lockedGo.transform.rotation = Quaternion.Euler(0f, turnDeg, 0f);
+                    lockedGo.transform.localScale = new Vector3(1.30f, 0.65f, 1.26f);
+                    SetupStaticPropRenderers(lockedGo, castShadow: false);
+                    lockedGo.SetActive(false);
+                    _playerLockedTileGos[c] = lockedGo;
+                }
             }
 
             // Reserve 2 cells below player board
@@ -1518,9 +1692,13 @@ namespace IMS.View
             {
                 CellRef c = CellRef.Reserve(r);
                 Vector3 pos = GetPlayerCellPosition(c);
+                int varIdx = r == 0 ? 0 : 3;
+                float turnDeg = TileTurnDegrees[(8 + r) % TileTurnDegrees.Length];
                 Renderer border;
-                Renderer[] rends = CreateTile("ReserveCell_" + r, pos, r == 0 ? cellAPrefab : cellBPrefab, 0.68f, 0.25f, out border);
+                GameObject tileGo;
+                Renderer[] rends = CreateTile("ReserveCell_" + r, pos, cellVariants[varIdx], turnDeg, 0.68f, 0.25f, out border, out tileGo);
                 _playerTileRenderers[c] = rends;
+                _playerOpenTileGos[c] = tileGo;
                 _playerBorders[c] = border;
             }
         }
@@ -1533,6 +1711,9 @@ namespace IMS.View
             GameObject rocksPrefab = Resources.Load<GameObject>("Models/IMS_Env_Rocks");
             GameObject brazierPrefab = Resources.Load<GameObject>("Models/IMS_Env_Brazier");
             GameObject bannerPrefab = Resources.Load<GameObject>("Models/IMS_Env_Banner");
+            GameObject supplyCartPrefab = Resources.Load<GameObject>("Models/IMS_Env_SupplyCart");
+            GameObject supplyCratesPrefab = Resources.Load<GameObject>("Models/IMS_Env_SupplyCrates");
+            GameObject tentPegsPrefab = Resources.Load<GameObject>("Models/IMS_Env_TentPegs");
 
             if (wallPrefab != null)
             {
@@ -1583,6 +1764,21 @@ namespace IMS.View
                 SpawnProp(rocksPrefab, "Rocks_L1", new Vector3(-3.40f, -0.08f, 3.60f), 40f, 0.85f);
                 SpawnProp(rocksPrefab, "Rocks_R1", new Vector3(3.40f, -0.08f, 3.60f), -25f, 0.85f);
             }
+
+            // Low camp foreground props flanking the worn earth road below the reserve bench (outside |x| 2.4).
+            if (supplyCartPrefab != null)
+            {
+                SpawnProp(supplyCartPrefab, "SupplyCart_L", new Vector3(-2.78f, -0.08f, -5.65f), 28f, 0.90f);
+            }
+            if (supplyCratesPrefab != null)
+            {
+                SpawnProp(supplyCratesPrefab, "SupplyCrates_R", new Vector3(2.76f, -0.08f, -5.60f), -22f, 0.92f);
+            }
+            if (tentPegsPrefab != null)
+            {
+                SpawnProp(tentPegsPrefab, "TentPegs_L", new Vector3(-2.55f, -0.08f, -6.35f), -15f, 1.0f);
+                SpawnProp(tentPegsPrefab, "TentPegs_R", new Vector3(2.56f, -0.08f, -6.38f), 165f, 1.0f);
+            }
         }
 
         private void SpawnProp(GameObject prefab, string name, Vector3 pos, float yawDeg, float scale)
@@ -1615,17 +1811,18 @@ namespace IMS.View
             }
         }
 
-        private Renderer[] CreateTile(string name, Vector3 pos, GameObject cellPrefab, float fillGrey, float borderGrey, out Renderer borderRenderer)
+        private Renderer[] CreateTile(string name, Vector3 pos, GameObject cellPrefab, float yawDeg, float fillGrey, float borderGrey, out Renderer borderRenderer, out GameObject tileRoot)
         {
             if (cellPrefab != null)
             {
                 GameObject tileGo = UnityEngine.Object.Instantiate(cellPrefab, _playfieldGroup.transform, false);
                 tileGo.name = name;
                 tileGo.transform.position = new Vector3(pos.x, -0.09f, pos.z);
-                tileGo.transform.rotation = Quaternion.identity;
+                tileGo.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
                 tileGo.transform.localScale = new Vector3(1.30f, 0.60f, 1.26f);
                 SetupStaticPropRenderers(tileGo, castShadow: false);
                 borderRenderer = null;
+                tileRoot = tileGo;
                 return tileGo.GetComponentsInChildren<Renderer>(true);
             }
 
@@ -1646,6 +1843,7 @@ namespace IMS.View
             fallbackGo.transform.localScale = new Vector3(CellTileWidth, 0.06f, CellTileDepth);
             Renderer tileRenderer = fallbackGo.GetComponent<Renderer>();
             tileRenderer.sharedMaterial = GreyMaterialFactory.GetLit(fillGrey);
+            tileRoot = fallbackGo;
             return new Renderer[] { tileRenderer };
         }
 

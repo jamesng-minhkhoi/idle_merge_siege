@@ -53,13 +53,13 @@ namespace IMS.View
         private static Sprite _groveShape;
         private static Sprite _frostShape;
 
-        private static readonly Color PlayerHpColor = new Color(0.95f, 0.92f, 0.84f, 1f);
-        private static readonly Color EnemyHpColor = new Color(0.30f, 0.25f, 0.22f, 1f);
-        private static readonly Color ShieldBarColor = new Color(0.76f, 0.92f, 1.00f, 1f);
-        private static readonly Color BarTrackColor = new Color(0.14f, 0.14f, 0.14f, 0.85f);
-        private static readonly Color PipOnPlayer = new Color(0.96f, 0.90f, 0.72f, 1f);
-        private static readonly Color PipOnEnemy = new Color(0.76f, 0.68f, 0.60f, 1f);
-        private static readonly Color PipOff = new Color(0.26f, 0.26f, 0.26f, 0.45f);
+        private static readonly Color PlayerHpColor = new Color(0.97f, 0.94f, 0.84f, 1f);
+        private static readonly Color EnemyHpColor = new Color(0.86f, 0.36f, 0.28f, 1f);
+        private static readonly Color ShieldBarColor = new Color(0.68f, 0.90f, 1.00f, 1f);
+        private static readonly Color BarTrackColor = new Color(0.11f, 0.10f, 0.10f, 0.92f);
+        private static readonly Color PipOnPlayer = new Color(0.98f, 0.90f, 0.56f, 1f);
+        private static readonly Color PipOnEnemy = new Color(0.90f, 0.64f, 0.54f, 1f);
+        private static readonly Color PipOff = new Color(0.22f, 0.20f, 0.20f, 0.55f);
 
         public RectTransform Container { get { return _container; } }
         public int LabelPoolSize { get { return _labels.Count; } }
@@ -143,9 +143,20 @@ namespace IMS.View
                 entry.Root.SetActive(true);
             }
 
-            // Faction shape badge (distinct silhouette even without colour).
+            // Faction shape badge (distinct silhouette & clear colour contrast even at phone size).
             entry.ShapeIcon.sprite = GetFactionSprite(faction);
-            entry.ShapeIcon.color = isEnemy ? new Color(0.28f, 0.24f, 0.22f, 1f) : new Color(0.95f, 0.92f, 0.84f, 1f);
+            switch (faction)
+            {
+                case Faction.Ember:
+                    entry.ShapeIcon.color = new Color(0.98f, 0.52f, 0.26f, 1f);
+                    break;
+                case Faction.Grove:
+                    entry.ShapeIcon.color = new Color(0.50f, 0.86f, 0.36f, 1f);
+                    break;
+                default:
+                    entry.ShapeIcon.color = new Color(0.52f, 0.86f, 1.00f, 1f);
+                    break;
+            }
 
             float safeMax = Mathf.Max(1, maxHp);
             float hpRatio = Mathf.Clamp01(hp / safeMax);
@@ -354,7 +365,7 @@ namespace IMS.View
             root.anchorMin = new Vector2(0.5f, 0.5f);
             root.anchorMax = new Vector2(0.5f, 0.5f);
             root.pivot = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = new Vector2(48f, 12f);
+            root.sizeDelta = new Vector2(54f, 14f);
 
             // Faction shape badge on the left
             RectTransform iconRt = GreyUiFactory.CreateRect("Shape", root);
@@ -362,7 +373,7 @@ namespace IMS.View
             iconRt.anchorMax = new Vector2(0f, 0.5f);
             iconRt.pivot = new Vector2(0f, 0.5f);
             iconRt.anchoredPosition = new Vector2(0f, 1f);
-            iconRt.sizeDelta = new Vector2(9f, 9f);
+            iconRt.sizeDelta = new Vector2(11f, 11f);
             Image shapeImg = iconRt.gameObject.AddComponent<Image>();
             shapeImg.raycastTarget = false;
 
@@ -371,7 +382,7 @@ namespace IMS.View
             track.anchorMin = new Vector2(0f, 1f);
             track.anchorMax = new Vector2(1f, 1f);
             track.pivot = new Vector2(0.5f, 1f);
-            track.offsetMin = new Vector2(11f, -6f);
+            track.offsetMin = new Vector2(13f, -7f);
             track.offsetMax = new Vector2(0f, -1f);
             Image trackImg = track.gameObject.AddComponent<Image>();
             trackImg.color = BarTrackColor;
@@ -396,8 +407,8 @@ namespace IMS.View
                 pipRt.anchorMin = new Vector2(0f, 0f);
                 pipRt.anchorMax = new Vector2(0f, 0f);
                 pipRt.pivot = new Vector2(0f, 0f);
-                pipRt.anchoredPosition = new Vector2(11f + i * 7.2f, 0f);
-                pipRt.sizeDelta = new Vector2(5.5f, 3.2f);
+                pipRt.anchoredPosition = new Vector2(13f + i * 7.8f, 0f);
+                pipRt.sizeDelta = new Vector2(6.2f, 3.6f);
                 Image pipImg = pipRt.gameObject.AddComponent<Image>();
                 pipImg.color = PipOff;
                 pipImg.raycastTarget = false;

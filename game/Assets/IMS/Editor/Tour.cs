@@ -38,6 +38,8 @@ namespace IMS.EditorTools
             "s05_field",
             "s06_siege",
             "s07_result",
+            "s07_result_win",
+            "s07_result_loss",
             "s11_settings",
             "pause",
             "units_16",
@@ -210,6 +212,7 @@ namespace IMS.EditorTools
                     {
                         boot.Router.Playback.StepOne(session, true, null, boot.Router.RefreshAll);
                     }
+                    SettleEffects(boot, 0.8f);
                     break;
 
                 case "s06_siege":
@@ -229,6 +232,7 @@ namespace IMS.EditorTools
                     {
                         boot.Router.Playback.StepOne(session, true, null, boot.Router.RefreshAll);
                     }
+                    SettleEffects(boot, 0.8f);
                     break;
 
                 case "s07_result":
@@ -239,6 +243,38 @@ namespace IMS.EditorTools
                     {
                         session.BuyOffer(0);
                     }
+                    session.StartBattle();
+                    session.AdvanceFromField();
+                    if (session.State == GameState.Siege)
+                    {
+                        session.AdvanceFromSiege();
+                    }
+                    boot.ReplaceSessionForTour(session);
+                    break;
+
+                case "s07_result_win":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 5);
+                    session.OpenScout("L006");
+                    session.EnterDraft();
+                    for (int i = 0; i < 5 && session.CurrentDraft.Credits > 0; i++)
+                    {
+                        session.BuyOffer(0);
+                    }
+                    session.StartBattle();
+                    session.AdvanceFromField();
+                    if (session.State == GameState.Siege)
+                    {
+                        session.AdvanceFromSiege();
+                    }
+                    boot.ReplaceSessionForTour(session);
+                    break;
+
+                case "s07_result_loss":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 9);
+                    session.OpenScout("L010");
+                    session.SelectPacks(new Faction[] { Faction.Grove });
+                    session.EnterDraft();
+                    session.BuyOffer(0);
                     session.StartBattle();
                     session.AdvanceFromField();
                     if (session.State == GameState.Siege)
@@ -322,6 +358,17 @@ namespace IMS.EditorTools
                     boot.Board.TriggerMergePop(1, from, mk, 2, reducedMotion: false);
                     boot.Board.TickAnimations(0.08f, reducedMotion: false);
                     break;
+            }
+        }
+
+        private static void SettleEffects(Boot boot, float seconds)
+        {
+            const float step = 0.05f;
+            int steps = Mathf.CeilToInt(seconds / step);
+            for (int i = 0; i < steps; i++)
+            {
+                boot.Board.TickAnimations(step, reducedMotion: false);
+                boot.Router.WorldLabels.TickFloaters(boot.Board.Camera, step, reducedMotion: false);
             }
         }
 

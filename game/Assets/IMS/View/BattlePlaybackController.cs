@@ -104,27 +104,7 @@ namespace IMS.View
 
             NodeDef node = session.CurrentNode;
             BattleResult result = session.LastBattleResult;
-            ContentCatalog catalog = session.Catalog;
-
-            for (int i = 0; i < session.DeployedSquads.Count; i++)
-            {
-                SquadInit s = session.DeployedSquads[i];
-                UnitDef unit = catalog.GetUnit(s.UnitId);
-                TierDef tier = catalog.GetTier(s.Tier);
-                int maxHp = (unit != null && tier != null) ? FixedMath.SquadHp(unit, tier) : 1;
-                AddUnit(s.Id, TeamSide.Player, unit, s.Tier, s.Slot, maxHp);
-            }
-
-            for (int i = 0; i < node.Enemies.Count; i++)
-            {
-                EnemySpawnDef e = node.Enemies[i];
-                UnitDef unit = catalog.GetUnit(e.UnitId);
-                TierDef tier = catalog.GetTier(e.Tier);
-                int maxHp = (unit != null && tier != null) ? FixedMath.SquadHp(unit, tier) : 1;
-                AddUnit(FieldSim.EnemyIdStart + i, TeamSide.Enemy, unit, e.Tier, e.Slot, maxHp);
-            }
-
-            _unitOrder.Sort();
+            PopulateCombatants(session);
 
             _siegeGoal = node.FortGoal;
             _leftGoal = node.Fort == FortRule.TWIN ? (node.FortGoal / 2) : node.FortGoal;
@@ -140,7 +120,7 @@ namespace IMS.View
             _timer = 0f;
 
             _board.SetFort(node.Fort);
-            _board.ResetPlayerHighlights(node);
+            _board.ResetPlayerHighlightsForBattle();
 
             if (session.State == GameState.Field)
             {
@@ -276,6 +256,109 @@ namespace IMS.View
                 return SeedDeriver.GetCrystalPreferredFaction(node.Seed, beat);
             }
             return null;
+        }
+
+        public void ShowResultScene(GameSession session)
+        {
+            _active = false;
+            _waitingForPhaseEnd = false;
+            _timer = 0f;
+            _board.ClearLines();
+            _labels.ClearFloaters();
+            _board.ClearUnits();
+            _units.Clear();
+            _unitOrder.Clear();
+
+            if (session == null || session.CurrentNode == null || session.LastBattleResult == null)
+            {
+                _board.HideFort();
+                return;
+            }
+
+            NodeDef node = session.CurrentNode;
+            BattleResult result = session.LastBattleResult;
+            PopulateCombatants(session);
+
+            _siegeGoal = node.FortGoal;
+            _leftGoal = node.Fort == FortRule.TWIN ? (node.FortGoal / 2) : node.FortGoal;
+            _rightGoal = node.Fort == FortRule.TWIN ? (node.FortGoal - _leftGoal) : 0;
+            _siegeProgress = 0;
+            _leftProgress = 0;
+            _rightProgress = 0;
+            _maxTick = result.FieldTicks;
+            _maxBeat = result.SiegeBeats;
+
+            ApplyEventsSilently(result.Events, BattlePhase.Field, int.MaxValue);
+            bool won = result.Stars >= 2;
+            if (won)
+            {
+                ApplyEventsSilently(result.Events, BattlePhase.Siege, int.MaxValue);
+            }
+
+            _board.SetFort(node.Fort);
+            _board.ResetPlayerHighlightsForBattle();
+            _board.SetFortPreferredFaction(GetCurrentPreferredFaction(node));
+
+            if (won)
+            {
+                // Win: doors open, our banner on the fort, no enemies, surviving players on the path in front of the gate.
+                _board.TriggerSiegeVictory(reducedMotion: true);
+                _survivorOrder.Clear();
+                for (int i = 0; i < _unitOrder.Count; i++)
+                {
+                    VisualCombatantState u = _units[_unitOrder[i]];
+                    if (u.Side == TeamSide.Player && u.Alive)
+                    {
+                        _survivorOrder.Add(u.Id);
+                    }
+                }
+                for (int i = 0; i < _survivorOrder.Count; i++)
+                {
+                    VisualCombatantState u = _units[_survivorOrder[i]];
+                    Vector3 pos = _board.GetSiegeStandPosition(i, _survivorOrder.Count);
+                    _board.ShowUnit(u.Id, u.Unit, u.Tier, TeamSide.Player, pos, dead: false);
+                }
+            }
+            else
+            {
+                // Loss: gate closed, remaining enemies standing, no player troops lying or standing there.
+                _board.SetFortClosedForLoss();
+                for (int i = 0; i < _unitOrder.Count; i++)
+                {
+                    VisualCombatantState u = _units[_unitOrder[i]];
+                    if (u.Side == TeamSide.Enemy && u.Alive)
+                    {
+                        Vector3 pos = _board.GetEnemySlotPosition(u.Slot);
+                        _board.ShowUnit(u.Id, u.Unit, u.Tier, TeamSide.Enemy, pos, dead: false);
+                    }
+                }
+            }
+        }
+
+        private void PopulateCombatants(GameSession session)
+        {
+            NodeDef node = session.CurrentNode;
+            ContentCatalog catalog = session.Catalog;
+
+            for (int i = 0; i < session.DeployedSquads.Count; i++)
+            {
+                SquadInit s = session.DeployedSquads[i];
+                UnitDef unit = catalog.GetUnit(s.UnitId);
+                TierDef tier = catalog.GetTier(s.Tier);
+                int maxHp = (unit != null && tier != null) ? FixedMath.SquadHp(unit, tier) : 1;
+                AddUnit(s.Id, TeamSide.Player, unit, s.Tier, s.Slot, maxHp);
+            }
+
+            for (int i = 0; i < node.Enemies.Count; i++)
+            {
+                EnemySpawnDef e = node.Enemies[i];
+                UnitDef unit = catalog.GetUnit(e.UnitId);
+                TierDef tier = catalog.GetTier(e.Tier);
+                int maxHp = (unit != null && tier != null) ? FixedMath.SquadHp(unit, tier) : 1;
+                AddUnit(FieldSim.EnemyIdStart + i, TeamSide.Enemy, unit, e.Tier, e.Slot, maxHp);
+            }
+
+            _unitOrder.Sort();
         }
 
         public void SyncBoardVisuals(bool instant)

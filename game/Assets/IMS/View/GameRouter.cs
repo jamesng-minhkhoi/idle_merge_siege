@@ -408,6 +408,7 @@ namespace IMS.View
         {
             _pauseOpen = true;
             _boardInput.ClearSelection();
+            RestoreBattleHighlightsIfNeeded();
             _pauseModal.gameObject.SetActive(true);
             AudioService.Instance?.PlaySfx(SfxCue.S12_ClothOpen);
             RefreshPauseModal();
@@ -425,9 +426,19 @@ namespace IMS.View
             _settingsOpen = true;
             _settingsStatus = string.Empty;
             _boardInput.ClearSelection();
+            RestoreBattleHighlightsIfNeeded();
             _settingsModal.gameObject.SetActive(true);
             AudioService.Instance?.PlaySfx(SfxCue.S12_ClothOpen);
             RefreshSettingsModal();
+        }
+
+        private void RestoreBattleHighlightsIfNeeded()
+        {
+            GameSession s = _getSession();
+            if (s != null && (s.State == GameState.Field || s.State == GameState.Siege || s.State == GameState.Result))
+            {
+                _board.ResetPlayerHighlightsForBattle();
+            }
         }
 
         public void CloseSettings()
@@ -505,8 +516,8 @@ namespace IMS.View
             bool canTouchBoard = (state == GameState.Scout || state == GameState.Draft || state == GameState.Field || state == GameState.Siege)
                 && !_pauseOpen && !_settingsOpen;
             _inputSurface.gameObject.SetActive(canTouchBoard);
-            _board.SetBattleView(state == GameState.Field || state == GameState.Siege, _settings.ReducedMotion || !_board.IsPlayfieldVisible);
-            _board.SetPlayfieldVisible(state == GameState.Scout || state == GameState.Draft || state == GameState.Field || state == GameState.Siege);
+            _board.SetBattleView(state == GameState.Field || state == GameState.Siege || state == GameState.Result, _settings.ReducedMotion || !_board.IsPlayfieldVisible, state == GameState.Result);
+            _board.SetPlayfieldVisible(state == GameState.Scout || state == GameState.Draft || state == GameState.Field || state == GameState.Siege || state == GameState.Result);
 
             // Crossfade music by state (never restarts on overlay or same track).
             if (state == GameState.Map)
@@ -575,8 +586,7 @@ namespace IMS.View
                     break;
 
                 case GameState.Result:
-                    _board.ClearUnits();
-                    _board.HideFort();
+                    _playback.ShowResultScene(session);
                     _worldLabels.ClearLabels();
                     _worldLabels.ClearFloaters();
                     if (!_lossRecordedForCurrentResult && session.CurrentNode != null && session.LastBattleResult != null)
@@ -2090,18 +2100,18 @@ namespace IMS.View
             out Button mapBtn,
             out Text mapBtnText)
         {
-            RectTransform root = GreyUiFactory.CreateStretchPanel("S07_Result", _safeAreaRect, GreyPalette.Bg, true);
+            RectTransform root = GreyUiFactory.CreateStretchPanel("S07_Result", _safeAreaRect, new Color(0.10f, 0.10f, 0.12f, 0.24f), true);
 
             Image panel = GreyUiFactory.CreateBox("ResultBox", root, GreyPalette.Panel, true, true);
             RectTransform prt = panel.rectTransform;
-            prt.anchorMin = new Vector2(0.08f, 0.20f);
-            prt.anchorMax = new Vector2(0.92f, 0.80f);
+            prt.anchorMin = new Vector2(0.08f, 0.04f);
+            prt.anchorMax = new Vector2(0.92f, 0.52f);
             prt.offsetMin = Vector2.zero;
             prt.offsetMax = Vector2.zero;
 
             VerticalLayoutGroup vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(14, 14, 14, 14);
-            vlg.spacing = 10f;
+            vlg.padding = new RectOffset(12, 12, 10, 10);
+            vlg.spacing = 4f;
             vlg.childAlignment = TextAnchor.MiddleCenter;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
@@ -2109,28 +2119,28 @@ namespace IMS.View
             vlg.childForceExpandHeight = false;
 
             placeholder = GreyUiFactory.CreateText("Placeholder", prt, _text.Get(TextKeys.CommonPlaceholder), 9, TextAnchor.MiddleCenter, GreyPalette.TextMuted, FontStyle.Bold);
-            placeholder.gameObject.AddComponent<LayoutElement>().preferredHeight = 14f;
+            placeholder.gameObject.AddComponent<LayoutElement>().preferredHeight = 12f;
 
-            title = GreyUiFactory.CreateText("Title", prt, string.Empty, 20, TextAnchor.MiddleCenter, GreyPalette.TextDark, FontStyle.Bold);
-            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
+            title = GreyUiFactory.CreateText("Title", prt, string.Empty, 18, TextAnchor.MiddleCenter, GreyPalette.TextDark, FontStyle.Bold);
+            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
 
-            stars = GreyUiFactory.CreateText("Stars", prt, string.Empty, 24, TextAnchor.MiddleCenter, GreyPalette.TextDark, FontStyle.Bold);
-            stars.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+            stars = GreyUiFactory.CreateText("Stars", prt, string.Empty, 22, TextAnchor.MiddleCenter, GreyPalette.TextDark, FontStyle.Bold);
+            stars.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
 
-            percent = GreyUiFactory.CreateText("Percent", prt, string.Empty, 16, TextAnchor.MiddleCenter, GreyPalette.TextDark);
-            percent.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
+            percent = GreyUiFactory.CreateText("Percent", prt, string.Empty, 15, TextAnchor.MiddleCenter, GreyPalette.TextDark);
+            percent.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
 
-            survive = GreyUiFactory.CreateText("Survive", prt, string.Empty, 13, TextAnchor.MiddleCenter, GreyPalette.TextDark);
-            survive.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+            survive = GreyUiFactory.CreateText("Survive", prt, string.Empty, 12, TextAnchor.MiddleCenter, GreyPalette.TextDark);
+            survive.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
-            coins = GreyUiFactory.CreateText("Coins", prt, string.Empty, 13, TextAnchor.MiddleCenter, GreyPalette.TextDark, FontStyle.Bold);
-            coins.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+            coins = GreyUiFactory.CreateText("Coins", prt, string.Empty, 12, TextAnchor.MiddleCenter, GreyPalette.TextDark, FontStyle.Bold);
+            coins.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
-            best = GreyUiFactory.CreateText("Best", prt, string.Empty, 12, TextAnchor.MiddleCenter, GreyPalette.TextMuted);
-            best.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+            best = GreyUiFactory.CreateText("Best", prt, string.Empty, 11, TextAnchor.MiddleCenter, GreyPalette.TextMuted);
+            best.gameObject.AddComponent<LayoutElement>().preferredHeight = 15f;
 
             note = GreyUiFactory.CreateText("Note", prt, string.Empty, 11, TextAnchor.MiddleCenter, GreyPalette.TextDark);
-            note.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+            note.gameObject.AddComponent<LayoutElement>().preferredHeight = 15f;
 
             nextBtn = GreyUiFactory.CreateButton("NextBtn", prt, _text.Get(TextKeys.ResultNext), out nextBtnText, true, 48f, 120f, 15);
             nextBtn.onClick.AddListener(() =>
