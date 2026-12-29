@@ -26,6 +26,7 @@ CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent.parent
 DEFAULT_SCENE = REPO_ROOT / "Idle_Merge_Siege_Handoff" / "creative" / "ui_drawings" / "_scene_reference.png"
+DEFAULT_SCENES_DIR = REPO_ROOT / "Idle_Merge_Siege_Handoff" / "creative" / "ui_drawings" / "scene"
 
 MOMENT_IDS = [
     "hud_draft",
@@ -52,22 +53,23 @@ STRESS_IDS = ["hud_draft", "settings", "result_win", "leave_run"]
 OPTION_MOMENTS = ["hud_draft", "result_win", "map"]
 
 
-def _build_jobs(parts_uri: str, scene_uri: str) -> List[Tuple[str, str, int, int, int]]:
+def _build_jobs(parts_uri: str, scene_uri: str, scenes_uri: str) -> List[Tuple[str, str, int, int, int]]:
     """Returns list of (job_id, url, win_w, win_h, dsf)."""
     drawings_uri = (SCRIPT_DIR / "drawings.html").as_uri()
     options_uri = (SCRIPT_DIR / "options.html").as_uri()
     q_parts = urllib.parse.quote(parts_uri, safe="")
     q_scene = urllib.parse.quote(scene_uri, safe="")
+    q_scenes = urllib.parse.quote(scenes_uri, safe="")
 
     jobs: List[Tuple[str, str, int, int, int]] = []
     for mid in MOMENT_IDS:
-        url = f"{drawings_uri}?mode=moment&id={mid}&parts={q_parts}&scene={q_scene}"
+        url = f"{drawings_uri}?mode=moment&id={mid}&parts={q_parts}&scene={q_scene}&scenes={q_scenes}"
         jobs.append((mid, url, 360, 780, 3))
 
     # Tilted-beam state for buy_look (when player is short on coins)
     jobs.append((
         "buy_look_short",
-        f"{drawings_uri}?mode=moment&id=buy_look&short=1&parts={q_parts}&scene={q_scene}",
+        f"{drawings_uri}?mode=moment&id=buy_look&short=1&parts={q_parts}&scene={q_scene}&scenes={q_scenes}",
         360, 780, 3,
     ))
 
@@ -75,23 +77,23 @@ def _build_jobs(parts_uri: str, scene_uri: str) -> List[Tuple[str, str, int, int
     for sid in STRESS_IDS:
         jobs.append((
             f"{sid}_de",
-            f"{drawings_uri}?mode=moment&id={sid}&lang=de&parts={q_parts}&scene={q_scene}",
+            f"{drawings_uri}?mode=moment&id={sid}&lang=de&parts={q_parts}&scene={q_scene}&scenes={q_scenes}",
             360, 780, 3,
         ))
         jobs.append((
             f"{sid}_large",
-            f"{drawings_uri}?mode=moment&id={sid}&scale=1.3&parts={q_parts}&scene={q_scene}",
+            f"{drawings_uri}?mode=moment&id={sid}&scale=1.3&parts={q_parts}&scene={q_scene}&scenes={q_scenes}",
             360, 780, 3,
         ))
 
     jobs.append((
         "button_states",
-        f"{drawings_uri}?mode=button_states&parts={q_parts}&scene={q_scene}",
+        f"{drawings_uri}?mode=button_states&parts={q_parts}&scene={q_scene}&scenes={q_scenes}",
         1200, 240, 2,
     ))
     jobs.append((
         "outline",
-        f"{drawings_uri}?mode=outline&parts={q_parts}&scene={q_scene}",
+        f"{drawings_uri}?mode=outline&parts={q_parts}&scene={q_scene}&scenes={q_scenes}",
         1180, 680, 2,
     ))
 
@@ -133,22 +135,24 @@ def main() -> None:
     parser.add_argument("--parts", required=True, help="Directory containing rendered PNG parts from parts.py")
     parser.add_argument("--out", required=True, help="Output directory for rendered UI drawings")
     parser.add_argument("--only", default="", help="Optional single ID or comma-separated IDs to render")
-    parser.add_argument("--scene", default=str(DEFAULT_SCENE), help="Path to _scene_reference.png")
+    parser.add_argument("--scene", default=str(DEFAULT_SCENE), help="Path to _scene_reference.png (fallback)")
+    parser.add_argument("--scenes", default=str(DEFAULT_SCENES_DIR), help="Directory containing {draft,field,siege}.png")
     args = parser.parse_args()
 
     parts_dir = pathlib.Path(args.parts).resolve()
     out_dir = pathlib.Path(args.out).resolve()
     scene_path = pathlib.Path(args.scene).resolve()
+    scenes_dir = pathlib.Path(args.scenes).resolve()
 
     if not pathlib.Path(CHROME_PATH).exists():
         raise FileNotFoundError(f"Google Chrome not found at {CHROME_PATH}")
     if not parts_dir.is_dir():
         raise FileNotFoundError(f"Parts directory not found: {parts_dir}")
-    if not scene_path.exists():
-        raise FileNotFoundError(f"Scene reference not found: {scene_path}")
+    if not scenes_dir.is_dir() and not scene_path.exists():
+        raise FileNotFoundError(f"Neither scenes directory ({scenes_dir}) nor scene reference ({scene_path}) found")
 
     only_set = {s.strip() for s in args.only.split(",") if s.strip()} if args.only else None
-    jobs = _build_jobs(parts_dir.as_uri(), scene_path.as_uri())
+    jobs = _build_jobs(parts_dir.as_uri(), scene_path.as_uri(), scenes_dir.as_uri())
 
     ran = 0
     for jid, url, win_w, win_h, dsf in jobs:
