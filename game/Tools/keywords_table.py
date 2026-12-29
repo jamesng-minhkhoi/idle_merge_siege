@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes release/KEYWORDS.csv from the saved searches. Numbers are what the store returned; the chance is our reading of them."""
 import json,csv,statistics as st,os
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../Idle_Merge_Siege_Handoff'); E='research/evidence/keywords/'
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../Idle_Merge_Siege_Handoff'); E='qa/evidence/store/'
 WHY=[('looks for joining troops, our main action',3),('looks for merge games in general',2),('looks for battles between armies',3),('looks for castle sieges, our theme',3),('looks for strategy without internet, which this game offers',3),('looks for idle games; ours pays a small income only',1)]
 WHY_AUTO=('looks for battles that fight by themselves',3)
 rows=[];n={}
