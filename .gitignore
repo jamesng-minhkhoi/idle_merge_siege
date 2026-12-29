@@ -21,3 +21,5 @@ game/*.slnx
 *.p12
 *.mobileprovision
 .env
+__pycache__/
+game/Tools/Solver/out/
