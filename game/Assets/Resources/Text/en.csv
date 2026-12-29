@@ -1,0 +1,132 @@
+key,en
+tutorial.merge,Drag two matching troops together.
+tutorial.merge_fail,Match the same troop and tier.
+tutorial.choose,Merge one or keep both.
+tutorial.recruit,Recruit with your battle credits.
+tutorial.pack,"Scout the enemy, then choose a pack."
+tutorial.rows,Move a troop to see its target.
+tutorial.affinity,Match the shape for an advantage.
+tutorial.draft,Buy a troop to refresh the choices.
+tutorial.pity,A match is available!
+tutorial.siege,Clear the rune with surviving troops.
+battle.start,Battle
+battle.pause,Pause
+battle.field,Field Battle
+battle.siege,Siege
+result.next,Next
+result.retry,Retry
+result.complete,Fort captured
+result.partial,Keep trying
+result.survive,Squads surviving
+error.full,No space. Merge or move a troop.
+error.credits,Not enough battle credits.
+error.tier,Maximum tier reached.
+map.claim,Claim coins
+map.offline,Income while away
+settings.help,Replay tutorial
+daily.challenge,Daily Siege
+common.placeholder,PLACEHOLDER
+common.back,Back
+common.close,Close
+common.start,Start
+common.settings,Settings
+common.map,Map
+common.resume,Resume
+common.restart,Restart
+common.coins,Coins: {0}
+common.credits,Credits: {0}
+common.stars,{0}/3
+common.percent,{0}%
+common.on,On
+common.off,Off
+common.tier,T{0}
+common.match,[MATCH]
+common.locked,Locked
+common.unavailable,Unavailable
+faction.Ember,Ember
+faction.Grove,Grove
+faction.Frost,Frost
+role.Tank,Tank
+role.Melee,Melee
+role.Ranged,Ranged
+role.Mage,Mage
+role.Support,Support
+role.Special,Special
+unit.label,{0} / {1} / T{2}
+unit.hp,{0}/{1}
+unit.hp_shield,{0}/{1} +{2}
+unit.offer,{0}
+unit.offer_meta,{0} / {1} / T1
+map.title,Campaign Map
+map.node_row,{0} {1}
+map.node_locked_reason,Requires {0} ({1} stars)
+map.idle_rate,+{0}/hr
+map.idle_ready,Ready: {0}
+map.idle_claimed,Claimed {0} coins
+map.idle_rollback,Clock moved back. Claimed 0.
+map.next_node,Next: {0}
+scout.title,Scout {0}
+scout.packs,Choose pack ({0} max)
+scout.pack_locked,{0} (L{1})
+scout.preferred,Preferred: {0}
+scout.preferred_cycle,Starts: {0} (cycles)
+scout.enemy_count,Enemies: {0}
+scout.fort_label,Fort: {0} ({1})
+fort.GATE,All surviving squads add 1 progress each beat.
+fort.RUNE,Preferred faction adds 2 progress per beat; others add 1.
+fort.TWIN,Two seals share the goal; squads split between left and right.
+fort.LIVING,"Core regains 1 progress after beats 3, 6 and 9."
+fort.CRYSTAL,Preferred faction shifts Ember > Grove > Frost each beat.
+fort.progress,{0} {1}/{2}
+fort.twin_progress,{0} L {1}/{2} | R {3}/{4}
+draft.title,{0} Draft
+draft.reserve,Reserve
+draft.shop_closed,Shop closed
+draft.need_squad,Place a squad on the board first.
+draft.show_me,Show me
+draft.guide_drag,DRAG
+draft.guide_tap,TAP
+draft.offer_sold_out,No offers
+battle.tick,Tick {0}/{1}
+battle.beat,Beat {0}/{1}
+battle.speed_1x,1x
+battle.speed_2x,2x
+battle.shield_tag,SHD +{0}
+battle.skip_tag,CHILL
+battle.regrowth_tag,REGEN -{0}
+battle.synergy_tag,SYN +{0}
+battle.heal_tag,+{0}
+battle.dmg_tag,-{0}
+result.coins_earned,Coins earned: +{0}
+result.survive_count,{0}: {1}/{2}
+result.next_locked,Earn 2 stars to unlock next
+result.help_available,Show me is unlocked on Retry.
+result.best,Best: {0}/3 ({1}%)
+pause.title,Paused
+pause.to_scout,Change Pack
+settings.title,Settings
+settings.sound,Sound
+settings.music,Music
+settings.vibration,Vibration
+settings.reduced_motion,Reduced motion
+settings.language,Language
+settings.lang_en,English
+settings.help_done,Tutorial reset
+settings.support,Support (placeholder)
+settings.privacy,Privacy (placeholder)
+error.shop_closed,Shop is closed.
+error.invalid_offer,Invalid offer.
+error.invalid_cell,Invalid cell.
+error.cell_closed,Cell is closed.
+error.same_cell,Choose a different cell.
+error.source_empty,Select a squad first.
+error.fixed_exhausted,No more offers.
+error.empty_pool,No units available.
+error.invalid_config,Invalid configuration.
+error.generic,Action refused.
+error.save_newer,Newer save format detected. Using fresh session without overwriting.
+error.save_corrupt,Save damaged. Starting fresh.
+error.save_recovered,Save recovered from backup.
+error.pack_limit,Choose 1 to {0} packs.
+error.need_one_squad,Deploy at least one squad.
+error.content_missing,Game content could not be loaded.

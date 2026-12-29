@@ -1,0 +1,23 @@
+{
+    "name": "IMS.Editor",
+    "rootNamespace": "IMS.EditorTools",
+    "references": [
+        "IMS.Domain",
+        "IMS.Application",
+        "IMS.View",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

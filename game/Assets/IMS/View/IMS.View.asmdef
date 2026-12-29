@@ -1,0 +1,19 @@
+{
+    "name": "IMS.View",
+    "rootNamespace": "IMS.View",
+    "references": [
+        "IMS.Domain",
+        "IMS.Application",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

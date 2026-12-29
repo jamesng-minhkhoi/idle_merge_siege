@@ -1,0 +1,26 @@
+{
+    "name": "IMS.Tests.PlayMode",
+    "rootNamespace": "IMS.Tests.PlayMode",
+    "references": [
+        "IMS.Domain",
+        "IMS.Application",
+        "IMS.View",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

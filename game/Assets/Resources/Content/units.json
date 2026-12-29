@@ -1,0 +1,180 @@
+{
+  "status": "BALANCE_CANDIDATE_NOT_TESTED",
+  "units": [
+    {
+      "id": "E01",
+      "faction": "Ember",
+      "name": "Ember Guard",
+      "role": "Tank",
+      "hp": 18,
+      "attack": 3,
+      "range": 1,
+      "ability": "Guard aura: absorbs 2 damage from nearest ally once per phase",
+      "silhouette": "Anvil shield, round helmet"
+    },
+    {
+      "id": "E02",
+      "faction": "Ember",
+      "name": "Flame Knight",
+      "role": "Melee",
+      "hp": 13,
+      "attack": 5,
+      "range": 1,
+      "ability": "Vanguard: +1 first hit",
+      "silhouette": "Broad shoulders, short flame crest"
+    },
+    {
+      "id": "E03",
+      "faction": "Ember",
+      "name": "Fire Mage",
+      "role": "Mage",
+      "hp": 9,
+      "attack": 4,
+      "range": 3,
+      "ability": "Spark splash: 35% to one adjacent enchanted token",
+      "silhouette": "Pointed amber hat and round orb"
+    },
+    {
+      "id": "E04",
+      "faction": "Ember",
+      "name": "Phoenix",
+      "role": "Special",
+      "hp": 10,
+      "attack": 4,
+      "range": 3,
+      "ability": "Backline Hunter: furthest eligible target only",
+      "silhouette": "Wing and crest silhouette"
+    },
+    {
+      "id": "G01",
+      "faction": "Grove",
+      "name": "Treant",
+      "role": "Tank",
+      "hp": 20,
+      "attack": 2,
+      "range": 1,
+      "ability": "Roots: gain 2 shield at phase start",
+      "silhouette": "Trunk, leafy crown"
+    },
+    {
+      "id": "G02",
+      "faction": "Grove",
+      "name": "Thorn Archer",
+      "role": "Ranged",
+      "hp": 10,
+      "attack": 5,
+      "range": 3,
+      "ability": "Standard targeting; no special row preference",
+      "silhouette": "Long leaf bow"
+    },
+    {
+      "id": "G03",
+      "faction": "Grove",
+      "name": "Fairy",
+      "role": "Support",
+      "hp": 8,
+      "attack": 2,
+      "range": 2,
+      "ability": "Every 3 actions heal most wounded ally 2 HP; never revive",
+      "silhouette": "Petal wings"
+    },
+    {
+      "id": "G04",
+      "faction": "Grove",
+      "name": "Moss Guardian",
+      "role": "Melee",
+      "hp": 14,
+      "attack": 4,
+      "range": 1,
+      "ability": "Armor: reduce first hit by 2",
+      "silhouette": "Mossy chunky stone shape"
+    },
+    {
+      "id": "F01",
+      "faction": "Frost",
+      "name": "Ice Knight",
+      "role": "Tank",
+      "hp": 17,
+      "attack": 3,
+      "range": 1,
+      "ability": "Guard: +2 shield first phase",
+      "silhouette": "Ice wedge shield"
+    },
+    {
+      "id": "F02",
+      "faction": "Frost",
+      "name": "Frost Witch",
+      "role": "Mage",
+      "hp": 9,
+      "attack": 4,
+      "range": 3,
+      "ability": "Chill: next target swing delayed one tick once",
+      "silhouette": "Crescent ice wand"
+    },
+    {
+      "id": "F03",
+      "faction": "Frost",
+      "name": "Snow Golem",
+      "role": "Melee",
+      "hp": 15,
+      "attack": 4,
+      "range": 1,
+      "ability": "Sturdy: +1 damage when only ally in column",
+      "silhouette": "Round stone body"
+    },
+    {
+      "id": "F04",
+      "faction": "Frost",
+      "name": "Winter Spirit",
+      "role": "Support",
+      "hp": 9,
+      "attack": 2,
+      "range": 2,
+      "ability": "Shield lowest HP ally by 2 every 3 actions",
+      "silhouette": "Floating crystal halo"
+    }
+  ],
+  "tiers": [
+    {
+      "tier": 1,
+      "hp_multiplier": 1,
+      "attack_multiplier": 1
+    },
+    {
+      "tier": 2,
+      "hp_multiplier": 1.7,
+      "attack_multiplier": 1.65
+    },
+    {
+      "tier": 3,
+      "hp_multiplier": 2.8,
+      "attack_multiplier": 2.65
+    },
+    {
+      "tier": 4,
+      "hp_multiplier": 4.6,
+      "attack_multiplier": 4.15
+    },
+    {
+      "tier": 5,
+      "hp_multiplier": 7.3,
+      "attack_multiplier": 6.5
+    }
+  ],
+  "affinity": {
+    "Ember": "Grove",
+    "Grove": "Frost",
+    "Frost": "Ember",
+    "advantage": 1.25,
+    "disadvantage": 0.8,
+    "neutral": 1
+  },
+  "playerTierMaxAtLaunch": 5,
+  "tierUnlocks": {
+    "1": 1,
+    "2": 1,
+    "3": 16,
+    "4": 41,
+    "5": 101
+  }
+}
