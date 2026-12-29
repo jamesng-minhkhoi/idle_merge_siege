@@ -2,15 +2,17 @@
 Updated 2026-12-30. Resume from here.
 
 ## Now
-Step 1 of 9: rules engine with tests (worker A, brief `.worker/T01_domain.md`).
+Step 2 of 9: worker A writes the level solver (`.worker/T02_solver.md`) and the grey playable L1-L10 (`.worker/T03_grey_ui.md`).
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
 - Delegated owner decisions logged: D-SHIP-FIRST, D-DELEGATE, D19. Gate row GC/OWNER_GO added.
 - `game/Docs/RULES_CONTRACT.md`: exact rules, with the gaps in the specs settled.
 
+- Rules engine, save store and session: `game/Assets/IMS/Domain`, `Application`. 41 tests pass (`dotnet test game/Tools/DomainTests`).
+
 ## Next
-1. Review and test the rules engine. 2. Solver over all nodes. 3. Unity project, L1-L10 in grey UI. 4. Gate GU.
+1. Run the solver, balance nodes nobody can win. 2. Open the Unity project, run ProjectSetup, PlayMode tests and the tour. 3. Play it. 4. Gate GU.
 
 ## Waiting (human only, collected for one list at the end)
 - The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.
@@ -24,7 +26,7 @@ Step 1 of 9: rules engine with tests (worker A, brief `.worker/T01_domain.md`).
 ## Workers
 - A = agy gemini-helium-high. No shell in headless mode: briefs start with `.worker/RULES_A.md`; the lead runs the tests.
 - B = codex. Not used yet.
-- Quota 2026-12-30: A weekly 70%, five-hour 100%.
+- Quota 2026-12-30: A weekly 68%, five-hour 95%.
 
 ## Disk
 15 GB free at the start. Check before every native build.
