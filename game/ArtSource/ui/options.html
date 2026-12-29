@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idle Merge Siege — UI Options B &amp; C Comparison</title>
+<style>
+  @font-face {
+    font-family: "AlegreyaSans";
+    src: url("../fonts/AlegreyaSans-ExtraBold.ttf") format("truetype");
+    font-weight: 800;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "NotoSans";
+    src: url("../fonts/NotoSans-Variable.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #1b1815;
+    font-family: "NotoSans", sans-serif;
+    color: #28383A;
+  }
+
+  .stage {
+    position: relative;
+    width: 360px;
+    height: 780px;
+    overflow: hidden;
+    background: #d8e5ed;
+  }
+  .scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 360px;
+    height: 780px;
+    object-fit: cover;
+    object-position: center 42%;
+    z-index: 0;
+  }
+  .abs { position: absolute; }
+  .title { font-family: "AlegreyaSans", sans-serif; font-weight: 800; }
+  .shadow-sign { filter: drop-shadow(3px 5px 6px rgba(20, 16, 12, 0.45)); }
+
+  /* Option B: Living diorama — NO containers, small bronze signs stand directly in scene */
+  .b-sign {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 8;
+  }
+  .b-plaque {
+    background: #C49350;
+    color: #28383A;
+    font-family: "AlegreyaSans", sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    padding: 6px 14px;
+    border: 2px solid #6B4A32;
+    box-shadow: 0 3px 0 #6B4A32, 3px 6px 8px rgba(20, 16, 12, 0.38);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .b-plaque.primary {
+    background: #387A72;
+    color: #F8F0DD;
+    border-color: #C49350;
+    font-size: 20px;
+    padding: 12px 34px;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .b-stake {
+    width: 6px;
+    height: 22px;
+    background: #6B4A32;
+    box-shadow: 2px 3px 4px rgba(20, 16, 12, 0.38);
+  }
+
+  /* Option C: Heraldry — flat type & crisp faction shapes, zero 3D material */
+  .c-canvas {
+    position: absolute;
+    inset: 0;
+    background: #F4E7CB;
+    z-index: 1;
+  }
+  .c-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: #28383A;
+    color: #F4E7CB;
+  }
+  .c-btn {
+    position: absolute;
+    height: 52px;
+    background: #387A72;
+    color: #F8F0DD;
+    font-family: "AlegreyaSans", sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .c-rule {
+    position: absolute;
+    height: 3px;
+    background: #28383A;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var opt = (params.get("option") || "B").toUpperCase();
+  var momentId = params.get("id") || "hud_draft";
+  var partsBase = (params.get("parts") || "./_parts").replace(/\/+$/, "");
+  var sceneUrl = params.get("scene") || "../../../Idle_Merge_Siege_Handoff/creative/ui_drawings/_scene_reference.png";
+
+  function P(n) { return partsBase + "/" + n + ".png"; }
+  function el(tag, cls, style, parent) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (style) Object.assign(d.style, style);
+    if (parent) parent.appendChild(d);
+    return d;
+  }
+  function img(src, cls, style, parent) {
+    var d = document.createElement("img");
+    d.src = src; d.alt = "";
+    if (cls) d.className = cls;
+    if (style) Object.assign(d.style, style);
+    if (parent) parent.appendChild(d);
+    return d;
+  }
+  function txt(s, cls, style, parent) {
+    var d = el("div", cls, style, parent);
+    d.textContent = s;
+    return d;
+  }
+  function makeSvg(w, h, style, parent) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    Object.assign(svg.style, Object.assign({ position: "absolute" }, style || {}));
+    if (parent) parent.appendChild(svg);
+    return svg;
+  }
+  function svgEl(tag, attrs, parent) {
+    var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  var root = document.getElementById("root");
+
+  function optionB_hud_draft() {
+    var s = el("div", "stage", {}, root);
+    img(sceneUrl, "scene-bg", { transform: "scale(1.12) translateY(18px)" }, s);
+
+    // Pause bronze medallion post top-left
+    var pz = el("div", "b-sign", { left: "16px", top: "16px" }, s);
+    txt("II", "b-plaque", { width: "48px", height: "48px", borderRadius: "24px", display: "flex", alignItems: "center", justifyContent: "center", padding: "0" }, pz);
+
+    // Small bronze credit counter stake standing beside the board
+    var cr = el("div", "b-sign", { left: "24px", top: "530px" }, s);
+    txt("3 Credits", "b-plaque", {}, cr);
+    el("div", "b-stake", {}, cr);
+
+    // Recruits stand directly in front of the scene grass with NO tray!
+    [{ u: "unit_E01", x: 54 }, { u: "unit_E03", x: 146 }, { u: "unit_F01", x: 238 }].forEach(function (d) {
+      img(P(d.u), "abs shadow-sign", { left: d.x + "px", top: "574px", width: "78px", height: "86px", zIndex: 7 }, s);
+      txt("1", "b-plaque", { position: "absolute", left: (d.x + 22) + "px", top: "646px", fontSize: "14px", padding: "2px 10px", zIndex: 9 }, s);
+    });
+
+    // Standing bronze Battle stake
+    var go = el("div", "b-sign", { left: "96px", top: "692px" }, s);
+    txt("Battle", "b-plaque primary", { width: "168px" }, go);
+  }
+
+  function optionB_result_win() {
+    var s = el("div", "stage", {}, root);
+    // Camera zooms right onto the open captured gate — no banner container!
+    img(sceneUrl, "scene-bg", { transform: "scale(1.42) translateY(84px)" }, s);
+    el("div", "abs", { inset: "0", background: "rgba(28, 36, 36, 0.20)", zIndex: 1 }, s);
+
+    // Two floating bronze stars over the open gate arch
+    img(P("icon_star_full"), "abs shadow-sign", { left: "102px", top: "170px", width: "52px", height: "52px", zIndex: 6 }, s);
+    img(P("icon_star_full"), "abs shadow-sign", { left: "154px", top: "150px", width: "56px", height: "56px", zIndex: 6 }, s);
+    img(P("icon_star_empty"), "abs shadow-sign", { left: "208px", top: "170px", width: "52px", height: "52px", zIndex: 6 }, s);
+
+    // Small bronze plaque planted in front of the captured fort
+    var sg = el("div", "b-sign", { left: "78px", top: "486px" }, s);
+    txt("Fort captured  ·  +25", "b-plaque", { fontSize: "19px", padding: "10px 22px" }, sg);
+    el("div", "b-stake", { height: "34px" }, sg);
+
+    var go = el("div", "b-sign", { left: "86px", top: "636px" }, s);
+    txt("Next fort", "b-plaque primary", { width: "188px" }, go);
+  }
+
+  function optionB_map() {
+    var s = el("div", "stage", {}, root);
+    // Camera tilts high over the diorama road — miniature flags stand directly in grass!
+    img(sceneUrl, "scene-bg", { transform: "scale(1.06) translateY(-10px)", filter: "saturate(0.95)" }, s);
+
+    var pts = [
+      { x: 90, y: 492, t: "1" },
+      { x: 186, y: 416, t: "2" },
+      { x: 256, y: 312, t: "3" },
+      { x: 162, y: 208, t: "Next", next: true }
+    ];
+    var svg = makeSvg(360, 780, { left: 0, top: 0, zIndex: 4 }, s);
+    svgEl("path", { d: "M 90 500 Q 150 458 186 420 Q 240 370 256 320 Q 220 264 162 214", fill: "none", stroke: "#F4E7CB", "stroke-width": 4, "stroke-dasharray": "6 6" }, svg);
+
+    pts.forEach(function (p) {
+      var sg = el("div", "b-sign", { left: (p.x - 28) + "px", top: (p.y - 26) + "px" }, s);
+      txt(p.t, "b-plaque", {
+        background: p.next ? "#387A72" : "#C49350",
+        color: p.next ? "#F8F0DD" : "#28383A",
+        padding: p.next ? "6px 14px" : "4px 10px"
+      }, sg);
+      el("div", "b-stake", { height: "16px" }, sg);
+    });
+
+    var go = el("div", "b-sign", { left: "86px", top: "676px" }, s);
+    txt("Next fort", "b-plaque primary", { width: "188px" }, go);
+  }
+
+  function optionC_hud_draft() {
+    var s = el("div", "stage", {}, root);
+    el("div", "c-canvas", {}, s);
+
+    // Top heraldic banner bar (flat ink & linen, zero material)
+    el("div", "c-band", { top: "0", height: "72px" }, s);
+    txt("II", "title abs", { left: "16px", top: "16px", width: "48px", height: "48px", border: "2px solid #F4E7CB", color: "#F4E7CB", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "18px", zIndex: 4 }, s);
+    txt("CREDITS  3", "title abs", { right: "20px", top: "24px", color: "#F4E7CB", fontSize: "18px", letterSpacing: "0.08em", zIndex: 4 }, s);
+
+    // Geometric flat army grid diagram (zero 3D shadows)
+    var g = makeSvg(320, 360, { left: "20px", top: "110px", zIndex: 3 }, s);
+    // Faction emblem diamonds/triangles
+    svgEl("rect", { x: 0, y: 0, width: 320, height: 150, fill: "none", stroke: "#28383A", "stroke-width": 2.5 }, g);
+    svgEl("polygon", { points: "80,45 102,88 58,88", fill: "#C85B46" }, g);
+    svgEl("polygon", { points: "160,45 182,88 138,88", fill: "#C85B46" }, g);
+    svgEl("polygon", { points: "240,40 264,72 240,104 216,72", fill: "#559CC0" }, g);
+    svgEl("line", { x1: 0, y1: 180, x2: 320, y2: 180, stroke: "#28383A", "stroke-width": 2, "stroke-dasharray": "8 6" }, g);
+    svgEl("rect", { x: 0, y: 210, width: 320, height: 150, fill: "none", stroke: "#28383A", "stroke-width": 2.5 }, g);
+    svgEl("polygon", { points: "120,256 144,288 120,320 96,288", fill: "#559CC0" }, g);
+    svgEl("circle", { cx: 200, cy: 288, r: 24, fill: "#5E8950" }, g);
+
+    // Flat offer strips with pure faction shapes
+    el("div", "c-rule", { left: "20px", right: "20px", top: "518px", zIndex: 3 }, s);
+    [
+      { label: "Ember Guard", shape: "triangle", col: "#C85B46", x: 20 },
+      { label: "Fire Mage", shape: "triangle", col: "#C85B46", x: 130 },
+      { label: "Ice Knight", shape: "diamond", col: "#559CC0", x: 240 }
+    ].forEach(function (o) {
+      var box = el("div", "abs", { left: o.x + "px", top: "536px", width: "100px", height: "110px", border: "2px solid #28383A", zIndex: 4, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", padding: "10px 6px" }, s);
+      var ic = makeSvg(40, 40, { position: "relative" }, box);
+      if (o.shape === "triangle") svgEl("polygon", { points: "20,4 38,36 2,36", fill: o.col }, ic);
+      else svgEl("polygon", { points: "20,2 38,20 20,38 2,20", fill: o.col }, ic);
+      txt(o.label, "", { fontSize: "14px", fontWeight: "700", textAlign: "center", lineHeight: "1.1" }, box);
+    });
+
+    txt("BATTLE", "c-btn", { left: "20px", right: "20px", top: "686px", zIndex: 5 }, s);
+  }
+
+  function optionC_result_win() {
+    var s = el("div", "stage", {}, root);
+    el("div", "c-canvas", {}, s);
+
+    // Bold flat heraldic stripe
+    el("div", "c-band", { top: "0", height: "280px", background: "#387A72" }, s);
+    txt("VICTORY", "title abs", { left: "20px", right: "20px", top: "96px", textAlign: "center", fontSize: "48px", color: "#F4E7CB", letterSpacing: "0.08em", zIndex: 4 }, s);
+
+    // 3 geometric stars in flat ink/gold
+    var sg = makeSvg(220, 64, { left: "70px", top: "178px", zIndex: 4 }, s);
+    [38, 110, 182].forEach(function (cx, idx) {
+      svgEl("polygon", {
+        points: cx + ",6 " + (cx + 8) + ",24 " + (cx + 26) + ",24 " + (cx + 12) + ",36 " + (cx + 16) + ",56 " + cx + ",44 " + (cx - 16) + ",56 " + (cx - 12) + ",36 " + (cx - 26) + ",24 " + (cx - 8) + ",24",
+        fill: idx < 2 ? "#F4E7CB" : "none",
+        stroke: "#F4E7CB",
+        "stroke-width": 2.5
+      }, sg);
+    });
+
+    // Clean flat emblem & payout line
+    var fort = makeSvg(140, 120, { left: "110px", top: "338px", zIndex: 4 }, s);
+    svgEl("rect", { x: 20, y: 40, width: 100, height: 64, fill: "#28383A" }, fort);
+    svgEl("polygon", { points: "16,40 36,12 56,40", fill: "#C85B46" }, fort);
+    svgEl("polygon", { points: "84,40 104,12 124,40", fill: "#C85B46" }, fort);
+    svgEl("rect", { x: 56, y: 68, width: 28, height: 36, fill: "#F4E7CB" }, fort);
+
+    el("div", "c-rule", { left: "40px", right: "40px", top: "492px", zIndex: 4 }, s);
+    txt("Fort captured", "title abs", { left: "20px", right: "20px", top: "510px", textAlign: "center", fontSize: "26px", zIndex: 4 }, s);
+    txt("+25 coins", "abs", { left: "20px", right: "20px", top: "550px", textAlign: "center", fontSize: "18px", fontWeight: "700", zIndex: 4 }, s);
+
+    txt("NEXT FORT", "c-btn", { left: "20px", right: "20px", top: "656px", zIndex: 5 }, s);
+  }
+
+  function optionC_map() {
+    var s = el("div", "stage", {}, root);
+    el("div", "c-canvas", {}, s);
+
+    el("div", "c-band", { top: "0", height: "86px" }, s);
+    txt("CAMPAIGN MAP", "title abs", { left: "20px", top: "28px", fontSize: "24px", color: "#F4E7CB", letterSpacing: "0.08em", zIndex: 4 }, s);
+
+    var nodes = [
+      { n: "01", y: 120, col: "#C85B46", s: "3/3" },
+      { n: "02", y: 214, col: "#5E8950", s: "2/3" },
+      { n: "03", y: 308, col: "#C85B46", s: "3/3" },
+      { n: "04", y: 402, col: "#387A72", s: "NEXT", active: true },
+      { n: "05", y: 496, col: "#BFA98E", s: "LOCKED" }
+    ];
+    nodes.forEach(function (nd) {
+      var row = el("div", "abs", {
+        left: "20px", right: "20px", top: nd.y + "px", height: "74px",
+        border: nd.active ? "3px solid #387A72" : "2px solid #28383A",
+        background: nd.active ? "#E7EEEB" : "transparent",
+        display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 18px", zIndex: 4
+      }, s);
+      var left = el("div", "", { display: "flex", alignItems: "center", gap: "14px" }, row);
+      el("div", "", { width: "22px", height: "22px", background: nd.col, transform: "rotate(45deg)" }, left);
+      txt("FORT " + nd.n, "title", { fontSize: "22px" }, left);
+      txt(nd.s, "", { fontSize: "15px", fontWeight: "700" }, row);
+    });
+
+    txt("NEXT FORT", "c-btn", { left: "20px", right: "20px", top: "656px", zIndex: 5 }, s);
+  }
+
+  var map = {
+    B: { hud_draft: optionB_hud_draft, result_win: optionB_result_win, map: optionB_map },
+    C: { hud_draft: optionC_hud_draft, result_win: optionC_result_win, map: optionC_map }
+  };
+
+  (map[opt] && map[opt][momentId] ? map[opt][momentId] : optionB_hud_draft)();
+})();
+</script>
+</body>
+</html>

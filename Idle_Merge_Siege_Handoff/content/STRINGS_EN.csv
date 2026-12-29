@@ -1,27 +1,136 @@
-key,en
-tutorial.merge,Drag two matching troops together.
-tutorial.merge_fail,Match the same troop and tier.
-tutorial.choose,Merge one or keep both.
-tutorial.recruit,Recruit with your battle credits.
-tutorial.pack,"Scout the enemy, then choose a pack."
-tutorial.rows,Move a troop to see its target.
-tutorial.affinity,Match the shape for an advantage.
-tutorial.draft,Buy a troop to refresh the choices.
-tutorial.pity,A match is available!
-tutorial.siege,Clear the rune with surviving troops.
-battle.start,Battle
-battle.pause,Pause
-battle.field,Field Battle
-battle.siege,Siege
-result.next,Next
-result.retry,Retry
-result.complete,Fort captured
-result.partial,Keep trying
-result.survive,Squads surviving
-error.full,No space. Merge or move a troop.
-error.credits,Not enough battle credits.
-error.tier,Maximum tier reached.
-map.claim,Claim coins
-map.offline,Income while away
-settings.help,Replay tutorial
-daily.challenge,Daily Siege
+key,en,max_chars,context
+tutorial.merge,Drag two matching troops together.,44,chalk slate or tip
+tutorial.merge_fail,Match the same troop and rank.,44,tip after a wrong drop
+tutorial.choose,"Merge into one, or keep both.",44,tip: the player may decide freely
+tutorial.recruit,Tap a troop in the tray to recruit it.,50,the tray at the bottom of the screen holds troops
+tutorial.pack,"Look at the enemy, then choose your pack.",54,pack = one of three factions
+tutorial.rows,Drag a troop to change its place.,44,
+tutorial.affinity,Shapes show who is strong against whom.,54,each faction has a shape
+tutorial.draft,Recruiting one troop changes the choices.,54,the three offers are renewed after each recruit
+tutorial.pity,One of these matches your troops.,44,
+tutorial.siege,Troops still standing break the seal.,50,seal = magic seal on the fort gate
+battle.start,Battle,14,"button, starts the battle"
+battle.pause,Pause,14,name read by screen readers
+battle.field,Field battle,22,short banner: first half of a battle
+battle.siege,Siege,18,"short banner: second half, breaking the gate"
+battle.speed,Speed,14,button 1x / 2x
+result.next,Next fort,18,button
+result.retry,Try again,18,button
+result.complete,Fort captured,24,headline
+result.partial,Keep trying,24,"headline after a loss, friendly"
+result.broken,{0}% done,18,how far the attempt came
+result.again,Play again,18,small tag
+result.map,Map,12,small tag
+error.full,No free place. Merge or move a troop.,50,
+error.credits,No recruits left for this battle.,44,the allowance for this battle is used up
+error.tier,This troop has the highest rank for now.,54,
+map.title,Campaign map,24,
+map.next,Next fort,18,button
+map.locked,Capture the fort before it first.,44,
+map.need_stars,Two stars open the next fort.,44,
+map.finished,Every fort is yours.,32,after the last level
+idle.title,Income while away,30,coins sent by captured forts
+idle.claim,Collect,16,button
+idle.full,The pouch is full.,28,
+scout.title,Scout report,24,
+scout.likes,Weak against,20,followed by a faction shape and name
+scout.changes,Weakness changes every beat,40,beat = one step of the siege
+scout.pack,Your pack,20,the faction the player takes along
+scout.go,March,14,button: go to the battle
+scout.locked,From fort {0},20,pack opens at that level
+fort.level,Fort {0},16,{0} is the level number
+book.title,Collection,22,
+book.squads,Squads,16,page name
+book.looks,Looks,16,page name: decorations
+book.use,Use this look,20,button
+book.used,In use,14,
+book.from,Joins at fort {0},28,
+buy.trade,Trade,14,button: swap earned coins for a look
+buy.short,{0} more coins needed,32,
+look.frame_amber,Amber frame,24,a golden rim for your troops' stands
+look.banner_grove,Grove banner,24,leafy banners beside the board
+look.fort_crystal,Crystal fort,24,forts made of ice crystal
+look.champion_skin,Champion colours,24,festive colours for your troops
+unlock.welcome,Welcome,16,"button, greeting a new squad"
+unlock.pack,New pack,18,
+unlock.rank,New rank: {0},22,troops can now be merged one rank higher
+help.title,Nia can help,24,"Nia is the guide, female"
+help.show,Show me,16,button: shows a winning set-up
+help.no_cost,It is free and costs no stars.,40,
+pause.title,Paused,18,
+pause.resume,Resume,16,button
+leave.action,Leave battle,20,small tag
+leave.line1,This attempt ends.,34,
+leave.line2,Your stars and coins stay.,40,
+leave.stay,Stay,14,button
+settings.title,Settings,18,
+settings.sound,Sound,14,
+settings.music,Music,14,
+settings.vibration,Vibration,16,
+settings.motion,Less motion,22,calmer pictures for sensitive players
+settings.language,Language,16,
+settings.help,Replay tutorial,24,
+settings.privacy,Privacy,18,opens the privacy page
+settings.support,Support,18,opens the support page
+settings.close,Close,16,button
+language.title,Language,18,
+language.phone,Phone language,26,follow the phone's setting
+common.back,Back,12,
+common.coins,Coins,12,
+common.stars,Stars,12,
+common.rank,Rank {0},14,
+common.on,On,8,
+common.off,Off,8,
+faction.Ember,Ember,12,name of the fire people; translate as a proper name
+faction.Grove,Grove,12,name of the forest people
+faction.Frost,Frost,12,name of the ice people
+role.Tank,Defender,16,stands in front and takes hits
+role.Melee,Fighter,16,
+role.Ranged,Archer,16,
+role.Mage,Mage,16,
+role.Support,Helper,16,
+role.Special,Hunter,16,
+unit.E01,Ember Guard,22,
+unit.E02,Flame Knight,22,
+unit.E03,Fire Mage,22,
+unit.E04,Phoenix,22,
+unit.G01,Treant,22,walking tree
+unit.G02,Thorn Archer,22,
+unit.G03,Fairy,22,
+unit.G04,Moss Guardian,22,
+unit.F01,Ice Knight,22,
+unit.F02,Frost Witch,22,
+unit.F03,Snow Golem,22,
+unit.F04,Winter Spirit,22,
+ability.E01,Softens the first hit on the nearest friend.,60,once in each half of the battle
+ability.E02,Its first hit is stronger.,60,
+ability.E03,Its fire also hurts a neighbour of the target.,60,
+ability.E04,Flies at the enemy furthest back.,60,
+ability.G01,Starts each part of the battle with a shield.,60,
+ability.G02,Hits hard from a distance.,60,
+ability.G03,Heals the friend who is hurt most.,60,every third action
+ability.G04,Softens the first hit it takes.,60,
+ability.F01,Starts the field battle with a shield.,60,
+ability.F02,Its first hit makes the enemy miss a turn.,60,
+ability.F03,Stronger with no friend in its column.,60,
+ability.F04,Shields the weakest friend.,60,every third action
+fort.GATE,Amber Gate,24,
+fort.RUNE,Rune Citadel,24,
+fort.TWIN,Twin Spires,24,
+fort.LIVING,Living Fortress,24,
+fort.CRYSTAL,Crystal Sanctuary,26,
+rule.GATE,Every troop still standing helps.,56,how this fort's seal breaks
+rule.RUNE,The right faction breaks it twice as fast.,56,
+rule.TWIN,Two seals: your troops share the work.,56,
+rule.LIVING,The seal grows back a little. Be quick.,56,
+rule.CRYSTAL,Its weakness changes with every beat.,56,
+chapter.1,Amber Road,26,name of a region on the map
+chapter.2,Verdant Court,26,name of a region on the map
+chapter.3,Frost Vale,26,name of a region on the map
+chapter.4,Lantern Marsh,26,name of a region on the map
+chapter.5,Copperwood,26,name of a region on the map
+chapter.6,Crystal Reach,26,name of a region on the map
+chapter.7,Sunken Glade,26,name of a region on the map
+chapter.8,Cloudstep,26,name of a region on the map
+chapter.9,Moon Orchard,26,name of a region on the map
+chapter.10,Crown of Dawn,26,name of a region on the map

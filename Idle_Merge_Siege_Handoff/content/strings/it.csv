@@ -1,0 +1,136 @@
+key,text
+tutorial.merge,Trascina e fondi due truppe uguali.
+tutorial.merge_fail,Abbina la stessa truppa e lo stesso grado.
+tutorial.choose,Fondi in una o tieni entrambe.
+tutorial.recruit,Tocca una truppa nel vassoio per reclutarla.
+tutorial.pack,Guarda il nemico e scegli la tua fazione.
+tutorial.rows,Trascina una truppa per cambiarne posto.
+tutorial.affinity,Le forme mostrano chi vince contro chi.
+tutorial.draft,Reclutare una truppa cambia le scelte.
+tutorial.pity,Una di queste si abbina alle tue truppe.
+tutorial.siege,Le truppe rimaste in piedi spezzano il sigillo.
+battle.start,Battaglia
+battle.pause,Pausa
+battle.field,Battaglia campale
+battle.siege,Assedio
+battle.speed,Velocità
+result.next,Prossimo forte
+result.retry,Riprova
+result.complete,Forte conquistato
+result.partial,Riprova ancora
+result.broken,{0}% fatto
+result.again,Gioca ancora
+result.map,Mappa
+error.full,Nessuno spazio. Fondi o sposta una truppa.
+error.credits,Nessuna recluta rimasta per la battaglia.
+error.tier,Questa truppa è già al grado massimo.
+map.title,Mappa della campagna
+map.next,Prossimo forte
+map.locked,Conquista prima il forte precedente.
+map.need_stars,Due stelle aprono il prossimo forte.
+map.finished,Tutti i forti sono tuoi.
+idle.title,Bottino in tua assenza
+idle.claim,Riscuoti
+idle.full,La borsa è piena.
+scout.title,Rapporto esploratore
+scout.likes,Debole contro
+scout.changes,La debolezza cambia a ogni battito
+scout.pack,La tua fazione
+scout.go,Marcia
+scout.locked,Dal forte {0}
+fort.level,Forte {0}
+book.title,Collezione
+book.squads,Squadre
+book.looks,Aspetti
+book.use,Usa aspetto
+book.used,In uso
+book.from,Arriva al forte {0}
+buy.trade,Scambia
+buy.short,Servono altre {0} monete
+look.frame_amber,Cornice d'ambra
+look.banner_grove,Vessillo del Bosco
+look.fort_crystal,Forte di cristallo
+look.champion_skin,Colori da campione
+unlock.welcome,Accogli
+unlock.pack,Nuova fazione
+unlock.rank,Nuovo grado: {0}
+help.title,Nia può aiutarti
+help.show,Mostrami
+help.no_cost,È gratis e non costa stelle.
+pause.title,In pausa
+pause.resume,Riprendi
+leave.action,Lascia battaglia
+leave.line1,Questo tentativo finisce.
+leave.line2,Stelle e monete restano tue.
+leave.stay,Resta
+settings.title,Impostazioni
+settings.sound,Suoni
+settings.music,Musica
+settings.vibration,Vibrazione
+settings.motion,Meno movimento
+settings.language,Lingua
+settings.help,Rivedi tutorial
+settings.privacy,Privacy
+settings.support,Supporto
+settings.close,Chiudi
+language.title,Lingua
+language.phone,Lingua del telefono
+common.back,Indietro
+common.coins,Monete
+common.stars,Stelle
+common.rank,Grado {0}
+common.on,Sì
+common.off,No
+faction.Ember,Brace
+faction.Grove,Bosco
+faction.Frost,Gelo
+role.Tank,Difensore
+role.Melee,Combattente
+role.Ranged,Arciere
+role.Mage,Mago
+role.Support,Aiutante
+role.Special,Cacciatore
+unit.E01,Guardia di Brace
+unit.E02,Cavaliere di Fiamma
+unit.E03,Mago del Fuoco
+unit.E04,Fenice
+unit.G01,Ent
+unit.G02,Arciere Spinoso
+unit.G03,Fata
+unit.G04,Guardiano del Muschio
+unit.F01,Cavaliere di Ghiaccio
+unit.F02,Strega del Gelo
+unit.F03,Golem di Neve
+unit.F04,Spirito d'Inverno
+ability.E01,Attenua il primo colpo sull'alleato più vicino.
+ability.E02,Il suo primo colpo è più forte.
+ability.E03,Il suo fuoco colpisce anche un vicino del bersaglio.
+ability.E04,Vola verso il nemico più lontano.
+ability.G01,Inizia ogni metà dello scontro con uno scudo.
+ability.G02,Colpisce forte da lontano.
+ability.G03,Cura l'alleato più ferito.
+ability.G04,Attenua il primo colpo che subisce.
+ability.F01,Inizia la battaglia campale con uno scudo.
+ability.F02,Il suo primo colpo fa saltare il turno al nemico.
+ability.F03,Più forte senza alleati nella sua colonna.
+ability.F04,Protegge con uno scudo l'alleato più debole.
+fort.GATE,Porta d'Ambra
+fort.RUNE,Cittadella delle Rune
+fort.TWIN,Torri Gemelle
+fort.LIVING,Fortezza Viva
+fort.CRYSTAL,Santuario di Cristallo
+rule.GATE,Ogni truppa in piedi aiuta a spezzarlo.
+rule.RUNE,La fazione giusta lo spezza il doppio più veloce.
+rule.TWIN,Due sigilli: le truppe si dividono il lavoro.
+rule.LIVING,Il sigillo ricresce un po'. Fai in fretta.
+rule.CRYSTAL,La sua debolezza cambia a ogni battito.
+chapter.1,Via d'Ambra
+chapter.2,Corte Verdante
+chapter.3,Valle del Gelo
+chapter.4,Palude delle Lanterne
+chapter.5,Bosco di Rame
+chapter.6,Riva di Cristallo
+chapter.7,Radura Sommersa
+chapter.8,Scala delle Nuvole
+chapter.9,Frutteto di Luna
+chapter.10,Corona dell'Aurora

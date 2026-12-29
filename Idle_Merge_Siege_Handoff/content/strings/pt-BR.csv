@@ -1,0 +1,136 @@
+key,text
+tutorial.merge,Arraste e combine duas tropas iguais.
+tutorial.merge_fail,Combine a mesma tropa e o mesmo nível.
+tutorial.choose,"Combine em uma, ou fique com ambas."
+tutorial.recruit,Toque em uma tropa da bandeja para recrutar.
+tutorial.pack,Olhe o inimigo e escolha seu bando.
+tutorial.rows,Arraste uma tropa para mudar de lugar.
+tutorial.affinity,As formas mostram quem vence quem.
+tutorial.draft,Recrutar uma tropa muda as opções.
+tutorial.pity,Uma destas combina com suas tropas.
+tutorial.siege,As tropas de pé quebram o selo.
+battle.start,Batalha
+battle.pause,Pausa
+battle.field,Batalha campal
+battle.siege,Cerco
+battle.speed,Velocidade
+result.next,Próximo forte
+result.retry,Tentar de novo
+result.complete,Forte tomado
+result.partial,Continue tentando
+result.broken,{0}% feito
+result.again,Jogar de novo
+result.map,Mapa
+error.full,Sem espaço. Combine ou mova uma tropa.
+error.credits,Sem recrutamentos nesta batalha.
+error.tier,Esta tropa já está no nível máximo.
+map.title,Mapa da campanha
+map.next,Próximo forte
+map.locked,Tome primeiro o forte anterior.
+map.need_stars,Duas estrelas abrem o próximo forte.
+map.finished,Todos os fortes são seus.
+idle.title,Ganho enquanto ausente
+idle.claim,Coletar
+idle.full,A bolsa está cheia.
+scout.title,Relato do batedor
+scout.likes,Fraco contra
+scout.changes,A fraqueza muda a cada batida
+scout.pack,Seu bando
+scout.go,Marchar
+scout.locked,No forte {0}
+fort.level,Forte {0}
+book.title,Coleção
+book.squads,Esquadrões
+book.looks,Visuais
+book.use,Usar visual
+book.used,Em uso
+book.from,Chega no forte {0}
+buy.trade,Trocar
+buy.short,Faltam {0} moedas
+look.frame_amber,Moldura âmbar
+look.banner_grove,Estandarte do Bosque
+look.fort_crystal,Forte de cristal
+look.champion_skin,Cores de campeão
+unlock.welcome,Saudações
+unlock.pack,Novo bando
+unlock.rank,Novo nível: {0}
+help.title,Nia pode ajudar
+help.show,Mostrar
+help.no_cost,É grátis e não gasta estrelas.
+pause.title,Pausado
+pause.resume,Continuar
+leave.action,Sair da batalha
+leave.line1,Esta tentativa termina.
+leave.line2,Suas estrelas e moedas ficam.
+leave.stay,Ficar
+settings.title,Ajustes
+settings.sound,Som
+settings.music,Música
+settings.vibration,Vibração
+settings.motion,Menos movimento
+settings.language,Idioma
+settings.help,Rever tutorial
+settings.privacy,Privacidade
+settings.support,Suporte
+settings.close,Fechar
+language.title,Idioma
+language.phone,Idioma do celular
+common.back,Voltar
+common.coins,Moedas
+common.stars,Estrelas
+common.rank,Nível {0}
+common.on,Sim
+common.off,Não
+faction.Ember,Brasa
+faction.Grove,Bosque
+faction.Frost,Geada
+role.Tank,Defensor
+role.Melee,Lutador
+role.Ranged,Arqueiro
+role.Mage,Mago
+role.Support,Apoio
+role.Special,Caçador
+unit.E01,Guarda da Brasa
+unit.E02,Cavaleiro da Chama
+unit.E03,Mago de Fogo
+unit.E04,Fênix
+unit.G01,Ent
+unit.G02,Arqueiro Espinhoso
+unit.G03,Fada
+unit.G04,Guardião do Musgo
+unit.F01,Cavaleiro de Gelo
+unit.F02,Bruxa da Geada
+unit.F03,Golem de Neve
+unit.F04,Espírito do Inverno
+ability.E01,Suaviza o primeiro golpe no aliado mais perto.
+ability.E02,O primeiro golpe é mais forte.
+ability.E03,O fogo também atinge um vizinho do alvo.
+ability.E04,Voa até o inimigo mais distante.
+ability.G01,Começa cada parte da batalha com escudo.
+ability.G02,Bate forte de longe.
+ability.G03,Cura o aliado mais ferido.
+ability.G04,Suaviza o primeiro golpe que leva.
+ability.F01,Começa a batalha campal com escudo.
+ability.F02,O primeiro golpe faz o rival perder um turno.
+ability.F03,Mais forte sem aliados na sua coluna.
+ability.F04,Protege com escudo o aliado mais fraco.
+fort.GATE,Portão de Âmbar
+fort.RUNE,Cidadela das Runas
+fort.TWIN,Torres Gêmeas
+fort.LIVING,Fortaleza Viva
+fort.CRYSTAL,Santuário de Cristal
+rule.GATE,Cada tropa de pé ajuda a quebrar o selo.
+rule.RUNE,O bando certo quebra o selo em dobro.
+rule.TWIN,Dois selos: suas tropas dividem o serviço.
+rule.LIVING,O selo cresce um pouco de volta. Vá rápido.
+rule.CRYSTAL,A fraqueza muda a cada batida.
+chapter.1,Estrada de Âmbar
+chapter.2,Corte Verdejante
+chapter.3,Vale da Geada
+chapter.4,Pântano das Lanternas
+chapter.5,Bosque de Cobre
+chapter.6,Encosta de Cristal
+chapter.7,Clareira Submersa
+chapter.8,Degrau das Nuvens
+chapter.9,Pomar da Lua
+chapter.10,Coroa da Aurora

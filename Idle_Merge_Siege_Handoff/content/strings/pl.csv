@@ -1,0 +1,136 @@
+key,text
+tutorial.merge,Połącz dwa takie same oddziały.
+tutorial.merge_fail,Dopasuj ten sam oddział i rangę.
+tutorial.choose,Połącz w jeden albo zostaw oba.
+tutorial.recruit,Stuknij oddział na tacce do rekrutacji.
+tutorial.pack,Sprawdź wroga i wybierz swój klan.
+tutorial.rows,Przeciągnij oddział na inne miejsce.
+tutorial.affinity,Kształty pokazują przewagę w walce.
+tutorial.draft,Rekrutacja zmienia dostępne wybory.
+tutorial.pity,Jeden z nich pasuje do twoich oddziałów.
+tutorial.siege,Ocalałe oddziały kruszą pieczęć.
+battle.start,Bitwa
+battle.pause,Pauza
+battle.field,Bitwa w polu
+battle.siege,Oblężenie
+battle.speed,Tempo
+result.next,Następny fort
+result.retry,Jeszcze raz
+result.complete,Fort zdobyty
+result.partial,Próbuj dalej
+result.broken,{0}% gotowe
+result.again,Zagraj znów
+result.map,Mapa
+error.full,Brak miejsca. Połącz lub przesuń oddział.
+error.credits,Brak rekrutacji na tę bitwę.
+error.tier,Ten oddział ma już najwyższą rangę.
+map.title,Mapa kampanii
+map.next,Następny fort
+map.locked,Najpierw zdobądź poprzedni fort.
+map.need_stars,Dwie gwiazdki otwierają kolejny fort.
+map.finished,Wszystkie forty są twoje.
+idle.title,Zysk pod twoją nieobecność
+idle.claim,Odbierz
+idle.full,Sakiewka jest pełna.
+scout.title,Raport zwiadowcy
+scout.likes,Słaby przeciw
+scout.changes,Słabość zmienia się co takt
+scout.pack,Twój klan
+scout.go,Marsz
+scout.locked,Od fortu {0}
+fort.level,Fort {0}
+book.title,Kolekcja
+book.squads,Oddziały
+book.looks,Wygląd
+book.use,Użyj wyglądu
+book.used,Używany
+book.from,Od fortu {0}
+buy.trade,Wymień
+buy.short,Brakuje {0} monet
+look.frame_amber,Bursztynowa ramka
+look.banner_grove,Sztandar Gaju
+look.fort_crystal,Kryształowy fort
+look.champion_skin,Barwy mistrza
+unlock.welcome,Powitaj
+unlock.pack,Nowy klan
+unlock.rank,Nowa ranga: {0}
+help.title,Nia ci pomoże
+help.show,Pokaż mi
+help.no_cost,Darmowe i bez utraty gwiazdek.
+pause.title,Pauza
+pause.resume,Wznów
+leave.action,Opuść bitwę
+leave.line1,Ta próba się skończy.
+leave.line2,Gwiazdki i monety zostają.
+leave.stay,Zostań
+settings.title,Ustawienia
+settings.sound,Dźwięk
+settings.music,Muzyka
+settings.vibration,Wibracje
+settings.motion,Mniej ruchu
+settings.language,Język
+settings.help,Powtórz samouczek
+settings.privacy,Prywatność
+settings.support,Pomoc
+settings.close,Zamknij
+language.title,Język
+language.phone,Język telefonu
+common.back,Wstecz
+common.coins,Monety
+common.stars,Gwiazdki
+common.rank,Ranga {0}
+common.on,Wł
+common.off,Wył
+faction.Ember,Żar
+faction.Grove,Gaj
+faction.Frost,Mróz
+role.Tank,Obrońca
+role.Melee,Wojownik
+role.Ranged,Łucznik
+role.Mage,Mag
+role.Support,Pomocnik
+role.Special,Łowca
+unit.E01,Strażnik Żaru
+unit.E02,Rycerz Płomienia
+unit.E03,Mag Ognia
+unit.E04,Feniks
+unit.G01,Ent
+unit.G02,Ciernisty Łucznik
+unit.G03,Wróżka
+unit.G04,Strażnik Mchu
+unit.F01,Lodowy Rycerz
+unit.F02,Wiedźma Mrozu
+unit.F03,Śnieżny Golem
+unit.F04,Duch Zimy
+ability.E01,Osłabia pierwszy cios w najbliższego sojusznika.
+ability.E02,Jego pierwszy cios jest silniejszy.
+ability.E03,Jego ogień rani też sąsiada celu.
+ability.E04,Leci do najdalszego wroga.
+ability.G01,Zaczyna każdą część bitwy z tarczą.
+ability.G02,Bije mocno z daleka.
+ability.G03,Leczy najbardziej rannego sojusznika.
+ability.G04,Osłabia pierwszy otrzymany cios.
+ability.F01,Zaczyna bitwę w polu z tarczą.
+ability.F02,Pierwszy cios zabiera wrogowi turę.
+ability.F03,Silniejszy bez sojusznika w kolumnie.
+ability.F04,Daje tarczę najsłabszemu sojusznikowi.
+fort.GATE,Bursztynowa Brama
+fort.RUNE,Cytadela Run
+fort.TWIN,Bliźniacze Wieże
+fort.LIVING,Żywa Twierdza
+fort.CRYSTAL,Kryształowe Sanktuarium
+rule.GATE,Każdy ocalały oddział pomaga kruszyć pieczęć.
+rule.RUNE,Dobry klan kruszy ją dwa razy szybciej.
+rule.TWIN,Dwie pieczęcie: oddziały dzielą pracę.
+rule.LIVING,Pieczęć nieco odrasta. Pospiesz się.
+rule.CRYSTAL,Jej słabość zmienia się co takt.
+chapter.1,Bursztynowy Trakt
+chapter.2,Zielony Dwór
+chapter.3,Mroźna Dolina
+chapter.4,Bagno Latarni
+chapter.5,Miedziany Las
+chapter.6,Kryształowy Brzeg
+chapter.7,Zatopiona Polana
+chapter.8,Chmurny Stopień
+chapter.9,Księżycowy Sad
+chapter.10,Korona Świtu

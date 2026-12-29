@@ -1,0 +1,136 @@
+key,text
+tutorial.merge,Объедини два одинаковых отряда.
+tutorial.merge_fail,Выбери один и тот же отряд и ранг.
+tutorial.choose,Объедини в один или оставь оба.
+tutorial.recruit,Коснись отряда на лотке для найма.
+tutorial.pack,Изучи врага и выбери свой клан.
+tutorial.rows,Перетащи отряд на другое место.
+tutorial.affinity,Знаки показывают силу против других.
+tutorial.draft,Каждый найм меняет доступный выбор.
+tutorial.pity,Один из них подходит к твоим отрядам.
+tutorial.siege,Уцелевшие отряды ломают печать.
+battle.start,В бой
+battle.pause,Пауза
+battle.field,Полевой бой
+battle.siege,Осада
+battle.speed,Скорость
+result.next,Следующий форт
+result.retry,Ещё раз
+result.complete,Форт захвачен
+result.partial,Попробуй ещё
+result.broken,Готово на {0}%
+result.again,Сыграть снова
+result.map,Карта
+error.full,Нет места. Объедини или передвинь отряд.
+error.credits,Лимит найма в этой битве исчерпан.
+error.tier,У этого отряда пока высший ранг.
+map.title,Карта кампании
+map.next,Следующий форт
+map.locked,Сначала захвати прошлый форт.
+map.need_stars,Две звезды откроют следующий форт.
+map.finished,Все форты твои.
+idle.title,Доход в твоё отсутствие
+idle.claim,Забрать
+idle.full,Кошель полон.
+scout.title,Доклад разведчика
+scout.likes,Уязвим к
+scout.changes,Слабость меняется каждый такт
+scout.pack,Твой клан
+scout.go,В поход
+scout.locked,С форта {0}
+fort.level,Форт {0}
+book.title,Коллекция
+book.squads,Отряды
+book.looks,Облики
+book.use,Выбрать облик
+book.used,Выбран
+book.from,Придёт в форте {0}
+buy.trade,Обменять
+buy.short,Нужно ещё {0} монет
+look.frame_amber,Янтарная рамка
+look.banner_grove,Знамя Рощи
+look.fort_crystal,Кристальный форт
+look.champion_skin,Цвета победителя
+unlock.welcome,Привет
+unlock.pack,Новый клан
+unlock.rank,Новый ранг: {0}
+help.title,Ния поможет
+help.show,Покажи
+help.no_cost,Бесплатно и без траты звёзд.
+pause.title,Пауза
+pause.resume,Дальше
+leave.action,Покинуть битву
+leave.line1,Эта попытка завершится.
+leave.line2,Звёзды и монеты останутся.
+leave.stay,Остаться
+settings.title,Настройки
+settings.sound,Звук
+settings.music,Музыка
+settings.vibration,Вибрация
+settings.motion,Меньше движения
+settings.language,Язык
+settings.help,Повторить обучение
+settings.privacy,Конфиденциальность
+settings.support,Поддержка
+settings.close,Закрыть
+language.title,Язык
+language.phone,Язык телефона
+common.back,Назад
+common.coins,Монеты
+common.stars,Звёзды
+common.rank,Ранг {0}
+common.on,Вкл
+common.off,Выкл
+faction.Ember,Жар
+faction.Grove,Роща
+faction.Frost,Мороз
+role.Tank,Защитник
+role.Melee,Боец
+role.Ranged,Лучник
+role.Mage,Маг
+role.Support,Помощник
+role.Special,Охотник
+unit.E01,Страж Жара
+unit.E02,Рыцарь Пламени
+unit.E03,Маг Огня
+unit.E04,Феникс
+unit.G01,Энт
+unit.G02,Терновый лучник
+unit.G03,Фея
+unit.G04,Страж Мха
+unit.F01,Ледяной рыцарь
+unit.F02,Ведьма Мороза
+unit.F03,Снежный голем
+unit.F04,Дух Зимы
+ability.E01,Смягчает первый удар по ближайшему союзнику.
+ability.E02,Его первый удар сильнее.
+ability.E03,Огонь также задевает соседа цели.
+ability.E04,Летит к самому дальнему врагу.
+ability.G01,Начинает каждую часть боя со щитом.
+ability.G02,Сильно бьёт издалека.
+ability.G03,Лечит самого раненого союзника.
+ability.G04,Смягчает первый полученный удар.
+ability.F01,Начинает полевой бой со щитом.
+ability.F02,Первый удар заставляет врага пропустить ход.
+ability.F03,Сильнее без союзников в своём столбце.
+ability.F04,Даёт щит самому слабому союзнику.
+fort.GATE,Янтарные врата
+fort.RUNE,Цитадель рун
+fort.TWIN,Двойные шпили
+fort.LIVING,Живая крепость
+fort.CRYSTAL,Хрустальное святилище
+rule.GATE,Каждый уцелевший отряд помогает ломать печать.
+rule.RUNE,Верный клан ломает её вдвое быстрее.
+rule.TWIN,Две печати: отряды делят работу.
+rule.LIVING,Печать чуть отрастает назад. Спеши.
+rule.CRYSTAL,Слабость меняется каждый такт.
+chapter.1,Янтарный тракт
+chapter.2,Зелёный двор
+chapter.3,Морозный дол
+chapter.4,Топь фонарей
+chapter.5,Медная роща
+chapter.6,Хрустальный берег
+chapter.7,Затонувшая поляна
+chapter.8,Облачная ступень
+chapter.9,Лунный сад
+chapter.10,Венец зари

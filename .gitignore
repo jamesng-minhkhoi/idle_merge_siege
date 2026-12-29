@@ -23,3 +23,4 @@ game/*.slnx
 .env
 __pycache__/
 game/Tools/Solver/out/
+game/.utmp/

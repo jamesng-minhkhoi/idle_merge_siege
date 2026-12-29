@@ -1,0 +1,136 @@
+key,text
+tutorial.merge,Arrastra y fusiona dos tropas iguales.
+tutorial.merge_fail,Usa la misma tropa y el mismo rango.
+tutorial.choose,"Fusiona en una, o guarda ambas."
+tutorial.recruit,Toca una tropa de la bandeja para reclutarla.
+tutorial.pack,Mira al enemigo y elige tu bando.
+tutorial.rows,Arrastra una tropa para cambiar su sitio.
+tutorial.affinity,Las formas muestran quién vence a quién.
+tutorial.draft,Al reclutar una tropa cambian las opciones.
+tutorial.pity,Una de estas coincide con tus tropas.
+tutorial.siege,Las tropas en pie rompen el sello.
+battle.start,Batalla
+battle.pause,Pausa
+battle.field,Batalla campal
+battle.siege,Asedio
+battle.speed,Velocidad
+result.next,Siguiente fuerte
+result.retry,Reintentar
+result.complete,Fuerte capturado
+result.partial,Sigue intentando
+result.broken,{0}% hecho
+result.again,Jugar otra vez
+result.map,Mapa
+error.full,No hay sitio. Fusiona o mueve una tropa.
+error.credits,No quedan reclutas para esta batalla.
+error.tier,Esta tropa ya tiene el rango máximo por ahora.
+map.title,Mapa de campaña
+map.next,Siguiente fuerte
+map.locked,Captura primero el fuerte anterior.
+map.need_stars,Dos estrellas abren el siguiente fuerte.
+map.finished,Todos los fuertes son tuyos.
+idle.title,Ingresos en tu ausencia
+idle.claim,Recoger
+idle.full,La bolsa está llena.
+scout.title,Informe del explorador
+scout.likes,Débil ante
+scout.changes,La debilidad cambia en cada pulso
+scout.pack,Tu bando
+scout.go,Marchar
+scout.locked,Desde el fuerte {0}
+fort.level,Fuerte {0}
+book.title,Colección
+book.squads,Escuadras
+book.looks,Aspectos
+book.use,Usar aspecto
+book.used,En uso
+book.from,Se une en fuerte {0}
+buy.trade,Canjear
+buy.short,Faltan {0} monedas
+look.frame_amber,Marco ámbar
+look.banner_grove,Estandarte del Bosque
+look.fort_crystal,Fuerte de cristal
+look.champion_skin,Colores de campeón
+unlock.welcome,Bienvenida
+unlock.pack,Nuevo bando
+unlock.rank,Nuevo rango: {0}
+help.title,Nia puede ayudarte
+help.show,Muéstrame
+help.no_cost,Es gratis y no gasta estrellas.
+pause.title,En pausa
+pause.resume,Seguir
+leave.action,Salir de la batalla
+leave.line1,Este intento termina.
+leave.line2,Tus estrellas y monedas se quedan.
+leave.stay,Quedarse
+settings.title,Ajustes
+settings.sound,Sonido
+settings.music,Música
+settings.vibration,Vibración
+settings.motion,Menos movimiento
+settings.language,Idioma
+settings.help,Repetir tutorial
+settings.privacy,Privacidad
+settings.support,Soporte
+settings.close,Cerrar
+language.title,Idioma
+language.phone,Idioma del teléfono
+common.back,Atrás
+common.coins,Monedas
+common.stars,Estrellas
+common.rank,Rango {0}
+common.on,Sí
+common.off,No
+faction.Ember,Ascua
+faction.Grove,Bosque
+faction.Frost,Escarcha
+role.Tank,Defensor
+role.Melee,Luchador
+role.Ranged,Arquero
+role.Mage,Mago
+role.Support,Apoyo
+role.Special,Cazador
+unit.E01,Guardia de Ascua
+unit.E02,Caballero Llama
+unit.E03,Mago de Fuego
+unit.E04,Fénix
+unit.G01,Ent
+unit.G02,Arquero Espino
+unit.G03,Hada
+unit.G04,Guardián del Musgo
+unit.F01,Caballero de Hielo
+unit.F02,Bruja de Escarcha
+unit.F03,Gólem de Nieve
+unit.F04,Espíritu Invernal
+ability.E01,Suaviza el primer golpe al aliado más cercano.
+ability.E02,Su primer golpe es más fuerte.
+ability.E03,Su fuego también daña a un vecino del blanco.
+ability.E04,Vuela hacia el enemigo más lejano.
+ability.G01,Empieza cada fase con un escudo.
+ability.G02,Golpea fuerte desde lejos.
+ability.G03,Cura al aliado más herido.
+ability.G04,Suaviza el primer golpe que recibe.
+ability.F01,Empieza la batalla campal con un escudo.
+ability.F02,Su primer golpe deja sin turno al rival.
+ability.F03,Más fuerte sin aliados en su columna.
+ability.F04,Escuda al aliado más débil.
+fort.GATE,Puerta de Ámbar
+fort.RUNE,Ciudadela de Runas
+fort.TWIN,Torres Gemelas
+fort.LIVING,Fortaleza Viva
+fort.CRYSTAL,Santuario de Cristal
+rule.GATE,Cada tropa en pie ayuda a romperlo.
+rule.RUNE,El bando correcto lo rompe el doble de rápido.
+rule.TWIN,Dos sellos: tus tropas se reparten el trabajo.
+rule.LIVING,El sello se regenera un poco. Date prisa.
+rule.CRYSTAL,Su debilidad cambia en cada pulso.
+chapter.1,Camino de Ámbar
+chapter.2,Corte Verdante
+chapter.3,Valle Helado
+chapter.4,Marisma de Faroles
+chapter.5,Bosque de Cobre
+chapter.6,Paso de Cristal
+chapter.7,Claro Hundido
+chapter.8,Escalón de Nubes
+chapter.9,Huerto de la Luna
+chapter.10,Corona del Alba

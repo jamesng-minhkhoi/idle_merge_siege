@@ -1,0 +1,136 @@
+key,text
+tutorial.merge,Verschmilz zwei gleiche Truppen.
+tutorial.merge_fail,Wähle gleiche Truppe und gleichen Rang.
+tutorial.choose,Verschmelzen oder beide behalten.
+tutorial.recruit,Tippe eine Truppe unten zum Rekrutieren.
+tutorial.pack,Sieh den Feind an und wähle dein Volk.
+tutorial.rows,Ziehe eine Truppe an einen anderen Platz.
+tutorial.affinity,"Formen zeigen, wer gegen wen stark ist."
+tutorial.draft,Rekrutieren erneuert die Auswahl.
+tutorial.pity,Eine davon passt zu deinen Truppen.
+tutorial.siege,Truppen auf den Beinen brechen das Siegel.
+battle.start,Schlacht
+battle.pause,Pause
+battle.field,Feldschlacht
+battle.siege,Belagerung
+battle.speed,Tempo
+result.next,Nächste Festung
+result.retry,Nochmal
+result.complete,Festung erobert
+result.partial,Bleib dran
+result.broken,{0}% geschafft
+result.again,Nochmal spielen
+result.map,Karte
+error.full,Kein Platz. Verschmilz oder versetze eine Truppe.
+error.credits,Keine Rekruten mehr für diese Schlacht.
+error.tier,Diese Truppe hat vorerst den höchsten Rang.
+map.title,Kampagnenkarte
+map.next,Nächste Festung
+map.locked,Erobere erst die Festung davor.
+map.need_stars,Zwei Sterne öffnen die nächste Festung.
+map.finished,Alle Festungen gehören dir.
+idle.title,Einkommen in Abwesenheit
+idle.claim,Abholen
+idle.full,Der Beutel ist voll.
+scout.title,Späherbericht
+scout.likes,Schwach gegen
+scout.changes,Schwäche wechselt jeden Takt
+scout.pack,Dein Volk
+scout.go,Los
+scout.locked,Ab Festung {0}
+fort.level,Festung {0}
+book.title,Sammlung
+book.squads,Trupps
+book.looks,Stile
+book.use,Stil nutzen
+book.used,Aktiv
+book.from,Ab Festung {0}
+buy.trade,Tauschen
+buy.short,Noch {0} Münzen nötig
+look.frame_amber,Bernsteinrahmen
+look.banner_grove,Hainbanner
+look.fort_crystal,Kristallfestung
+look.champion_skin,Siegerfarben
+unlock.welcome,Willkommen
+unlock.pack,Neues Volk
+unlock.rank,Neuer Rang: {0}
+help.title,Nia hilft dir
+help.show,Zeig es mir
+help.no_cost,Kostenlos und ohne Sterne zu verlieren.
+pause.title,Pause
+pause.resume,Weiter
+leave.action,Schlacht verlassen
+leave.line1,Dieser Versuch endet.
+leave.line2,Sterne und Münzen bleiben dir.
+leave.stay,Bleiben
+settings.title,Einstellungen
+settings.sound,Ton
+settings.music,Musik
+settings.vibration,Vibration
+settings.motion,Weniger Bewegung
+settings.language,Sprache
+settings.help,Tutorial wiederholen
+settings.privacy,Datenschutz
+settings.support,Hilfe
+settings.close,Schließen
+language.title,Sprache
+language.phone,Gerätesprache
+common.back,Zurück
+common.coins,Münzen
+common.stars,Sterne
+common.rank,Rang {0}
+common.on,An
+common.off,Aus
+faction.Ember,Glut
+faction.Grove,Hain
+faction.Frost,Frost
+role.Tank,Verteidiger
+role.Melee,Kämpfer
+role.Ranged,Schütze
+role.Mage,Magier
+role.Support,Helfer
+role.Special,Jäger
+unit.E01,Glutwache
+unit.E02,Flammenritter
+unit.E03,Feuermagier
+unit.E04,Phönix
+unit.G01,Baumhirt
+unit.G02,Dornenschütze
+unit.G03,Fee
+unit.G04,Mooswächter
+unit.F01,Eisritter
+unit.F02,Frosthexe
+unit.F03,Schneegolem
+unit.F04,Wintergeist
+ability.E01,Dämpft den ersten Treffer am nächsten Verbündeten.
+ability.E02,Der erste Schlag ist stärker.
+ability.E03,Sein Feuer trifft auch einen Nachbarn des Ziels.
+ability.E04,Fliegt zum hintersten Gegner.
+ability.G01,Startet jede Phase mit einem Schild.
+ability.G02,Trifft hart aus der Ferne.
+ability.G03,Heilt den am stärksten verletzten Freund.
+ability.G04,Dämpft den ersten erhaltenen Treffer.
+ability.F01,Startet die Feldschlacht mit einem Schild.
+ability.F02,Der erste Schlag lässt den Gegner aussetzen.
+ability.F03,Stärker ohne Freund in derselben Spalte.
+ability.F04,Gibt dem schwächsten Freund einen Schild.
+fort.GATE,Bernsteintor
+fort.RUNE,Runenzitadelle
+fort.TWIN,Zwillingstürme
+fort.LIVING,Lebende Festung
+fort.CRYSTAL,Kristallheiligtum
+rule.GATE,Jede stehende Truppe hilft beim Siegel.
+rule.RUNE,Das richtige Volk bricht es doppelt so schnell.
+rule.TWIN,Zwei Siegel: Deine Truppen teilen die Arbeit.
+rule.LIVING,Das Siegel wächst etwas nach. Beeil dich.
+rule.CRYSTAL,Die Schwäche wechselt mit jedem Takt.
+chapter.1,Bernsteinstraße
+chapter.2,Grüner Hof
+chapter.3,Frosttal
+chapter.4,Laternenmoor
+chapter.5,Kupferwald
+chapter.6,Kristallufer
+chapter.7,Versunkene Lichtung
+chapter.8,Wolkenstieg
+chapter.9,Mondgarten
+chapter.10,Krone der Morgenröte

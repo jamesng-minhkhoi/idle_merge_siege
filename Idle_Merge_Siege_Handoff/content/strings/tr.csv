@@ -1,0 +1,136 @@
+key,text
+tutorial.merge,Aynı iki birliği birbirine sürükle.
+tutorial.merge_fail,Aynı birlik ve rütbeyi eşle.
+tutorial.choose,Birleştir ya da ikisini de tut.
+tutorial.recruit,Çağırmak için tepsideki birliğe dokun.
+tutorial.pack,"Düşmana bak, sonra klanını seç."
+tutorial.rows,Yerini değiştirmek için birliği sürükle.
+tutorial.affinity,Şekiller kimin kime güçlü olduğunu gösterir.
+tutorial.draft,Bir birlik çağırınca seçenekler yenilenir.
+tutorial.pity,Bunlardan biri birliklerinle aynı.
+tutorial.siege,Ayakta kalan birlikler mührü kırar.
+battle.start,Savaş
+battle.pause,Duraklat
+battle.field,Meydan savaşı
+battle.siege,Kuşatma
+battle.speed,Hız
+result.next,Sonraki kale
+result.retry,Tekrar dene
+result.complete,Kale alındı
+result.partial,Denemeye devam
+result.broken,%{0} tamam
+result.again,Tekrar oyna
+result.map,Harita
+error.full,Boş yer yok. Birleştir ya da yer değiştir.
+error.credits,Bu savaş için çağırma hakkın bitti.
+error.tier,Bu birlik şimdilik en yüksek rütbede.
+map.title,Sefer haritası
+map.next,Sonraki kale
+map.locked,Önce bir önceki kaleyi al.
+map.need_stars,İki yıldız sonraki kaleyi açar.
+map.finished,Tüm kaleler senin.
+idle.title,Yokken gelen altın
+idle.claim,Topla
+idle.full,Kese doldu.
+scout.title,Gözcü raporu
+scout.likes,Şuna zayıf
+scout.changes,Zayıflık her turda değişir
+scout.pack,Klanın
+scout.go,Yürü
+scout.locked,Kale {0} ile açılır
+fort.level,Kale {0}
+book.title,Koleksiyon
+book.squads,Takımlar
+book.looks,Görünümler
+book.use,Bu görünümü seç
+book.used,Kullanımda
+book.from,Kale {0} ile katılır
+buy.trade,Takas et
+buy.short,{0} altın daha gerekli
+look.frame_amber,Kehribar çerçeve
+look.banner_grove,Orman sancağı
+look.fort_crystal,Kristal kale
+look.champion_skin,Şampiyon renkleri
+unlock.welcome,Hoş geldin
+unlock.pack,Yeni klan
+unlock.rank,Yeni rütbe: {0}
+help.title,Nia yardım edebilir
+help.show,Göster
+help.no_cost,"Ücretsizdir, yıldız harcamaz."
+pause.title,Duraklatıldı
+pause.resume,Devam et
+leave.action,Savaştan çık
+leave.line1,Bu deneme sona erer.
+leave.line2,Yıldızların ve altınların kalır.
+leave.stay,Kal
+settings.title,Ayarlar
+settings.sound,Ses
+settings.music,Müzik
+settings.vibration,Titreşim
+settings.motion,Daha az hareket
+settings.language,Dil
+settings.help,Öğreticiyi tekrar aç
+settings.privacy,Gizlilik
+settings.support,Destek
+settings.close,Kapat
+language.title,Dil
+language.phone,Telefon dili
+common.back,Geri
+common.coins,Altın
+common.stars,Yıldız
+common.rank,Rütbe {0}
+common.on,Açık
+common.off,Kapalı
+faction.Ember,Kor
+faction.Grove,Orman
+faction.Frost,Ayaz
+role.Tank,Koruyucu
+role.Melee,Savaşçı
+role.Ranged,Okçu
+role.Mage,Büyücü
+role.Support,Destekçi
+role.Special,Avcı
+unit.E01,Kor Muhafız
+unit.E02,Alev Şövalyesi
+unit.E03,Ateş Büyücüsü
+unit.E04,Anka Kuşu
+unit.G01,Ağaç Adam
+unit.G02,Diken Okçusu
+unit.G03,Peri
+unit.G04,Yosun Muhafızı
+unit.F01,Buz Şövalyesi
+unit.F02,Ayaz Cadısı
+unit.F03,Kar Golemi
+unit.F04,Kış Ruhu
+ability.E01,En yakın dostun ilk darbesini hafifletir.
+ability.E02,İlk vuruşu daha güçlüdür.
+ability.E03,Ateşi hedefin komşusuna da zarar verir.
+ability.E04,En arkadaki düşmana uçar.
+ability.G01,Savaşın her bölümüne kalkanla başlar.
+ability.G02,Uzaktan sert vurur.
+ability.G03,En çok yaralı dostu iyileştirir.
+ability.G04,Aldığı ilk darbeyi hafifletir.
+ability.F01,Meydan savaşına kalkanla başlar.
+ability.F02,İlk vuruşu düşmana tur kaçırtır.
+ability.F03,Sütununda dost yoksa daha güçlüdür.
+ability.F04,En zayıf dosta kalkan verir.
+fort.GATE,Kehribar Kapı
+fort.RUNE,Rün Hisarı
+fort.TWIN,İkiz Kuleler
+fort.LIVING,Yaşayan Kale
+fort.CRYSTAL,Kristal Tapınak
+rule.GATE,Ayakta kalan her birlik yardım eder.
+rule.RUNE,Doğru klan mührü iki kat hızlı kırar.
+rule.TWIN,İki mühür: birliklerin işi paylaşır.
+rule.LIVING,Mühür biraz yenilenir. Hızlı ol.
+rule.CRYSTAL,Zayıflığı her turda değişir.
+chapter.1,Kehribar Yolu
+chapter.2,Yeşil Divan
+chapter.3,Ayaz Vadisi
+chapter.4,Fener Bataklığı
+chapter.5,Bakır Orman
+chapter.6,Kristal Geçit
+chapter.7,Batık Koru
+chapter.8,Bulut Basamağı
+chapter.9,Ay Meyve Bahçesi
+chapter.10,Şafak Tacı
