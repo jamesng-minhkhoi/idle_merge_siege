@@ -131,6 +131,9 @@ namespace IMS.View
         private bool _hasLastDragGhostPos;
         private FortVisual _fortVisual;
         private float _lastAspect = -1f;
+        private const float BattleViewShift = 1.35f;
+        private float _battleView;
+        private float _battleViewTarget;
         private float _animClock;
         private int _aliveParticles;
         private bool _usesModelCells;
@@ -197,6 +200,15 @@ namespace IMS.View
             BuildParticlePool();
         }
 
+        public bool IsPlayfieldVisible { get { return _playfieldGroup.activeSelf; } }
+
+        /// <summary>Finishes a running camera glide at once (still pictures, tests).</summary>
+        public void SnapCamera()
+        {
+            _battleView = _battleViewTarget;
+            ApplyCamera();
+        }
+
         public void SetPlayfieldVisible(bool visible)
         {
             _playfieldGroup.SetActive(visible);
@@ -210,11 +222,39 @@ namespace IMS.View
                 return;
             }
             _lastAspect = safeAspect;
+            ApplyCamera();
+        }
+
+        /// <summary>In battle there is no tray, so the scene glides down and the free room goes above the fort.</summary>
+        public void SetBattleView(bool on, bool instant)
+        {
+            _battleViewTarget = on ? 1f : 0f;
+            if (instant)
+            {
+                _battleView = _battleViewTarget;
+                ApplyCamera();
+            }
+        }
+
+        private void TickCamera(float dt)
+        {
+            if (Mathf.Approximately(_battleView, _battleViewTarget))
+            {
+                return;
+            }
+            _battleView = Mathf.MoveTowards(_battleView, _battleViewTarget, dt / 0.45f);
+            ApplyCamera();
+        }
+
+        private void ApplyCamera()
+        {
+            float safeAspect = _lastAspect > 0f ? _lastAspect : 0.46f;
             // 50 degrees: a front-row figure must not hide the one behind it.
             Quaternion rot = Quaternion.Euler(50f, 0f, 0f);
             Vector3 target = new Vector3(0f, 0f, -0.10f);
             _camera.transform.rotation = rot;
-            _camera.transform.position = target - (rot * Vector3.forward) * 26f;
+            _camera.transform.position = target - (rot * Vector3.forward) * 26f
+                + (rot * Vector3.up) * (BattleViewShift * Mathf.SmoothStep(0f, 1f, _battleView));
             // Fills height between top bar and bottom tray on 9:19.5, 9:16, and 3:4.
             _camera.orthographicSize = Mathf.Max(6.85f, 3.20f / safeAspect);
         }
@@ -917,6 +957,7 @@ namespace IMS.View
 
         public void TickAnimations(float dt, bool reducedMotion)
         {
+            TickCamera(dt);
             _animClock += dt;
 
             for (int i = 0; i < _activeUnits.Count; i++)

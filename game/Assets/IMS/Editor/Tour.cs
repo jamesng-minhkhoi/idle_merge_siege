@@ -386,6 +386,7 @@ namespace IMS.EditorTools
                 cam.targetTexture = rt;
                 cam.aspect = (float)width / height;
                 boot.UpdateCameraFramingForAspect(cam.aspect);
+                boot.Board.SnapCamera();
                 boot.Router.SetSafeAreaOverride(new Rect(0f, 0f, 1f, 1f));
                 boot.ForceUiRebuildForSize(width, height);
                 cam.Render();

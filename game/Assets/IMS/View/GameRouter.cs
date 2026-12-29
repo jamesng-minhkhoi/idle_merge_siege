@@ -505,6 +505,7 @@ namespace IMS.View
             bool canTouchBoard = (state == GameState.Scout || state == GameState.Draft || state == GameState.Field || state == GameState.Siege)
                 && !_pauseOpen && !_settingsOpen;
             _inputSurface.gameObject.SetActive(canTouchBoard);
+            _board.SetBattleView(state == GameState.Field || state == GameState.Siege, _settings.ReducedMotion || !_board.IsPlayfieldVisible);
             _board.SetPlayfieldVisible(state == GameState.Scout || state == GameState.Draft || state == GameState.Field || state == GameState.Siege);
 
             // Crossfade music by state (never restarts on overlay or same track).
