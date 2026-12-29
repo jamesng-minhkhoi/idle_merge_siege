@@ -24,6 +24,7 @@ namespace IMS.View
         private SettingsStore _settings;
         private TextService _text;
         private GuideController _guide;
+        private AudioService _audio;
         private BoardView3D _board;
         private GameRouter _router;
         private bool _isReady;
@@ -38,6 +39,7 @@ namespace IMS.View
         public TextService Text { get { return _text; } }
         public SettingsStore Settings { get { return _settings; } }
         public GuideController Guide { get { return _guide; } }
+        public AudioService Audio { get { return _audio; } }
         public BoardView3D Board { get { return _board; } }
         public GameRouter Router { get { return _router; } }
         public Camera WorldCamera { get { return _board != null ? _board.Camera : null; } }
@@ -76,6 +78,13 @@ namespace IMS.View
             ClearOverrides();
 
             _settings = new SettingsStore(usePlayerPrefs);
+            Haptics.Bind(_settings);
+            _audio = gameObject.GetComponent<AudioService>();
+            if (_audio == null)
+            {
+                _audio = gameObject.AddComponent<AudioService>();
+            }
+            _audio.Initialize(_settings);
             _text = new TextService(_settings.Language);
             _guide = new GuideController();
 

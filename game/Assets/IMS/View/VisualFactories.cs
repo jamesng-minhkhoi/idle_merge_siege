@@ -24,6 +24,63 @@ namespace IMS.View
         public Renderer BodyRenderer { get; }
         public Renderer BaseRenderer { get; }
         public Vector3 LabelAnchorOffset { get; set; }
+        public Vector3 FootAnchorOffset { get; set; }
+
+        // Model & procedural animation metadata
+        public bool UsesModel { get; set; }
+        public string ModelKey { get; set; }
+        public int VisualId { get; set; }
+        public UnitDef UnitDef { get; set; }
+        public int Tier { get; set; }
+        public TeamSide Side { get; set; }
+        public Transform ModelRoot { get; set; }
+        public Transform BasePart { get; set; }
+        public Transform BodyPart { get; set; }
+        public Transform HeadPart { get; set; }
+        public Transform ArmLPart { get; set; }
+        public Transform ArmRPart { get; set; }
+        public Transform WeaponPart { get; set; }
+        public Transform CapePart { get; set; }
+        public Transform WingsPart { get; set; }
+        public GameObject Tier2Trim { get; set; }
+        public GameObject Tier2Cape { get; set; }
+        public GameObject Tier3Crest { get; set; }
+        public GameObject Tier3Laurel { get; set; }
+        public Renderer TeamRingRenderer { get; set; }
+        public MeshFilter TeamRingFilter { get; set; }
+        public Renderer[] AllRenderers { get; set; }
+        public Renderer[] BaseRenderers { get; set; }
+        public Color BaseTierTint { get; set; } = Color.white;
+        public float BaseScale { get; set; } = 1f;
+
+        // Rest transforms so procedural motion never drifts
+        public Vector3 BodyRestPos { get; set; }
+        public Quaternion BodyRestRot { get; set; } = Quaternion.identity;
+        public Vector3 BodyRestScale { get; set; } = Vector3.one;
+        public Quaternion HeadRestRot { get; set; } = Quaternion.identity;
+        public Quaternion ArmLRestRot { get; set; } = Quaternion.identity;
+        public Quaternion ArmRRestRot { get; set; } = Quaternion.identity;
+        public Quaternion CapeRestRot { get; set; } = Quaternion.identity;
+        public Quaternion WingsRestRot { get; set; } = Quaternion.identity;
+
+        // Transient animation timers
+        public float FlashTimer { get; set; }
+        public float GreyAmount { get; set; }
+        public float SquashTimer { get; set; }
+        public float PopTimer { get; set; }
+        public float LungeTimer { get; set; }
+        public Vector3 LungeDir { get; set; }
+        public float KnockbackTimer { get; set; }
+        public Vector3 KnockbackDir { get; set; }
+        public float HopTimer { get; set; }
+        public bool Dying { get; set; }
+        public float DeathTimer { get; set; }
+        public bool Lifted { get; set; }
+        public float DragTiltX { get; set; }
+        public float DragTiltZ { get; set; }
+        public float LastAppliedFlash { get; set; } = -1f;
+        public float LastAppliedGrey { get; set; } = -1f;
+        public Color LastAppliedBaseTint { get; set; } = new Color(-1f, -1f, -1f, -1f);
 
         public UnitVisual(GameObject root, GameObject body, GameObject basePlate, Renderer bodyRenderer, Renderer baseRenderer)
         {
@@ -33,11 +90,54 @@ namespace IMS.View
             BodyRenderer = bodyRenderer;
             BaseRenderer = baseRenderer;
             LabelAnchorOffset = new Vector3(0f, 1.05f, 0f);
+            FootAnchorOffset = new Vector3(0f, 0.04f, -0.46f);
         }
 
         public Vector3 GetWorldLabelPosition()
         {
             return Root.transform.position + LabelAnchorOffset;
+        }
+
+        public Vector3 GetWorldFootPosition()
+        {
+            return Root.transform.position + FootAnchorOffset;
+        }
+
+        public void ResetTransientAnimations()
+        {
+            FlashTimer = 0f;
+            GreyAmount = 0f;
+            SquashTimer = 0f;
+            PopTimer = 0f;
+            LungeTimer = 0f;
+            KnockbackTimer = 0f;
+            HopTimer = 0f;
+            Dying = false;
+            DeathTimer = 0f;
+            Lifted = false;
+            DragTiltX = 0f;
+            DragTiltZ = 0f;
+            LastAppliedFlash = -1f;
+            LastAppliedGrey = -1f;
+            LastAppliedBaseTint = new Color(-1f, -1f, -1f, -1f);
+
+            if (ModelRoot != null)
+            {
+                ModelRoot.localPosition = Vector3.zero;
+                ModelRoot.localRotation = Side == TeamSide.Player ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
+                ModelRoot.localScale = Vector3.one * BaseScale;
+            }
+            if (BodyPart != null)
+            {
+                BodyPart.localPosition = BodyRestPos;
+                BodyPart.localRotation = BodyRestRot;
+                BodyPart.localScale = BodyRestScale;
+            }
+            if (HeadPart != null) HeadPart.localRotation = HeadRestRot;
+            if (ArmLPart != null) ArmLPart.localRotation = ArmLRestRot;
+            if (ArmRPart != null) ArmRPart.localRotation = ArmRRestRot;
+            if (CapePart != null) CapePart.localRotation = CapeRestRot;
+            if (WingsPart != null) WingsPart.localRotation = WingsRestRot;
         }
     }
 
@@ -48,6 +148,52 @@ namespace IMS.View
         public GameObject RightSpire { get; }
         public GameObject CenterKeep { get; }
         public Vector3 LabelAnchorOffset { get; set; }
+
+        public bool UsesModel { get; set; }
+        public FortRule Rule { get; set; }
+        public Transform ModelRoot { get; set; }
+        public Transform DoorLeft { get; set; }
+        public Transform DoorRight { get; set; }
+        public Transform Flag { get; set; }
+        public Transform FlagR { get; set; }
+        public Transform Seal { get; set; }
+        public Transform SealL { get; set; }
+        public Transform SealR { get; set; }
+        public Transform GemEmber { get; set; }
+        public Transform GemGrove { get; set; }
+        public Transform GemFrost { get; set; }
+        public Transform Core { get; set; }
+        public Transform[] Crystals { get; set; }
+
+        public Quaternion DoorLeftRestRot { get; set; } = Quaternion.identity;
+        public Quaternion DoorRightRestRot { get; set; } = Quaternion.identity;
+        public Quaternion FlagRestRot { get; set; } = Quaternion.identity;
+        public Quaternion FlagRRestRot { get; set; } = Quaternion.identity;
+        public Vector3 SealRestScale { get; set; } = Vector3.one;
+        public Vector3 SealLRestScale { get; set; } = Vector3.one;
+        public Vector3 SealRRestScale { get; set; } = Vector3.one;
+        public Vector3 CoreRestScale { get; set; } = Vector3.one;
+        public Vector3[] CrystalRestScales { get; set; }
+        public Vector3[] CrystalRestPositions { get; set; }
+
+        public Renderer[] FlagRenderers { get; set; }
+        public Renderer[] SealRenderers { get; set; }
+        public Renderer[] SealLRenderers { get; set; }
+        public Renderer[] SealRRenderers { get; set; }
+        public Renderer[] CoreRenderers { get; set; }
+        public Renderer[] GemEmberRenderers { get; set; }
+        public Renderer[] GemGroveRenderers { get; set; }
+        public Renderer[] GemFrostRenderers { get; set; }
+        public Renderer[][] CrystalRenderers { get; set; }
+
+        public float DoorOpenAmount { get; set; }
+        public bool DoorsOpening { get; set; }
+        public bool FlagCaptured { get; set; }
+        public float SealPulseTimer { get; set; }
+        public float LeftSealPulseTimer { get; set; }
+        public float RightSealPulseTimer { get; set; }
+        public float RegrowthTimer { get; set; }
+        public Faction? PreferredFaction { get; set; }
 
         public FortVisual(GameObject root, GameObject leftSpire, GameObject rightSpire, GameObject centerKeep)
         {
@@ -61,6 +207,30 @@ namespace IMS.View
         public Vector3 GetWorldLabelPosition()
         {
             return Root.transform.position + LabelAnchorOffset;
+        }
+
+        public void ResetSiegeState()
+        {
+            DoorOpenAmount = 0f;
+            DoorsOpening = false;
+            FlagCaptured = false;
+            SealPulseTimer = 0f;
+            LeftSealPulseTimer = 0f;
+            RightSealPulseTimer = 0f;
+            RegrowthTimer = 0f;
+            PreferredFaction = null;
+
+            if (DoorLeft != null) DoorLeft.localRotation = DoorLeftRestRot;
+            if (DoorRight != null) DoorRight.localRotation = DoorRightRestRot;
+            if (Seal != null) Seal.localScale = SealRestScale;
+            if (SealL != null) SealL.localScale = SealLRestScale;
+            if (SealR != null) SealR.localScale = SealRRestScale;
+            if (Core != null) Core.localScale = CoreRestScale;
+            if (FlagRenderers != null) ToyMaterialLibrary.ApplyBlockToMany(FlagRenderers, Color.white, 0f, 0f);
+            if (SealRenderers != null) ToyMaterialLibrary.ApplyBlockToMany(SealRenderers, Color.white, 0f, 0f);
+            if (SealLRenderers != null) ToyMaterialLibrary.ApplyBlockToMany(SealLRenderers, Color.white, 0f, 0f);
+            if (SealRRenderers != null) ToyMaterialLibrary.ApplyBlockToMany(SealRRenderers, Color.white, 0f, 0f);
+            if (CoreRenderers != null) ToyMaterialLibrary.ApplyBlockToMany(CoreRenderers, Color.white, 0f, 0f);
         }
     }
 

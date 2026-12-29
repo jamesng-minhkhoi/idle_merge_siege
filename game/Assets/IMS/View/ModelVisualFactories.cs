@@ -1,0 +1,573 @@
+using System;
+using System.Collections.Generic;
+using IMS.Domain;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace IMS.View
+{
+    public sealed class ModelUnitFactory : IUnitVisualFactory
+    {
+        private readonly Dictionary<string, GameObject> _prefabCache = new Dictionary<string, GameObject>(StringComparer.Ordinal);
+        private readonly GreyUnitVisualFactory _fallback = new GreyUnitVisualFactory();
+
+        public static string GetModelResourcePath(UnitDef unit)
+        {
+            if (unit == null)
+            {
+                return null;
+            }
+            return GetModelResourcePath(unit.Id, unit.Faction);
+        }
+
+        public static string GetModelResourcePath(string unitId, Faction faction)
+        {
+            if (string.IsNullOrEmpty(unitId))
+            {
+                return null;
+            }
+            return "Models/IMS_" + faction.ToString() + "_" + unitId + "_LOD0";
+        }
+
+        public static bool ValidateUnitModel(UnitDef unit, out string error)
+        {
+            string path = GetModelResourcePath(unit);
+            if (string.IsNullOrEmpty(path))
+            {
+                error = "Unit has empty resource path.";
+                return false;
+            }
+            GameObject prefab = Resources.Load<GameObject>(path);
+            if (prefab == null)
+            {
+                error = "Missing unit model resource: " + path;
+                return false;
+            }
+
+            Transform t = prefab.transform;
+            // The Phoenix is a bird: its wings are armL and armR, and it holds no weapon.
+            string attackPart = path.Contains("_E04_") ? "armL" : "weapon";
+            string[] required = new string[]
+            {
+                "base", "body", "head", "armL", "armR", attackPart,
+                "tier2_trim", "tier2_cape", "tier3_crest", "tier3_laurel"
+            };
+            for (int i = 0; i < required.Length; i++)
+            {
+                if (FindChildRecursive(t, required[i]) == null)
+                {
+                    error = path + " missing child '" + required[i] + "'.";
+                    return false;
+                }
+            }
+            if (FindChildRecursive(t, "cape") == null && FindChildRecursive(t, "wings") == null)
+            {
+                error = path + " missing child 'cape' or 'wings'.";
+                return false;
+            }
+
+            error = null;
+            return true;
+        }
+
+        public UnitVisual Create(Transform parent, UnitDef unit, int tier, TeamSide side)
+        {
+            GameObject prefab = LoadPrefab(unit);
+            if (prefab == null)
+            {
+                UnitVisual fb = _fallback.Create(parent, unit, tier, side);
+                fb.ModelKey = "__grey__";
+                fb.UnitDef = unit;
+                fb.Tier = tier;
+                fb.Side = side;
+                return fb;
+            }
+
+            var root = new GameObject("UnitVisual");
+            root.transform.SetParent(parent, false);
+
+            GameObject model = UnityEngine.Object.Instantiate(prefab, root.transform, false);
+            model.name = "Model";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = side == TeamSide.Player ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
+            model.transform.localScale = Vector3.one;
+
+            // Remove colliders if any exist.
+            Collider[] cols = model.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                UnityEngine.Object.Destroy(cols[i]);
+            }
+
+            Material sharedMat = ToyMaterialLibrary.SharedMaterial;
+            Renderer[] allRenderers = model.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < allRenderers.Length; i++)
+            {
+                Renderer r = allRenderers[i];
+                r.sharedMaterial = sharedMat;
+                r.shadowCastingMode = ShadowCastingMode.On;
+                r.receiveShadows = true;
+                r.lightProbeUsage = LightProbeUsage.Off;
+                r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+
+            Transform baseTr = FindChildRecursive(model.transform, "base");
+            Transform bodyTr = FindChildRecursive(model.transform, "body");
+            Transform headTr = FindChildRecursive(model.transform, "head");
+            Transform armLTr = FindChildRecursive(model.transform, "armL");
+            Transform armRTr = FindChildRecursive(model.transform, "armR");
+            Transform weaponTr = FindChildRecursive(model.transform, "weapon");
+            Transform capeTr = FindChildRecursive(model.transform, "cape");
+            Transform wingsTr = FindChildRecursive(model.transform, "wings");
+            Transform tier2TrimTr = FindChildRecursive(model.transform, "tier2_trim");
+            Transform tier2CapeTr = FindChildRecursive(model.transform, "tier2_cape");
+            Transform tier3CrestTr = FindChildRecursive(model.transform, "tier3_crest");
+            Transform tier3LaurelTr = FindChildRecursive(model.transform, "tier3_laurel");
+
+            // Team ring around the unit base (uses pre-baked vertex colours + shared material).
+            var ringGo = new GameObject("TeamRing");
+            ringGo.transform.SetParent(root.transform, false);
+            ringGo.transform.localPosition = new Vector3(0f, 0.01f, 0f);
+            ringGo.transform.localRotation = Quaternion.identity;
+            ringGo.transform.localScale = Vector3.one;
+            MeshFilter ringMf = ringGo.AddComponent<MeshFilter>();
+            ringMf.sharedMesh = ToyMaterialLibrary.GetTeamRingMesh(side == TeamSide.Player);
+            MeshRenderer ringMr = ringGo.AddComponent<MeshRenderer>();
+            ringMr.sharedMaterial = sharedMat;
+            ringMr.shadowCastingMode = ShadowCastingMode.Off;
+            ringMr.receiveShadows = true;
+            ringMr.lightProbeUsage = LightProbeUsage.Off;
+            ringMr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+
+            Renderer bodyRenderer = bodyTr != null ? bodyTr.GetComponent<Renderer>() : (allRenderers.Length > 0 ? allRenderers[0] : null);
+            Renderer baseRenderer = baseTr != null ? baseTr.GetComponent<Renderer>() : ringMr;
+            Renderer[] baseRenderers = baseTr != null ? baseTr.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+
+            var visual = new UnitVisual(
+                root,
+                bodyTr != null ? bodyTr.gameObject : model,
+                baseTr != null ? baseTr.gameObject : ringGo,
+                bodyRenderer,
+                baseRenderer)
+            {
+                UsesModel = true,
+                ModelKey = unit.Id,
+                ModelRoot = model.transform,
+                BasePart = baseTr,
+                BodyPart = bodyTr,
+                HeadPart = headTr,
+                ArmLPart = armLTr,
+                ArmRPart = armRTr,
+                WeaponPart = weaponTr,
+                CapePart = capeTr,
+                WingsPart = wingsTr,
+                Tier2Trim = tier2TrimTr != null ? tier2TrimTr.gameObject : null,
+                Tier2Cape = tier2CapeTr != null ? tier2CapeTr.gameObject : null,
+                Tier3Crest = tier3CrestTr != null ? tier3CrestTr.gameObject : null,
+                Tier3Laurel = tier3LaurelTr != null ? tier3LaurelTr.gameObject : null,
+                TeamRingRenderer = ringMr,
+                TeamRingFilter = ringMf,
+                AllRenderers = allRenderers,
+                BaseRenderers = baseRenderers
+            };
+
+            if (bodyTr != null)
+            {
+                visual.BodyRestPos = bodyTr.localPosition;
+                visual.BodyRestRot = bodyTr.localRotation;
+                visual.BodyRestScale = bodyTr.localScale;
+            }
+            if (headTr != null) visual.HeadRestRot = headTr.localRotation;
+            if (armLTr != null) visual.ArmLRestRot = armLTr.localRotation;
+            if (armRTr != null) visual.ArmRRestRot = armRTr.localRotation;
+            if (capeTr != null) visual.CapeRestRot = capeTr.localRotation;
+            if (wingsTr != null) visual.WingsRestRot = wingsTr.localRotation;
+
+            Configure(visual, unit, tier, side);
+            return visual;
+        }
+
+        public void Configure(UnitVisual visual, UnitDef unit, int tier, TeamSide side)
+        {
+            if (visual == null)
+            {
+                return;
+            }
+            if (!visual.UsesModel)
+            {
+                _fallback.Configure(visual, unit, tier, side);
+                visual.UnitDef = unit;
+                visual.Tier = tier;
+                visual.Side = side;
+                return;
+            }
+
+            int clampedTier = Mathf.Clamp(tier, 1, 5);
+            visual.UnitDef = unit;
+            visual.Tier = clampedTier;
+            visual.Side = side;
+
+            float scale = 1.0f;
+            Color baseTint = Color.white;
+            if (clampedTier == 4)
+            {
+                scale = 1.06f;
+                baseTint = ToyMaterialLibrary.BronzeRimTint;
+            }
+            else if (clampedTier >= 5)
+            {
+                scale = 1.12f;
+                baseTint = ToyMaterialLibrary.GoldRimTint;
+            }
+            visual.BaseScale = scale;
+            visual.BaseTierTint = baseTint;
+
+            if (visual.ModelRoot != null)
+            {
+                visual.ModelRoot.localRotation = side == TeamSide.Player ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
+                visual.ModelRoot.localScale = Vector3.one * scale;
+            }
+            if (visual.TeamRingFilter != null)
+            {
+                visual.TeamRingFilter.sharedMesh = ToyMaterialLibrary.GetTeamRingMesh(side == TeamSide.Player);
+            }
+            if (visual.TeamRingRenderer != null)
+            {
+                visual.TeamRingRenderer.transform.localScale = Vector3.one * scale;
+                ToyMaterialLibrary.ApplyBlock(visual.TeamRingRenderer, baseTint, 0f, 0f);
+            }
+
+            bool showT2 = clampedTier >= 2;
+            bool showT3 = clampedTier >= 3;
+            if (visual.Tier2Trim != null) visual.Tier2Trim.SetActive(showT2);
+            if (visual.Tier2Cape != null) visual.Tier2Cape.SetActive(showT2);
+            if (visual.Tier3Crest != null) visual.Tier3Crest.SetActive(showT3);
+            if (visual.Tier3Laurel != null) visual.Tier3Laurel.SetActive(showT3);
+
+            // Reset property blocks on body/parts and apply tier rim tint on base.
+            ToyMaterialLibrary.ApplyBlockToMany(visual.AllRenderers, Color.white, 0f, 0f);
+            if (clampedTier >= 4 && visual.BaseRenderers != null)
+            {
+                ToyMaterialLibrary.ApplyBlockToMany(visual.BaseRenderers, baseTint, 0f, 0f);
+            }
+
+            visual.LabelAnchorOffset = new Vector3(0f, 1.48f * scale, 0f);
+            visual.FootAnchorOffset = new Vector3(0f, 0.04f, -0.48f * scale);
+            visual.Root.name = unit != null ? ("Unit_" + side + "_" + unit.Id + "_T" + clampedTier) : "Unit";
+            visual.ResetTransientAnimations();
+        }
+
+        private GameObject LoadPrefab(UnitDef unit)
+        {
+            if (unit == null)
+            {
+                return null;
+            }
+            GameObject prefab;
+            if (_prefabCache.TryGetValue(unit.Id, out prefab))
+            {
+                return prefab;
+            }
+            string path = GetModelResourcePath(unit);
+            prefab = Resources.Load<GameObject>(path);
+            _prefabCache[unit.Id] = prefab;
+            return prefab;
+        }
+
+        internal static Transform FindChildRecursive(Transform root, string exactName)
+        {
+            if (root == null)
+            {
+                return null;
+            }
+            if (string.Equals(root.name, exactName, StringComparison.Ordinal))
+            {
+                return root;
+            }
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform found = FindChildRecursive(root.GetChild(i), exactName);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+            return null;
+        }
+    }
+
+    public sealed class ModelFortFactory : IFortVisualFactory
+    {
+        private readonly Dictionary<FortRule, GameObject> _prefabCache = new Dictionary<FortRule, GameObject>();
+        private readonly GreyFortVisualFactory _fallback = new GreyFortVisualFactory();
+        private GameObject _runeSealPrefab;
+        private bool _runeSealLoaded;
+
+        public static string GetFortResourcePath(FortRule rule)
+        {
+            switch (rule)
+            {
+                case FortRule.GATE: return "Models/IMS_Env_GateFort";
+                case FortRule.RUNE: return "Models/IMS_Env_RuneCitadel";
+                case FortRule.TWIN: return "Models/IMS_Env_TwinSpires";
+                case FortRule.LIVING: return "Models/IMS_Env_LivingFortress";
+                case FortRule.CRYSTAL: return "Models/IMS_Env_CrystalSanctuary";
+                default: return "Models/IMS_Env_GateFort";
+            }
+        }
+
+        public static bool ValidateFortModel(FortRule rule, out string error)
+        {
+            string path = GetFortResourcePath(rule);
+            GameObject prefab = Resources.Load<GameObject>(path);
+            if (prefab == null)
+            {
+                error = "Missing fort model resource: " + path;
+                return false;
+            }
+
+            Transform t = prefab.transform;
+            string[] common = new string[] { "door_left", "door_right", "flag" };
+            for (int i = 0; i < common.Length; i++)
+            {
+                if (ModelUnitFactory.FindChildRecursive(t, common[i]) == null)
+                {
+                    error = path + " missing child '" + common[i] + "'.";
+                    return false;
+                }
+            }
+
+            string[] specific = GetRuleRequiredChildren(rule);
+            for (int i = 0; i < specific.Length; i++)
+            {
+                if (ModelUnitFactory.FindChildRecursive(t, specific[i]) == null)
+                {
+                    error = path + " missing child '" + specific[i] + "'.";
+                    return false;
+                }
+            }
+
+            error = null;
+            return true;
+        }
+
+        private static string[] GetRuleRequiredChildren(FortRule rule)
+        {
+            switch (rule)
+            {
+                case FortRule.GATE:
+                    return new string[] { "flag_r" };
+                case FortRule.RUNE:
+                    return new string[] { "seal", "gem_ember", "gem_grove", "gem_frost" };
+                case FortRule.TWIN:
+                    return new string[] { "seal_l", "seal_r", "flag_r" };
+                case FortRule.LIVING:
+                    return new string[] { "core" };
+                case FortRule.CRYSTAL:
+                    return new string[] { "crystal_0", "crystal_1", "crystal_2", "flag_r" };
+                default:
+                    return new string[0];
+            }
+        }
+
+        public FortVisual Create(Transform parent, FortRule rule)
+        {
+            GameObject prefab = LoadPrefab(rule);
+            if (prefab == null)
+            {
+                FortVisual fb = _fallback.Create(parent, rule);
+                fb.Rule = rule;
+                return fb;
+            }
+
+            var root = new GameObject("Fort_" + rule.ToString());
+            root.transform.SetParent(parent, false);
+            return BuildModelFort(root, prefab, rule);
+        }
+
+        public void Configure(FortVisual visual, FortRule rule)
+        {
+            if (visual == null)
+            {
+                return;
+            }
+            if (!visual.UsesModel)
+            {
+                _fallback.Configure(visual, rule);
+                visual.Rule = rule;
+                return;
+            }
+            if (visual.Rule == rule && visual.ModelRoot != null)
+            {
+                visual.ResetSiegeState();
+                return;
+            }
+
+            // Rule changed: rebuild model children inside existing Root.
+            for (int i = visual.Root.transform.childCount - 1; i >= 0; i--)
+            {
+                UnityEngine.Object.Destroy(visual.Root.transform.GetChild(i).gameObject);
+            }
+
+            GameObject prefab = LoadPrefab(rule);
+            if (prefab != null)
+            {
+                PopulateModelFort(visual, prefab, rule);
+                visual.Root.name = "Fort_" + rule.ToString();
+            }
+        }
+
+        private FortVisual BuildModelFort(GameObject root, GameObject prefab, FortRule rule)
+        {
+            var visual = new FortVisual(root, root, root, root) { UsesModel = true };
+            PopulateModelFort(visual, prefab, rule);
+            return visual;
+        }
+
+        private void PopulateModelFort(FortVisual visual, GameObject prefab, FortRule rule)
+        {
+            visual.Rule = rule;
+            visual.UsesModel = true;
+
+            GameObject model = UnityEngine.Object.Instantiate(prefab, visual.Root.transform, false);
+            model.name = "Model";
+            model.transform.localPosition = Vector3.zero;
+            // Fort FBX faces +Z; rotate 180 deg so doors & seals face -Z (player/camera).
+            model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            model.transform.localScale = Vector3.one;
+
+            Collider[] cols = model.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                UnityEngine.Object.Destroy(cols[i]);
+            }
+
+            // Attach standalone RuneSeal disc onto GateFort arch keystone if absent.
+            Transform seal = ModelUnitFactory.FindChildRecursive(model.transform, "seal");
+            if (rule == FortRule.GATE && seal == null)
+            {
+                GameObject sealPrefab = LoadRuneSealPrefab();
+                if (sealPrefab != null)
+                {
+                    GameObject sealGo = UnityEngine.Object.Instantiate(sealPrefab, model.transform, false);
+                    sealGo.name = "seal";
+                    sealGo.transform.localPosition = new Vector3(0f, 2.08f, 0.56f);
+                    sealGo.transform.localRotation = Quaternion.identity;
+                    sealGo.transform.localScale = Vector3.one * 1.15f;
+                    seal = sealGo.transform;
+                }
+            }
+
+            Material sharedMat = ToyMaterialLibrary.SharedMaterial;
+            Renderer[] allRenderers = model.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < allRenderers.Length; i++)
+            {
+                Renderer r = allRenderers[i];
+                r.sharedMaterial = sharedMat;
+                r.shadowCastingMode = ShadowCastingMode.On;
+                r.receiveShadows = true;
+                r.lightProbeUsage = LightProbeUsage.Off;
+                r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+
+            visual.ModelRoot = model.transform;
+            visual.DoorLeft = ModelUnitFactory.FindChildRecursive(model.transform, "door_left");
+            visual.DoorRight = ModelUnitFactory.FindChildRecursive(model.transform, "door_right");
+            visual.Flag = ModelUnitFactory.FindChildRecursive(model.transform, "flag");
+            visual.FlagR = ModelUnitFactory.FindChildRecursive(model.transform, "flag_r");
+            visual.Seal = seal;
+            visual.SealL = ModelUnitFactory.FindChildRecursive(model.transform, "seal_l");
+            visual.SealR = ModelUnitFactory.FindChildRecursive(model.transform, "seal_r");
+            visual.GemEmber = ModelUnitFactory.FindChildRecursive(model.transform, "gem_ember");
+            visual.GemGrove = ModelUnitFactory.FindChildRecursive(model.transform, "gem_grove");
+            visual.GemFrost = ModelUnitFactory.FindChildRecursive(model.transform, "gem_frost");
+            visual.Core = ModelUnitFactory.FindChildRecursive(model.transform, "core");
+
+            Transform c0 = ModelUnitFactory.FindChildRecursive(model.transform, "crystal_0");
+            Transform c1 = ModelUnitFactory.FindChildRecursive(model.transform, "crystal_1");
+            Transform c2 = ModelUnitFactory.FindChildRecursive(model.transform, "crystal_2");
+            visual.Crystals = (c0 != null || c1 != null || c2 != null) ? new Transform[] { c0, c1, c2 } : null;
+
+            visual.DoorLeftRestRot = visual.DoorLeft != null ? visual.DoorLeft.localRotation : Quaternion.identity;
+            visual.DoorRightRestRot = visual.DoorRight != null ? visual.DoorRight.localRotation : Quaternion.identity;
+            visual.FlagRestRot = visual.Flag != null ? visual.Flag.localRotation : Quaternion.identity;
+            visual.FlagRRestRot = visual.FlagR != null ? visual.FlagR.localRotation : Quaternion.identity;
+            visual.SealRestScale = visual.Seal != null ? visual.Seal.localScale : Vector3.one;
+            visual.SealLRestScale = visual.SealL != null ? visual.SealL.localScale : Vector3.one;
+            visual.SealRRestScale = visual.SealR != null ? visual.SealR.localScale : Vector3.one;
+            visual.CoreRestScale = visual.Core != null ? visual.Core.localScale : Vector3.one;
+
+            if (visual.Crystals != null)
+            {
+                visual.CrystalRestScales = new Vector3[visual.Crystals.Length];
+                visual.CrystalRestPositions = new Vector3[visual.Crystals.Length];
+                visual.CrystalRenderers = new Renderer[visual.Crystals.Length][];
+                for (int i = 0; i < visual.Crystals.Length; i++)
+                {
+                    Transform c = visual.Crystals[i];
+                    visual.CrystalRestScales[i] = c != null ? c.localScale : Vector3.one;
+                    visual.CrystalRestPositions[i] = c != null ? c.localPosition : Vector3.zero;
+                    visual.CrystalRenderers[i] = c != null ? c.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+                }
+            }
+            else
+            {
+                visual.CrystalRestScales = null;
+                visual.CrystalRestPositions = null;
+                visual.CrystalRenderers = null;
+            }
+
+            var flagRends = new List<Renderer>();
+            if (visual.Flag != null) flagRends.AddRange(visual.Flag.GetComponentsInChildren<Renderer>(true));
+            if (visual.FlagR != null) flagRends.AddRange(visual.FlagR.GetComponentsInChildren<Renderer>(true));
+            visual.FlagRenderers = flagRends.ToArray();
+
+            visual.SealRenderers = visual.Seal != null ? visual.Seal.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            visual.SealLRenderers = visual.SealL != null ? visual.SealL.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            visual.SealRRenderers = visual.SealR != null ? visual.SealR.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            visual.CoreRenderers = visual.Core != null ? visual.Core.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            visual.GemEmberRenderers = visual.GemEmber != null ? visual.GemEmber.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            visual.GemGroveRenderers = visual.GemGrove != null ? visual.GemGrove.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            visual.GemFrostRenderers = visual.GemFrost != null ? visual.GemFrost.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+
+            switch (rule)
+            {
+                case FortRule.TWIN:
+                    visual.LabelAnchorOffset = new Vector3(0f, 3.80f, 0f);
+                    break;
+                case FortRule.RUNE:
+                case FortRule.LIVING:
+                case FortRule.CRYSTAL:
+                    visual.LabelAnchorOffset = new Vector3(0f, 3.55f, 0f);
+                    break;
+                default:
+                    visual.LabelAnchorOffset = new Vector3(0f, 3.25f, 0f);
+                    break;
+            }
+
+            visual.ResetSiegeState();
+        }
+
+        private GameObject LoadPrefab(FortRule rule)
+        {
+            GameObject prefab;
+            if (_prefabCache.TryGetValue(rule, out prefab))
+            {
+                return prefab;
+            }
+            prefab = Resources.Load<GameObject>(GetFortResourcePath(rule));
+            _prefabCache[rule] = prefab;
+            return prefab;
+        }
+
+        private GameObject LoadRuneSealPrefab()
+        {
+            if (!_runeSealLoaded)
+            {
+                _runeSealLoaded = true;
+                _runeSealPrefab = Resources.Load<GameObject>("Models/IMS_Env_RuneSeal");
+            }
+            return _runeSealPrefab;
+        }
+    }
+}

@@ -409,6 +409,7 @@ namespace IMS.View
             _pauseOpen = true;
             _boardInput.ClearSelection();
             _pauseModal.gameObject.SetActive(true);
+            AudioService.Instance?.PlaySfx(SfxCue.S12_ClothOpen);
             RefreshPauseModal();
         }
 
@@ -416,6 +417,7 @@ namespace IMS.View
         {
             _pauseOpen = false;
             _pauseModal.gameObject.SetActive(false);
+            AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
         }
 
         public void OpenSettings()
@@ -424,6 +426,7 @@ namespace IMS.View
             _settingsStatus = string.Empty;
             _boardInput.ClearSelection();
             _settingsModal.gameObject.SetActive(true);
+            AudioService.Instance?.PlaySfx(SfxCue.S12_ClothOpen);
             RefreshSettingsModal();
         }
 
@@ -431,6 +434,7 @@ namespace IMS.View
         {
             _settingsOpen = false;
             _settingsModal.gameObject.SetActive(false);
+            AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
         }
 
         public void HandleBackButton()
@@ -498,8 +502,24 @@ namespace IMS.View
             _pauseModal.gameObject.SetActive(_pauseOpen);
             _settingsModal.gameObject.SetActive(_settingsOpen);
 
-            _inputSurface.gameObject.SetActive(state == GameState.Draft && !_pauseOpen && !_settingsOpen);
+            bool canTouchBoard = (state == GameState.Scout || state == GameState.Draft || state == GameState.Field || state == GameState.Siege)
+                && !_pauseOpen && !_settingsOpen;
+            _inputSurface.gameObject.SetActive(canTouchBoard);
             _board.SetPlayfieldVisible(state == GameState.Scout || state == GameState.Draft || state == GameState.Field || state == GameState.Siege);
+
+            // Crossfade music by state (never restarts on overlay or same track).
+            if (state == GameState.Map)
+            {
+                AudioService.Instance?.SetMusicTrack(MusicTrack.Hub);
+            }
+            else if (state == GameState.Scout || state == GameState.Draft || state == GameState.Field)
+            {
+                AudioService.Instance?.SetMusicTrack(MusicTrack.Field);
+            }
+            else if (state == GameState.Siege)
+            {
+                AudioService.Instance?.SetMusicTrack(MusicTrack.Siege);
+            }
 
             if (state != GameState.Field && state != GameState.Siege)
             {
@@ -565,6 +585,19 @@ namespace IMS.View
                         {
                             _guide.RecordLoss(session, session.CurrentNode.Id);
                             _save?.Invoke();
+                            AudioService.Instance?.PlayLossSting();
+                        }
+                        else
+                        {
+                            AudioService.Instance?.PlayWinSting();
+                            if (session.LastBattleResult.Stars >= 1)
+                            {
+                                AudioService.Instance?.PlaySfx(SfxCue.S14_Star, Mathf.Clamp(session.LastBattleResult.Stars - 1, 0, 2));
+                            }
+                            if (session.LastCoinsPaid > 0)
+                            {
+                                AudioService.Instance?.PlaySfx(SfxCue.S07_Coins);
+                            }
                         }
                     }
                     RefreshResult(session);
@@ -584,6 +617,11 @@ namespace IMS.View
             if (session == null)
             {
                 return;
+            }
+
+            if (!_pauseOpen && !_settingsOpen)
+            {
+                _boardInput.TickHold(dt);
             }
 
             if (session.State == GameState.Draft && !_pauseOpen && !_settingsOpen)
@@ -804,6 +842,7 @@ namespace IMS.View
                 SessionResult res = s.OpenScout(row.NodeId);
                 if (res.Success)
                 {
+                    AudioService.Instance?.PlaySfx(SfxCue.S08_Unlock);
                     _mapBanner = string.Empty;
                     _mapIdleFeedback = string.Empty;
                     _save?.Invoke();
@@ -1112,30 +1151,42 @@ namespace IMS.View
                 _worldLabels.PlaceLabel(cam, _board.FortVisual.GetWorldLabelPosition(), fortLabel, darkStyle: true, width: 120f, height: 22f);
             }
 
+            int? inspectedId = _boardInput.InspectedUnitId;
+
             if (session.State == GameState.Scout && node != null)
             {
                 for (int i = 0; i < node.Enemies.Count; i++)
                 {
+                    int uid = FieldSim.EnemyIdStart + i;
                     EnemySpawnDef e = node.Enemies[i];
                     UnitVisual v;
-                    if (!_board.TryGetUnitVisual(FieldSim.EnemyIdStart + i, out v) || !v.Root.activeSelf) continue;
+                    if (!_board.TryGetUnitVisual(uid, out v) || !v.Root.activeSelf) continue;
                     UnitDef u = session.Catalog.GetUnit(e.UnitId);
                     TierDef t = session.Catalog.GetTier(e.Tier);
                     int hp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : 0;
-                    _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitLabel(u, e.Tier, hp, hp, 0), darkStyle: true, width: 78f, height: 30f);
+                    _worldLabels.PlaceUnitBar(cam, v.GetWorldFootPosition(), u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true);
+                    if (inspectedId.HasValue && inspectedId.Value == uid)
+                    {
+                        _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitLabel(u, e.Tier, hp, hp, 0), darkStyle: true, width: 92f, height: 32f);
+                    }
                 }
             }
             else if (session.State == GameState.Draft && node != null && session.CurrentDraft != null)
             {
                 for (int i = 0; i < node.Enemies.Count; i++)
                 {
+                    int uid = FieldSim.EnemyIdStart + i;
                     EnemySpawnDef e = node.Enemies[i];
                     UnitVisual v;
-                    if (!_board.TryGetUnitVisual(FieldSim.EnemyIdStart + i, out v) || !v.Root.activeSelf) continue;
+                    if (!_board.TryGetUnitVisual(uid, out v) || !v.Root.activeSelf) continue;
                     UnitDef u = session.Catalog.GetUnit(e.UnitId);
                     TierDef t = session.Catalog.GetTier(e.Tier);
                     int hp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : 0;
-                    _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitLabel(u, e.Tier, hp, hp, 0), darkStyle: true, width: 78f, height: 30f);
+                    _worldLabels.PlaceUnitBar(cam, v.GetWorldFootPosition(), u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true);
+                    if (inspectedId.HasValue && inspectedId.Value == uid)
+                    {
+                        _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitLabel(u, e.Tier, hp, hp, 0), darkStyle: true, width: 92f, height: 32f);
+                    }
                 }
                 for (int i = 0; i < session.CurrentDraft.Squads.Count; i++)
                 {
@@ -1145,7 +1196,11 @@ namespace IMS.View
                     UnitDef u = session.Catalog.GetUnit(s.UnitId);
                     TierDef t = session.Catalog.GetTier(s.Tier);
                     int maxHp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : s.Hp;
-                    _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitLabel(u, s.Tier, s.Hp, maxHp, 0), darkStyle: false, width: 78f, height: 30f);
+                    _worldLabels.PlaceUnitBar(cam, v.GetWorldFootPosition(), u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false);
+                    if (inspectedId.HasValue && inspectedId.Value == s.Id)
+                    {
+                        _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitLabel(u, s.Tier, s.Hp, maxHp, 0), darkStyle: false, width: 92f, height: 32f);
+                    }
                 }
             }
             else if (session.State == GameState.Field || session.State == GameState.Siege)
@@ -1156,7 +1211,11 @@ namespace IMS.View
                     if (!u.Alive) continue;
                     UnitVisual v;
                     if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
-                    _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitLabel(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 78f, height: 30f);
+                    _worldLabels.PlaceUnitBar(cam, v.GetWorldFootPosition(), u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy);
+                    if (inspectedId.HasValue && inspectedId.Value == u.Id)
+                    {
+                        _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitLabel(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 92f, height: 32f);
+                    }
                 }
             }
 
@@ -1239,6 +1298,11 @@ namespace IMS.View
             GameSession session = _getSession();
             if (session == null) return;
 
+            Vector3 fromWorld = _board.GetPlayerCellPosition(from);
+            int targetSquadId = -1;
+            UnitDef mergedUnit = null;
+            int mergedTier = 1;
+
             if (result.Success)
             {
                 _draftFeedback = string.Empty;
@@ -1247,15 +1311,47 @@ namespace IMS.View
                 {
                     _guide.MarkL1Step(session, result.Merged, to.Kind == CellKind.Board, false);
                 }
+                if (session.CurrentDraft != null)
+                {
+                    DraftSquad dst = session.CurrentDraft.GetSquadAt(to);
+                    if (dst != null)
+                    {
+                        targetSquadId = dst.Id;
+                        mergedUnit = session.Catalog.GetUnit(dst.UnitId);
+                        mergedTier = dst.Tier;
+                    }
+                }
+                if (result.Merged)
+                {
+                    AudioService.Instance?.PlaySfx(SfxCue.S02_Merge);
+                    Haptics.PlayStrong();
+                }
+                else
+                {
+                    AudioService.Instance?.PlaySfx(SfxCue.S01_Drop);
+                    Haptics.PlayLight();
+                }
             }
             else
             {
                 _draftFeedback = _text.GetDraftErrorMessage(result.Code);
                 _guide.RecordRefusedDrop();
+                AudioService.Instance?.PlaySfx(SfxCue.S03_Refused);
             }
 
             _save?.Invoke();
             SyncDraftVisuals(session);
+            if (result.Success && targetSquadId >= 0)
+            {
+                if (result.Merged)
+                {
+                    _board.TriggerMergePop(targetSquadId, fromWorld, mergedUnit, mergedTier, _settings.ReducedMotion);
+                }
+                else
+                {
+                    _board.TriggerDropSquash(targetSquadId, _settings.ReducedMotion);
+                }
+            }
             RefreshDraft(session);
             UpdateWorldLabels();
         }
@@ -1270,11 +1366,22 @@ namespace IMS.View
             if (res.Success)
             {
                 _draftFeedback = string.Empty;
+                if (res.Merged)
+                {
+                    AudioService.Instance?.PlaySfx(SfxCue.S02_Merge);
+                    Haptics.PlayStrong();
+                }
+                else
+                {
+                    AudioService.Instance?.PlaySfx(SfxCue.S10_Recruit);
+                    Haptics.PlayLight();
+                }
             }
             else
             {
                 _draftFeedback = _text.GetDraftErrorMessage(res.Code);
                 _guide.RecordRefusedDrop();
+                AudioService.Instance?.PlaySfx(SfxCue.S03_Refused);
             }
 
             _save?.Invoke();
@@ -1315,10 +1422,12 @@ namespace IMS.View
             {
                 _draftFeedback = _text.Get(TextKeys.ErrorNeedOneSquad);
                 _guide.RecordRefusedDrop();
+                AudioService.Instance?.PlaySfx(SfxCue.S03_Refused);
                 RefreshDraft(session);
                 return;
             }
 
+            AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
             _draftFeedback = string.Empty;
             _guide.MarkL1Step(session, false, false, true);
             _save?.Invoke();
@@ -1361,11 +1470,13 @@ namespace IMS.View
             SessionResult res = session.SelectPacks(chosen);
             if (res.Success)
             {
+                AudioService.Instance?.PlaySfx(SfxCue.S13_Strap);
                 _scoutFeedback = string.Empty;
                 _save?.Invoke();
             }
             else
             {
+                AudioService.Instance?.PlaySfx(SfxCue.S03_Refused);
                 _scoutFeedback = _text.Format(TextKeys.ErrorPackLimit, node.PackLimit);
             }
             RefreshScout(session);
@@ -1533,6 +1644,7 @@ namespace IMS.View
                 else
                 {
                     _mapIdleFeedback = _text.Format(TextKeys.MapIdleClaimed, res.CoinsPaid);
+                    if (res.CoinsPaid > 0) AudioService.Instance?.PlaySfx(SfxCue.S07_Coins);
                 }
                 _save?.Invoke();
                 RefreshMap(s);
@@ -2162,16 +2274,16 @@ namespace IMS.View
             title.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
 
             Button soundBtn = GreyUiFactory.CreateButton("SoundBtn", prt, string.Empty, out soundBtnText, false, 48f, 100f, 13);
-            soundBtn.onClick.AddListener(() => { _settings.SetSound(!_settings.SoundOn); RefreshSettingsModal(); });
+            soundBtn.onClick.AddListener(() => { _settings.SetSound(!_settings.SoundOn); AudioService.Instance?.ApplySettings(); AudioService.Instance?.PlaySfx(SfxCue.S13_Strap); RefreshSettingsModal(); });
 
             Button musicBtn = GreyUiFactory.CreateButton("MusicBtn", prt, string.Empty, out musicBtnText, false, 48f, 100f, 13);
-            musicBtn.onClick.AddListener(() => { _settings.SetMusic(!_settings.MusicOn); RefreshSettingsModal(); });
+            musicBtn.onClick.AddListener(() => { _settings.SetMusic(!_settings.MusicOn); AudioService.Instance?.ApplySettings(); AudioService.Instance?.PlaySfx(SfxCue.S13_Strap); RefreshSettingsModal(); });
 
             Button vibBtn = GreyUiFactory.CreateButton("VibBtn", prt, string.Empty, out vibrationBtnText, false, 48f, 100f, 13);
-            vibBtn.onClick.AddListener(() => { _settings.SetVibration(!_settings.VibrationOn); RefreshSettingsModal(); });
+            vibBtn.onClick.AddListener(() => { _settings.SetVibration(!_settings.VibrationOn); AudioService.Instance?.PlaySfx(SfxCue.S13_Strap); RefreshSettingsModal(); });
 
             Button rmBtn = GreyUiFactory.CreateButton("ReducedMotionBtn", prt, string.Empty, out reducedMotionBtnText, false, 48f, 100f, 13);
-            rmBtn.onClick.AddListener(() => { _settings.SetReducedMotion(!_settings.ReducedMotion); RefreshSettingsModal(); });
+            rmBtn.onClick.AddListener(() => { _settings.SetReducedMotion(!_settings.ReducedMotion); AudioService.Instance?.PlaySfx(SfxCue.S13_Strap); RefreshSettingsModal(); });
 
             langLabelText = GreyUiFactory.CreateText("LangLabel", prt, _text.Get(TextKeys.SettingsLanguage), 12, TextAnchor.MiddleLeft, GreyPalette.TextDark, FontStyle.Bold);
             langLabelText.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;

@@ -29,6 +29,7 @@ namespace IMS.View
         private readonly TextService _text;
         private readonly Dictionary<int, VisualCombatantState> _units = new Dictionary<int, VisualCombatantState>();
         private readonly List<int> _unitOrder = new List<int>();
+        private readonly List<int> _survivorOrder = new List<int>();
 
         private BattlePhase _phase;
         private int _currentTick;
@@ -45,6 +46,7 @@ namespace IMS.View
         private int _speed = 1;
         private bool _active;
         private bool _waitingForPhaseEnd;
+        private bool _victoryTriggered;
 
         public BattlePhase Phase { get { return _phase; } }
         public int CurrentTick { get { return _currentTick; } }
@@ -134,6 +136,7 @@ namespace IMS.View
             _maxTick = result.FieldTicks;
             _maxBeat = result.SiegeBeats;
             _waitingForPhaseEnd = false;
+            _victoryTriggered = false;
             _timer = 0f;
 
             _board.SetFort(node.Fort);
@@ -145,6 +148,7 @@ namespace IMS.View
                 _currentTick = FixedMath.Clamp(session.CurrentFieldTick, 0, _maxTick);
                 _currentBeat = 0;
                 ApplyEventsSilently(result.Events, BattlePhase.Field, _currentTick);
+                _board.SetFortPreferredFaction(GetCurrentPreferredFaction(node));
                 SyncBoardVisuals(instant: true);
                 _active = true;
                 if (_currentTick >= _maxTick)
@@ -159,11 +163,18 @@ namespace IMS.View
                 _currentBeat = FixedMath.Clamp(session.CurrentSiegeBeat, 0, _maxBeat);
                 ApplyEventsSilently(result.Events, BattlePhase.Field, int.MaxValue);
                 ApplyEventsSilently(result.Events, BattlePhase.Siege, _currentBeat);
+                _board.SetFortPreferredFaction(GetCurrentPreferredFaction(node));
                 SyncBoardVisuals(instant: true);
+                MarchSurvivorsToGate(instant: _currentBeat > 0);
                 _active = true;
                 if (_currentBeat >= _maxBeat)
                 {
                     _waitingForPhaseEnd = true;
+                    if (result.SiegeWon && !_victoryTriggered)
+                    {
+                        _victoryTriggered = true;
+                        _board.TriggerSiegeVictory(false);
+                    }
                 }
             }
             else
@@ -232,12 +243,19 @@ namespace IMS.View
                 }
 
                 _currentBeat++;
+                _board.SetFortPreferredFaction(GetCurrentPreferredFaction(node));
                 ApplyTickWithEffects(result.Events, BattlePhase.Siege, _currentBeat, node, reducedMotion);
                 session.SetSiegeBeat(_currentBeat);
                 onProgressSaved?.Invoke();
                 if (_currentBeat >= _maxBeat)
                 {
                     _waitingForPhaseEnd = true;
+                    if (result.SiegeWon && !_victoryTriggered)
+                    {
+                        _victoryTriggered = true;
+                        _board.TriggerSiegeVictory(reducedMotion);
+                        AudioService.Instance?.PlaySfx(SfxCue.S06_SealOpen);
+                    }
                 }
             }
         }
@@ -428,6 +446,44 @@ namespace IMS.View
             }
         }
 
+        private void MarchSurvivorsToGate(bool instant)
+        {
+            _survivorOrder.Clear();
+            for (int i = 0; i < _unitOrder.Count; i++)
+            {
+                VisualCombatantState u = _units[_unitOrder[i]];
+                if (u.Side == TeamSide.Player && u.Alive)
+                {
+                    _survivorOrder.Add(u.Id);
+                }
+            }
+            for (int i = 0; i < _survivorOrder.Count; i++)
+            {
+                Vector3 pos = _board.GetSiegeStandPosition(i, _survivorOrder.Count);
+                _board.SetUnitTargetPosition(_survivorOrder[i], pos, instant);
+            }
+        }
+
+        private Vector3 GetCombatantCurrentWorldPos(VisualCombatantState u)
+        {
+            UnitVisual v;
+            if (_board.TryGetUnitVisual(u.Id, out v))
+            {
+                return v.Root.transform.position;
+            }
+            return GetSlotPosition(u.Side, u.Slot);
+        }
+
+        private static ProjectileKind GetProjectileKindForUnit(UnitDef unit)
+        {
+            if (unit == null) return ProjectileKind.OrbEmber;
+            if (string.Equals(unit.Id, "G02", StringComparison.Ordinal)) return ProjectileKind.Arrow;
+            if (unit.Faction == Faction.Frost) return ProjectileKind.OrbFrost;
+            if (string.Equals(unit.Id, "E04", StringComparison.Ordinal)) return ProjectileKind.OrbGold;
+            if (unit.Faction == Faction.Grove) return ProjectileKind.Arrow;
+            return ProjectileKind.OrbEmber;
+        }
+
         private void SpawnEventEffect(BattleEvent ev, NodeDef node, float lineDuration, bool reducedMotion)
         {
             VisualCombatantState src;
@@ -439,6 +495,21 @@ namespace IMS.View
                     if (_units.TryGetValue(ev.SourceId, out src))
                     {
                         _board.SetUnitTargetPosition(src.Id, GetSlotPosition(src.Side, src.Slot), reducedMotion);
+                        _board.TriggerUnitHop(src.Id, reducedMotion);
+                    }
+                    break;
+
+                case BattleEventType.Shield:
+                case BattleEventType.Synergy:
+                    if (ev.Phase == BattlePhase.Field && _units.TryGetValue(ev.TargetId, out dst))
+                    {
+                        _board.TriggerShieldEffect(GetCombatantCurrentWorldPos(dst), reducedMotion);
+                    }
+                    else if (ev.Phase == BattlePhase.Siege)
+                    {
+                        Vector3 fp = _board.GetFortPosition();
+                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 2.8f, _text.Format(TextKeys.BattleSynergyTag, ev.Amount), lineDuration + 0.3f);
+                        _board.TriggerSiegeContribution(0, reducedMotion);
                     }
                     break;
 
@@ -446,63 +517,66 @@ namespace IMS.View
                 case BattleEventType.Splash:
                     if (_units.TryGetValue(ev.SourceId, out src) && _units.TryGetValue(ev.TargetId, out dst))
                     {
-                        Vector3 p0 = GetSlotPosition(src.Side, src.Slot);
-                        Vector3 p1 = GetSlotPosition(dst.Side, dst.Slot);
-                        _board.SpawnLine(p0, p1, false, lineDuration);
-                        _board.TriggerUnitShake(dst.Id, reducedMotion);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.3f, _text.Format(TextKeys.BattleDmgTag, ev.Amount), lineDuration + 0.25f);
+                        Vector3 p0 = GetCombatantCurrentWorldPos(src);
+                        Vector3 p1 = GetCombatantCurrentWorldPos(dst);
+                        bool isRanged = src.Unit != null && src.Unit.Range > 1;
+                        if (isRanged)
+                        {
+                            _board.SpawnProjectile(p0, p1, GetProjectileKindForUnit(src.Unit), Mathf.Clamp(lineDuration * 0.65f, 0.14f, 0.28f));
+                        }
+                        else
+                        {
+                            _board.TriggerUnitAttackLunge(src.Id, p1, reducedMotion);
+                        }
+                        _board.TriggerUnitHit(dst.Id, p0, reducedMotion);
+                        AudioService.Instance?.PlaySfx(SfxCue.S04_Hit);
+                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleDmgTag, ev.Amount), lineDuration + 0.25f);
                     }
                     break;
 
                 case BattleEventType.Heal:
                     if (_units.TryGetValue(ev.SourceId, out src) && _units.TryGetValue(ev.TargetId, out dst))
                     {
-                        Vector3 p0 = GetSlotPosition(src.Side, src.Slot);
-                        Vector3 p1 = GetSlotPosition(dst.Side, dst.Slot);
-                        _board.SpawnLine(p0, p1, true, lineDuration);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.3f, _text.Format(TextKeys.BattleHealTag, ev.Amount), lineDuration + 0.25f);
+                        Vector3 p1 = GetCombatantCurrentWorldPos(dst);
+                        _board.TriggerHealEffect(p1, reducedMotion);
+                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleHealTag, ev.Amount), lineDuration + 0.25f);
                     }
                     break;
 
                 case BattleEventType.Ward:
                     if (_units.TryGetValue(ev.SourceId, out src) && _units.TryGetValue(ev.TargetId, out dst))
                     {
-                        Vector3 p0 = GetSlotPosition(src.Side, src.Slot);
-                        Vector3 p1 = GetSlotPosition(dst.Side, dst.Slot);
-                        _board.SpawnLine(p0, p1, true, lineDuration);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.3f, _text.Format(TextKeys.BattleShieldTag, ev.Amount), lineDuration + 0.25f);
+                        Vector3 p1 = GetCombatantCurrentWorldPos(dst);
+                        _board.TriggerShieldEffect(p1, reducedMotion);
+                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleShieldTag, ev.Amount), lineDuration + 0.25f);
                     }
                     break;
 
                 case BattleEventType.Skip:
                     if (_units.TryGetValue(ev.SourceId, out src))
                     {
-                        Vector3 p = GetSlotPosition(src.Side, src.Slot);
-                        _labels.SpawnFloater(_board.Camera, p + Vector3.up * 1.3f, _text.Get(TextKeys.BattleSkipTag), lineDuration + 0.25f);
-                    }
-                    break;
-
-                case BattleEventType.Synergy:
-                    if (ev.Phase == BattlePhase.Siege)
-                    {
-                        Vector3 fp = _board.GetFortPosition();
-                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 1.8f, _text.Format(TextKeys.BattleSynergyTag, ev.Amount), lineDuration + 0.3f);
+                        Vector3 p = GetCombatantCurrentWorldPos(src);
+                        _labels.SpawnFloater(_board.Camera, p + Vector3.up * 1.45f, _text.Get(TextKeys.BattleSkipTag), lineDuration + 0.25f);
                     }
                     break;
 
                 case BattleEventType.Death:
                     _board.SetUnitAlive(ev.TargetId, false);
+                    AudioService.Instance?.PlaySfx(SfxCue.S11_SquadOut);
                     break;
 
                 case BattleEventType.Contribution:
                     if (_units.TryGetValue(ev.SourceId, out src) && ev.Amount > 0)
                     {
-                        Vector3 p0 = GetSlotPosition(src.Side, src.Slot);
+                        Vector3 p0 = GetCombatantCurrentWorldPos(src);
                         Vector3 p1 = (node != null && node.Fort == FortRule.TWIN)
                             ? _board.GetFortSpirePosition(ev.TargetId)
-                            : (_board.GetFortPosition() + Vector3.up * 1.0f);
-                        _board.SpawnLine(p0, p1, true, lineDuration);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 0.6f, _text.Format(TextKeys.BattleHealTag, ev.Amount), lineDuration + 0.25f);
+                            : (_board.GetFortPosition() + Vector3.up * 2.15f);
+                        _board.TriggerUnitAttackLunge(src.Id, p1, reducedMotion);
+                        _board.SpawnProjectile(p0, p1, ProjectileKind.OrbGold, Mathf.Clamp(lineDuration * 0.65f, 0.16f, 0.30f));
+                        _board.TriggerSiegeContribution(ev.TargetId, reducedMotion);
+                        AudioService.Instance?.PlaySfx(SfxCue.S05_Seal);
+                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 0.55f, _text.Format(TextKeys.BattleHealTag, ev.Amount), lineDuration + 0.25f);
                     }
                     break;
 
@@ -510,7 +584,8 @@ namespace IMS.View
                     if (ev.Amount > 0)
                     {
                         Vector3 fp = _board.GetFortPosition();
-                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 1.8f, _text.Format(TextKeys.BattleRegrowthTag, ev.Amount), lineDuration + 0.3f);
+                        _board.TriggerSiegeRegrowth();
+                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 2.8f, _text.Format(TextKeys.BattleRegrowthTag, ev.Amount), lineDuration + 0.3f);
                     }
                     break;
             }

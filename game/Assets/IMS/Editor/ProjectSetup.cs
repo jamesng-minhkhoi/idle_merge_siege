@@ -120,11 +120,47 @@ namespace IMS.EditorTools
             SetInt(pipeSo, "m_ShadowCascadeCount", 1);
             SetFloat(pipeSo, "m_ShadowDistance", 30f);
             SetFloat(pipeSo, "m_RenderScale", 1.0f);
+            SetBool(pipeSo, "m_SoftShadowsSupported", true);
             SetBool(pipeSo, "m_SupportProbeVolume", false);
             pipeSo.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipeline);
 
+            EnsureAlwaysIncludedShader("Assets/IMS/Shaders/ToyLit.shader");
+
             return pipeline;
+        }
+
+        private static void EnsureAlwaysIncludedShader(string shaderAssetPath)
+        {
+            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(shaderAssetPath);
+            if (shader == null)
+            {
+                Debug.LogWarning("[ProjectSetup] Shader not found for Always Included: " + shaderAssetPath);
+                return;
+            }
+            UnityEngine.Object[] gsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+            if (gsAssets == null || gsAssets.Length == 0)
+            {
+                return;
+            }
+            var so = new SerializedObject(gsAssets[0]);
+            SerializedProperty list = so.FindProperty("m_AlwaysIncludedShaders");
+            if (list == null || !list.isArray)
+            {
+                return;
+            }
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                if (list.GetArrayElementAtIndex(i).objectReferenceValue == shader)
+                {
+                    return;
+                }
+            }
+            int idx = list.arraySize;
+            list.InsertArrayElementAtIndex(idx);
+            list.GetArrayElementAtIndex(idx).objectReferenceValue = shader;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
 
         private static void AssignPipeline(UniversalRenderPipelineAsset pipeline)
@@ -172,6 +208,9 @@ namespace IMS.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetArchitecture(NamedBuildTarget.iOS, 1); // ARM64
             PlayerSettings.iOS.targetOSVersionString = "15.0";
+
+            // iOS ambient audio behaviour: do not mute player's own music; respects mute switch.
+            PlayerSettings.muteOtherAudioSources = false;
 
             // Input handling = Input System Package only (1)
             UnityEngine.Object[] psAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");

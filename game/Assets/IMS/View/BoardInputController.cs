@@ -70,6 +70,7 @@ namespace IMS.View
         public const int NoPointer = int.MinValue;
         public const float DragThresholdPixels = 16f;
         public const float FingerGhostOffsetDp = 42f;
+        public const float HoldInspectSeconds = 0.35f;
 
         private readonly BoardView3D _board;
         private readonly Func<GameSession> _getSession;
@@ -84,10 +85,32 @@ namespace IMS.View
         private CellRef _downCell;
         private Vector2 _downScreenPos;
         private CellRef? _selectedCell;
+        private float _holdElapsed;
+        private int _holdCandidateUnitId = -1;
+        private int? _inspectedUnitId;
 
         public bool IsDragging { get { return _isDragging; } }
         public int ActivePointerId { get { return _activePointerId; } }
         public CellRef? SelectedCell { get { return _selectedCell; } }
+        public int? InspectedUnitId { get { return _inspectedUnitId; } }
+
+        public void SetInspectedUnitForTour(int? unitId)
+        {
+            _inspectedUnitId = unitId;
+        }
+
+        public void TickHold(float dt)
+        {
+            if (_activePointerId == NoPointer || _isDragging || _holdCandidateUnitId < 0)
+            {
+                return;
+            }
+            _holdElapsed += dt;
+            if (_holdElapsed >= HoldInspectSeconds)
+            {
+                _inspectedUnitId = _holdCandidateUnitId;
+            }
+        }
 
         public BoardInputController(
             BoardView3D board,
@@ -137,14 +160,39 @@ namespace IMS.View
             }
 
             GameSession session = _getSession();
-            if (session == null || session.State != GameState.Draft || session.CurrentDraft == null)
+            if (session == null)
             {
+                return;
+            }
+
+            // Allow touch-and-hold inspection of any unit in Scout, Draft, or Battle.
+            int hitUnitId;
+            bool hitAnyUnit = _board.ScreenPointToUnitId(screenPos, out hitUnitId);
+            _holdElapsed = 0f;
+            _holdCandidateUnitId = hitAnyUnit ? hitUnitId : -1;
+
+            if (session.State != GameState.Draft || session.CurrentDraft == null)
+            {
+                if (hitAnyUnit)
+                {
+                    _activePointerId = pointerId;
+                    _downScreenPos = screenPos;
+                    _isDragging = false;
+                    _hasSquadOnDown = false;
+                }
                 return;
             }
 
             CellRef cell;
             if (!_board.ScreenPointToCell(screenPos, out cell))
             {
+                if (hitAnyUnit)
+                {
+                    _activePointerId = pointerId;
+                    _downScreenPos = screenPos;
+                    _isDragging = false;
+                    _hasSquadOnDown = false;
+                }
                 return;
             }
 
@@ -157,6 +205,10 @@ namespace IMS.View
             _isDragging = false;
             // Drags start only on a squad.
             _hasSquadOnDown = squad != null;
+            if (squad != null)
+            {
+                _holdCandidateUnitId = squad.Id;
+            }
         }
 
         public void HandlePointerMove(int pointerId, Vector2 screenPos)
@@ -188,6 +240,8 @@ namespace IMS.View
             if (!_isDragging && (screenPos - _downScreenPos).magnitude >= threshold)
             {
                 _isDragging = true;
+                _inspectedUnitId = null;
+                _holdCandidateUnitId = -1;
                 _selectedCell = _downCell;
                 HighlightDestinations(session, _downCell);
             }
@@ -218,11 +272,20 @@ namespace IMS.View
             bool wasDragging = _isDragging;
             bool startedOnSquad = _hasSquadOnDown;
             CellRef downCell = _downCell;
+            bool wasHoldingInspect = _inspectedUnitId.HasValue;
 
             _activePointerId = NoPointer;
             _isDragging = false;
             _hasSquadOnDown = false;
+            _holdCandidateUnitId = -1;
+            _holdElapsed = 0f;
+            _inspectedUnitId = null;
             _board.HideDragGhost();
+
+            if (wasHoldingInspect && !wasDragging)
+            {
+                return;
+            }
 
             if (_isBlockedByModal != null && _isBlockedByModal())
             {
@@ -387,6 +450,9 @@ namespace IMS.View
             _activePointerId = NoPointer;
             _isDragging = false;
             _hasSquadOnDown = false;
+            _holdCandidateUnitId = -1;
+            _holdElapsed = 0f;
+            _inspectedUnitId = null;
             _board.HideDragGhost();
         }
     }

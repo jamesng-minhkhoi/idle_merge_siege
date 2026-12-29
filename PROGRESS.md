@@ -2,10 +2,8 @@
 Updated 2026-12-30. Resume from here.
 
 ## Now
-Step 3 of 9 (gate GU) with step 4 prepared. Worker A runs three tasks; reports in `.worker/T0x_report.txt`:
-- T06 interface parts and drawings: `game/ArtSource/ui/**`
-- T07 repairs to Phoenix, Fire Mage, Living Fortress: `game/ArtSource/blender/**`
-- T08 3D world, movement, effects and sound in Unity: `game/Assets/IMS/View/**`
+Step 3 of 9 (gate GU) with step 4 prepared.
+- T09 (worker A): 17 repairs to the interface parts and drawings, `game/ArtSource/ui/**`, brief `.worker/T09_ui_repairs.md`.
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
@@ -13,13 +11,15 @@ Step 3 of 9 (gate GU) with step 4 prepared. Worker A runs three tasks; reports i
 - `game/Docs/RULES_CONTRACT.md`: exact rules, with the gaps in the specs settled.
 - Rules engine, save store and session. 41 tests pass (`dotnet test game/Tools/DomainTests`, and in Unity).
 - Solver and tuner (`game/Tools/Solver`). All 240 levels and all legal pack choices have a 2-star solution. L003, L038, L208 have no 3-star solution found.
-- Grey playable game, map to result. 6 PlayMode tests pass; tour captures looked at. Nobody has played it by hand yet.
-- 12 squads, 5 forts and scenery as models (`game/ArtSource/blender`), in budget. Committed only up to the sample; the full set waits for T07.
+- Grey playable game, map to result. 11 PlayMode and 41 EditMode tests pass; tour clean, captures looked at. Nobody has played it by hand yet.
+- 12 squads, 5 forts and scenery as models (`game/ArtSource/blender`), in budget. In Unity with light, movement, effects, sound (T08); colours, glow and camera corrected after looking.
 - Sound and music from CC0 recordings, proof in `qa/evidence/audio`. Not heard by a person yet.
 - `spec/UI_MOMENTS.csv`: 16 moments planned.
 
+- Real searches: 180 in 15 languages, `release/KEYWORDS.csv` (`game/Tools/keyword_search.py`, `keywords_table.py`). Store art direction D23.
+
 ## Next
-1. Render T06, look at every drawing, repair, cold look by an independent agent, gate GU. 2. Render T07, import models. 3. Compile and test T08, tour. 4. Styled UI in Unity.
+1. Render T09, look at every drawing, cold look by an independent agent, gate GU. 2. Styled UI in Unity from the parts. 3. Gate GS slice.
 
 ## Waiting (human only, collected for one list at the end)
 - The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.

@@ -39,7 +39,15 @@ namespace IMS.EditorTools
             "s06_siege",
             "s07_result",
             "s11_settings",
-            "pause"
+            "pause",
+            "units_16",
+            "fort_gate",
+            "fort_rune",
+            "fort_twin",
+            "fort_living",
+            "fort_crystal",
+            "tiers_2_3",
+            "merge_mid"
         };
 
         static Tour()
@@ -85,7 +93,9 @@ namespace IMS.EditorTools
 
         private static void OnLogMessage(string condition, string stackTrace, LogType type)
         {
-            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+            // Unity 6000.3's own search indexer throws once when the editor starts without a search index.
+            bool editorSearch = stackTrace != null && stackTrace.Contains("UnityEditor.Search.SearchInit");
+            if (!editorSearch && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert))
             {
                 SessionState.SetBool(KeyHasError, true);
             }
@@ -252,7 +262,76 @@ namespace IMS.EditorTools
                     boot.ReplaceSessionForTour(session);
                     boot.Router.OpenPause();
                     break;
+
+                case "units_16":
+                    SetupShowcaseBoard(boot, catalog, clock, FortRule.GATE, null);
+                    boot.Board.ClearUnits();
+                    string[] playerIds = new string[] { "E01", "E02", "G01", "G04", "E03", "E04", "G02", "G03" };
+                    string[] enemyIds = new string[] { "F01", "F03", "E01", "E02", "F02", "F04", "G02", "E03" };
+                    for (int s = 0; s < 8; s++)
+                    {
+                        UnitDef pu = catalog.GetUnit(playerIds[s]);
+                        UnitDef eu = catalog.GetUnit(enemyIds[s]);
+                        boot.Board.ShowUnit(1 + s, pu, (s % 3) + 1, TeamSide.Player, boot.Board.GetPlayerCellPosition(CellRef.Board(s)));
+                        boot.Board.ShowUnit(1001 + s, eu, (s % 2) + 1, TeamSide.Enemy, boot.Board.GetEnemySlotPosition(s));
+                    }
+                    break;
+
+                case "fort_gate":
+                    SetupShowcaseBoard(boot, catalog, clock, FortRule.GATE, null);
+                    break;
+
+                case "fort_rune":
+                    SetupShowcaseBoard(boot, catalog, clock, FortRule.RUNE, Faction.Ember);
+                    break;
+
+                case "fort_twin":
+                    SetupShowcaseBoard(boot, catalog, clock, FortRule.TWIN, null);
+                    break;
+
+                case "fort_living":
+                    SetupShowcaseBoard(boot, catalog, clock, FortRule.LIVING, null);
+                    break;
+
+                case "fort_crystal":
+                    SetupShowcaseBoard(boot, catalog, clock, FortRule.CRYSTAL, Faction.Frost);
+                    break;
+
+                case "tiers_2_3":
+                    SetupShowcaseBoard(boot, catalog, clock, FortRule.GATE, null);
+                    boot.Board.ClearUnits();
+                    UnitDef guard = catalog.GetUnit("E01");
+                    UnitDef knight = catalog.GetUnit("E02");
+                    UnitDef ice = catalog.GetUnit("F01");
+                    boot.Board.ShowUnit(1, guard, 1, TeamSide.Player, boot.Board.GetPlayerCellPosition(CellRef.Board(0)));
+                    boot.Board.ShowUnit(2, guard, 2, TeamSide.Player, boot.Board.GetPlayerCellPosition(CellRef.Board(1)));
+                    boot.Board.ShowUnit(3, guard, 3, TeamSide.Player, boot.Board.GetPlayerCellPosition(CellRef.Board(2)));
+                    boot.Board.ShowUnit(4, knight, 4, TeamSide.Player, boot.Board.GetPlayerCellPosition(CellRef.Board(3)));
+                    boot.Board.ShowUnit(5, ice, 2, TeamSide.Enemy, boot.Board.GetEnemySlotPosition(1));
+                    boot.Board.ShowUnit(6, ice, 3, TeamSide.Enemy, boot.Board.GetEnemySlotPosition(2));
+                    boot.Board.ShowUnit(7, ice, 5, TeamSide.Enemy, boot.Board.GetEnemySlotPosition(0));
+                    break;
+
+                case "merge_mid":
+                    SetupShowcaseBoard(boot, catalog, clock, FortRule.GATE, null);
+                    boot.Board.ClearUnits();
+                    UnitDef mk = catalog.GetUnit("E02");
+                    Vector3 from = boot.Board.GetPlayerCellPosition(CellRef.Reserve(0));
+                    Vector3 to = boot.Board.GetPlayerCellPosition(CellRef.Board(1));
+                    boot.Board.ShowUnit(1, mk, 2, TeamSide.Player, to);
+                    boot.Board.TriggerMergePop(1, from, mk, 2, reducedMotion: false);
+                    boot.Board.TickAnimations(0.08f, reducedMotion: false);
+                    break;
             }
+        }
+
+        private static void SetupShowcaseBoard(Boot boot, ContentCatalog catalog, ManualClock clock, FortRule fort, Faction? preferred)
+        {
+            GameSession session = MakeProgressSession(catalog, clock, completedUpTo: 9);
+            session.OpenScout("L010");
+            boot.ReplaceSessionForTour(session);
+            boot.Board.SetFort(fort);
+            boot.Board.SetFortPreferredFaction(preferred);
         }
 
         private static GameSession MakeProgressSession(ContentCatalog catalog, ManualClock clock, int completedUpTo)

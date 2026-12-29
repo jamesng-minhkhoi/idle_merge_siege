@@ -1252,7 +1252,21 @@ def count_hierarchy_tris(root: bpy.types.Object, include_hidden: bool = False) -
 
 
 def export_fbx(filepath: str, root: bpy.types.Object) -> None:
-    """Export current scene hierarchy to FBX for Unity (1 unit = 1m, -Y fwd -> +Z fwd)."""
+    """Export current scene hierarchy to FBX for Unity (1 unit = 1m, -Y fwd -> +Z fwd).
+
+    Colours are written as sRGB (the shader converts). Alpha 0 marks glowing faces, so that
+    every mesh has one material slot and one draw call in Unity.
+    """
+    for mesh in {o.data for o in bpy.data.objects if o.type == "MESH"}:
+        colours = mesh.color_attributes["Color"].data
+        for poly in mesh.polygons:
+            if poly.material_index == 1:
+                for li in poly.loop_indices:
+                    r, g, b, _ = colours[li].color_srgb
+                    colours[li].color_srgb = (r, g, b, 0.0)
+                poly.material_index = 0
+        while len(mesh.materials) > 1:
+            mesh.materials.pop()
     bpy.ops.export_scene.fbx(
         filepath=filepath,
         use_selection=False,
