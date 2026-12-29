@@ -1,3 +1,7 @@
+# Override 2026-12-30
+The owner authorised production (D-DELEGATE, D-SHIP-FIRST in research/DECISIONS.csv). Where a line below says handoff only, wait for or ask Hào, that decision replaces it. Unity project: ../game. Progress: ../PROGRESS.md. Rules: ../game/Docs/RULES_CONTRACT.md.
+
+
 # Idle Merge Siege — project-specific override
 Owner Hào. HANDOFF ONLY, not authorization for production, spend, signing, push, public release, or modifying Second Spring/Khôi's master. IO is handoff coordinator. Art A reference approved; no runtime visual pass. Respect GC, GS, GM, GR, G5/G6. Never mark pass from concept or automated demonstration. If subsequently authorized to implement: read START_HERE.md and approved decisions; use one integrated workflow, no second work session or remote repo without owner approval. Preserve code and design decisions; ask true high-impact blockers after research. Batch visual review per milestone. Original upstream contract follows.
 # Reusable production game agent contract

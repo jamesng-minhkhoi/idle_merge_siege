@@ -1,0 +1,97 @@
+# Rules contract (implementation source of truth)
+
+Combines `spec/COMBAT_RULES.md`, `DRAFT_AND_SIEGE.md`, `DATA_CONTRACTS.md` and `FTUE.md`, and settles what they leave open.
+Points marked **[C]** are clarifications chosen by the lead (decision D19 in `research/DECISIONS.csv`); everything else is from the specs.
+Values come from `content/*.json`. Never copy a stat, budget or goal into code.
+
+## 1. Numbers
+- Integers only. Multipliers are read as decimals and held as permille integers (1.65 -> 1650). No float or double in Domain.
+- Half-up rounding for non-negative values: `(value * permille + 500) / 1000`.
+- Squad HP = round(baseHp * tierHp). Attack = round(baseAttack * tierAttack).
+
+## 2. Board
+- Slots 0-3 front row (columns 0-3), slots 4-7 rear row (columns 0-3). The enemy board is the same, mirrored only in the view.
+- Player cells opened by `slots`: L1-L5 take the first N of `[1,2,0,3,5,6,4,7]`; L6 and later take the first N of `[1,2,5,6,0,4,3,7]`.
+- Two reserve cells. Squads in reserve do not fight and do not count as deployed.
+- In battle a squad may step to any of the 8 cells of its own board. **[C]**
+
+## 3. Draft
+- Unlocked units by level being played: E02 L1; E01 L5; E03 L6; G01, G02, G04 L8; G03 L12; E04 L13; F01-F04 L21.
+- Pool = unlocked units of the chosen packs, intersected with the node's `allowed`, sorted by ordinal ID.
+- Packs: Ember from L1, Grove from L8, Frost from L21. Choose 1 to `pack_limit` packs.
+- L1-L2: two E02 T1 start in the reserve, no shop, credits 0. L3-L8: fixed offers from `fixed_offers.json`. L9+: seeded.
+- Seed = first 4 bytes, little-endian, of SHA256 of UTF-8 `contentVersion|nodeID|sortedPacks|sortedUnlocked|node.seed`; lists joined with `,`; 0 becomes 1.
+- RNG = xorshift32 (13, 17, 5). `Next(n)` uses rejection sampling: reject values >= floor(2^32 / n) * n.
+- Three offers, each an independent uniform draw from the pool. Buying one costs 1 credit, creates a tier 1 squad with the next squad ID, then refreshes all three offers.
+- A bought squad goes to the first empty open board cell in the opening order, else the first empty reserve cell. **[C]** If there is no space, buying is refused with nothing spent, unless the bought unit can merge at once with an existing T1 of the same type, in which case it merges. **[C]**
+- Offers are still generated at 0 credits only if a purchase could follow; at 0 credits the shop is closed and no RNG is consumed. **[C]**
+- Pity (seeded only). "Match" = an offer whose unit has a living T1 squad of the same type on board or reserve, and max tier >= 2.
+  - If such a T1 exists, that type is in the pool, and the last 2 displayed shops had no match, the next refresh replaces the third offer with a match.
+  - If exactly 1 credit is left, a T1 exists and the three offers hold no match, replace the third offer.
+  - The replacement is picked with one `Next(k)` over the sorted distinct eligible types.
+  - A shop is judged when it is displayed. Drought resets to 0 on a match or when no eligible T1 exists.
+- Reading, previewing, saving, loading and refused actions consume no RNG and change nothing.
+- Same node, packs, unlock snapshot and action list always give the same offers, squad IDs and result.
+
+## 4. Merge and move
+- Merge: same unit, same tier, tier < node `max_tier`. The lower squad ID survives, in the cell of the drop target, at tier + 1 and full HP. **[C: cell]**
+- Moving onto an empty open cell moves; onto a different squad swaps. **[C]** Onto a closed cell: refused.
+- Battle needs at least one squad on the board.
+
+## 5. Field phase (at most 20 ticks)
+**Distance.** `1 + ownDepth + enemyDepth + abs(column difference)`.
+Depth of a front squad = 0. Depth of a rear squad = 1 only while a living squad of its own side stands in front of it in the same column, else 0. **[C]** Without this, a melee squad could never reach a rear enemy. It reads as "front squads shield the ones behind them".
+
+**Each tick**
+1. Expire statuses.
+2. From one snapshot, every living squad decides: skip (chilled), support action, attack, or step.
+3. Steps resolve in squad ID order. If the cell is taken, the squad stays.
+4. Attacks and heals from the snapshot are applied together. Deaths are simultaneous; HP never goes below 0.
+Player squad IDs are 1..n; enemy IDs are 1001.. in the order of the node's list. "Stable order" = ascending ID.
+
+**Targets.** Nearest living enemy with distance <= range; tie: lowest ID. Phoenix (E04): furthest eligible; tie: lowest ID.
+**Step.** Only if nobody is in range: move to the empty cell of the own board that is one orthogonal neighbour away and lowers the distance to the nearest enemy; tie: lowest slot. If none lowers it, stay. **[C]**
+**Damage.** `round(attack * affinity)`, min 1, then flat bonuses, then reductions (result min 1), then shield absorbs. Affinity permille 1250 / 800 / 1000.
+
+**Abilities**
+| Unit | Rule |
+|---|---|
+| E01 Guard aura | Once per phase, the first hit on the nearest living ally (not itself; distance by cells; tie lowest ID) is reduced by 2 |
+| E02 Vanguard | Its first hit in the battle does +1 |
+| E03 Splash | 35% of the damage dealt (half-up, min 1) also hits one living enemy orthogonally next to the target; lowest ID |
+| E04 Hunter | Target rule above |
+| G01 Roots | +2 shield at the start of each phase |
+| G03 Heal | Every 3rd action heals the most wounded living ally in ratio (itself included; tie lowest ID) by 2 x tier, not over full HP, instead of attacking. Nobody wounded: attacks **[C]** |
+| G04 Armor | The first hit it takes in each phase is reduced by 2 |
+| F01 Guard | +2 shield at field start only |
+| F02 Chill | Its first hit in the battle makes that target skip its next action |
+| F03 Sturdy | +1 damage while no other living ally is in its column |
+| F04 Ward | Every 3rd action gives the living ally with the lowest HP +2 shield instead of attacking |
+
+- Two or more ability reductions on one hit add up. Shields last until used or the battle ends.
+- An "action" is an attack or a support action, not a step or a skipped tick.
+- Synergy from L12, both sides, **[C: both]**: two or more different unit types of one faction give each squad of that faction +1 shield at field start. Three or more different roles on the player board give +1 progress on the first siege beat.
+
+**End.** All enemies dead and at least one player squad alive: siege. All player squads dead, or both sides dead: lost. Tick 20 reached with enemies alive: lost with partial progress.
+
+## 6. Siege phase (at most 12 beats)
+Survivors keep ID, tier, cell and HP. Each beat every survivor contributes, in ID order.
+- GATE: 1 each.
+- RUNE: 2 if the squad's faction is preferred, else 1. Preferred = `[Ember, Grove, Frost][seed % 3]`.
+- TWIN: two seals, floor(goal/2) and ceil(goal/2). Squads are assigned alternately, first squad to the left seal; if a seal is complete the squad helps the other. A single squad alternates by beat. 1 each.
+- LIVING: 1 each. After beats 3, 6 and 9, an unfinished core regains 1 (not below 0 progress).
+- CRYSTAL: as RUNE; preference moves Ember -> Grove -> Frost each beat, starting at `seed % 3`.
+- Progress never exceeds the goal. Done when the goal is reached.
+
+## 7. Result
+- percent = floor(50 * clearedShare + 50 * siegeShare), in integers: `(50*cleared*goal + 50*progress*initial) / (initial*goal)`. Cleared = number of enemy squads defeated.
+- 3 stars: both phases complete and every deployed squad alive. 2: both complete. 1: percent > 0. 0: otherwise.
+- 2 stars complete the node and open the next one. Retry is free and always the same node seed.
+- Coins once per receipt: `nodeID|first` pays `reward_coin_first_clear` at 2 stars; `nodeID|third` pays 5 at 3 stars.
+
+## 8. Idle income
+- Starts when L4 is completed. Rate per hour = min(24, 6 + 2 * chapters completed). Cap 12 hours.
+- Claim = floor(rate * seconds / 3600), with seconds clamped to 0..43200. If the clock went back, claim 0 and keep the later saved time. The unclaimed fraction is carried by moving the claim time only by the whole coins paid; at the cap the claim time becomes now.
+
+## 9. Event log
+The battle returns a full ordered list of events (phase start, step, attack, splash, shield, heal, ward, chill, skip, death, beat, contribution, regrowth, synergy, end), each with tick, source, target, amount and HP after. The view plays this list and never decides an outcome.
