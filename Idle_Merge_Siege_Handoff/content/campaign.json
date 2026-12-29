@@ -730,7 +730,7 @@
         {
           "slot": 6,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
@@ -740,7 +740,7 @@
         {
           "slot": 1,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "RUNE",
@@ -776,17 +776,17 @@
         {
           "slot": 1,
           "unit": "E01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -827,22 +827,22 @@
         {
           "slot": 3,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
           "unit": "F02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "G01",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 5,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -893,7 +893,7 @@
         {
           "slot": 1,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -903,7 +903,7 @@
         {
           "slot": 0,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "TWIN",
@@ -940,7 +940,7 @@
         {
           "slot": 7,
           "unit": "F02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -992,7 +992,7 @@
         {
           "slot": 2,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -1002,12 +1002,12 @@
         {
           "slot": 5,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 3,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "RUNE",
@@ -1096,7 +1096,7 @@
         {
           "slot": 4,
           "unit": "E04",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 3,
@@ -1106,12 +1106,12 @@
         {
           "slot": 1,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "RUNE",
@@ -1148,22 +1148,22 @@
         {
           "slot": 6,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
           "unit": "F02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
           "unit": "G01",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 0,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "TWIN",
@@ -1205,17 +1205,17 @@
         {
           "slot": 4,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
           "unit": "F03",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 1,
           "unit": "G01",
-          "tier": 1
+          "tier": 3
         }
       ],
       "fort": "TWIN",
@@ -1267,7 +1267,7 @@
         {
           "slot": 4,
           "unit": "E04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -1309,7 +1309,7 @@
         {
           "slot": 2,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -1371,7 +1371,7 @@
         {
           "slot": 7,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -1381,7 +1381,7 @@
         {
           "slot": 3,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -1428,12 +1428,12 @@
         {
           "slot": 3,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
           "unit": "G01",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 0,
@@ -1447,7 +1447,7 @@
         }
       ],
       "fort": "LIVING",
-      "fort_goal": 24,
+      "fort_goal": 22,
       "reward_coin_first_clear": 30,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L029",
@@ -1599,12 +1599,12 @@
         {
           "slot": 1,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
@@ -1614,7 +1614,7 @@
         {
           "slot": 7,
           "unit": "F01",
-          "tier": 1
+          "tier": 3
         }
       ],
       "fort": "LIVING",
@@ -1651,12 +1651,12 @@
         {
           "slot": 4,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
           "unit": "G01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
@@ -1666,12 +1666,12 @@
         {
           "slot": 1,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -1733,12 +1733,12 @@
         {
           "slot": 4,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "GATE",
@@ -1790,7 +1790,7 @@
         {
           "slot": 5,
           "unit": "E04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
@@ -1899,22 +1899,22 @@
         {
           "slot": 4,
           "unit": "G03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "E02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 0,
           "unit": "E01",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 2,
           "unit": "F02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 7,
@@ -1961,7 +1961,7 @@
         {
           "slot": 5,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 7,
@@ -2043,12 +2043,12 @@
         {
           "slot": 4,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
@@ -2100,12 +2100,12 @@
         {
           "slot": 5,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
           "unit": "F02",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "TWIN",
@@ -2147,12 +2147,12 @@
         {
           "slot": 7,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -2199,17 +2199,17 @@
         {
           "slot": 1,
           "unit": "F02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "G03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "TWIN",
@@ -2303,12 +2303,12 @@
         {
           "slot": 4,
           "unit": "E03",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -2360,12 +2360,12 @@
         {
           "slot": 5,
           "unit": "E03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "LIVING",
@@ -2422,7 +2422,7 @@
         {
           "slot": 2,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "LIVING",
@@ -2459,7 +2459,7 @@
         {
           "slot": 6,
           "unit": "F04",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 0,
@@ -2474,12 +2474,12 @@
         {
           "slot": 1,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 7,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "LIVING",
@@ -2531,7 +2531,7 @@
         {
           "slot": 0,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -2540,7 +2540,7 @@
         }
       ],
       "fort": "LIVING",
-      "fort_goal": 24,
+      "fort_goal": 22,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L048",
@@ -2573,22 +2573,22 @@
         {
           "slot": 0,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
           "unit": "E01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
@@ -2630,17 +2630,17 @@
         {
           "slot": 1,
           "unit": "E02",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 7,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -2707,7 +2707,7 @@
         {
           "slot": 4,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "CRYSTAL",
@@ -2754,12 +2754,12 @@
         {
           "slot": 4,
           "unit": "E04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
@@ -2801,7 +2801,7 @@
         {
           "slot": 3,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -2811,12 +2811,12 @@
         {
           "slot": 1,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
@@ -2826,7 +2826,7 @@
         {
           "slot": 0,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "CRYSTAL",
@@ -2863,7 +2863,7 @@
         {
           "slot": 5,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -2873,7 +2873,7 @@
         {
           "slot": 1,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
@@ -2892,7 +2892,7 @@
         }
       ],
       "fort": "GATE",
-      "fort_goal": 12,
+      "fort_goal": 14,
       "reward_coin_first_clear": 30,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L054",
@@ -2930,7 +2930,7 @@
         {
           "slot": 3,
           "unit": "G04",
-          "tier": 2
+          "tier": 4
         },
         {
           "slot": 6,
@@ -2945,7 +2945,7 @@
         {
           "slot": 7,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -2992,7 +2992,7 @@
         {
           "slot": 0,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -3059,7 +3059,7 @@
         {
           "slot": 3,
           "unit": "E04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
@@ -3183,12 +3183,12 @@
         {
           "slot": 1,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
           "unit": "F03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 0,
@@ -3203,11 +3203,11 @@
         {
           "slot": 3,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "CRYSTAL",
-      "fort_goal": 32,
+      "fort_goal": 34,
       "reward_coin_first_clear": 40,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L059",
@@ -3312,7 +3312,7 @@
         {
           "slot": 0,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 3,
@@ -3369,12 +3369,12 @@
         {
           "slot": 6,
           "unit": "F01",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 4,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "LIVING",
@@ -3426,7 +3426,7 @@
         {
           "slot": 1,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
@@ -3468,7 +3468,7 @@
         {
           "slot": 7,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -3483,16 +3483,16 @@
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "CRYSTAL",
-      "fort_goal": 32,
+      "fort_goal": 34,
       "reward_coin_first_clear": 30,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L064",
@@ -3540,12 +3540,12 @@
         {
           "slot": 6,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
           "unit": "E02",
-          "tier": 1
+          "tier": 3
         }
       ],
       "fort": "CRYSTAL",
@@ -3644,17 +3644,17 @@
         {
           "slot": 0,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
@@ -3664,7 +3664,7 @@
         {
           "slot": 3,
           "unit": "E01",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 5,
@@ -3711,7 +3711,7 @@
         {
           "slot": 1,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -3726,7 +3726,7 @@
         {
           "slot": 2,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -3768,7 +3768,7 @@
         {
           "slot": 0,
           "unit": "F02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -3778,17 +3778,17 @@
         {
           "slot": 7,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
@@ -3855,7 +3855,7 @@
         {
           "slot": 5,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "GATE",
@@ -3892,7 +3892,7 @@
         {
           "slot": 0,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
@@ -3912,16 +3912,16 @@
         {
           "slot": 6,
           "unit": "E01",
-          "tier": 2
+          "tier": 4
         },
         {
           "slot": 2,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "GATE",
-      "fort_goal": 12,
+      "fort_goal": 14,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L071",
@@ -3954,7 +3954,7 @@
         {
           "slot": 0,
           "unit": "F03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
@@ -3964,7 +3964,7 @@
         {
           "slot": 6,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -3983,7 +3983,7 @@
         }
       ],
       "fort": "GATE",
-      "fort_goal": 12,
+      "fort_goal": 14,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L072",
@@ -4016,17 +4016,17 @@
         {
           "slot": 7,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 3,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 0,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
@@ -4046,11 +4046,11 @@
         {
           "slot": 5,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "GATE",
-      "fort_goal": 12,
+      "fort_goal": 14,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L073",
@@ -4088,7 +4088,7 @@
         {
           "slot": 3,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
@@ -4098,12 +4098,12 @@
         {
           "slot": 1,
           "unit": "G03",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 6,
           "unit": "G03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
@@ -4113,7 +4113,7 @@
         {
           "slot": 7,
           "unit": "F02",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "RUNE",
@@ -4150,7 +4150,7 @@
         {
           "slot": 0,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -4170,7 +4170,7 @@
         {
           "slot": 4,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
@@ -4227,7 +4227,7 @@
         {
           "slot": 5,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -4242,7 +4242,7 @@
         {
           "slot": 7,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
@@ -4289,17 +4289,17 @@
         {
           "slot": 4,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "E01",
-          "tier": 2
+          "tier": 4
         },
         {
           "slot": 5,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -4376,12 +4376,12 @@
         {
           "slot": 6,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "RUNE",
@@ -4428,22 +4428,22 @@
         {
           "slot": 6,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
           "unit": "E02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 0,
@@ -4505,7 +4505,7 @@
         {
           "slot": 5,
           "unit": "G01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 1,
@@ -4624,7 +4624,7 @@
         {
           "slot": 4,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "CRYSTAL",
@@ -4681,11 +4681,11 @@
         {
           "slot": 2,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "CRYSTAL",
-      "fort_goal": 32,
+      "fort_goal": 34,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L083",
@@ -4723,22 +4723,22 @@
         {
           "slot": 7,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
           "unit": "F02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 3,
           "unit": "G01",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "GATE",
@@ -4775,7 +4775,7 @@
         {
           "slot": 3,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -4795,7 +4795,7 @@
         {
           "slot": 2,
           "unit": "G02",
-          "tier": 3
+          "tier": 2
         }
       ],
       "fort": "GATE",
@@ -4904,26 +4904,26 @@
         {
           "slot": 6,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "G02",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 0,
           "unit": "E02",
-          "tier": 3
+          "tier": 2
         }
       ],
       "fort": "GATE",
-      "fort_goal": 14,
+      "fort_goal": 12,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L087",
@@ -4956,7 +4956,7 @@
         {
           "slot": 6,
           "unit": "E01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 7,
@@ -4971,7 +4971,7 @@
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -4981,7 +4981,7 @@
         {
           "slot": 1,
           "unit": "E02",
-          "tier": 1
+          "tier": 3
         }
       ],
       "fort": "GATE",
@@ -5018,7 +5018,7 @@
         {
           "slot": 6,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -5033,7 +5033,7 @@
         {
           "slot": 7,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -5095,7 +5095,7 @@
         {
           "slot": 6,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -5224,7 +5224,7 @@
         {
           "slot": 3,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
@@ -5296,7 +5296,7 @@
         {
           "slot": 3,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "RUNE",
@@ -5348,7 +5348,7 @@
         {
           "slot": 0,
           "unit": "F02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 3,
@@ -5434,7 +5434,7 @@
         }
       ],
       "fort": "TWIN",
-      "fort_goal": 24,
+      "fort_goal": 26,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L095",
@@ -5472,12 +5472,12 @@
         {
           "slot": 3,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
@@ -5487,12 +5487,12 @@
         {
           "slot": 1,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
@@ -5534,7 +5534,7 @@
         {
           "slot": 3,
           "unit": "G02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 2,
@@ -5673,7 +5673,7 @@
         {
           "slot": 0,
           "unit": "G03",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 1,
@@ -5683,7 +5683,7 @@
         {
           "slot": 5,
           "unit": "E01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 3,
@@ -5698,7 +5698,7 @@
         {
           "slot": 6,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
@@ -5802,7 +5802,7 @@
         {
           "slot": 7,
           "unit": "F03",
-          "tier": 3
+          "tier": 4
         },
         {
           "slot": 2,
@@ -5822,7 +5822,7 @@
         {
           "slot": 3,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -5931,7 +5931,7 @@
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
@@ -5951,7 +5951,7 @@
         {
           "slot": 5,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "GATE",
@@ -5998,7 +5998,7 @@
         {
           "slot": 2,
           "unit": "G03",
-          "tier": 2
+          "tier": 4
         },
         {
           "slot": 3,
@@ -6013,7 +6013,7 @@
         {
           "slot": 7,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "RUNE",
@@ -6050,12 +6050,12 @@
         {
           "slot": 7,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
@@ -6065,7 +6065,7 @@
         {
           "slot": 3,
           "unit": "F04",
-          "tier": 3
+          "tier": 4
         },
         {
           "slot": 0,
@@ -6117,7 +6117,7 @@
         {
           "slot": 4,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -6194,7 +6194,7 @@
         {
           "slot": 7,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -6204,7 +6204,7 @@
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -6261,7 +6261,7 @@
         {
           "slot": 2,
           "unit": "G02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
@@ -6323,22 +6323,22 @@
         {
           "slot": 6,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 0,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
@@ -6385,12 +6385,12 @@
         {
           "slot": 6,
           "unit": "E01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 5,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
@@ -6400,12 +6400,12 @@
         {
           "slot": 3,
           "unit": "F02",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 7,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -6414,7 +6414,7 @@
         }
       ],
       "fort": "TWIN",
-      "fort_goal": 26,
+      "fort_goal": 24,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L110",
@@ -6447,7 +6447,7 @@
         {
           "slot": 6,
           "unit": "E01",
-          "tier": 3
+          "tier": 4
         },
         {
           "slot": 2,
@@ -6539,12 +6539,12 @@
         {
           "slot": 2,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "TWIN",
@@ -6581,7 +6581,7 @@
         {
           "slot": 0,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -6658,17 +6658,17 @@
         {
           "slot": 3,
           "unit": "F04",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 4,
           "unit": "G02",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 2,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -6678,7 +6678,7 @@
         {
           "slot": 1,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
@@ -6692,7 +6692,7 @@
         }
       ],
       "fort": "LIVING",
-      "fort_goal": 32,
+      "fort_goal": 34,
       "reward_coin_first_clear": 30,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L114",
@@ -6745,7 +6745,7 @@
         {
           "slot": 2,
           "unit": "E01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 4,
@@ -6797,7 +6797,7 @@
         {
           "slot": 5,
           "unit": "F01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 2,
@@ -6817,7 +6817,7 @@
         {
           "slot": 6,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -6889,7 +6889,7 @@
         {
           "slot": 1,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
@@ -7018,12 +7018,12 @@
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
@@ -7033,7 +7033,7 @@
         {
           "slot": 7,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -7105,7 +7105,7 @@
         {
           "slot": 0,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
@@ -7147,7 +7147,7 @@
         {
           "slot": 7,
           "unit": "F04",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 0,
@@ -7209,17 +7209,17 @@
         {
           "slot": 7,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
           "unit": "G02",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 1,
           "unit": "E04",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 3,
@@ -7271,7 +7271,7 @@
         {
           "slot": 2,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -7286,7 +7286,7 @@
         {
           "slot": 5,
           "unit": "E01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 6,
@@ -7296,7 +7296,7 @@
         {
           "slot": 7,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "RUNE",
@@ -7395,12 +7395,12 @@
         {
           "slot": 3,
           "unit": "G03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -7462,7 +7462,7 @@
         {
           "slot": 3,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
@@ -7477,7 +7477,7 @@
         {
           "slot": 4,
           "unit": "E03",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 5,
@@ -7487,7 +7487,7 @@
         {
           "slot": 7,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "TWIN",
@@ -7596,7 +7596,7 @@
         {
           "slot": 2,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -7673,7 +7673,7 @@
         {
           "slot": 7,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -7692,7 +7692,7 @@
         }
       ],
       "fort": "LIVING",
-      "fort_goal": 34,
+      "fort_goal": 32,
       "reward_coin_first_clear": 30,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L129",
@@ -7817,7 +7817,7 @@
         {
           "slot": 5,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -7826,7 +7826,7 @@
         }
       ],
       "fort": "LIVING",
-      "fort_goal": 32,
+      "fort_goal": 36,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L131",
@@ -7889,7 +7889,7 @@
         {
           "slot": 6,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "LIVING",
@@ -7926,7 +7926,7 @@
         {
           "slot": 3,
           "unit": "G03",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 2,
@@ -7941,12 +7941,12 @@
         {
           "slot": 7,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -8003,17 +8003,17 @@
         {
           "slot": 3,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
           "unit": "F04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -8023,7 +8023,7 @@
         {
           "slot": 7,
           "unit": "F04",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 4,
@@ -8033,7 +8033,7 @@
         {
           "slot": 6,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "CRYSTAL",
@@ -8070,7 +8070,7 @@
         {
           "slot": 5,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -8080,7 +8080,7 @@
         {
           "slot": 4,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -8095,7 +8095,7 @@
         {
           "slot": 6,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -8142,22 +8142,22 @@
         {
           "slot": 4,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -8177,7 +8177,7 @@
         {
           "slot": 0,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "CRYSTAL",
@@ -8214,12 +8214,12 @@
         {
           "slot": 6,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
@@ -8234,7 +8234,7 @@
         {
           "slot": 7,
           "unit": "G03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -8244,7 +8244,7 @@
         {
           "slot": 0,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -8286,7 +8286,7 @@
         {
           "slot": 2,
           "unit": "E04",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 5,
@@ -8363,7 +8363,7 @@
         {
           "slot": 2,
           "unit": "F02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -8373,7 +8373,7 @@
         {
           "slot": 0,
           "unit": "G03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
@@ -8502,17 +8502,17 @@
         {
           "slot": 5,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 7,
@@ -8574,12 +8574,12 @@
         {
           "slot": 3,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
           "unit": "G03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -8594,7 +8594,7 @@
         {
           "slot": 5,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "TWIN",
@@ -8631,17 +8631,17 @@
         {
           "slot": 6,
           "unit": "E01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 0,
           "unit": "G03",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 1,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -8703,7 +8703,7 @@
         {
           "slot": 2,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -8718,12 +8718,12 @@
         {
           "slot": 5,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
           "unit": "G03",
-          "tier": 3
+          "tier": 4
         },
         {
           "slot": 3,
@@ -8785,7 +8785,7 @@
         {
           "slot": 0,
           "unit": "F04",
-          "tier": 2
+          "tier": 4
         },
         {
           "slot": 6,
@@ -8867,7 +8867,7 @@
         {
           "slot": 4,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "LIVING",
@@ -8909,12 +8909,12 @@
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
           "unit": "F02",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 6,
@@ -8924,17 +8924,17 @@
         {
           "slot": 5,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
@@ -8943,7 +8943,7 @@
         }
       ],
       "fort": "LIVING",
-      "fort_goal": 34,
+      "fort_goal": 36,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L147",
@@ -8986,7 +8986,7 @@
         {
           "slot": 1,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -9006,7 +9006,7 @@
         {
           "slot": 3,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -9063,7 +9063,7 @@
         {
           "slot": 5,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -9078,12 +9078,12 @@
         {
           "slot": 1,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
           "unit": "E02",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "CRYSTAL",
@@ -9125,7 +9125,7 @@
         {
           "slot": 3,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -9135,7 +9135,7 @@
         {
           "slot": 7,
           "unit": "E03",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 5,
@@ -9145,12 +9145,12 @@
         {
           "slot": 2,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
@@ -9192,7 +9192,7 @@
         {
           "slot": 0,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -9217,12 +9217,12 @@
         {
           "slot": 7,
           "unit": "E01",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 6,
           "unit": "G01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -9264,7 +9264,7 @@
         {
           "slot": 5,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -9274,7 +9274,7 @@
         {
           "slot": 4,
           "unit": "F02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 3,
@@ -9294,12 +9294,12 @@
         {
           "slot": 2,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "CRYSTAL",
@@ -9336,7 +9336,7 @@
         {
           "slot": 2,
           "unit": "E01",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 5,
@@ -9346,7 +9346,7 @@
         {
           "slot": 0,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -9361,7 +9361,7 @@
         {
           "slot": 7,
           "unit": "G02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 4,
@@ -9371,7 +9371,7 @@
         {
           "slot": 1,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "CRYSTAL",
@@ -9418,22 +9418,22 @@
         {
           "slot": 3,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -9485,12 +9485,12 @@
         {
           "slot": 7,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
           "unit": "G02",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 0,
@@ -9500,7 +9500,7 @@
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 3,
@@ -9515,7 +9515,7 @@
         {
           "slot": 4,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "GATE",
@@ -9629,7 +9629,7 @@
         {
           "slot": 0,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
@@ -9639,7 +9639,7 @@
         {
           "slot": 4,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -9659,7 +9659,7 @@
         {
           "slot": 2,
           "unit": "G02",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "GATE",
@@ -9716,7 +9716,7 @@
         {
           "slot": 7,
           "unit": "F02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 6,
@@ -9731,7 +9731,7 @@
         {
           "slot": 4,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "GATE",
@@ -9768,7 +9768,7 @@
         {
           "slot": 3,
           "unit": "E03",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 0,
@@ -9845,12 +9845,12 @@
         {
           "slot": 7,
           "unit": "F02",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 1,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -9865,7 +9865,7 @@
         {
           "slot": 4,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -9912,7 +9912,7 @@
         {
           "slot": 0,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
@@ -9937,7 +9937,7 @@
         {
           "slot": 6,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "LIVING",
@@ -10008,7 +10008,7 @@
         }
       ],
       "fort": "LIVING",
-      "fort_goal": 36,
+      "fort_goal": 34,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L162",
@@ -10046,12 +10046,12 @@
         {
           "slot": 3,
           "unit": "G03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
           "unit": "E04",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 1,
@@ -10061,21 +10061,21 @@
         {
           "slot": 6,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
           "unit": "E04",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 5,
           "unit": "G03",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "LIVING",
-      "fort_goal": 36,
+      "fort_goal": 34,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L163",
@@ -10118,7 +10118,7 @@
         {
           "slot": 7,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -10200,7 +10200,7 @@
         {
           "slot": 5,
           "unit": "G03",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 2,
@@ -10262,7 +10262,7 @@
         {
           "slot": 0,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
@@ -10272,12 +10272,12 @@
         {
           "slot": 3,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
           "unit": "G03",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "CRYSTAL",
@@ -10329,12 +10329,12 @@
         {
           "slot": 5,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -10344,7 +10344,7 @@
         {
           "slot": 6,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -10497,7 +10497,7 @@
         }
       ],
       "fort": "GATE",
-      "fort_goal": 24,
+      "fort_goal": 26,
       "reward_coin_first_clear": 30,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L169",
@@ -10637,7 +10637,7 @@
         {
           "slot": 7,
           "unit": "E02",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "GATE",
@@ -10694,7 +10694,7 @@
         {
           "slot": 4,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
@@ -10709,7 +10709,7 @@
         {
           "slot": 3,
           "unit": "G04",
-          "tier": 3
+          "tier": 2
         }
       ],
       "fort": "GATE",
@@ -10746,7 +10746,7 @@
         {
           "slot": 7,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
@@ -10771,12 +10771,12 @@
         {
           "slot": 6,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -10818,7 +10818,7 @@
         {
           "slot": 7,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -10833,7 +10833,7 @@
         {
           "slot": 6,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -10843,7 +10843,7 @@
         {
           "slot": 0,
           "unit": "F02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 3,
@@ -10890,7 +10890,7 @@
         {
           "slot": 7,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -10905,7 +10905,7 @@
         {
           "slot": 6,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -10920,12 +10920,12 @@
         {
           "slot": 2,
           "unit": "G01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 1,
           "unit": "E02",
-          "tier": 3
+          "tier": 1
         }
       ],
       "fort": "RUNE",
@@ -11034,7 +11034,7 @@
         {
           "slot": 6,
           "unit": "F01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 1,
@@ -11064,7 +11064,7 @@
         {
           "slot": 3,
           "unit": "F02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 4,
@@ -11188,7 +11188,7 @@
         {
           "slot": 5,
           "unit": "E02",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 0,
@@ -11198,7 +11198,7 @@
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
@@ -11213,7 +11213,7 @@
         {
           "slot": 4,
           "unit": "G01",
-          "tier": 2
+          "tier": 4
         }
       ],
       "fort": "CRYSTAL",
@@ -11260,22 +11260,22 @@
         {
           "slot": 0,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
           "unit": "G01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
           "unit": "G01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
@@ -11285,7 +11285,7 @@
         {
           "slot": 2,
           "unit": "G02",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "CRYSTAL",
@@ -11322,7 +11322,7 @@
         {
           "slot": 0,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -11332,12 +11332,12 @@
         {
           "slot": 7,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -11352,12 +11352,12 @@
         {
           "slot": 4,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
           "unit": "E04",
-          "tier": 3
+          "tier": 1
         }
       ],
       "fort": "CRYSTAL",
@@ -11394,12 +11394,12 @@
         {
           "slot": 2,
           "unit": "E01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "G03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -11414,12 +11414,12 @@
         {
           "slot": 4,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
           "unit": "G03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -11471,12 +11471,12 @@
         {
           "slot": 2,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 7,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
@@ -11491,7 +11491,7 @@
         {
           "slot": 0,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
@@ -11553,7 +11553,7 @@
         {
           "slot": 4,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -11563,7 +11563,7 @@
         {
           "slot": 0,
           "unit": "G02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 2,
@@ -11625,7 +11625,7 @@
         {
           "slot": 4,
           "unit": "F03",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 7,
@@ -11640,7 +11640,7 @@
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -11702,7 +11702,7 @@
         {
           "slot": 1,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 2,
@@ -11721,7 +11721,7 @@
         }
       ],
       "fort": "GATE",
-      "fort_goal": 24,
+      "fort_goal": 26,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L186",
@@ -11769,7 +11769,7 @@
         {
           "slot": 2,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -11865,7 +11865,7 @@
         }
       ],
       "fort": "GATE",
-      "fort_goal": 24,
+      "fort_goal": 26,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L188",
@@ -11898,7 +11898,7 @@
         {
           "slot": 1,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -11913,7 +11913,7 @@
         {
           "slot": 2,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -11980,12 +11980,12 @@
         {
           "slot": 7,
           "unit": "E04",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 3,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -11995,7 +11995,7 @@
         {
           "slot": 0,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -12057,12 +12057,12 @@
         {
           "slot": 1,
           "unit": "F04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
           "unit": "G01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
@@ -12072,7 +12072,7 @@
         {
           "slot": 6,
           "unit": "F04",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 0,
@@ -12114,7 +12114,7 @@
         {
           "slot": 1,
           "unit": "E01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 7,
@@ -12144,7 +12144,7 @@
         {
           "slot": 5,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -12186,12 +12186,12 @@
         {
           "slot": 7,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -12221,7 +12221,7 @@
         {
           "slot": 0,
           "unit": "E02",
-          "tier": 3
+          "tier": 2
         }
       ],
       "fort": "RUNE",
@@ -12297,7 +12297,7 @@
         }
       ],
       "fort": "TWIN",
-      "fort_goal": 36,
+      "fort_goal": 38,
       "reward_coin_first_clear": 30,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L194",
@@ -12350,7 +12350,7 @@
         {
           "slot": 4,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
@@ -12360,7 +12360,7 @@
         {
           "slot": 0,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -12412,7 +12412,7 @@
         {
           "slot": 0,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
@@ -12422,7 +12422,7 @@
         {
           "slot": 2,
           "unit": "F04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
@@ -12432,7 +12432,7 @@
         {
           "slot": 7,
           "unit": "G03",
-          "tier": 3
+          "tier": 4
         },
         {
           "slot": 3,
@@ -12479,7 +12479,7 @@
         {
           "slot": 2,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -12494,7 +12494,7 @@
         {
           "slot": 7,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -12546,7 +12546,7 @@
         {
           "slot": 7,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
@@ -12628,12 +12628,12 @@
         {
           "slot": 5,
           "unit": "G04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
           "unit": "F02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
@@ -12690,7 +12690,7 @@
         {
           "slot": 0,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -12700,7 +12700,7 @@
         {
           "slot": 6,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -12710,7 +12710,7 @@
         {
           "slot": 7,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
@@ -12725,11 +12725,11 @@
         {
           "slot": 1,
           "unit": "E02",
-          "tier": 3
+          "tier": 2
         }
       ],
       "fort": "GATE",
-      "fort_goal": 24,
+      "fort_goal": 26,
       "reward_coin_first_clear": 25,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L200",
@@ -12767,22 +12767,22 @@
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 1,
           "unit": "F03",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 5,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -12916,7 +12916,7 @@
         {
           "slot": 7,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
@@ -12926,7 +12926,7 @@
         {
           "slot": 3,
           "unit": "G01",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 4,
@@ -13003,12 +13003,12 @@
         {
           "slot": 5,
           "unit": "F04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
           "unit": "E04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 3,
@@ -13060,7 +13060,7 @@
         {
           "slot": 5,
           "unit": "E04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -13080,7 +13080,7 @@
         {
           "slot": 4,
           "unit": "E04",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 6,
@@ -13147,12 +13147,12 @@
         {
           "slot": 1,
           "unit": "E04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 3,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -13194,7 +13194,7 @@
         {
           "slot": 3,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 0,
@@ -13204,7 +13204,7 @@
         {
           "slot": 6,
           "unit": "E02",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 4,
@@ -13219,7 +13219,7 @@
         {
           "slot": 2,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
@@ -13276,12 +13276,12 @@
         {
           "slot": 1,
           "unit": "G03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -13296,7 +13296,7 @@
         {
           "slot": 3,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -13338,7 +13338,7 @@
         {
           "slot": 2,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -13368,7 +13368,7 @@
         {
           "slot": 5,
           "unit": "G01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
@@ -13377,7 +13377,7 @@
         }
       ],
       "fort": "TWIN",
-      "fort_goal": 36,
+      "fort_goal": 38,
       "reward_coin_first_clear": 30,
       "third_star": "all_deployed_survive_candidate",
       "prerequisite": "L209",
@@ -13410,12 +13410,12 @@
         {
           "slot": 7,
           "unit": "G03",
-          "tier": 3
+          "tier": 4
         },
         {
           "slot": 1,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
@@ -13497,12 +13497,12 @@
         {
           "slot": 4,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
           "unit": "G02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 6,
@@ -13589,7 +13589,7 @@
         {
           "slot": 1,
           "unit": "G04",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "TWIN",
@@ -13661,7 +13661,7 @@
         {
           "slot": 4,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "TWIN",
@@ -13708,7 +13708,7 @@
         {
           "slot": 4,
           "unit": "F04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
@@ -13723,7 +13723,7 @@
         {
           "slot": 5,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
@@ -13733,7 +13733,7 @@
         {
           "slot": 2,
           "unit": "G03",
-          "tier": 2
+          "tier": 3
         }
       ],
       "fort": "LIVING",
@@ -13785,17 +13785,17 @@
         {
           "slot": 7,
           "unit": "E03",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 4,
           "unit": "G03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -13867,12 +13867,12 @@
         {
           "slot": 0,
           "unit": "G02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 4,
           "unit": "G01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 6,
@@ -13919,12 +13919,12 @@
         {
           "slot": 1,
           "unit": "E01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
           "unit": "F01",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
@@ -14001,7 +14001,7 @@
         {
           "slot": 2,
           "unit": "E02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 4,
@@ -14016,12 +14016,12 @@
         {
           "slot": 0,
           "unit": "G01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 6,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         }
       ],
       "fort": "LIVING",
@@ -14073,17 +14073,17 @@
         {
           "slot": 0,
           "unit": "E01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 2,
           "unit": "G03",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 4,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -14093,7 +14093,7 @@
         {
           "slot": 1,
           "unit": "E01",
-          "tier": 3
+          "tier": 2
         }
       ],
       "fort": "LIVING",
@@ -14130,7 +14130,7 @@
         {
           "slot": 5,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -14140,7 +14140,7 @@
         {
           "slot": 2,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -14155,17 +14155,17 @@
         {
           "slot": 3,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
           "unit": "F03",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 4,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "RUNE",
@@ -14274,7 +14274,7 @@
         {
           "slot": 5,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 7,
@@ -14371,12 +14371,12 @@
         {
           "slot": 7,
           "unit": "G01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 2,
@@ -14433,12 +14433,12 @@
         {
           "slot": 1,
           "unit": "F02",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 0,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 5,
@@ -14448,7 +14448,7 @@
         {
           "slot": 3,
           "unit": "F01",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -14495,7 +14495,7 @@
         {
           "slot": 4,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -14515,7 +14515,7 @@
         {
           "slot": 5,
           "unit": "G01",
-          "tier": 3
+          "tier": 2
         },
         {
           "slot": 3,
@@ -14562,7 +14562,7 @@
         {
           "slot": 4,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
@@ -14644,7 +14644,7 @@
         {
           "slot": 3,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 4,
@@ -14654,7 +14654,7 @@
         {
           "slot": 2,
           "unit": "F04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 5,
@@ -14721,7 +14721,7 @@
         {
           "slot": 3,
           "unit": "E03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 0,
@@ -14736,12 +14736,12 @@
         {
           "slot": 2,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
           "unit": "E02",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "TWIN",
@@ -14783,7 +14783,7 @@
         {
           "slot": 6,
           "unit": "F04",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 1,
@@ -14813,7 +14813,7 @@
         {
           "slot": 2,
           "unit": "G02",
-          "tier": 2
+          "tier": 1
         }
       ],
       "fort": "LIVING",
@@ -14850,12 +14850,12 @@
         {
           "slot": 6,
           "unit": "G02",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 4,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 7,
@@ -14865,12 +14865,12 @@
         {
           "slot": 0,
           "unit": "E04",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 2,
           "unit": "F03",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -14937,7 +14937,7 @@
         {
           "slot": 5,
           "unit": "F01",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
@@ -14947,12 +14947,12 @@
         {
           "slot": 2,
           "unit": "F04",
-          "tier": 1
+          "tier": 3
         },
         {
           "slot": 7,
           "unit": "F04",
-          "tier": 3
+          "tier": 4
         },
         {
           "slot": 0,
@@ -15004,7 +15004,7 @@
         {
           "slot": 4,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 6,
@@ -15019,7 +15019,7 @@
         {
           "slot": 7,
           "unit": "F02",
-          "tier": 2
+          "tier": 1
         },
         {
           "slot": 3,
@@ -15101,7 +15101,7 @@
         {
           "slot": 3,
           "unit": "F01",
-          "tier": 3
+          "tier": 2
         }
       ],
       "fort": "LIVING",
@@ -15143,7 +15143,7 @@
         {
           "slot": 4,
           "unit": "F03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 5,
@@ -15163,12 +15163,12 @@
         {
           "slot": 3,
           "unit": "G04",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 1,
           "unit": "E03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 6,
@@ -15282,7 +15282,7 @@
         {
           "slot": 4,
           "unit": "E04",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 0,
@@ -15302,12 +15302,12 @@
         {
           "slot": 7,
           "unit": "E02",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 1,
           "unit": "F03",
-          "tier": 2
+          "tier": 3
         },
         {
           "slot": 3,
@@ -15456,7 +15456,7 @@
         {
           "slot": 4,
           "unit": "G04",
-          "tier": 3
+          "tier": 1
         },
         {
           "slot": 5,
@@ -15498,7 +15498,7 @@
         {
           "slot": 6,
           "unit": "E02",
-          "tier": 3
+          "tier": 4
         },
         {
           "slot": 1,
@@ -15518,7 +15518,7 @@
         {
           "slot": 0,
           "unit": "E03",
-          "tier": 1
+          "tier": 2
         },
         {
           "slot": 3,
