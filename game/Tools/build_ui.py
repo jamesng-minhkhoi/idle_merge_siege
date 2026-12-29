@@ -29,6 +29,8 @@ def main() -> None:
             if p.name.startswith(SKIP):
                 continue
             im = Image.open(p).convert("RGBA")
+            if p.name == "container_crate.png":  # its rendered ground shadow ends in a visible edge
+                im.putalpha(im.getchannel("A").point(lambda v: max(0, (v - 70) * 255 // 185)))
             im.save(OUT / p.name, optimize=True); wanted.add(p.name)
             if not p.name.startswith(NO_SHADOW):
                 s = shadow(im, p.name.startswith("container_"))

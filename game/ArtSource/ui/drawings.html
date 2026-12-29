@@ -1617,6 +1617,10 @@
       }, s);
       txt(T("settings"), "title", { textAlign: "center", fontSize: fs(14.5), fontWeight: "700", color: "#5C4B3B" }, tbox);
 
+      // This game's own fort and guard are painted on the lid (swap test)
+      img(P("fort_gate"), "part shadow-soft", { left: "68px", top: "148px", width: "52px", height: "48px", objectFit: "contain", zIndex: 6 }, s);
+      img(P("unit_E01"), "part shadow-soft", { left: "246px", top: "146px", width: "44px", height: "50px", objectFit: "contain", zIndex: 6 }, s);
+
       // 3 rows evenly spaced inside the enlarged linen interior
       var rows = [
         { icon: "icon_horn", label: T("sound"), on: true, y: 256 },
@@ -1651,6 +1655,11 @@
       }, s);
       img(P("icon_speech"), "shadow-soft", { width: "30px", height: "30px", display: "block", flexShrink: "0" }, tbox);
       txt(T("language"), "title", { textAlign: "center", fontSize: fs(21), lineHeight: "1.0" }, tbox);
+
+      // The pennants of the three clans hang from the bottom bar (swap test)
+      ["pennant_ember", "pennant_grove", "pennant_frost"].forEach(function (n, i) {
+        img(P(n), "part shadow-soft", { left: (74 + i * 82) + "px", top: "692px", width: "48px", height: "70px", objectFit: "contain", zIndex: 5 }, s);
+      });
 
       // Rings sit on rods (rod y = 199 + row*60; ring top is ~3 dp below tag top -> ty = 196 + row*60)
       // Tags 152x50: 8 dp clear of posts, 10 dp centre gap, last row ends at 666 (clear of bottom bar at 694)
@@ -1786,13 +1795,15 @@
       // Contact shadow directly under the sack on the tent table surface
       el("div", "", {
         position: "absolute",
-        left: "62px", top: "462px", width: "236px", height: "34px",
+        left: "30px", top: "460px", width: "300px", height: "32px",
         borderRadius: "50%",
         background: "radial-gradient(ellipse at center, rgba(28, 16, 6, 0.56) 0%, rgba(28, 16, 6, 0.22) 48%, rgba(28, 16, 6, 0) 76%)",
         pointerEvents: "none",
         zIndex: 4
       }, s);
-      img(P("container_purse_4"), "part shadow-hud", { left: "36px", top: "234px", width: "288px", height: "288px", zIndex: 5 }, s);
+      img(P("container_purse_4"), "part shadow-hud", { left: "6px", top: "258px", width: "256px", height: "256px", zIndex: 5 }, s);
+      // The captured fort that sent the coins
+      img(P("fort_gate_captured"), "part shadow-soft", { left: "228px", top: "384px", width: "116px", height: "102px", objectFit: "contain", zIndex: 6 }, s);
 
       // Linen slip with text centered strictly inside the tag with >= 8 dp margin on every side
       img(P("btn_tag_linen"), "part shadow-hud", { left: "24px", top: "522px", width: "312px", height: "94px", zIndex: 5 }, s);
