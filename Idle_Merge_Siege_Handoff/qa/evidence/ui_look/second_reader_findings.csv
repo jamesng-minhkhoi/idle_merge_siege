@@ -1,0 +1,167 @@
+lang,key,current,proposed,severity,reason
+es,tutorial.choose,"Fusiona en una, o guarda ambas.",Fusiónalas en una o quédate con ambas.,medium,"Verb lacks its object, and 'guarda' suggests saving or storing."
+es,battle.start,Batalla,Combatir,medium,"Button is a bare noun; reads as a label, not an action."
+es,scout.changes,La debilidad cambia en cada pulso,La debilidad cambia en cada paso,medium,'Pulso' means heartbeat or arm wrestling; a siege step is meant.
+es,rule.CRYSTAL,Su debilidad cambia en cada pulso.,Su debilidad cambia en cada paso.,medium,Same 'pulso' problem; keep in line with scout.changes.
+es,book.from,Se une en fuerte {0},Se une en el fuerte {0},medium,Article missing before 'fuerte'; scout.locked has it.
+es,buy.short,Faltan {0} monedas,Monedas que faltan: {0},low,Wrong number when {0} is 1 (any shortfall is possible). Neutral wording works for every number.
+es,buy.keep,Guardar monedas,Conservar monedas,low,'Guardar' reads as save/store; the choice is not to spend.
+es,unlock.welcome,Bienvenida,Saludar,medium,"Button greets any squad, but 'Bienvenida' alone reads as a feminine adjective or a noun, not an action."
+es,leave.line2,Tus estrellas y monedas se quedan.,Conservas tus estrellas y monedas.,low,'Se quedan' reads as if they stay behind in the battle.
+es,unit.G01,Ent,Árbol Andante,medium,"'Ent' is Tolkien's own coinage, not a generic word for a walking tree; avoid the borrowed name in a release."
+es,unit.G02,Arquero Espino,Arquero de Espinas,medium,'Espino' is a hawthorn bush; two nouns side by side are not Spanish grammar here.
+es,unit.E02,Caballero Llama,Caballero de la Llama,low,Missing 'de la'; the other unit names use 'de'.
+es,fort.TWIN,Torres Gemelas,Agujas Gemelas,high,Same words as the usual local name for the New York Twin Towers; unfortunate for a fort the player besieges and breaks. English deliberately says Spires.
+es,chapter.2,Corte Verdante,Corte Verde,medium,'Verdante' is not a Spanish word.
+pt-BR,tutorial.merge_fail,Combine a mesma tropa e o mesmo nível.,Use a mesma tropa e o mesmo nível.,low,'Combine' is the merge verb elsewhere; here it means match.
+pt-BR,tutorial.pack,Olhe o inimigo e escolha seu bando.,Olhe o inimigo e escolha seu clã.,medium,"'Bando' in Brazil suggests a gang or flock, not a side in a war. Use one term in all faction lines."
+pt-BR,scout.pack,Seu bando,Seu clã,medium,'Bando' suggests a gang; see tutorial.pack.
+pt-BR,unlock.pack,Novo bando,Novo clã,medium,'Bando' suggests a gang; see tutorial.pack.
+pt-BR,rule.RUNE,O bando certo quebra o selo em dobro.,O clã certo quebra o selo duas vezes mais rápido.,medium,"'Em dobro' says double amount, not double speed; also 'bando', see tutorial.pack."
+pt-BR,battle.start,Batalha,Batalhar,medium,"Button is a bare noun; reads as a label, not an action."
+pt-BR,error.credits,Sem recrutamentos nesta batalha.,Seus recrutamentos acabaram nesta batalha.,medium,Current text can mean this battle never allows recruiting; the allowance is used up.
+pt-BR,error.tier,Esta tropa já está no nível máximo.,Esta tropa está no nível máximo por enquanto.,medium,"Drops 'for now'. The rank cap rises later, so this wrongly says the troop is finished."
+pt-BR,scout.changes,A fraqueza muda a cada batida,A fraqueza muda a cada etapa,medium,"'Batida' reads as a hit, crash or musical beat; a siege step is meant."
+pt-BR,rule.CRYSTAL,A fraqueza muda a cada batida.,A fraqueza muda a cada etapa.,medium,Same 'batida' problem; keep in line with scout.changes.
+pt-BR,scout.locked,No forte {0},Desde o forte {0},medium,"Loses 'from': says only at that fort, not from it onwards."
+pt-BR,rule.LIVING,O selo cresce um pouco de volta. Vá rápido.,O selo se regenera um pouco. Vá rápido.,medium,'Cresce de volta' is a word-for-word copy of 'grows back'.
+pt-BR,idle.title,Ganho enquanto ausente,Ganhos na sua ausência,low,"Clipped, stiff phrase."
+pt-BR,buy.short,Faltam {0} moedas,Moedas que faltam: {0},low,Wrong number when {0} is 1 (any shortfall is possible). Neutral wording works for every number.
+pt-BR,buy.keep,Guardar moedas,Ficar com as moedas,low,'Guardar' reads as save/store; the choice is not to spend.
+pt-BR,unlock.welcome,Saudações,Dar boas-vindas,medium,'Saudações' is a stiff 'Greetings' and not an action.
+pt-BR,unit.G01,Ent,Árvore Andante,medium,"'Ent' is Tolkien's own coinage, not a generic word for a walking tree; avoid the borrowed name in a release."
+pt-BR,fort.TWIN,Torres Gêmeas,Pináculos Gêmeos,high,Same words as the usual local name for the New York Twin Towers; unfortunate for a fort the player besieges and breaks. English deliberately says Spires.
+fr,tutorial.merge,Glisse et fusionne deux troupes égales.,Glisse et fusionne deux troupes identiques.,medium,"'Égales' means equal in strength, not the same kind."
+fr,tutorial.choose,"Fusionne en une, ou garde les deux.",Fusionne-les ou garde les deux.,low,'Fusionne en une' lacks its object.
+fr,battle.start,Bataille,Combattre,medium,"Button is a bare noun; reads as a label, not an action."
+fr,idle.claim,Prendre,Récupérer,low,'Prendre' is a bare 'take'; 'Récupérer' is the usual verb for collecting income.
+fr,book.used,En usage,Utilisé,medium,'En usage' is not said of a selected item.
+fr,buy.short,Il manque {0} pièces,Pièces manquantes : {0},low,Wrong number when {0} is 1 (any shortfall is possible). Neutral wording works for every number.
+fr,help.show,Montre,Montre-moi,medium,Bare 'Montre' also means 'watch' (the object) and lacks 'me'.
+fr,help.no_cost,Gratuit et sans perdre d'étoiles.,"Gratuit, sans perte d'étoiles.",low,'Gratuit et sans perdre' joins an adjective and a verb phrase awkwardly.
+fr,leave.line2,Tes étoiles et pièces restent.,Tu gardes tes étoiles et tes pièces.,low,'Restent' reads as if they stay behind.
+fr,ability.E04,Vole vers l'ennemi le plus loin.,Vole vers l'ennemi le plus éloigné.,medium,'Le plus loin' is an adverb and cannot describe the noun.
+de,tutorial.merge,Verschmilz zwei gleiche Truppen.,Ziehe zwei gleiche Truppen aufeinander.,high,Drops the drag. This is the first instruction and no longer says what to do.
+de,tutorial.merge_fail,Wähle gleiche Truppe und gleichen Rang.,Nur gleiche Truppen mit gleichem Rang.,medium,"Articles missing; reads like a note, not a sentence."
+de,tutorial.siege,Truppen auf den Beinen brechen das Siegel.,Verbliebene Truppen brechen das Siegel.,low,"'Truppen auf den Beinen' suggests being up and about, not having survived."
+de,battle.start,Schlacht,Kämpfen,medium,"Button is a bare noun; reads as a label, not an action."
+de,ability.E01,Dämpft den ersten Treffer am nächsten Verbündeten.,Dämpft den ersten Treffer auf den nächsten Freund.,medium,"'Am nächsten Verbündeten' is unclear, and the other abilities say 'Freund'."
+de,rule.GATE,Jede stehende Truppe hilft beim Siegel.,"Jede stehende Truppe hilft, das Siegel zu brechen.",medium,'Hilft beim Siegel' does not say what the help does.
+de,buy.short,Noch {0} Münzen nötig,Fehlende Münzen: {0},low,Wrong number when {0} is 1 (any shortfall is possible). Neutral wording works for every number.
+de,fort.TWIN,Zwillingstürme,Zwillingszinnen,high,Same words as the usual local name for the New York Twin Towers; unfortunate for a fort the player besieges and breaks. English deliberately says Spires.
+de,unit.G01,Baumhirt,Baumwesen,low,"'Baumhirt' is the German Tolkien term for Ents and means a herder of trees, not a walking tree."
+it,tutorial.merge,Trascina e fondi due truppe uguali.,Trascina e unisci due truppe uguali.,low,'Fondere' is mainly 'to melt'; 'unire' is the usual word for merging pieces.
+it,tutorial.choose,Fondi in una o tieni entrambe.,Uniscile in una o tienile entrambe.,medium,'Fondi in una' lacks its object; alone 'fondi' also reads as 'funds'.
+it,error.full,Nessuno spazio. Fondi o sposta una truppa.,Nessuno spazio. Unisci o sposta una truppa.,low,Keep the merge verb the same as in the tutorial lines.
+it,tutorial.rows,Trascina una truppa per cambiarne posto.,Trascina una truppa per spostarla.,medium,'Cambiarne posto' is wrong grammar.
+it,battle.start,Battaglia,Combatti,medium,"Button is a bare noun; reads as a label, not an action."
+it,error.tier,Questa truppa è già al grado massimo.,Per ora questa truppa è al grado massimo.,medium,"Drops 'for now'. The rank cap rises later, so this wrongly says the troop is finished."
+it,scout.title,Rapporto esploratore,Rapporto di ricognizione,medium,Preposition missing: 'Rapporto esploratore' is two nouns side by side.
+it,scout.changes,La debolezza cambia a ogni battito,La debolezza cambia a ogni passo,medium,'Battito' reads as a heartbeat; a siege step is meant.
+it,rule.CRYSTAL,La sua debolezza cambia a ogni battito.,La sua debolezza cambia a ogni passo.,medium,Same 'battito' problem; keep in line with scout.changes.
+it,scout.go,Marcia,In marcia,low,'Marcia' alone is a noun (also a gear); the call to go is 'In marcia'.
+it,book.squads,Squadre,Truppe,medium,'Squadre' reads as sports teams; every other line calls them 'truppe'.
+it,buy.short,Servono altre {0} monete,Monete mancanti: {0},low,Wrong number when {0} is 1 (any shortfall is possible). Neutral wording works for every number.
+it,leave.action,Lascia battaglia,Lascia la battaglia,low,Article missing.
+it,unit.G01,Ent,Albero Vivente,medium,"'Ent' is Tolkien's own coinage, not a generic word for a walking tree; avoid the borrowed name in a release."
+it,fort.TWIN,Torri Gemelle,Guglie Gemelle,high,Same words as the usual local name for the New York Twin Towers; unfortunate for a fort the player besieges and breaks. English deliberately says Spires.
+it,rule.RUNE,La fazione giusta lo spezza il doppio più veloce.,La fazione giusta lo spezza due volte più in fretta.,medium,'Il doppio più veloce' is not correct standard Italian.
+it,chapter.2,Corte Verdante,Corte Verdeggiante,medium,'Verdante' is not an Italian word.
+ru,tutorial.merge,Объедини два одинаковых отряда.,Перетащи отряд на такой же отряд.,high,Drops the drag. This is the first instruction and no longer says what to do.
+ru,tutorial.merge_fail,Выбери один и тот же отряд и ранг.,Нужны одинаковые отряды одного ранга.,medium,"Says 'choose one and the same squad', which is impossible."
+ru,tutorial.recruit,Коснись отряда на лотке для найма.,"Коснись отряда внизу, чтобы нанять его.",medium,'Лоток для найма' reads as a 'hiring tray' (a market or litter tray).
+ru,tutorial.affinity,Знаки показывают силу против других.,"Значки показывают, кто против кого силён.",high,Says 'signs show strength against others'; the who-beats-whom meaning is lost.
+ru,map.locked,Сначала захвати прошлый форт.,Сначала захвати предыдущий форт.,medium,"'Прошлый форт' means last time's fort, not the one before this one."
+ru,scout.likes,Уязвим к,Слабость:,medium,A faction name follows in the nominative; 'Уязвим к' needs the dative (к Морозу).
+ru,book.from,Придёт в форте {0},Появится в форте {0},medium,'Придёт в форте' is broken grammar.
+ru,buy.short,Нужно ещё {0} монет,Не хватает монет: {0},medium,"'Монет' is wrong after 1, 2-4, 21 and so on. The colon form fits every number."
+ru,pause.resume,Дальше,Продолжить,low,"'Дальше' means 'next', not 'resume'."
+ru,look.fort_crystal,Кристальный форт,Хрустальный форт,medium,Crystal is 'хрустальный' in the fort and chapter names.
+ru,unit.G01,Энт,Древень,medium,"'Ent' is Tolkien's own coinage, not a generic word for a walking tree; avoid the borrowed name in a release."
+ru,rule.RUNE,Верный клан ломает её вдвое быстрее.,Верный клан ломает печать вдвое быстрее.,medium,'Её' has no noun to refer to; the fort shown is masculine.
+ru,rule.LIVING,Печать чуть отрастает назад. Спеши.,Печать понемногу восстанавливается. Спеши.,medium,'Отрастает назад' reads as 'grows backwards'.
+pl,tutorial.merge,Połącz dwa takie same oddziały.,Przeciągnij oddział na taki sam oddział.,high,Drops the drag. This is the first instruction and no longer says what to do.
+pl,tutorial.merge_fail,Dopasuj ten sam oddział i rangę.,Wybierz taki sam oddział i taką samą rangę.,medium,'Dopasuj ten sam' is a word-for-word copy; 'ten sam' means one identical unit.
+pl,tutorial.recruit,Stuknij oddział na tacce do rekrutacji.,"Stuknij oddział na dole, aby go zwerbować.",medium,'Na tacce do rekrutacji' reads as 'on the recruiting (food) tray'.
+pl,tutorial.affinity,Kształty pokazują przewagę w walce.,"Kształty pokazują, kto ma nad kim przewagę.",medium,Vague: loses who is strong against whom.
+pl,battle.start,Bitwa,Walcz,medium,"Button is a bare noun; reads as a label, not an action."
+pl,error.tier,Ten oddział ma już najwyższą rangę.,Ten oddział ma na razie najwyższą rangę.,medium,"Drops 'for now'. The rank cap rises later, so this wrongly says the troop is finished."
+pl,scout.likes,Słaby przeciw,Słabość:,medium,A faction name follows in the nominative; 'przeciw' needs the dative (Mrozowi).
+pl,buy.short,Brakuje {0} monet,Brakujące monety: {0},low,Wrong number when {0} is 1 (any shortfall is possible). Neutral wording works for every number.
+pl,unit.G01,Ent,Drzewiec,medium,"'Ent' is Tolkien's own coinage, not a generic word for a walking tree; avoid the borrowed name in a release."
+pl,fort.TWIN,Bliźniacze Wieże,Bliźniacze Iglice,high,Same words as the usual local name for the New York Twin Towers; unfortunate for a fort the player besieges and breaks. English deliberately says Spires.
+pl,rule.RUNE,Dobry klan kruszy ją dwa razy szybciej.,Właściwy klan kruszy pieczęć dwa razy szybciej.,medium,"'Dobry klan' reads as 'a good clan', and 'ją' has no noun to refer to."
+tr,tutorial.affinity,Şekiller kimin kime güçlü olduğunu gösterir.,Şekiller kimin kime karşı güçlü olduğunu gösterir.,medium,'Karşı' (against) is missing; 'kime güçlü' is not grammatical.
+tr,scout.likes,Şuna zayıf,Şuna karşı zayıf,medium,'Karşı' (against) is missing.
+tr,scout.go,Yürü,Sefere çık,medium,'Yürü' reads as 'walk' or a rude 'move it'.
+tr,book.squads,Takımlar,Birlikler,medium,'Takımlar' reads as sports teams; every other line calls them 'birlik'.
+tr,buy.keep,Altınlarımı tut,Altınlarım kalsın,medium,'Altınlarımı tut' tells someone else to hold my gold.
+tr,ability.E01,En yakın dostun ilk darbesini hafifletir.,En yakın dostun aldığı ilk darbeyi hafifletir.,high,"Says it weakens the blow the friend deals, not the one the friend takes."
+tr,ability.G03,En çok yaralı dostu iyileştirir.,En ağır yaralı dostu iyileştirir.,medium,'En çok yaralı' reads as 'with the most wounded'.
+tr,fort.TWIN,İkiz Kuleler,Çifte Kuleler,high,Same words as the usual local name for the New York Twin Towers; unfortunate for a fort the player besieges and breaks. English deliberately says Spires.
+tr,chapter.2,Yeşil Divan,Yeşil Saray,medium,'Divan' is first of all a couch in modern Turkish.
+tr,chapter.9,Ay Meyve Bahçesi,Ay Bahçesi,low,'Ay Meyve Bahçesi' is a clumsy stack of nouns.
+id,tutorial.merge,Tarik dua pasukan yang sama.,Seret dan gabungkan dua pasukan yang sama.,high,Says only 'pull two same troops'; putting them together is missing.
+id,tutorial.rows,Tarik pasukan untuk pindah posisi.,Seret pasukan untuk pindah posisi.,low,'Seret' is the standard touch word for drag; keep in line with tutorial.merge.
+id,tutorial.recruit,Ketuk pasukan di nampan untuk merekrutnya.,Ketuk pasukan di bawah untuk merekrutnya.,low,'Nampan' is a serving tray.
+id,tutorial.affinity,Bentuk menunjukkan siapa yang lebih kuat.,Bentuk menunjukkan siapa unggul atas siapa.,medium,Says 'who is stronger'; loses against whom.
+id,error.tier,Pasukan ini sudah di tingkat tertinggi.,Pasukan ini di tingkat tertinggi untuk saat ini.,medium,"Drops 'for now'. The rank cap rises later, so this wrongly says the troop is finished."
+id,scout.changes,Kelemahan berubah tiap babak,Kelemahan berubah tiap langkah,high,"'Babak' is used in ability.G01 for a half of the battle, so this says the weakness changes only twice."
+id,rule.CRYSTAL,Kelemahannya berubah setiap babak.,Kelemahannya berubah setiap langkah.,high,Same 'babak' clash as scout.changes.
+id,book.squads,Regu,Pasukan,medium,'Regu' reads as a sports or scout team; every other line says 'pasukan'.
+id,leave.action,Keluar laga,Keluar pertempuran,medium,'Laga' is a sports match; the battle is 'pertempuran' elsewhere.
+id,leave.stay,Tetap,Tetap di sini,medium,'Tetap' alone means 'fixed' or 'still' and is unfinished.
+id,faction.Frost,Beku,Embun Beku,medium,"'Beku' is only the adjective 'frozen', not a name."
+id,unit.F02,Penyihir Beku,Penyihir Embun Beku,medium,"Now reads as 'frozen witch', as if she were frozen herself."
+id,ability.E03,Apinya juga mengenai musuh di sampingnya.,Apinya juga mengenai musuh di sebelah target.,medium,'Di sampingnya' can mean beside the mage; the neighbour of the target is meant.
+id,ability.F02,Serangan pertamanya buat musuh lewat giliran.,Serangan pertamanya membuat musuh kehilangan giliran.,medium,'Buat ... lewat giliran' is slang and unclear beside the other lines.
+id,fort.RUNE,Kastil Aksara,Kastil Rune,medium,"'Aksara' means script or alphabet, not runes."
+id,fort.TWIN,Menara Kembar,Puncak Kembar,high,Same words as the usual local name for the New York Twin Towers; unfortunate for a fort the player besieges and breaks. English deliberately says Spires.
+id,rule.RUNE,Klan yang tepat memecah dua kali lebih cepat.,Klan yang tepat memecah segel dua kali lebih cepat.,low,The verb lacks its object.
+vi,tutorial.merge,Kéo hai lính giống nhau ghép lại.,Kéo hai lính giống nhau vào nhau để ghép.,medium,Two verbs run together; it is unclear where to drag.
+vi,tutorial.merge_fail,Chọn đúng loại lính và cấp giống nhau.,Hãy chọn lính cùng loại và cùng cấp.,medium,'Đúng loại' says 'the right type' and the sentence is unbalanced.
+vi,result.next,Pháo đài kế,Pháo đài tiếp theo,medium,'Kế' alone is clipped; 'tiếp theo' is the normal word.
+vi,map.next,Pháo đài kế,Pháo đài tiếp theo,medium,Same as result.next.
+vi,map.need_stars,Cần hai sao để mở pháo đài kế.,Cần hai sao để mở pháo đài tiếp theo.,low,Keep in line with result.next.
+vi,book.squads,Các đội,Lính,medium,'Các đội' reads as 'the teams'; every other line says 'lính'.
+vi,help.show,Chỉ mình,Xem cách làm,medium,'Chỉ mình' also reads as 'only me'.
+vi,settings.privacy,Riêng tư,Quyền riêng tư,low,'Riêng tư' is only the adjective; this is the standard settings term.
+vi,unit.E02,Kỵ sĩ Lửa,Hiệp sĩ Lửa,low,'Kỵ sĩ' is a horseman; the usual word for a knight is 'hiệp sĩ'.
+vi,unit.F01,Kỵ sĩ Băng,Hiệp sĩ Băng,low,Same as unit.E02.
+vi,unit.F03,Người đá Tuyết,Golem Tuyết,medium,'Người đá Tuyết' says 'stone man of snow'.
+vi,rule.RUNE,Đúng tộc phá phong ấn gấp đôi.,Đúng tộc sẽ phá phong ấn nhanh gấp đôi.,medium,'Gấp đôi' alone does not say it is about speed.
+vi,chapter.2,Sân Đình Xanh,Cung Đình Xanh,medium,"'Sân đình' is the yard of a Vietnamese village hall, not a court."
+ja,tutorial.merge,同じ兵士を2人重ねて合成。,同じ兵士を2人ドラッグで重ねて合成。,low,The drag is not named in the first instruction.
+ja,tutorial.pity,1つはあなたの兵士に合います。,この中の1人は今いる兵士と同じです。,medium,"'に合います' reads as 'suits', and soldiers are counted with 人 elsewhere."
+ja,error.full,空きがありません。合成か移動しましょう。,空きがありません。合成か移動をしましょう。,low,'合成か移動しましょう' joins a noun and a verb wrongly.
+ja,error.credits,この戦いの招集回数がありません。,この戦いではもう招集できません。,medium,'招集回数がありません' is stiff and does not say it is used up.
+ja,scout.changes,1回ごとに弱点が変わる,攻撃のたびに弱点が変わる,medium,'1回ごとに' does not say one what; it can read as every play.
+ja,rule.CRYSTAL,1回ごとに弱点が変わる。,攻撃のたびに弱点が変わる。,medium,Same as scout.changes.
+ja,ability.E03,炎が隣の敵にも当たる。,炎が目標の隣の敵にも当たる。,medium,Without the target it reads as the enemy next to the mage.
+ko,battle.start,전투,전투 시작,medium,"Button is a bare noun; reads as a label, not an action."
+ko,error.credits,이 전투의 모집을 다 썼어요.,이 전투의 모집 횟수를 다 썼어요.,medium,'모집을 다 썼어요' is unnatural; the number of recruits is used up.
+ko,scout.likes,약한 진영,약점,high,"'약한 진영' followed by a name says that faction is the weak one, the reverse of the hint."
+ko,look.champion_skin,우승자 색,챔피언 색상,low,'우승자' is a contest winner and '색' alone sounds unfinished.
+ko,leave.stay,남기,계속 싸우기,medium,'남기' is a bare word form that also reads as 'being left over'.
+ko,settings.support,지원,고객 지원,low,'지원' alone also means 'apply'.
+ko,ability.E01,가까운 아군의 첫 피격을 줄여요.,가장 가까운 아군이 받는 첫 공격을 약하게 해요.,medium,"'Nearest' became 'near', and '피격을 줄여요' says fewer hits, not a softer one."
+ko,ability.G04,받는 첫 공격을 줄여요.,자신이 받는 첫 공격을 약하게 해요.,medium,"'공격을 줄여요' says fewer attacks, not a softer hit."
+ko,ability.G01,전투 각 단계를 방패와 시작해요.,전투 각 단계를 방패를 들고 시작해요.,medium,'방패와 시작해요' treats the shield as a companion.
+ko,ability.F01,들판 전투를 방패와 시작해요.,들판 전투를 방패를 들고 시작해요.,medium,Same as ability.G01.
+ko,ability.F02,첫 공격으로 적 한 차례를 막아요.,첫 공격으로 적이 한 차례 쉬게 해요.,medium,'적 한 차례를 막아요' is not clear Korean and can read as blocking a hit.
+ko,rule.RUNE,맞는 진영이 두 배 빠르게 깨요.,알맞은 진영이 봉인을 두 배 빠르게 깨요.,medium,"'맞는 진영' also reads as 'the faction being hit', and the object is missing."
+ko,chapter.7,잠긴 숲터,물에 잠긴 숲,medium,"'잠긴' alone also means 'locked', which misleads on a map with locked forts."
+zh-Hans,tutorial.pity,其中一项匹配你的士兵。,其中一个与你的士兵相同。,low,"'其中一项匹配' sounds like software, not a guide."
+zh-Hans,scout.changes,每拍弱点都会变化,每一轮弱点都会变化,medium,'每拍' is a musical beat and unclear as a siege step.
+zh-Hans,rule.CRYSTAL,每拍都会更换弱点。,每一轮都会更换弱点。,medium,Same as scout.changes.
+zh-Hans,help.show,演示给我,演示给我看,medium,'演示给我' is unfinished without '看'.
+zh-Hans,settings.support,帮助支持,帮助与支持,low,Joining word missing.
+zh-Hans,fort.LIVING,生命堡垒,活体堡垒,low,"'生命堡垒' says 'Fortress of Life', not a fortress that is alive."
+zh-Hans,rule.RUNE,对的阵营破封印速度翻倍。,合适的阵营破除封印的速度翻倍。,medium,'对的阵营破封印速度' is clumsy spoken shorthand.
+zh-Hant,tutorial.choose,合成一名，或兩個都留。,合成一名，或兩名都留。,low,Mixes the counters 名 and 個 in one sentence.
+zh-Hant,tutorial.siege,留存的士兵會擊破封印。,倖存的士兵會打破封印。,medium,"'留存' is said of records or users, not of soldiers still standing."
+zh-Hant,rule.GATE,留存的士兵都會一起幫忙。,倖存的士兵都會一起幫忙。,medium,Same '留存' problem as tutorial.siege.
+zh-Hant,scout.changes,每拍弱點都會變換,每一輪弱點都會變換,medium,'每拍' is a musical beat and unclear as a siege step.
+zh-Hant,rule.CRYSTAL,每拍都會變換弱點。,每一輪都會變換弱點。,medium,Same as scout.changes.
+zh-Hant,book.squads,隊伍,士兵,medium,'隊伍' reads as team line-ups; every other line says 士兵.
+zh-Hant,fort.LIVING,生命堡壘,活體堡壘,low,"'生命堡壘' says 'Fortress of Life', not a fortress that is alive."

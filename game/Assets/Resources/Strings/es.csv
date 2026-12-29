@@ -1,7 +1,7 @@
 key,text
 tutorial.merge,Arrastra y fusiona dos tropas iguales.
 tutorial.merge_fail,Usa la misma tropa y el mismo rango.
-tutorial.choose,"Fusiona en una, o guarda ambas."
+tutorial.choose,Fusiónalas en una o quédate con ambas.
 tutorial.recruit,Toca una tropa de la bandeja para reclutarla.
 tutorial.pack,Mira al enemigo y elige tu bando.
 tutorial.rows,Arrastra una tropa para cambiar su sitio.
@@ -9,7 +9,7 @@ tutorial.affinity,Las formas muestran quién vence a quién.
 tutorial.draft,Al reclutar una tropa cambian las opciones.
 tutorial.pity,Una de estas coincide con tus tropas.
 tutorial.siege,Las tropas en pie rompen el sello.
-battle.start,Batalla
+battle.start,Combatir
 battle.pause,Pausa
 battle.field,Batalla campal
 battle.siege,Asedio
@@ -34,7 +34,7 @@ idle.claim,Recoger
 idle.full,La bolsa está llena.
 scout.title,Informe del explorador
 scout.likes,Débil ante
-scout.changes,La debilidad cambia en cada pulso
+scout.changes,La debilidad cambia en cada paso
 scout.pack,Tu bando
 scout.go,Marchar
 scout.locked,Desde el fuerte {0}
@@ -44,15 +44,15 @@ book.squads,Escuadras
 book.looks,Aspectos
 book.use,Usar aspecto
 book.used,En uso
-book.from,Se une en fuerte {0}
+book.from,Se une en el fuerte {0}
 buy.trade,Canjear
-buy.keep,Guardar monedas
-buy.short,Faltan {0} monedas
+buy.keep,Conservar monedas
+buy.short,Monedas que faltan: {0}
 look.frame_amber,Marco ámbar
 look.banner_grove,Estandarte del Bosque
 look.fort_crystal,Fuerte de cristal
 look.champion_skin,Colores de campeón
-unlock.welcome,Bienvenida
+unlock.welcome,Saludar
 unlock.pack,Nuevo bando
 unlock.rank,Nuevo rango: {0}
 help.title,Nia puede ayudarte
@@ -62,7 +62,7 @@ pause.title,En pausa
 pause.resume,Seguir
 leave.action,Salir de la batalla
 leave.line1,Este intento termina.
-leave.line2,Tus estrellas y monedas se quedan.
+leave.line2,Conservas tus estrellas y monedas.
 leave.stay,Quedarse
 settings.title,Ajustes
 settings.sound,Sonido
@@ -92,11 +92,11 @@ role.Mage,Mago
 role.Support,Apoyo
 role.Special,Cazador
 unit.E01,Guardia de Ascua
-unit.E02,Caballero Llama
+unit.E02,Caballero de la Llama
 unit.E03,Mago de Fuego
 unit.E04,Fénix
-unit.G01,Ent
-unit.G02,Arquero Espino
+unit.G01,Árbol Andante
+unit.G02,Arquero de Espinas
 unit.G03,Hada
 unit.G04,Guardián del Musgo
 unit.F01,Caballero de Hielo
@@ -117,16 +117,16 @@ ability.F03,Más fuerte sin aliados en su columna.
 ability.F04,Escuda al aliado más débil.
 fort.GATE,Puerta de Ámbar
 fort.RUNE,Ciudadela de Runas
-fort.TWIN,Torres Gemelas
+fort.TWIN,Agujas Gemelas
 fort.LIVING,Fortaleza Viva
 fort.CRYSTAL,Santuario de Cristal
 rule.GATE,Cada tropa en pie ayuda a romperlo.
 rule.RUNE,El bando correcto lo rompe el doble de rápido.
 rule.TWIN,Dos sellos: tus tropas se reparten el trabajo.
 rule.LIVING,El sello se regenera un poco. Date prisa.
-rule.CRYSTAL,Su debilidad cambia en cada pulso.
+rule.CRYSTAL,Su debilidad cambia en cada paso.
 chapter.1,Camino de Ámbar
-chapter.2,Corte Verdante
+chapter.2,Corte Verde
 chapter.3,Valle Helado
 chapter.4,Marisma de Faroles
 chapter.5,Bosque de Cobre

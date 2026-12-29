@@ -1,6 +1,6 @@
 key,text
-tutorial.merge,Kéo hai lính giống nhau ghép lại.
-tutorial.merge_fail,Chọn đúng loại lính và cấp giống nhau.
+tutorial.merge,Kéo hai lính giống nhau vào nhau để ghép.
+tutorial.merge_fail,Hãy chọn lính cùng loại và cùng cấp.
 tutorial.choose,"Ghép thành một, hoặc giữ cả hai."
 tutorial.recruit,Chạm vào lính ở khay để chiêu mộ.
 tutorial.pack,"Xem quân địch, rồi chọn tộc của bạn."
@@ -14,7 +14,7 @@ battle.pause,Tạm dừng
 battle.field,Giao chiến
 battle.siege,Công thành
 battle.speed,Tốc độ
-result.next,Pháo đài kế
+result.next,Pháo đài tiếp theo
 result.retry,Thử lại
 result.complete,Đã chiếm pháo đài
 result.partial,Thử thêm nhé
@@ -25,9 +25,9 @@ error.full,Hết chỗ trống. Hãy ghép hoặc dời lính.
 error.credits,Hết lượt chiêu mộ ở trận này.
 error.tier,Lính này tạm đạt cấp cao nhất rồi.
 map.title,Bản đồ chiến dịch
-map.next,Pháo đài kế
+map.next,Pháo đài tiếp theo
 map.locked,Hãy chiếm pháo đài trước đó đã.
-map.need_stars,Cần hai sao để mở pháo đài kế.
+map.need_stars,Cần hai sao để mở pháo đài tiếp theo.
 map.finished,Mọi pháo đài đều của bạn.
 idle.title,Xu nhận lúc vắng
 idle.claim,Nhận
@@ -40,7 +40,7 @@ scout.go,Xuất quân
 scout.locked,Từ pháo đài {0}
 fort.level,Pháo đài {0}
 book.title,Bộ sưu tập
-book.squads,Các đội
+book.squads,Lính
 book.looks,Trang trí
 book.use,Dùng kiểu này
 book.used,Đang dùng
@@ -56,7 +56,7 @@ unlock.welcome,Chào mừng
 unlock.pack,Tộc mới
 unlock.rank,Cấp mới: {0}
 help.title,Nia giúp được bạn
-help.show,Chỉ mình
+help.show,Xem cách làm
 help.no_cost,Miễn phí và không tốn sao.
 pause.title,Đang tạm dừng
 pause.resume,Tiếp tục
@@ -71,7 +71,7 @@ settings.vibration,Rung
 settings.motion,Giảm chuyển động
 settings.language,Ngôn ngữ
 settings.help,Xem lại hướng dẫn
-settings.privacy,Riêng tư
+settings.privacy,Quyền riêng tư
 settings.support,Hỗ trợ
 settings.close,Đóng
 language.title,Ngôn ngữ
@@ -92,16 +92,16 @@ role.Mage,Pháp sư
 role.Support,Trợ thủ
 role.Special,Thợ săn
 unit.E01,Vệ binh Tàn Lửa
-unit.E02,Kỵ sĩ Lửa
+unit.E02,Hiệp sĩ Lửa
 unit.E03,Pháp sư Lửa
 unit.E04,Phượng hoàng
 unit.G01,Thụ nhân
 unit.G02,Cung thủ Gai
 unit.G03,Tiên nữ
 unit.G04,Hộ vệ Rêu
-unit.F01,Kỵ sĩ Băng
+unit.F01,Hiệp sĩ Băng
 unit.F02,Phù thủy Băng Giá
-unit.F03,Người đá Tuyết
+unit.F03,Golem Tuyết
 unit.F04,Tinh linh Đông
 ability.E01,Giảm đòn đầu cho đồng đội gần nhất.
 ability.E02,Đòn đầu tiên mạnh hơn.
@@ -121,12 +121,12 @@ fort.TWIN,Song Tháp
 fort.LIVING,Pháo đài Sống
 fort.CRYSTAL,Thánh điện Pha lê
 rule.GATE,Mọi lính còn trụ đều góp sức.
-rule.RUNE,Đúng tộc phá phong ấn gấp đôi.
+rule.RUNE,Đúng tộc sẽ phá phong ấn nhanh gấp đôi.
 rule.TWIN,Hai phong ấn: lính chia nhau phá.
 rule.LIVING,Phong ấn tự hồi nhẹ. Nhanh lên.
 rule.CRYSTAL,Điểm yếu đổi theo từng nhịp.
 chapter.1,Đường Hổ Phách
-chapter.2,Sân Đình Xanh
+chapter.2,Cung Đình Xanh
 chapter.3,Thung lũng Băng Giá
 chapter.4,Đầm Đèn Lồng
 chapter.5,Rừng Đồng

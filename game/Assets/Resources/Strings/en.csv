@@ -9,7 +9,7 @@ tutorial.affinity,Shapes show who is strong against whom.
 tutorial.draft,Recruiting one troop changes the choices.
 tutorial.pity,One of these matches your troops.
 tutorial.siege,Troops still standing break the seal.
-battle.start,Battle
+battle.start,Fight
 battle.pause,Pause
 battle.field,Field battle
 battle.siege,Siege
@@ -33,21 +33,21 @@ idle.title,Income while away
 idle.claim,Collect
 idle.full,The pouch is full.
 scout.title,Scout report
-scout.likes,Weak against
-scout.changes,Weakness changes every beat
+scout.likes,Weakness
+scout.changes,Weakness changes every round
 scout.pack,Your pack
 scout.go,March
 scout.locked,From fort {0}
 fort.level,Fort {0}
 book.title,Collection
-book.squads,Squads
+book.squads,Troops
 book.looks,Looks
 book.use,Use this look
 book.used,In use
 book.from,Joins at fort {0}
 buy.trade,Trade
 buy.keep,Keep my coins
-buy.short,{0} more coins needed
+buy.short,Coins needed: {0}
 look.frame_amber,Amber frame
 look.banner_grove,Grove banner
 look.fort_crystal,Crystal fort
@@ -121,10 +121,10 @@ fort.TWIN,Twin Spires
 fort.LIVING,Living Fortress
 fort.CRYSTAL,Crystal Sanctuary
 rule.GATE,Every troop still standing helps.
-rule.RUNE,The right faction breaks it twice as fast.
+rule.RUNE,The right faction breaks the seal twice as fast.
 rule.TWIN,Two seals: your troops share the work.
 rule.LIVING,The seal grows back a little. Be quick.
-rule.CRYSTAL,Its weakness changes with every beat.
+rule.CRYSTAL,Its weakness changes with every round.
 chapter.1,Amber Road
 chapter.2,Verdant Court
 chapter.3,Frost Vale

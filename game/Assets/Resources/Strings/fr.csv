@@ -1,7 +1,7 @@
 key,text
-tutorial.merge,Glisse et fusionne deux troupes égales.
+tutorial.merge,Glisse et fusionne deux troupes identiques.
 tutorial.merge_fail,Associe la même troupe et le même rang.
-tutorial.choose,"Fusionne en une, ou garde les deux."
+tutorial.choose,Fusionne-les ou garde les deux.
 tutorial.recruit,Touche une troupe en bas pour recruter.
 tutorial.pack,"Observe l'ennemi, puis choisis ton clan."
 tutorial.rows,Glisse une troupe pour la déplacer.
@@ -9,7 +9,7 @@ tutorial.affinity,Les formes montrent qui bat qui.
 tutorial.draft,Recruter une troupe renouvelle les choix.
 tutorial.pity,L'une d'elles va avec tes troupes.
 tutorial.siege,Les troupes debout brisent le sceau.
-battle.start,Bataille
+battle.start,Combattre
 battle.pause,Pause
 battle.field,Bataille ouverte
 battle.siege,Siège
@@ -23,14 +23,14 @@ result.again,Rejouer
 result.map,Carte
 error.full,Plus de place. Fusionne ou déplace une troupe.
 error.credits,Plus de recrues pour cette bataille.
-error.tier,Cette troupe a déjà le rang maximal.
+error.tier,Cette troupe a le rang maximal pour l'instant.
 map.title,Carte de campagne
 map.next,Fort suivant
 map.locked,Prends d'abord le fort précédent.
 map.need_stars,Deux étoiles ouvrent le fort suivant.
 map.finished,Tous les forts sont à toi.
 idle.title,Gains en ton absence
-idle.claim,Prendre
+idle.claim,Récupérer
 idle.full,La bourse est pleine.
 scout.title,Rapport d'éclaireur
 scout.likes,Faible contre
@@ -43,11 +43,11 @@ book.title,Collection
 book.squads,Escouades
 book.looks,Décors
 book.use,Utiliser ce décor
-book.used,En usage
+book.used,Utilisé
 book.from,Arrive au fort {0}
 buy.trade,Échanger
 buy.keep,Garder mes pièces
-buy.short,Il manque {0} pièces
+buy.short,Pièces manquantes : {0}
 look.frame_amber,Cadre d'ambre
 look.banner_grove,Bannière du Bosquet
 look.fort_crystal,Fort de cristal
@@ -56,13 +56,13 @@ unlock.welcome,Bienvenue
 unlock.pack,Nouveau clan
 unlock.rank,Nouveau rang : {0}
 help.title,Nia peut t'aider
-help.show,Montre
-help.no_cost,Gratuit et sans perdre d'étoiles.
+help.show,Montre-moi
+help.no_cost,"Gratuit, sans perte d'étoiles."
 pause.title,En pause
 pause.resume,Reprendre
 leave.action,Quitter la bataille
 leave.line1,Cette tentative s'arrête.
-leave.line2,Tes étoiles et pièces restent.
+leave.line2,Tu gardes tes étoiles et tes pièces.
 leave.stay,Rester
 settings.title,Réglages
 settings.sound,Son
@@ -106,7 +106,7 @@ unit.F04,Esprit d'Hiver
 ability.E01,Adoucit le premier coup sur l'allié le plus proche.
 ability.E02,Son premier coup est plus fort.
 ability.E03,Son feu touche aussi un voisin de la cible.
-ability.E04,Vole vers l'ennemi le plus loin.
+ability.E04,Vole vers l'ennemi le plus éloigné.
 ability.G01,Commence chaque moitié du combat avec un bouclier.
 ability.G02,Frappe fort de loin.
 ability.G03,Soigne l'allié le plus blessé.

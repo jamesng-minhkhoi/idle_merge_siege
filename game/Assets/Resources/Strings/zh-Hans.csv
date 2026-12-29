@@ -7,7 +7,7 @@ tutorial.pack,先看敌人，再选你的阵营。
 tutorial.rows,拖动士兵调整位置。
 tutorial.affinity,形状代表彼此的克制关系。
 tutorial.draft,每招募一名士兵就会更新选项。
-tutorial.pity,其中一项匹配你的士兵。
+tutorial.pity,其中一个与你的士兵相同。
 tutorial.siege,幸存的士兵会打破封印。
 battle.start,开战
 battle.pause,暂停
@@ -34,7 +34,7 @@ idle.claim,领取
 idle.full,钱袋已满。
 scout.title,侦察报告
 scout.likes,弱点
-scout.changes,每拍弱点都会变化
+scout.changes,每一轮弱点都会变化
 scout.pack,你的阵营
 scout.go,出征
 scout.locked,堡垒{0}解锁
@@ -56,7 +56,7 @@ unlock.welcome,欢迎
 unlock.pack,新阵营
 unlock.rank,新等阶：{0}
 help.title,妮娅来帮忙
-help.show,演示给我
+help.show,演示给我看
 help.no_cost,免费，不消耗星星。
 pause.title,已暂停
 pause.resume,继续
@@ -72,7 +72,7 @@ settings.motion,减少动效
 settings.language,语言
 settings.help,重玩教程
 settings.privacy,隐私
-settings.support,帮助支持
+settings.support,帮助与支持
 settings.close,关闭
 language.title,语言
 language.phone,跟随手机语言
@@ -118,13 +118,13 @@ ability.F04,为最虚弱的友军套上护盾。
 fort.GATE,琥珀之门
 fort.RUNE,符文要塞
 fort.TWIN,双子尖塔
-fort.LIVING,生命堡垒
+fort.LIVING,活体堡垒
 fort.CRYSTAL,水晶圣殿
 rule.GATE,所有幸存士兵一起出力。
-rule.RUNE,对的阵营破封印速度翻倍。
+rule.RUNE,合适的阵营破除封印的速度翻倍。
 rule.TWIN,两道封印，士兵分工破解。
 rule.LIVING,封印会略微回复，抓紧时间。
-rule.CRYSTAL,每拍都会更换弱点。
+rule.CRYSTAL,每一轮都会更换弱点。
 chapter.1,琥珀之路
 chapter.2,翡翠庭院
 chapter.3,冰霜谷

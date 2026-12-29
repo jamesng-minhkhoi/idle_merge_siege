@@ -1,15 +1,15 @@
 key,text
 tutorial.merge,Arraste e combine duas tropas iguais.
-tutorial.merge_fail,Combine a mesma tropa e o mesmo nível.
+tutorial.merge_fail,Use a mesma tropa e o mesmo nível.
 tutorial.choose,"Combine em uma, ou fique com ambas."
 tutorial.recruit,Toque em uma tropa da bandeja para recrutar.
-tutorial.pack,Olhe o inimigo e escolha seu bando.
+tutorial.pack,Olhe o inimigo e escolha seu clã.
 tutorial.rows,Arraste uma tropa para mudar de lugar.
 tutorial.affinity,As formas mostram quem vence quem.
 tutorial.draft,Recrutar uma tropa muda as opções.
 tutorial.pity,Uma destas combina com suas tropas.
 tutorial.siege,As tropas de pé quebram o selo.
-battle.start,Batalha
+battle.start,Batalhar
 battle.pause,Pausa
 battle.field,Batalha campal
 battle.siege,Cerco
@@ -22,22 +22,22 @@ result.broken,{0}% feito
 result.again,Jogar de novo
 result.map,Mapa
 error.full,Sem espaço. Combine ou mova uma tropa.
-error.credits,Sem recrutamentos nesta batalha.
-error.tier,Esta tropa já está no nível máximo.
+error.credits,Seus recrutamentos acabaram nesta batalha.
+error.tier,Esta tropa está no nível máximo por enquanto.
 map.title,Mapa da campanha
 map.next,Próximo forte
 map.locked,Tome primeiro o forte anterior.
 map.need_stars,Duas estrelas abrem o próximo forte.
 map.finished,Todos os fortes são seus.
-idle.title,Ganho enquanto ausente
+idle.title,Ganhos na sua ausência
 idle.claim,Coletar
 idle.full,A bolsa está cheia.
 scout.title,Relato do batedor
 scout.likes,Fraco contra
-scout.changes,A fraqueza muda a cada batida
-scout.pack,Seu bando
+scout.changes,A fraqueza muda a cada etapa
+scout.pack,Seu clã
 scout.go,Marchar
-scout.locked,No forte {0}
+scout.locked,Desde o forte {0}
 fort.level,Forte {0}
 book.title,Coleção
 book.squads,Esquadrões
@@ -46,14 +46,14 @@ book.use,Usar visual
 book.used,Em uso
 book.from,Chega no forte {0}
 buy.trade,Trocar
-buy.keep,Guardar moedas
-buy.short,Faltam {0} moedas
+buy.keep,Ficar com as moedas
+buy.short,Moedas que faltam: {0}
 look.frame_amber,Moldura âmbar
 look.banner_grove,Estandarte do Bosque
 look.fort_crystal,Forte de cristal
 look.champion_skin,Cores de campeão
-unlock.welcome,Saudações
-unlock.pack,Novo bando
+unlock.welcome,Dar boas-vindas
+unlock.pack,Novo clã
 unlock.rank,Novo nível: {0}
 help.title,Nia pode ajudar
 help.show,Mostrar
@@ -95,7 +95,7 @@ unit.E01,Guarda da Brasa
 unit.E02,Cavaleiro da Chama
 unit.E03,Mago de Fogo
 unit.E04,Fênix
-unit.G01,Ent
+unit.G01,Árvore Andante
 unit.G02,Arqueiro Espinhoso
 unit.G03,Fada
 unit.G04,Guardião do Musgo
@@ -117,14 +117,14 @@ ability.F03,Mais forte sem aliados na sua coluna.
 ability.F04,Protege com escudo o aliado mais fraco.
 fort.GATE,Portão de Âmbar
 fort.RUNE,Cidadela das Runas
-fort.TWIN,Torres Gêmeas
+fort.TWIN,Pináculos Gêmeos
 fort.LIVING,Fortaleza Viva
 fort.CRYSTAL,Santuário de Cristal
 rule.GATE,Cada tropa de pé ajuda a quebrar o selo.
-rule.RUNE,O bando certo quebra o selo em dobro.
+rule.RUNE,O clã certo quebra o selo duas vezes mais rápido.
 rule.TWIN,Dois selos: suas tropas dividem o serviço.
-rule.LIVING,O selo cresce um pouco de volta. Vá rápido.
-rule.CRYSTAL,A fraqueza muda a cada batida.
+rule.LIVING,O selo se regenera um pouco. Vá rápido.
+rule.CRYSTAL,A fraqueza muda a cada etapa.
 chapter.1,Estrada de Âmbar
 chapter.2,Corte Verdejante
 chapter.3,Vale da Geada

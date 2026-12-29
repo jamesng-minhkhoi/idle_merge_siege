@@ -1,15 +1,15 @@
 key,text
-tutorial.merge,Połącz dwa takie same oddziały.
-tutorial.merge_fail,Dopasuj ten sam oddział i rangę.
+tutorial.merge,Przeciągnij oddział na taki sam oddział.
+tutorial.merge_fail,Wybierz taki sam oddział i taką samą rangę.
 tutorial.choose,Połącz w jeden albo zostaw oba.
-tutorial.recruit,Stuknij oddział na tacce do rekrutacji.
+tutorial.recruit,"Stuknij oddział na dole, aby go zwerbować."
 tutorial.pack,Sprawdź wroga i wybierz swój klan.
 tutorial.rows,Przeciągnij oddział na inne miejsce.
-tutorial.affinity,Kształty pokazują przewagę w walce.
+tutorial.affinity,"Kształty pokazują, kto ma nad kim przewagę."
 tutorial.draft,Rekrutacja zmienia dostępne wybory.
 tutorial.pity,Jeden z nich pasuje do twoich oddziałów.
 tutorial.siege,Ocalałe oddziały kruszą pieczęć.
-battle.start,Bitwa
+battle.start,Walcz
 battle.pause,Pauza
 battle.field,Bitwa w polu
 battle.siege,Oblężenie
@@ -23,7 +23,7 @@ result.again,Zagraj znów
 result.map,Mapa
 error.full,Brak miejsca. Połącz lub przesuń oddział.
 error.credits,Brak rekrutacji na tę bitwę.
-error.tier,Ten oddział ma już najwyższą rangę.
+error.tier,Ten oddział ma na razie najwyższą rangę.
 map.title,Mapa kampanii
 map.next,Następny fort
 map.locked,Najpierw zdobądź poprzedni fort.
@@ -33,7 +33,7 @@ idle.title,Zysk pod twoją nieobecność
 idle.claim,Odbierz
 idle.full,Sakiewka jest pełna.
 scout.title,Raport zwiadowcy
-scout.likes,Słaby przeciw
+scout.likes,Słabość:
 scout.changes,Słabość zmienia się co takt
 scout.pack,Twój klan
 scout.go,Marsz
@@ -47,7 +47,7 @@ book.used,Używany
 book.from,Od fortu {0}
 buy.trade,Wymień
 buy.keep,Zachowaj monety
-buy.short,Brakuje {0} monet
+buy.short,Brakujące monety: {0}
 look.frame_amber,Bursztynowa ramka
 look.banner_grove,Sztandar Gaju
 look.fort_crystal,Kryształowy fort
@@ -95,7 +95,7 @@ unit.E01,Strażnik Żaru
 unit.E02,Rycerz Płomienia
 unit.E03,Mag Ognia
 unit.E04,Feniks
-unit.G01,Ent
+unit.G01,Drzewiec
 unit.G02,Ciernisty Łucznik
 unit.G03,Wróżka
 unit.G04,Strażnik Mchu
@@ -117,11 +117,11 @@ ability.F03,Silniejszy bez sojusznika w kolumnie.
 ability.F04,Daje tarczę najsłabszemu sojusznikowi.
 fort.GATE,Bursztynowa Brama
 fort.RUNE,Cytadela Run
-fort.TWIN,Bliźniacze Wieże
+fort.TWIN,Bliźniacze Iglice
 fort.LIVING,Żywa Twierdza
 fort.CRYSTAL,Kryształowe Sanktuarium
 rule.GATE,Każdy ocalały oddział pomaga kruszyć pieczęć.
-rule.RUNE,Dobry klan kruszy ją dwa razy szybciej.
+rule.RUNE,Właściwy klan kruszy pieczęć dwa razy szybciej.
 rule.TWIN,Dwie pieczęcie: oddziały dzielą pracę.
 rule.LIVING,Pieczęć nieco odrasta. Pospiesz się.
 rule.CRYSTAL,Jej słabość zmienia się co takt.

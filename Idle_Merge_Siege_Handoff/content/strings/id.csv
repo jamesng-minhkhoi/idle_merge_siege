@@ -1,11 +1,11 @@
 key,text
-tutorial.merge,Tarik dua pasukan yang sama.
+tutorial.merge,Seret dan gabungkan dua pasukan yang sama.
 tutorial.merge_fail,Cocokkan pasukan dan tingkat yang sama.
 tutorial.choose,"Gabung jadi satu, atau simpan keduanya."
-tutorial.recruit,Ketuk pasukan di nampan untuk merekrutnya.
+tutorial.recruit,Ketuk pasukan di bawah untuk merekrutnya.
 tutorial.pack,"Lihat musuh, lalu pilih klanmu."
-tutorial.rows,Tarik pasukan untuk pindah posisi.
-tutorial.affinity,Bentuk menunjukkan siapa yang lebih kuat.
+tutorial.rows,Seret pasukan untuk pindah posisi.
+tutorial.affinity,Bentuk menunjukkan siapa unggul atas siapa.
 tutorial.draft,Merekrut satu pasukan mengganti pilihan.
 tutorial.pity,Salah satunya cocok dengan pasukanmu.
 tutorial.siege,Pasukan yang tersisa memecah segel.
@@ -23,7 +23,7 @@ result.again,Main lagi
 result.map,Peta
 error.full,Tidak ada tempat. Gabung atau pindahkan.
 error.credits,Jatah rekrut pertempuran ini habis.
-error.tier,Pasukan ini sudah di tingkat tertinggi.
+error.tier,Pasukan ini di tingkat tertinggi untuk saat ini.
 map.title,Peta perjalanan
 map.next,Benteng berikut
 map.locked,Rebut benteng sebelumnya dulu.
@@ -34,13 +34,13 @@ idle.claim,Ambil
 idle.full,Kantung sudah penuh.
 scout.title,Laporan pengintai
 scout.likes,Lemah terhadap
-scout.changes,Kelemahan berubah tiap babak
+scout.changes,Kelemahan berubah tiap langkah
 scout.pack,Klanmu
 scout.go,Maju
 scout.locked,Dari benteng {0}
 fort.level,Benteng {0}
 book.title,Koleksi
-book.squads,Regu
+book.squads,Pasukan
 book.looks,Tampilan
 book.use,Pakai tampilan
 book.used,Dipakai
@@ -60,10 +60,10 @@ help.show,Tunjukkan
 help.no_cost,Gratis dan tidak pakai bintang.
 pause.title,Dijeda
 pause.resume,Lanjut
-leave.action,Keluar laga
+leave.action,Keluar pertempuran
 leave.line1,Percobaan ini berakhir.
 leave.line2,Bintang dan koinmu tetap aman.
-leave.stay,Tetap
+leave.stay,Tetap di sini
 settings.title,Pengaturan
 settings.sound,Suara
 settings.music,Musik
@@ -84,7 +84,7 @@ common.on,Nyala
 common.off,Mati
 faction.Ember,Bara
 faction.Grove,Rimba
-faction.Frost,Beku
+faction.Frost,Embun Beku
 role.Tank,Pelindung
 role.Melee,Petarung
 role.Ranged,Pemanah
@@ -100,31 +100,31 @@ unit.G02,Pemanah Duri
 unit.G03,Peri
 unit.G04,Penjaga Lumut
 unit.F01,Ksatria Es
-unit.F02,Penyihir Beku
+unit.F02,Penyihir Embun Beku
 unit.F03,Golem Salju
 unit.F04,Roh Musim Dingin
 ability.E01,Meredam serangan pertama ke teman terdekat.
 ability.E02,Serangan pertamanya lebih kuat.
-ability.E03,Apinya juga mengenai musuh di sampingnya.
+ability.E03,Apinya juga mengenai musuh di sebelah target.
 ability.E04,Terbang menyerang musuh paling belakang.
 ability.G01,Memulai tiap babak dengan perisai.
 ability.G02,Menyerang kuat dari jauh.
 ability.G03,Menyembuhkan teman yang paling terluka.
 ability.G04,Meredam serangan pertama yang diterima.
 ability.F01,Memulai perang terbuka dengan perisai.
-ability.F02,Serangan pertamanya buat musuh lewat giliran.
+ability.F02,Serangan pertamanya membuat musuh kehilangan giliran.
 ability.F03,Lebih kuat tanpa teman di kolomnya.
 ability.F04,Memberi perisai ke teman terlemah.
 fort.GATE,Gerbang Ambar
-fort.RUNE,Kastil Aksara
-fort.TWIN,Menara Kembar
+fort.RUNE,Kastil Rune
+fort.TWIN,Puncak Kembar
 fort.LIVING,Benteng Hidup
 fort.CRYSTAL,Kuil Kristal
 rule.GATE,Semua pasukan yang tersisa ikut membantu.
-rule.RUNE,Klan yang tepat memecah dua kali lebih cepat.
+rule.RUNE,Klan yang tepat memecah segel dua kali lebih cepat.
 rule.TWIN,Dua segel: pasukanmu berbagi tugas.
 rule.LIVING,Segel pulih sedikit. Cepatlah.
-rule.CRYSTAL,Kelemahannya berubah setiap babak.
+rule.CRYSTAL,Kelemahannya berubah setiap langkah.
 chapter.1,Jalan Ambar
 chapter.2,Istana Hijau
 chapter.3,Lembah Beku

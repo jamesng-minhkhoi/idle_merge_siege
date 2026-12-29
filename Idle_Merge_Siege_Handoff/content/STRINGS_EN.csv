@@ -9,7 +9,7 @@ tutorial.affinity,Shapes show who is strong against whom.,54,each faction has a 
 tutorial.draft,Recruiting one troop changes the choices.,54,the three offers are renewed after each recruit
 tutorial.pity,One of these matches your troops.,44,
 tutorial.siege,Troops still standing break the seal.,50,seal = magic seal on the fort gate
-battle.start,Battle,14,"button, starts the battle"
+battle.start,Fight,14,"button, starts the battle"
 battle.pause,Pause,14,name read by screen readers
 battle.field,Field battle,22,short banner: first half of a battle
 battle.siege,Siege,18,"short banner: second half, breaking the gate"
@@ -33,21 +33,21 @@ idle.title,Income while away,30,coins sent by captured forts
 idle.claim,Collect,16,button
 idle.full,The pouch is full.,28,
 scout.title,Scout report,24,
-scout.likes,Weak against,20,followed by a faction shape and name
-scout.changes,Weakness changes every beat,40,beat = one step of the siege
+scout.likes,Weakness,20,followed by a faction shape and name
+scout.changes,Weakness changes every round,40,round = one step of the siege
 scout.pack,Your pack,20,the faction the player takes along
 scout.go,March,14,button: go to the battle
 scout.locked,From fort {0},20,pack opens at that level
 fort.level,Fort {0},16,{0} is the level number
 book.title,Collection,22,
-book.squads,Squads,16,page name
+book.squads,Troops,16,page name
 book.looks,Looks,16,page name: decorations
 book.use,Use this look,20,button
 book.used,In use,14,
 book.from,Joins at fort {0},28,
 buy.trade,Trade,14,button: swap earned coins for a look
 buy.keep,Keep my coins,22,small tag: do not buy
-buy.short,{0} more coins needed,32,
+buy.short,Coins needed: {0},32,
 look.frame_amber,Amber frame,24,a golden rim for your troops' stands
 look.banner_grove,Grove banner,24,leafy banners beside the board
 look.fort_crystal,Crystal fort,24,forts made of ice crystal
@@ -121,10 +121,10 @@ fort.TWIN,Twin Spires,24,
 fort.LIVING,Living Fortress,24,
 fort.CRYSTAL,Crystal Sanctuary,26,
 rule.GATE,Every troop still standing helps.,56,how this fort's seal breaks
-rule.RUNE,The right faction breaks it twice as fast.,56,
+rule.RUNE,The right faction breaks the seal twice as fast.,56,
 rule.TWIN,Two seals: your troops share the work.,56,
 rule.LIVING,The seal grows back a little. Be quick.,56,
-rule.CRYSTAL,Its weakness changes with every beat.,56,
+rule.CRYSTAL,Its weakness changes with every round.,56,
 chapter.1,Amber Road,26,name of a region on the map
 chapter.2,Verdant Court,26,name of a region on the map
 chapter.3,Frost Vale,26,name of a region on the map

@@ -1,6 +1,6 @@
 key,text
-tutorial.merge,Verschmilz zwei gleiche Truppen.
-tutorial.merge_fail,Wähle gleiche Truppe und gleichen Rang.
+tutorial.merge,Ziehe zwei gleiche Truppen aufeinander.
+tutorial.merge_fail,Nur gleiche Truppen mit gleichem Rang.
 tutorial.choose,Verschmelzen oder beide behalten.
 tutorial.recruit,Tippe eine Truppe unten zum Rekrutieren.
 tutorial.pack,Sieh den Feind an und wähle dein Volk.
@@ -8,8 +8,8 @@ tutorial.rows,Ziehe eine Truppe an einen anderen Platz.
 tutorial.affinity,"Formen zeigen, wer gegen wen stark ist."
 tutorial.draft,Rekrutieren erneuert die Auswahl.
 tutorial.pity,Eine davon passt zu deinen Truppen.
-tutorial.siege,Truppen auf den Beinen brechen das Siegel.
-battle.start,Schlacht
+tutorial.siege,Verbliebene Truppen brechen das Siegel.
+battle.start,Kämpfen
 battle.pause,Pause
 battle.field,Feldschlacht
 battle.siege,Belagerung
@@ -47,7 +47,7 @@ book.used,Aktiv
 book.from,Ab Festung {0}
 buy.trade,Tauschen
 buy.keep,Münzen behalten
-buy.short,Noch {0} Münzen nötig
+buy.short,Fehlende Münzen: {0}
 look.frame_amber,Bernsteinrahmen
 look.banner_grove,Hainbanner
 look.fort_crystal,Kristallfestung
@@ -95,7 +95,7 @@ unit.E01,Glutwache
 unit.E02,Flammenritter
 unit.E03,Feuermagier
 unit.E04,Phönix
-unit.G01,Baumhirt
+unit.G01,Baumwesen
 unit.G02,Dornenschütze
 unit.G03,Fee
 unit.G04,Mooswächter
@@ -103,7 +103,7 @@ unit.F01,Eisritter
 unit.F02,Frosthexe
 unit.F03,Schneegolem
 unit.F04,Wintergeist
-ability.E01,Dämpft den ersten Treffer am nächsten Verbündeten.
+ability.E01,Dämpft den ersten Treffer auf den nächsten Freund.
 ability.E02,Der erste Schlag ist stärker.
 ability.E03,Sein Feuer trifft auch einen Nachbarn des Ziels.
 ability.E04,Fliegt zum hintersten Gegner.
@@ -117,10 +117,10 @@ ability.F03,Stärker ohne Freund in derselben Spalte.
 ability.F04,Gibt dem schwächsten Freund einen Schild.
 fort.GATE,Bernsteintor
 fort.RUNE,Runenzitadelle
-fort.TWIN,Zwillingstürme
+fort.TWIN,Zwillingszinnen
 fort.LIVING,Lebende Festung
 fort.CRYSTAL,Kristallheiligtum
-rule.GATE,Jede stehende Truppe hilft beim Siegel.
+rule.GATE,"Jede stehende Truppe hilft, das Siegel zu brechen."
 rule.RUNE,Das richtige Volk bricht es doppelt so schnell.
 rule.TWIN,Zwei Siegel: Deine Truppen teilen die Arbeit.
 rule.LIVING,Das Siegel wächst etwas nach. Beeil dich.

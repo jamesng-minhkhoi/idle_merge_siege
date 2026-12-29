@@ -15,7 +15,7 @@ Step 3 of 9 (gate GU), round 2 of at most 3.
 - 12 squads, 5 forts and scenery as models (`game/ArtSource/blender`), in budget. In Unity with light, movement, effects, sound (T08); colours, glow and camera corrected after looking.
 - Sound and music from CC0 recordings, proof in `qa/evidence/audio`. Not heard by a person yet.
 - `spec/UI_MOMENTS.csv`: 16 moments planned.
-- Texts: 136 lines in 15 languages (`content/STRINGS_EN.csv`, `content/strings`), checked by `game/Tools/check_strings.py`. No second reader yet. `game/Tools/build_text.py` copies them into the game and cuts the fonts.
+- Texts: 136 lines in 15 languages (`content/STRINGS_EN.csv`, `content/strings`), checked by `game/Tools/check_strings.py`. Second reader was an independent AI agent: 166 findings, applied with 7 clearer English lines (`qa/evidence/ui_look/second_reader_findings.csv`). No native speaker has read them. `game/Tools/build_text.py` copies them into the game and cuts the fonts.
 - T11: looks bought with earned coins, unlock notes, language service. 54 EditMode, 11 PlayMode tests pass. The screens do not use them yet.
 - Android APK built (39.1 MB) and inspected: no network permission, analytics off, stripping Medium with `Assets/link.xml`. Not run on any device, so loading and saving in a stripped build is unproven.
 

@@ -1,14 +1,14 @@
 key,text
 tutorial.merge,將兩名相同士兵拖曳到一起合成。
 tutorial.merge_fail,請配對相同的士兵與階級。
-tutorial.choose,合成一名，或兩個都留。
+tutorial.choose,合成一名，或兩名都留。
 tutorial.recruit,輕點下方托盤中的士兵來招募。
 tutorial.pack,觀察敵人後，再選擇你的陣營。
 tutorial.rows,拖曳士兵來更換位置。
 tutorial.affinity,形狀會顯示彼此的剋制關係。
 tutorial.draft,每招募一名士兵就會更新選項。
 tutorial.pity,其中一個符合你的士兵。
-tutorial.siege,留存的士兵會擊破封印。
+tutorial.siege,倖存的士兵會打破封印。
 battle.start,開戰
 battle.pause,暫停
 battle.field,野戰
@@ -34,13 +34,13 @@ idle.claim,領取
 idle.full,錢袋已滿。
 scout.title,偵察報告
 scout.likes,弱點
-scout.changes,每拍弱點都會變換
+scout.changes,每一輪弱點都會變換
 scout.pack,你的陣營
 scout.go,出征
 scout.locked,堡壘 {0} 開放
 fort.level,堡壘 {0}
 book.title,收藏
-book.squads,隊伍
+book.squads,士兵
 book.looks,造型
 book.use,套用造型
 book.used,套用中
@@ -118,13 +118,13 @@ ability.F04,替最虛弱的夥伴加上護盾。
 fort.GATE,琥珀之門
 fort.RUNE,符文要塞
 fort.TWIN,雙子尖塔
-fort.LIVING,生命堡壘
+fort.LIVING,活體堡壘
 fort.CRYSTAL,水晶聖殿
-rule.GATE,留存的士兵都會一起幫忙。
+rule.GATE,倖存的士兵都會一起幫忙。
 rule.RUNE,正確的陣營擊破封印速度加倍。
 rule.TWIN,兩道封印，士兵會分工擊破。
 rule.LIVING,封印會微微回復，快一點。
-rule.CRYSTAL,每拍都會變換弱點。
+rule.CRYSTAL,每一輪都會變換弱點。
 chapter.1,琥珀之路
 chapter.2,翠綠庭園
 chapter.3,寒霜山谷

@@ -1,5 +1,5 @@
 key,text
-tutorial.merge,同じ兵士を2人重ねて合成。
+tutorial.merge,同じ兵士を2人ドラッグで重ねて合成。
 tutorial.merge_fail,同じ兵士とランクをそろえましょう。
 tutorial.choose,合成するか、2人とも残すか選べます。
 tutorial.recruit,下のトレイの兵士をタップして招集。
@@ -7,7 +7,7 @@ tutorial.pack,敵を見てから陣営を選びましょう。
 tutorial.rows,兵士をドラッグして配置を変えます。
 tutorial.affinity,マークで強さの相性がわかります。
 tutorial.draft,1人招集すると候補が入れ替わります。
-tutorial.pity,1つはあなたの兵士に合います。
+tutorial.pity,この中の1人は今いる兵士と同じです。
 tutorial.siege,残った兵士で封印を破りましょう。
 battle.start,開戦
 battle.pause,一時停止
@@ -21,8 +21,8 @@ result.partial,また挑戦しよう
 result.broken,{0}%達成
 result.again,もう一度遊ぶ
 result.map,マップ
-error.full,空きがありません。合成か移動しましょう。
-error.credits,この戦いの招集回数がありません。
+error.full,空きがありません。合成か移動をしましょう。
+error.credits,この戦いではもう招集できません。
 error.tier,この兵士は今は最大ランクです。
 map.title,冒険マップ
 map.next,次の砦
@@ -34,7 +34,7 @@ idle.claim,受け取る
 idle.full,袋がいっぱいです。
 scout.title,偵察報告
 scout.likes,弱点
-scout.changes,1回ごとに弱点が変わる
+scout.changes,攻撃のたびに弱点が変わる
 scout.pack,あなたの陣営
 scout.go,出撃
 scout.locked,砦{0}で解放
@@ -105,7 +105,7 @@ unit.F03,雪のゴーレム
 unit.F04,冬の精霊
 ability.E01,一番近い味方への最初の攻撃を弱める。
 ability.E02,最初の攻撃が強くなる。
-ability.E03,炎が隣の敵にも当たる。
+ability.E03,炎が目標の隣の敵にも当たる。
 ability.E04,一番後ろの敵へ飛ぶ。
 ability.G01,前半も後半も盾付きで始める。
 ability.G02,遠くから強く攻撃する。
@@ -124,7 +124,7 @@ rule.GATE,残った兵士はみんなで力を合わせる。
 rule.RUNE,有利な陣営なら封印を2倍速く破る。
 rule.TWIN,封印は2つ。兵士で分けて破ろう。
 rule.LIVING,封印が少し戻る。急ごう。
-rule.CRYSTAL,1回ごとに弱点が変わる。
+rule.CRYSTAL,攻撃のたびに弱点が変わる。
 chapter.1,琥珀の道
 chapter.2,新緑の庭
 chapter.3,霜の谷
