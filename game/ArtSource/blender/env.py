@@ -367,8 +367,6 @@ def build_gate_fort() -> bpy.types.Object:
         mirror_x=True,
     )
 
-    # Right-tower gold flagpole stub (opposite waving flag)
-    body.add(make_cylinder(0.032, 0.026, 0.56, segments=6, mat=xform((2.02, 0.02, 3.96))), "wood_dark")
     parts.append(body)
 
     # Separate openable wooden double doors with hinge pivots on outer edges!
@@ -380,7 +378,7 @@ def build_gate_fort() -> bpy.types.Object:
     _add_fort_door_leaf(door_right, -1.0)
     parts.append(door_right)
 
-    # Separate waving pennant flag atop left tower (pivot right at flagpole)
+    # Separate waving pennant flags atop BOTH towers (pivot right at each flagpole)
     flag = PartBuilder("flag", pivot=(-2.02, 0.02, 3.92))
     flag.add(make_cylinder(0.032, 0.026, 0.72, segments=6, mat=xform((-2.02, 0.02, 4.02))), "wood_dark")
     flag.add(make_sphere(0.048, u_segments=6, v_segments=4, mat=xform((-2.02, 0.02, 4.38))), "gold")
@@ -391,6 +389,17 @@ def build_gate_fort() -> bpy.types.Object:
     ]
     flag.add(make_bent_ribbon(flag_rows, thickness=0.028), "banner_red")
     parts.append(flag)
+
+    flag_r = PartBuilder("flag_r", pivot=(2.02, 0.02, 3.92))
+    flag_r.add(make_cylinder(0.032, 0.026, 0.72, segments=6, mat=xform((2.02, 0.02, 4.02))), "wood_dark")
+    flag_r.add(make_sphere(0.048, u_segments=6, v_segments=4, mat=xform((2.02, 0.02, 4.38))), "gold")
+    flag_r_rows = [
+        [(2.04, 0.02, 4.32), (2.26, 0.07, 4.29), (2.50, -0.02, 4.26), (2.70, 0.05, 4.22)],
+        [(2.04, 0.02, 4.10), (2.26, 0.08, 4.08), (2.50, -0.01, 4.09), (2.70, 0.06, 4.12)],
+        [(2.04, 0.02, 3.88), (2.26, 0.07, 3.90), (2.50, -0.02, 3.95), (2.70, 0.05, 4.02)],
+    ]
+    flag_r.add(make_bent_ribbon(flag_r_rows, thickness=0.028), "banner_red")
+    parts.append(flag_r)
 
     return finalize_model("IMS_Env_GateFort", parts, ao_dist=0.65, ao_rays=16)
 

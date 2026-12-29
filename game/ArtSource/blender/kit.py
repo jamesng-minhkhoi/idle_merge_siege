@@ -200,6 +200,32 @@ PALETTE = {
     "banner_red": make_style((0.76, 0.21, 0.16), warm_shadow=True, top_shift=0.26, edge_shift=0.32, variation=0.028),
     "flower_cream": make_style((0.96, 0.91, 0.70), warm_shadow=True, top_shift=0.22, edge_shift=0.20, ao_strength=0.18),
     "coal_dark": make_style((0.25, 0.16, 0.13), warm_shadow=True, variation=0.03),
+    # Ember coral accent (E02 Flame Knight & E04 Phoenix)
+    "coral": make_style((0.92, 0.39, 0.29), warm_shadow=True, top_shift=0.34, edge_shift=0.42),
+    "coral_dark": make_style((0.68, 0.23, 0.18), warm_shadow=True, top_shift=0.26, edge_shift=0.34),
+    "feather_gold": make_style((0.96, 0.78, 0.26), warm_shadow=True, top_shift=0.40, edge_shift=0.48),
+    # Grove faction
+    "bark_brown": make_style((0.47, 0.31, 0.19), warm_shadow=True, top_shift=0.24, edge_shift=0.34, variation=0.048),
+    "bark_dark": make_style((0.30, 0.19, 0.12), warm_shadow=True, top_shift=0.20, edge_shift=0.28, variation=0.040),
+    "leaf_bright": make_style((0.48, 0.74, 0.26), warm_shadow=True, top_shift=0.34, edge_shift=0.40, variation=0.040),
+    "leaf_mid": make_style((0.32, 0.58, 0.24), warm_shadow=False, top_shift=0.30, edge_shift=0.36, variation=0.042),
+    "leaf_dark": make_style((0.20, 0.40, 0.19), warm_shadow=False, top_shift=0.26, edge_shift=0.30, variation=0.038),
+    "moss_green": make_style((0.44, 0.64, 0.25), warm_shadow=True, top_shift=0.30, edge_shift=0.34, variation=0.048),
+    "petal_pink": make_style((0.96, 0.68, 0.76), warm_shadow=True, top_shift=0.32, edge_shift=0.38, variation=0.020),
+    "petal_cream": make_style((0.98, 0.94, 0.80), warm_shadow=True, top_shift=0.24, edge_shift=0.28, variation=0.018),
+    "grove_glow": make_style((0.56, 0.96, 0.44), emissive=True),
+    "core_glow": make_style((0.92, 0.98, 0.46), emissive=True),
+    # Frost expanded (Witch, Snow Golem, Winter Spirit)
+    "snow_white": make_style((0.94, 0.97, 1.00), warm_shadow=False, top_shift=0.22, edge_shift=0.28, bottom_dark=0.72, crease_dark=0.52, variation=0.022),
+    "witch_robe": make_style((0.18, 0.36, 0.72), warm_shadow=False, top_shift=0.30, edge_shift=0.38, variation=0.030),
+    "witch_fur": make_style((0.93, 0.94, 0.97), warm_shadow=False, top_shift=0.22, edge_shift=0.28, bottom_dark=0.72, crease_dark=0.52, variation=0.024),
+    "spirit_mist": make_style((0.76, 0.90, 0.99), warm_shadow=False, top_shift=0.32, edge_shift=0.40, bottom_dark=0.68, crease_dark=0.48, ao_strength=0.28, variation=0.022),
+    "frost_teal": make_style((0.22, 0.66, 0.84), warm_shadow=False, top_shift=0.36, edge_shift=0.44),
+    "crystal_ember": make_style((1.00, 0.48, 0.22), emissive=True),
+    "crystal_grove": make_style((0.36, 0.92, 0.48), emissive=True),
+    "crystal_frost": make_style((0.46, 0.86, 1.00), emissive=True),
+    "stone_slate": make_style((0.50, 0.54, 0.60), warm_shadow=False, top_shift=0.26, edge_shift=0.36, variation=0.038),
+    "roof_slate": make_style((0.24, 0.42, 0.66), warm_shadow=False, top_shift=0.32, edge_shift=0.40, variation=0.036),
 }
 
 STYLE_NAMES: List[str] = list(PALETTE.keys())

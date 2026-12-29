@@ -1,10 +1,10 @@
-"""Build and export all T04 art exemplar models to FBX (Blender 4.x / 5.x / 5.3).
+"""Build and export all T05 figures, forts, and setting models to FBX (Blender 4.x / 5.x / 5.3).
 
 Usage:
     blender -b --factory-startup -P game/ArtSource/blender/build_all.py -- --out DIR [--only NAME]
 
-`--only` accepts a short name (e.g. `E01`, `GateFort`), an export stem (e.g.
-`IMS_Ember_E01_LOD0`), or a comma-separated list (e.g. `E01,F01,PineTree`).
+`--only` accepts a short name (e.g. `E01`, `G03`, `RuneCitadel`), an export stem
+(e.g. `IMS_Ember_E01_LOD0`), or a comma-separated list (e.g. `E02,E04,GateFort`).
 """
 
 from __future__ import annotations
@@ -12,7 +12,8 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from typing import Dict, List, Tuple
+import traceback
+from typing import Callable, Dict, List, Tuple
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
@@ -21,8 +22,12 @@ if SCRIPT_DIR not in sys.path:
 import bpy  # noqa: E402
 
 import env  # noqa: E402
+import forts  # noqa: E402
 import kit  # noqa: E402
 import units  # noqa: E402
+import units_ember2  # noqa: E402
+import units_frost2  # noqa: E402
+import units_grove  # noqa: E402
 
 
 # Triangle budgets: (min_tris, max_tris) for visible base mesh.
@@ -31,13 +36,16 @@ FORT_BUDGET = (1000, 6000)
 PROP_BUDGET = (100, 500)
 
 
-def _registry() -> List[Tuple[str, str, callable, Tuple[int, int]]]:
-    items = []
-    for short_name, (export_name, fn) in units.UNIT_BUILDERS.items():
-        items.append((short_name, export_name, fn, UNIT_BUDGET))
+def _registry() -> List[Tuple[str, str, Callable[[], bpy.types.Object], Tuple[int, int]]]:
+    items: List[Tuple[str, str, Callable[[], bpy.types.Object], Tuple[int, int]]] = []
+    for unit_mod in (units, units_ember2, units_grove, units_frost2):
+        for short_name, (export_name, fn) in unit_mod.UNIT_BUILDERS.items():
+            items.append((short_name, export_name, fn, UNIT_BUDGET))
     for short_name, (export_name, fn) in env.ENV_BUILDERS.items():
         budget = FORT_BUDGET if short_name == "GateFort" else PROP_BUDGET
         items.append((short_name, export_name, fn, budget))
+    for short_name, (export_name, fn) in forts.FORT_BUILDERS.items():
+        items.append((short_name, export_name, fn, FORT_BUDGET))
     return items
 
 
@@ -47,7 +55,7 @@ def _parse_args() -> argparse.Namespace:
         argv = argv[argv.index("--") + 1 :]
     else:
         argv = []
-    parser = argparse.ArgumentParser(description="Build T04 exemplar FBX assets in Blender.")
+    parser = argparse.ArgumentParser(description="Build all T05 FBX assets in Blender.")
     parser.add_argument("--out", required=True, help="Output directory for exported .fbx files.")
     parser.add_argument(
         "--only",
@@ -86,7 +94,7 @@ def main() -> None:
         ]
         if not selected:
             known = ", ".join(it[0] for it in all_items)
-            print(f"[T04] ERROR: --only '{args.only}' matched nothing. Known: {known}", file=sys.stderr)
+            print(f"[T05] ERROR: --only '{args.only}' matched nothing. Known: {known}", file=sys.stderr)
             sys.exit(2)
     else:
         selected = all_items
@@ -94,7 +102,7 @@ def main() -> None:
     results: List[Dict[str, object]] = []
     failures: List[str] = []
 
-    print(f"[T04] Building {len(selected)} asset(s) -> {out_dir}")
+    print(f"[T05] Building {len(selected)} asset(s) -> {out_dir}")
     for short_name, export_name, builder_fn, (min_tris, max_tris) in selected:
         kit.clear_scene()
         scene = bpy.context.scene
@@ -126,13 +134,19 @@ def main() -> None:
 
         results.append({"name": export_name, "tris": base_tris, "total": total_tris, "status": status})
 
-    print(f"[T04] Done: {len(results) - len(failures)}/{len(results)} passed checks.")
+    print(f"[T05] Done: {len(results) - len(failures)}/{len(results)} passed checks.")
     if failures:
-        print("[T04] FAILURES:", file=sys.stderr)
+        print("[T05] FAILURES:", file=sys.stderr)
         for msg in failures:
             print(f"  - {msg}", file=sys.stderr)
         sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

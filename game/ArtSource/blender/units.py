@@ -19,6 +19,8 @@ from typing import List, Tuple
 
 import bpy
 
+from mathutils import Matrix, Vector
+
 from kit import (
     PartBuilder,
     finalize_model,
@@ -465,7 +467,8 @@ def build_e01_ember_guard() -> bpy.types.Object:
 
 
 # ---------------------------------------------------------------------------
-# E02 — Flame Knight (broad flared shoulders, short flame crest, diagonal broadsword)
+# E02 — Flame Knight (slim dark iron & coral armour, open helm w/ tall flame
+#        crest, NO shield, huge two-handed wavy flame greatsword overhead)
 # ---------------------------------------------------------------------------
 
 def build_e02_flame_knight() -> bpy.types.Object:
@@ -476,173 +479,258 @@ def build_e02_flame_knight() -> bpy.types.Object:
     parts.append(base)
 
     body = PartBuilder("body", pivot=(0.0, 0.0, 0.56))
-    _add_boots_and_legs(body, hip_x=0.135, boot_y=-0.035, boot_style="leather", greave_style="bronze", trim_style="gold", boot_scale=1.0)
+    _add_boots_and_legs(
+        body,
+        hip_x=0.122,
+        boot_y=-0.035,
+        boot_style="iron_dark",
+        greave_style="steel_warm",
+        trim_style="coral",
+        boot_scale=0.96,
+    )
 
-    # Athletic V-taper armored torso
+    # Slimmer athletic iron torso with narrow waist (dramatically leaner than E01!)
     torso_prof = [
         (0.0, 0.43),
-        (0.19, 0.44),
-        (0.22, 0.56),
-        (0.28, 0.72),
-        (0.24, 0.85),
-        (0.13, 0.89),
+        (0.155, 0.44),
+        (0.165, 0.56),
+        (0.240, 0.72),
+        (0.205, 0.85),
+        (0.115, 0.89),
         (0.0, 0.89),
     ]
-    body.add(make_lathe(torso_prof, segments=10, scale_xy=(1.10, 0.85), smooth=True), "ember_red")
-    # Angled V chestplate accent + gold medallion
+    body.add(make_lathe(torso_prof, segments=8, scale_xy=(1.08, 0.82), smooth=True), "iron_dark")
+    # Crisp steel front chest chevron plate + glowing ember core diamond
     body.add(
-        make_bevel_box((0.36, 0.11, 0.25), bevel=0.032, segments=1, taper_top=(1.08, 0.90), taper_bottom=(0.62, 0.95), mat=xform((0.0, -0.20, 0.69), (8.0, 0.0, 0.0))),
-        "bronze",
+        make_bevel_box(
+            (0.30, 0.095, 0.24),
+            bevel=0.026,
+            segments=1,
+            taper_top=(1.08, 0.90),
+            taper_bottom=(0.56, 0.95),
+            mat=xform((0.0, -0.175, 0.695), (9.0, 0.0, 0.0)),
+        ),
+        "steel_warm",
     )
     body.add(
-        make_bevel_box((0.10, 0.04, 0.12), bevel=0.012, segments=1, mat=xform((0.0, -0.26, 0.70), (6.0, 45.0, 0.0))),
-        "flame_mid",
+        make_bevel_box((0.075, 0.04, 0.11), bevel=0.012, segments=1, mat=xform((0.0, -0.23, 0.70), (6.0, 45.0, 0.0))),
+        "coral",
     )
-    # Belt & front tabard
-    belt_prof = [(0.20, 0.47), (0.235, 0.47), (0.238, 0.54), (0.20, 0.54)]
-    body.add(make_lathe(belt_prof, segments=10, scale_xy=(1.10, 0.88), smooth=True, sharp_angle_deg=55.0, cap_bottom=False, cap_top=False), "leather_dark")
-    body.add(make_bevel_box((0.11, 0.055, 0.095), bevel=0.016, segments=1, mat=xform((0.0, -0.22, 0.505))), "gold")
+    # Slim dark leather belt + bronze buckle + narrow coral front tabard strip
+    belt_prof = [(0.165, 0.475), (0.195, 0.475), (0.198, 0.540), (0.165, 0.540)]
     body.add(
-        make_bevel_box((0.18, 0.06, 0.23), bevel=0.018, segments=1, taper_bottom=(0.76, 1.0), mat=xform((0.0, -0.18, 0.36), (-12.0, 0.0, 0.0))),
-        "ember_red_bright",
+        make_lathe(belt_prof, segments=8, scale_xy=(1.08, 0.84), smooth=True, sharp_angle_deg=55.0, cap_bottom=False, cap_top=False),
+        "leather_dark",
     )
-    # Broad flared angular pauldrons (signature broad-shoulder silhouette!)
-    pauldron_prof = [
-        (0.0, 0.0),
-        (0.16, 0.02),
-        (0.24, 0.08),
-        (0.20, 0.18),
-        (0.09, 0.22),
-        (0.0, 0.21),
-    ]
+    body.add(make_bevel_box((0.095, 0.050, 0.088), bevel=0.014, segments=1, mat=xform((0.0, -0.185, 0.508))), "gold")
     body.add(
-        make_lathe(pauldron_prof, segments=8, smooth=True, scale_xy=(1.22, 0.96), mat=xform((0.30, 0.0, 0.69), (0.0, 42.0, 0.0))),
-        "ember_red",
+        make_bevel_box(
+            (0.13, 0.045, 0.25),
+            bevel=0.015,
+            segments=1,
+            taper_bottom=(0.72, 1.0),
+            mat=xform((0.0, -0.158, 0.355), (-10.0, 0.0, 0.0)),
+        ),
+        "coral_dark",
+    )
+    # Sleek angular iron shoulder pauldrons with thin coral trim (NO big round balls!)
+    body.add(
+        make_bevel_box(
+            (0.18, 0.21, 0.105),
+            bevel=0.022,
+            segments=1,
+            taper_top=(0.82, 0.88),
+            mat=xform((0.265, 0.0, 0.79), (0.0, 32.0, 0.0)),
+        ),
+        "iron_dark",
         mirror_x=True,
     )
     body.add(
-        make_bevel_box((0.14, 0.22, 0.07), bevel=0.018, segments=1, mat=xform((0.39, 0.0, 0.82), (0.0, 28.0, 0.0))),
-        "gold",
+        make_bevel_box(
+            (0.16, 0.22, 0.042),
+            bevel=0.010,
+            segments=1,
+            mat=xform((0.295, 0.0, 0.745), (0.0, 38.0, 0.0)),
+        ),
+        "coral",
         mirror_x=True,
     )
     parts.append(body)
 
-    # Head: sharp knight visor helm + winged side crests + SHORT spiky flame crest
+    # Head: OPEN-FACE iron helmet revealing cute face + TALL swept flame crest!
     head = PartBuilder("head", pivot=(0.0, 0.0, 0.89))
-    head.add(make_cylinder(0.10, 0.095, 0.10, segments=7, mat=xform((0.0, 0.0, 0.90))), "iron_dark")
-    head.add(make_sphere(0.175, u_segments=8, v_segments=5, scale=(0.98, 0.98, 0.96), mat=xform((0.0, -0.01, 1.04))), "iron_dark")
-    _add_eyes(head, y_pos=-0.18, z_pos=1.03, x_sep=0.068, radius=0.026, style="eye_glow")
+    head.add(make_cylinder(0.090, 0.085, 0.10, segments=7, mat=xform((0.0, 0.0, 0.90))), "iron_dark")
+    head.add(make_sphere(0.168, u_segments=8, v_segments=5, scale=(0.98, 0.96, 0.96), mat=xform((0.0, -0.045, 1.015))), "skin")
+    _add_eyes(head, y_pos=-0.198, z_pos=1.012, x_sep=0.062, radius=0.025, style="eye_dark")
+    # Open skullcap helmet tilted back (-28 deg X) so eyes & face are completely exposed!
     helm_prof = [
-        (0.205, -0.08),
-        (0.225, 0.00),
-        (0.212, 0.10),
-        (0.165, 0.19),
-        (0.07, 0.24),
-        (0.0, 0.26),
+        (0.182, -0.055),
+        (0.205, 0.005),
+        (0.196, 0.090),
+        (0.148, 0.165),
+        (0.062, 0.208),
+        (0.0, 0.218),
     ]
-    head.add(make_lathe(helm_prof, segments=10, smooth=True, mat=xform((0.0, 0.01, 1.05), (-10.0, 0.0, 0.0))), "ember_red")
-    # V-shaped brow wing visor
+    helm_xform = xform((0.0, 0.028, 1.072), (-28.0, 0.0, 0.0))
+    head.add(make_lathe(helm_prof, segments=8, smooth=True, mat=helm_xform), "iron_dark")
+    # Coral brow band along open helmet rim
+    brow_prof = [(0.190, -0.028), (0.215, -0.028), (0.215, 0.018), (0.190, 0.018)]
     head.add(
-        make_bevel_box((0.16, 0.07, 0.095), bevel=0.016, segments=1, mat=xform((0.09, -0.175, 1.095), (10.0, -18.0, -14.0))),
-        "gold",
+        make_lathe(brow_prof, segments=8, smooth=True, cap_bottom=False, cap_top=False, mat=helm_xform),
+        "coral",
+    )
+    # Slim iron cheek guards framing the open face
+    head.add(
+        make_bevel_box((0.048, 0.095, 0.15), bevel=0.0, segments=0, taper_bottom=(0.75, 0.72), mat=xform((0.152, -0.065, 0.98), (8.0, 8.0, -10.0))),
+        "iron_dark",
         mirror_x=True,
     )
-    # Winged flame horns flaring sideways + SHORT central flame crest
+    # TALL blazing 3-tongue crest sweeping boldly above the helmet!
     head.add(
-        make_flame_tongue(height=0.21, width=0.068, curve_x=0.08, curve_y=0.02, segments=6, mat=xform((0.17, 0.0, 1.15), (0.0, 32.0, -12.0))),
-        "ember_red_bright",
-        mirror_x=True,
+        make_flame_tongue(height=0.40, width=0.090, curve_x=0.04, curve_y=0.09, segments=6, mat=xform((0.0, 0.01, 1.24), (-16.0, 0.0, 0.0))),
+        "coral",
     )
     head.add(
-        make_flame_tongue(height=0.20, width=0.076, curve_x=0.03, curve_y=0.02, segments=6, mat=xform((0.0, 0.01, 1.23), (-14.0, 0.0, 0.0))),
+        make_flame_tongue(height=0.33, width=0.068, curve_x=0.02, curve_y=0.07, segments=5, mat=xform((0.0, -0.01, 1.245), (-10.0, 0.0, 0.0))),
         "flame_mid",
+    )
+    head.add(
+        make_flame_tongue(height=0.22, width=0.048, curve_x=-0.02, curve_y=0.05, segments=5, mat=xform((0.0, -0.02, 1.245), (-6.0, 0.0, 0.0))),
+        "flame_core",
     )
     parts.append(head)
 
-    # Left arm (+X) tucked in balanced fighter stance
-    armL = PartBuilder("armL", pivot=(0.30, 0.0, 0.72))
+    # Exact two-handed hilt anchor positions
+    hand_l_pos = (-0.14, -0.27, 0.64)
+    hand_r_pos = (-0.32, -0.23, 0.88)
+
+    # Left arm (+X) reaching across front to grip lower hilt of the greatsword (NO shield!)
+    armL = PartBuilder("armL", pivot=(0.25, 0.0, 0.72))
     _add_arm_limb(
         armL,
         side=1.0,
-        shoulder=(0.30, 0.0, 0.72),
-        elbow=(0.38, -0.04, 0.56),
-        hand=(0.36, -0.18, 0.49),
-        sleeve_style="ember_red_dark",
-        bracer_style="bronze",
-        hand_style="leather",
-        upper_r=0.084,
-        bracer_r=0.088,
-        hand_r=0.098,
+        shoulder=(0.25, 0.0, 0.72),
+        elbow=(0.14, -0.21, 0.61),
+        hand=hand_l_pos,
+        sleeve_style="iron_dark",
+        bracer_style="coral",
+        hand_style="leather_dark",
+        upper_r=0.074,
+        bracer_r=0.078,
+        hand_r=0.088,
     )
     parts.append(armL)
 
-    # Right arm (-X) raised holding chunky diagonal broadsword!
-    armR = PartBuilder("armR", pivot=(-0.30, 0.0, 0.72))
+    # Right arm (-X) raised beside shoulder gripping upper hilt
+    armR = PartBuilder("armR", pivot=(-0.25, 0.0, 0.72))
     _add_arm_limb(
         armR,
         side=-1.0,
-        shoulder=(-0.30, 0.0, 0.72),
-        elbow=(-0.39, -0.08, 0.62),
-        hand=(-0.37, -0.24, 0.64),
-        sleeve_style="ember_red_dark",
-        bracer_style="bronze",
-        hand_style="leather",
-        upper_r=0.084,
-        bracer_r=0.088,
-        hand_r=0.098,
+        shoulder=(-0.25, 0.0, 0.72),
+        elbow=(-0.36, -0.10, 0.70),
+        hand=hand_r_pos,
+        sleeve_style="iron_dark",
+        bracer_style="coral",
+        hand_style="leather_dark",
+        upper_r=0.074,
+        bracer_r=0.078,
+        hand_r=0.088,
     )
     parts.append(armR)
 
-    # Chunky beveled broadsword angled diagonally up-outward (-X, +Z, -Y) for bold 60px silhouette
-    weapon = PartBuilder("weapon", pivot=(-0.37, -0.24, 0.64), parent="armR")
-    sw_mat = xform((-0.37, -0.24, 0.64), (20.0, -40.0, -10.0))
-    # Pommel & grip
-    weapon.add(make_sphere(0.052, u_segments=7, v_segments=4, mat=sw_mat @ xform((0.0, 0.0, -0.13))), "gold")
-    weapon.add(make_cylinder(0.032, 0.032, 0.19, segments=6, mat=sw_mat @ xform((0.0, 0.0, -0.02))), "leather_dark")
-    # Flared winged crossguard
-    weapon.add(
-        make_bevel_box((0.28, 0.08, 0.068), bevel=0.018, segments=1, taper_top=(0.92, 0.85), mat=sw_mat @ xform((0.0, 0.0, 0.10))),
-        "gold",
-    )
-    # Chunky diamond-section broadsword blade
-    blade_outline = [
-        (-0.072, 0.0),
-        (0.072, 0.0),
-        (0.092, 0.44),
-        (0.0, 0.68),
-        (-0.092, 0.44),
+    # Weapon (child of armR): HUGE two-handed flame-shaped greatsword held diagonally overhead!
+    p_bot = Vector(hand_l_pos)
+    p_top = Vector(hand_r_pos)
+    sw_dir = (p_top - p_bot).normalized()
+    grip_len = (p_top - p_bot).length
+    sw_mat = Matrix.Translation(p_top) @ sw_dir.to_track_quat("Z", "Y").to_matrix().to_4x4()
+
+    weapon = PartBuilder("weapon", pivot=hand_r_pos, parent="armR")
+    # Heavy pommel & wrapped two-handed grip spanning both hands
+    weapon.add(make_sphere(0.052, u_segments=6, v_segments=4, mat=sw_mat @ xform((0.0, 0.0, -grip_len - 0.065))), "gold")
+    weapon.add(make_cylinder(0.032, 0.032, grip_len + 0.14, segments=6, mat=sw_mat @ xform((0.0, 0.0, -grip_len * 0.5 + 0.01))), "leather_dark")
+    # Swept winged crossguard
+    guard_outline = [
+        (-0.22, 0.055),
+        (-0.10, 0.018),
+        (0.10, 0.018),
+        (0.22, 0.055),
+        (0.16, -0.028),
+        (0.0, -0.042),
+        (-0.16, -0.028),
     ]
     weapon.add(
-        make_extruded_plate(blade_outline, thickness=0.052, bevel=0.018, normal_axis="Y", split_sharp_deg=35.0, mat=sw_mat @ xform((0.0, 0.0, 0.12))),
-        "steel_warm",
+        make_extruded_plate(guard_outline, thickness=0.068, bevel=0.014, normal_axis="Y", mat=sw_mat @ xform((0.0, 0.0, 0.08))),
+        "gold",
     )
-    # Central glowing ember fuller strip
+    # Huge undulating flame-shaped greatsword blade soaring diagonally above shoulder!
+    flame_blade = [
+        (-0.068, 0.0),
+        (-0.105, 0.16),
+        (-0.062, 0.32),
+        (-0.118, 0.50),
+        (-0.058, 0.68),
+        (-0.078, 0.82),
+        (0.0, 1.00),
+        (0.082, 0.80),
+        (0.058, 0.66),
+        (0.116, 0.48),
+        (0.060, 0.30),
+        (0.102, 0.14),
+        (0.068, 0.0),
+    ]
     weapon.add(
-        make_bevel_box((0.036, 0.062, 0.36), bevel=0.008, segments=1, mat=sw_mat @ xform((0.0, 0.0, 0.34))),
-        "flame_mid",
+        make_extruded_plate(
+            flame_blade,
+            thickness=0.048,
+            bevel=0.014,
+            normal_axis="Y",
+            split_sharp_deg=35.0,
+            mat=sw_mat @ xform((0.0, 0.0, 0.10)),
+        ),
+        "coral",
+    )
+    # Glowing inner flame core along blade center
+    inner_core = [
+        (-0.036, 0.06),
+        (-0.052, 0.36),
+        (0.0, 0.78),
+        (0.052, 0.36),
+        (0.036, 0.06),
+    ]
+    weapon.add(
+        make_extruded_plate(
+            inner_core,
+            thickness=0.060,
+            bevel=0.010,
+            normal_axis="Y",
+            mat=sw_mat @ xform((0.0, 0.0, 0.10)),
+        ),
+        "flame_core",
     )
     parts.append(weapon)
 
-    cape = PartBuilder("cape", pivot=(0.0, 0.20, 0.80))
-    _add_cape_ribbon(cape, top_y=0.19, top_z=0.79, top_w=0.36, bot_w=0.46, length=0.38, flare_y=0.13, main_style="ember_red_dark")
+    # Slim coral-trimmed iron cape trailing behind narrow waist
+    cape = PartBuilder("cape", pivot=(0.0, 0.18, 0.80))
+    _add_cape_ribbon(cape, top_y=0.17, top_z=0.79, top_w=0.28, bot_w=0.38, length=0.40, flare_y=0.14, main_style="coral_dark")
     parts.append(cape)
 
     # Hidden Tier 2 parts
     tier2_trim = PartBuilder("tier2_trim", pivot=(0.0, 0.0, 0.56), parent="body", hidden=True)
-    tier2_trim.add(make_bevel_box((0.18, 0.26, 0.065), bevel=0.018, segments=1, mat=xform((0.35, 0.0, 0.86), (0.0, 34.0, 0.0))), "gold", mirror_x=True)
+    tier2_trim.add(make_bevel_box((0.20, 0.24, 0.060), bevel=0.016, segments=1, mat=xform((0.30, 0.0, 0.84), (0.0, 32.0, 0.0))), "gold", mirror_x=True)
     parts.append(tier2_trim)
 
-    tier2_cape = PartBuilder("tier2_cape", pivot=(0.0, 0.20, 0.80), parent="cape", hidden=True)
-    _add_cape_ribbon(tier2_cape, top_y=0.21, top_z=0.80, top_w=0.44, bot_w=0.64, length=0.60, flare_y=0.20, main_style="ember_red", with_trim_band=True)
+    tier2_cape = PartBuilder("tier2_cape", pivot=(0.0, 0.18, 0.80), parent="cape", hidden=True)
+    _add_cape_ribbon(tier2_cape, top_y=0.19, top_z=0.80, top_w=0.38, bot_w=0.58, length=0.62, flare_y=0.22, main_style="coral", with_trim_band=True)
     parts.append(tier2_cape)
 
     # Hidden Tier 3 parts
     tier3_crest = PartBuilder("tier3_crest", pivot=(0.0, 0.0, 0.89), parent="head", hidden=True)
-    tier3_crest.add(make_flame_tongue(height=0.30, width=0.095, curve_x=0.02, curve_y=0.03, segments=6, mat=xform((0.0, 0.02, 1.24), (-16.0, 0.0, 0.0))), "gold")
+    tier3_crest.add(make_flame_tongue(height=0.48, width=0.11, curve_x=0.02, curve_y=0.08, segments=6, mat=xform((0.0, 0.02, 1.24), (-14.0, 0.0, 0.0))), "gold")
     parts.append(tier3_crest)
 
-    tier3_laurel = PartBuilder("tier3_laurel", pivot=(0.0, -0.22, 0.68), parent="body", hidden=True)
-    _add_laurel_arc(tier3_laurel, center=(0.0, -0.24, 0.68), radius=0.22, n_pairs=3)
+    tier3_laurel = PartBuilder("tier3_laurel", pivot=(0.0, -0.20, 0.68), parent="body", hidden=True)
+    _add_laurel_arc(tier3_laurel, center=(0.0, -0.22, 0.68), radius=0.21, n_pairs=3)
     parts.append(tier3_laurel)
 
     return finalize_model("IMS_Ember_E02_LOD0", parts, ao_dist=0.28, ao_rays=16)
@@ -704,24 +792,36 @@ def build_e03_fire_mage() -> bpy.types.Object:
     head = PartBuilder("head", pivot=(0.0, 0.0, 0.83))
     head.add(make_sphere(0.185, u_segments=10, v_segments=6, scale=(1.02, 0.96, 0.96), mat=xform((0.0, -0.05, 0.985))), "skin")
     _add_eyes(head, y_pos=-0.220, z_pos=0.985, x_sep=0.065, radius=0.026, style="eye_dark")
-    # Pointed curved amber hood wrapping over & trailing backward in iconic wizard arc!
+    # Pointed curved amber hood starting cleanly behind the gold brim (no face clipping)
     hood_pts = [
-        (0.0, 0.00, 0.88),
-        (0.0, 0.02, 1.00),
-        (0.0, 0.07, 1.15),
-        (0.0, 0.16, 1.29),
-        (0.0, 0.30, 1.38),
-        (0.0, 0.41, 1.33),
+        (0.0, -0.082, 0.990),
+        (0.0,  0.035, 0.985),
+        (0.0,  0.155, 1.070),
+        (0.0,  0.265, 1.205),
+        (0.0,  0.370, 1.320),
+        (0.0,  0.460, 1.290),
     ]
     hood_radii = [
-        (0.245, 0.215),
-        (0.255, 0.235),
-        (0.210, 0.205),
-        (0.132, 0.132),
-        (0.058, 0.058),
+        (0.216, 0.218),
+        (0.238, 0.238),
+        (0.212, 0.212),
+        (0.145, 0.145),
+        (0.068, 0.068),
         (0.018, 0.018),
     ]
     head.add(make_tapered_tube(hood_pts, hood_radii, segments=10, smooth=True), "amber_hood")
+    # Short orange beard tucked under the mouth line
+    beard_pts = [
+        (0.0, -0.195, 0.910),
+        (0.0, -0.200, 0.855),
+        (0.0, -0.175, 0.785),
+    ]
+    beard_radii = [
+        (0.110, 0.036),
+        (0.095, 0.042),
+        (0.032, 0.022),
+    ]
+    head.add(make_tapered_tube(beard_pts, beard_radii, segments=6, smooth=True), "ember_orange")
     # Hollow gold brim ring framing face opening (never occludes face!)
     brim_prof = [
         (0.185, -0.028),
