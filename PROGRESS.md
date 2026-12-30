@@ -2,17 +2,16 @@
 Updated 2026-12-30. Resume from here.
 
 ## Now
-Gate GS, maturity round 3 of 3 (the last).
-- Round 1 and 2 are in `qa/ROUND_LOG.csv`. Round 2 scores by a Gemini session that saw film sheets only: art 4.5, setting 4, effects 3.5, HUD and menus 4.5 (target 8 each).
-- Codex works on `.worker/T33_round3.md`: march over the bridge, gate damage, shots and hits, contrast.
-- Then: full tests, film, final independent review with stills and film. An area still under 8 stays open as "left for an update".
+All three maturity rounds are used. Final independent score: 5.5 of 10 in art, setting, effects, HUD and menus (target 8). Open rows stay "left for an update"; release work goes on (D-SHIP-FIRST, D36).
+- Codex T42: new app icon (independent look put the old one last of eight, 2 of 10, `qa/evidence/icon/look_1.md`). Then a second independent look, evidence, Setup, website and store copies.
+- Codex T43: checker errors that need no person.
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
 - Delegated owner decisions logged: D-SHIP-FIRST, D-DELEGATE, D19 to D22. Gate row GC/OWNER_GO added.
 - `game/Docs/RULES_CONTRACT.md`: exact rules, with the gaps in the specs settled.
 - Rules engine, save store and session. 41 tests pass (`dotnet test game/Tools/DomainTests`, and in Unity).
-- Solver and tuner (`game/Tools/Solver`). All 240 levels and all legal pack choices have a 2-star solution. L003, L038, L208 have no 3-star solution found.
+- Solver and tuner (`game/Tools/Solver`). All 240 levels and all legal pack choices have a 2-star solution. Every fort has a 3-star solution since T38.
 - Grey playable game, map to result. 11 PlayMode and 41 EditMode tests pass; tour clean, captures looked at. Nobody has played it by hand yet.
 - 12 squads, 5 forts and scenery as models (`game/ArtSource/blender`), in budget. In Unity with light, movement, effects, sound (T08); colours, glow and camera corrected after looking.
 - Sound and music from CC0 recordings, proof in `qa/evidence/audio`. Not heard by a person yet.
@@ -28,8 +27,12 @@ Gate GS, maturity round 3 of 3 (the last).
 - Battles play blow by blow (fort 10: 9 s, was 3.5 s). 55 EditMode and 22 PlayMode tests pass.
 - Round 2 (ec302e1, a9a67a4): hits land on impact, war banners, props per land; endless loop in crowded health bars found and fixed; bought looks now show in play; pictures compressed on phones (223 were not); store picture, trailer and capture tools; draft store forms in `release/forms`; website built in `site/`, not online.
 
+- Round 3 and its last faults repaired (T37); ground, wall and trees reach tablet edges. EditMode 56, PlayMode 43 plus film, DomainTests 51 pass (before the ad and price notes left economy.json; rerun on the final version).
+- Android APK 61 MB, all large pictures compressed, no INTERNET permission. iPhone simulator build starts, saves and loads again (`qa/evidence/release/ios_simulator_first_start.png`). Neither has run on a real phone.
+- Store pictures in 15 languages, two trailers: `release_out/` (not in git), made by `StoreCaptures.Run`, `build_store_art.py`, `build_trailer.py --parts 4.9-13.5,24.5-42`. Forms, review notes, STORE_PLAN and decisions to D36 updated.
+
 ## Next
-1. Full tests and film of round 3, final review. 2. `StoreCaptures.Run` (IMS_STORE_OUT), then `game/Tools/build_store_art.py` and `build_trailer.py`. 3. Android bundle and size, iPhone build. 4. Tune L003, L038, L208. 5. Gate GR.
+1. Icon into the build. 2. Full tests again. 3. Android bundle (needs about 6 GB free, see Disk) and signed builds, which need the real ID and accounts. 4. Gate GR, checker output, the human-only list.
 
 ## Waiting (human only, collected for one list at the end)
 - The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.
@@ -46,4 +49,4 @@ Gate GS, maturity round 3 of 3 (the last).
 - Quota 2026-12-30 13:28: A weekly 49%, five-hour 100%.
 
 ## Disk
-About 7.4 GB free on 2026-12-30, under the 15 GB floor. After a phone build delete `game/Library/Bee/artifacts` and `game/Library/Bee/Android`.
+About 4 to 5 GB free on 2026-12-30, under the 15 GB floor. A phone build needs 5 to 6 GB for a while, so none is started until there is room. After a build delete `game/Library/Bee/artifacts` and `game/Library/Bee/Android`.
