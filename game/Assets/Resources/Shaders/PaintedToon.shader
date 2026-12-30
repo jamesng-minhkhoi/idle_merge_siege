@@ -2,10 +2,10 @@ Shader "IMS/PaintedToon"
 {
     Properties
     {
-        _BaseMap ("Albedo", 2D) = "white" {}
-        _BaseColor ("Tint", Color) = (1, 1, 1, 1)
-        _Ambient ("Ambient", Range(0, 1)) = 0.62
-        _MainLightStrength ("Main Light", Range(0, 1)) = 0.48
+        [MainTexture] _BaseMap ("Albedo", 2D) = "white" {}
+        [MainColor] _BaseColor ("Tint", Color) = (1, 1, 1, 1)
+        _Ambient ("Ambient", Range(0, 1)) = 0.72
+        _MainLightStrength ("Main Light", Range(0, 1)) = 0.28
     }
 
     SubShader
@@ -16,6 +16,20 @@ Shader "IMS/PaintedToon"
             "RenderPipeline" = "UniversalPipeline"
             "Queue" = "Geometry"
         }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+        TEXTURE2D(_BaseMap);
+        SAMPLER(sampler_BaseMap);
+
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _BaseColor;
+            half _Ambient;
+            half _MainLightStrength;
+        CBUFFER_END
+        ENDHLSL
 
         Pass
         {
@@ -35,16 +49,6 @@ Shader "IMS/PaintedToon"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-
-            TEXTURE2D(_BaseMap);
-            SAMPLER(sampler_BaseMap);
-
-            CBUFFER_START(UnityPerMaterial)
-                float4 _BaseMap_ST;
-                half4 _BaseColor;
-                half _Ambient;
-                half _MainLightStrength;
-            CBUFFER_END
 
             struct Attributes
             {
@@ -88,9 +92,12 @@ Shader "IMS/PaintedToon"
                 #endif
                 Light mainLight = GetMainLight(shadowCoord);
                 half3 normalWS = normalize(input.normalWS);
-                half ndl = dot(normalWS, mainLight.direction);
+                half ndl = dot(normalWS, (half3)mainLight.direction);
                 half wrapped = saturate(ndl * 0.5h + 0.5h);
-                half3 lit = _Ambient.xxx + mainLight.color * (_MainLightStrength * wrapped * mainLight.shadowAttenuation);
+                half3 lit = _Ambient.xxx + (half3)mainLight.color * (_MainLightStrength * wrapped * (half)mainLight.shadowAttenuation);
+                // Keep painted whites from burning out: lit multiplier never exceeds 1.0 on any channel.
+                half maxLit = max(lit.r, max(lit.g, lit.b));
+                lit *= rcp(max(1.0h, maxLit));
                 return half4(albedo * lit, 1.0h);
             }
             ENDHLSL
@@ -112,15 +119,7 @@ Shader "IMS/PaintedToon"
             #pragma fragment ShadowPassFragment
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
-
-            CBUFFER_START(UnityPerMaterial)
-                float4 _BaseMap_ST;
-                half4 _BaseColor;
-                half _Ambient;
-                half _MainLightStrength;
-            CBUFFER_END
 
             float3 _LightDirection;
             float3 _LightPosition;
@@ -178,15 +177,6 @@ Shader "IMS/PaintedToon"
             #pragma target 3.0
             #pragma vertex DepthOnlyVertex
             #pragma fragment DepthOnlyFragment
-
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-            CBUFFER_START(UnityPerMaterial)
-                float4 _BaseMap_ST;
-                half4 _BaseColor;
-                half _Ambient;
-                half _MainLightStrength;
-            CBUFFER_END
 
             struct Attributes
             {

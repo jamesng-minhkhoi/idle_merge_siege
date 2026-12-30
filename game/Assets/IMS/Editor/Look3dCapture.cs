@@ -136,10 +136,9 @@ namespace IMS.EditorTools
 
                 if (_stage == 4)
                 {
-                    float break3Duration = GetClipDuration(board, "Break3", 1.2f);
                     board.TriggerSiegeVictory(false);
-                    // Clear hit-stop freeze (0.08 s) then step to the middle of Break3.
-                    TickSeconds(board, 0.10f + break3Duration * 0.5f);
+                    // Clear hit-stop freeze (0.08 s) then step 0.5 s into Break3 so the keep is mid fall.
+                    TickSeconds(board, 0.08f + 0.50f);
                     Capture(boot, Path.Combine(_outputDir, "gate_break3_mid.png"), keepCanvas: false);
                     _stage = 5;
                     return;
@@ -148,8 +147,17 @@ namespace IMS.EditorTools
                 if (_stage == 5)
                 {
                     float break3Duration = GetClipDuration(board, "Break3", 1.2f);
-                    TickSeconds(board, break3Duration * 0.5f + 0.8f);
+                    TickSeconds(board, Mathf.Max(0.5f, break3Duration - 0.50f + 0.5f));
                     Capture(boot, Path.Combine(_outputDir, "gate_after.png"), keepCanvas: false);
+                    _stage = 6;
+                    return;
+                }
+
+                if (_stage == 6)
+                {
+                    board.SetFort(FortRule.GATE, 8);
+                    board.TickAnimations(0.05f, false);
+                    CaptureFortClose(boot, Path.Combine(_outputDir, "fort_close.png"));
                     Finish(0);
                     return;
                 }
@@ -204,6 +212,8 @@ namespace IMS.EditorTools
             board.ShowUnit(9001, iceKnight, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(0)));
             board.ShowUnit(9002, iceKnight, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(1)));
             board.ShowUnit(9003, iceKnight, 3, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(2)));
+            board.ShowUnit(9004, iceKnight, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(3)));
+            board.ShowUnit(9005, iceKnight, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Reserve(0)));
             board.ShowUnit(9010, iceKnight, 1, TeamSide.Enemy, board.GetEnemySlotPosition(0));
             board.ShowUnit(9011, iceKnight, 1, TeamSide.Enemy, board.GetEnemySlotPosition(6));
         }
@@ -227,6 +237,51 @@ namespace IMS.EditorTools
             for (int i = 0; i < count; i++)
             {
                 board.TickAnimations(step, false);
+            }
+        }
+
+        private static void CaptureFortClose(Boot boot, string path)
+        {
+            const int size = 1080;
+            Camera cam = boot.WorldCamera;
+            RenderTexture previous = cam.targetTexture;
+            RenderTexture active = RenderTexture.active;
+            float prevAspect = cam.aspect;
+            float prevOrtho = cam.orthographicSize;
+            Vector3 prevPos = cam.transform.position;
+            Quaternion prevRot = cam.transform.rotation;
+            bool canvasEnabled = boot.Router.Canvas.enabled;
+            RenderTexture rt = RenderTexture.GetTemporary(size, size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var pixels = new Texture2D(size, size, TextureFormat.RGB24, false);
+            try
+            {
+                Quaternion rot = Quaternion.Euler(36f, 0f, 0f);
+                Vector3 target = new Vector3(0f, 1.55f, BoardView3D.FortZ - 0.35f);
+                cam.transform.rotation = rot;
+                cam.transform.position = target - (rot * Vector3.forward) * 26f;
+                cam.orthographicSize = 3.35f;
+                cam.aspect = 1f;
+                cam.targetTexture = rt;
+                boot.Router.Canvas.enabled = false;
+                cam.Render();
+                RenderTexture.active = rt;
+                pixels.ReadPixels(new Rect(0, 0, size, size), 0, 0, false);
+                byte[] png = pixels.EncodeToPNG();
+                if (png == null || png.Length == 0) throw new IOException(path);
+                File.WriteAllBytes(path, png);
+                if (new FileInfo(path).Length != png.Length) throw new IOException(path);
+            }
+            finally
+            {
+                boot.Router.Canvas.enabled = canvasEnabled;
+                RenderTexture.active = active;
+                cam.targetTexture = previous;
+                cam.aspect = prevAspect;
+                cam.orthographicSize = prevOrtho;
+                cam.transform.position = prevPos;
+                cam.transform.rotation = prevRot;
+                UnityEngine.Object.DestroyImmediate(pixels);
+                RenderTexture.ReleaseTemporary(rt);
             }
         }
 

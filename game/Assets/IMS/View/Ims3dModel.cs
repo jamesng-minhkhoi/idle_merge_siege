@@ -118,11 +118,15 @@ namespace IMS.View
         public const int FormatVersion = 1;
         public const string ResourcesFolder = "Models3D/";
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
         private static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
 
         private static readonly Dictionary<string, Ims3dModel> ModelCache = new Dictionary<string, Ims3dModel>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, Texture2D> TextureCache = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
         private static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>(StringComparer.Ordinal);
+        private static readonly HashSet<string> WarnedMissingTextures = new HashSet<string>(StringComparer.Ordinal);
+        private static MaterialPropertyBlock _scratchBlock;
         private static Material _outlineMaterial;
         private static Shader _toonShader;
         private static Shader _outlineShader;
@@ -253,6 +257,30 @@ namespace IMS.View
             return model;
         }
 
+        public static Texture2D GetSharedTexture(string textureName)
+        {
+            string key = textureName ?? string.Empty;
+            if (key.Length == 0)
+            {
+                return null;
+            }
+            Texture2D tex;
+            if (TextureCache.TryGetValue(key, out tex) && tex != null)
+            {
+                return tex;
+            }
+            tex = Resources.Load<Texture2D>(ResourcesFolder + key);
+            if (tex != null)
+            {
+                TextureCache[key] = tex;
+            }
+            else if (WarnedMissingTextures.Add(key))
+            {
+                Debug.LogWarning("[Ims3dModel] Missing texture resource: " + ResourcesFolder + key);
+            }
+            return tex;
+        }
+
         public static Material GetSharedMaterial(string textureName)
         {
             string key = textureName ?? string.Empty;
@@ -261,24 +289,57 @@ namespace IMS.View
             {
                 return mat;
             }
+            // Load the texture before creating the Material so it is bound immediately on first draw.
+            Texture2D tex = GetSharedTexture(key);
             Shader shader = GetToonShader();
             mat = new Material(shader);
             mat.name = string.IsNullOrEmpty(key) ? "IMS_PaintedToon_Default" : ("IMS_PaintedToon_" + key);
             mat.hideFlags = HideFlags.HideAndDontSave;
-            if (!string.IsNullOrEmpty(key))
+            mat.enableInstancing = false;
+            if (mat.HasProperty(BaseColorId))
             {
-                Texture2D tex = Resources.Load<Texture2D>(ResourcesFolder + key);
-                if (tex != null)
-                {
-                    mat.mainTexture = tex;
-                    if (mat.HasProperty(BaseMapId))
-                    {
-                        mat.SetTexture(BaseMapId, tex);
-                    }
-                }
+                mat.SetColor(BaseColorId, Color.white);
             }
-            MaterialCache[key] = mat;
+            if (tex != null)
+            {
+                if (mat.HasProperty(BaseMapId))
+                {
+                    mat.SetTexture(BaseMapId, tex);
+                    mat.SetTextureScale(BaseMapId, Vector2.one);
+                    mat.SetTextureOffset(BaseMapId, Vector2.zero);
+                }
+                mat.mainTexture = tex;
+                MaterialCache[key] = mat;
+            }
+            else if (key.Length == 0)
+            {
+                MaterialCache[key] = mat;
+            }
             return mat;
+        }
+
+        /// <summary>
+        /// Explicitly binds the mesh's own texture on submesh 0 via a MaterialPropertyBlock
+        /// so the very first rendered frame on Metal/GLES3 never reads another material's texture.
+        /// </summary>
+        public static void ApplyPerRendererTextureAndColor(Renderer renderer, string textureName, Color tint)
+        {
+            if (renderer == null)
+            {
+                return;
+            }
+            if (_scratchBlock == null)
+            {
+                _scratchBlock = new MaterialPropertyBlock();
+            }
+            _scratchBlock.Clear();
+            Texture2D tex = GetSharedTexture(textureName);
+            if (tex != null)
+            {
+                _scratchBlock.SetTexture(BaseMapId, tex);
+            }
+            _scratchBlock.SetColor(BaseColorId, tint);
+            renderer.SetPropertyBlock(_scratchBlock, 0);
         }
 
         public static Material GetSharedOutlineMaterial()
@@ -327,6 +388,8 @@ namespace IMS.View
                 }
             }
             MaterialCache.Clear();
+            TextureCache.Clear();
+            WarnedMissingTextures.Clear();
 
             if (_outlineMaterial != null)
             {
@@ -395,6 +458,7 @@ namespace IMS.View
                 {
                     smr.sharedMaterial = toonMat;
                 }
+                ApplyPerRendererTextureAndColor(smr, md.TextureName, Color.white);
 
                 // Pad local bounds slightly so animated limbs stay visible without offscreen overhead.
                 Bounds padded = md.RestBounds;
@@ -405,6 +469,30 @@ namespace IMS.View
             }
 
             return new Ims3dInstance(root, this, boneTransforms, renderers);
+        }
+
+        public GameObject CreateStaticMeshInstance(Transform parent, string meshName, string instanceName = null, bool castShadows = true)
+        {
+            Ims3dMeshData md;
+            if (!TryGetMesh(meshName, out md) || md == null || md.Mesh == null)
+            {
+                return null;
+            }
+            var go = new GameObject(string.IsNullOrEmpty(instanceName) ? meshName : instanceName);
+            if (parent != null)
+            {
+                go.transform.SetParent(parent, false);
+            }
+            MeshFilter mf = go.AddComponent<MeshFilter>();
+            mf.sharedMesh = md.Mesh;
+            MeshRenderer mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = GetSharedMaterial(md.TextureName);
+            mr.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            mr.receiveShadows = true;
+            mr.lightProbeUsage = LightProbeUsage.Off;
+            mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            ApplyPerRendererTextureAndColor(mr, md.TextureName, Color.white);
+            return go;
         }
 
         private static Ims3dModel Parse(string resourcePath, byte[] bytes)

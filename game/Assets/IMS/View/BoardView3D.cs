@@ -102,7 +102,8 @@ namespace IMS.View
         public const float PlayerRearZ = -2.85f;
         public const float ReserveZ = -4.45f;
         public const float ReserveSpacingX = 1.60f;
-        public const float FortZ = 4.65f;
+        public const float FortZ = 5.45f;
+        public const float Ims3dTileTopY = 0.06f;
 
         // Two fixed pools that never grow: small model pieces, and the quads of the single effects mesh.
         public const int MaxModelParticles = 40;
@@ -142,6 +143,37 @@ namespace IMS.View
             new Vector3(-2.45f, -4.05f, 0.72f), new Vector3(2.42f, -4.00f, 0.75f), new Vector3(-2.35f, -4.95f, 0.60f),
         };
         private BattleGround _ground;
+        private bool _usesIms3dField;
+        private Ims3dModel _ims3dFieldModel;
+        private string _ims3dPlayerTileTex = "Field";
+        private string _ims3dReserveTileTex = "Field";
+        private GameObject _ims3dFieldScene;
+        private GameObject _ims3dSkyGo;
+        private Texture2D _ims3dSkyTex;
+        private Material _ims3dSkyMat;
+        private Material _ims3dHighlightMat;
+        private Mesh _ims3dHighlightRingMesh;
+        private readonly Dictionary<CellRef, GameObject> _ims3dHighlightRings = new Dictionary<CellRef, GameObject>();
+        private readonly Dictionary<CellRef, Renderer> _ims3dHighlightRends = new Dictionary<CellRef, Renderer>();
+        private MaterialPropertyBlock _ims3dHighlightBlock;
+        private static readonly int HighlightColorId = Shader.PropertyToID("_Color");
+        private static readonly int SkyBaseMapId = Shader.PropertyToID("_BaseMap");
+        private static readonly Color Ims3dClosedTint = new Color(0.56f, 0.56f, 0.62f, 1f);
+        private static readonly Color Ims3dLegalTint = new Color(1.00f, 0.99f, 0.90f, 1f);
+        private static readonly Color Ims3dMatchTint = new Color(1.00f, 0.94f, 0.72f, 1f);
+        private static readonly Color Ims3dSelectedTint = new Color(0.95f, 0.92f, 0.82f, 1f);
+        private static readonly Color Ims3dLegalRingColor = new Color(1.00f, 0.95f, 0.68f, 0.80f);
+        private static readonly Color Ims3dMatchRingColor = new Color(1.00f, 0.80f, 0.24f, 0.96f);
+        private static readonly Color Ims3dSelectedRingColor = new Color(1.00f, 0.98f, 0.90f, 0.92f);
+        private static readonly Color Ims3dClosedRingColor = new Color(0.24f, 0.26f, 0.34f, 0.75f);
+        private static readonly Color Ims3dSkyTopColor = new Color(0.52f, 0.74f, 0.91f, 1f);
+        private static readonly Color Ims3dSkyMidColor = new Color(0.76f, 0.88f, 0.96f, 1f);
+        private static readonly Color Ims3dSkyHorizonColor = new Color(0.96f, 0.92f, 0.83f, 1f);
+        private const float Ims3dCameraPitch = 48f;
+        private const float Ims3dCameraTargetZ = 0.90f;
+        private const float Ims3dMinOrthoSize = 7.80f;
+        private const float Ims3dHalfWidth = 3.60f;
+        private const float Ims3dBattleViewShift = 0.75f;
         private readonly bool _painted;
         private readonly PaintedField _paintedField;
         private readonly PaintedUnitFactory _paintedUnitFactory;
@@ -298,6 +330,11 @@ namespace IMS.View
             {
                 _paintedField = new PaintedField(_playfieldGroup.transform, _camera);
             }
+            else
+            {
+                _ims3dFieldModel = Ims3dModel.Load(Ims3dModel.ResourcesFolder + "Field");
+                _usesIms3dField = _ims3dFieldModel != null;
+            }
 
             UpdateCameraFraming((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
 
@@ -317,6 +354,12 @@ namespace IMS.View
                 _hasBraziers = true;
                 _brazierPosL = _paintedField.GetBrazierPosition(0);
                 _brazierPosR = _paintedField.GetBrazierPosition(1);
+            }
+            else if (_usesIms3dField)
+            {
+                BuildIms3dFieldAndTiles();
+                BuildIms3dSkyBackdrop();
+                BuildBanners();
             }
             else
             {
@@ -343,6 +386,10 @@ namespace IMS.View
         public void SetPlayfieldVisible(bool visible)
         {
             _playfieldGroup.SetActive(visible);
+            if (_ims3dSkyGo != null)
+            {
+                _ims3dSkyGo.SetActive(visible);
+            }
         }
 
         public void UpdateCameraFraming(float aspect)
@@ -366,7 +413,8 @@ namespace IMS.View
                 ApplyCamera();
                 return;
             }
-            float target = !on ? 0f : result ? BattleViewShift + ResultViewShift : BattleViewShift;
+            float battleShift = _usesIms3dField ? Ims3dBattleViewShift : BattleViewShift;
+            float target = !on ? 0f : result ? battleShift + ResultViewShift : battleShift;
             if (target != _battleViewTarget)
             {
                 // Start at the displayed pose, including any unfinished pan or shake.
@@ -422,6 +470,24 @@ namespace IMS.View
                 }
                 return;
             }
+            if (_usesIms3dField)
+            {
+                Quaternion fieldRot = Quaternion.Euler(Ims3dCameraPitch, 0f, 0f);
+                Vector3 fieldTarget = new Vector3(0f, 0f, Ims3dCameraTargetZ);
+                _camera.transform.rotation = fieldRot;
+                Vector3 fieldBasePos = fieldTarget - (fieldRot * Vector3.forward) * 26f
+                    + (fieldRot * Vector3.up) * _battleViewTarget;
+                fieldBasePos = Vector3.Lerp(_glideStart, fieldBasePos, Mathf.SmoothStep(0f, 1f, _glide));
+                _camera.transform.position = fieldBasePos + _shakeOffset;
+                _camera.orthographicSize = Mathf.Max(Ims3dMinOrthoSize, Ims3dHalfWidth / safeAspect);
+                if (_ims3dSkyGo != null)
+                {
+                    float skyH = _camera.orthographicSize * 2.04f;
+                    float skyW = skyH * safeAspect * 1.15f;
+                    _ims3dSkyGo.transform.localScale = new Vector3(skyW, skyH, 1f);
+                }
+                return;
+            }
             Vector3 basePos = target - (rot * Vector3.forward) * 26f
                 + (rot * Vector3.up) * _battleViewTarget;
             basePos = Vector3.Lerp(_glideStart, basePos, Mathf.SmoothStep(0f, 1f, _glide));
@@ -461,7 +527,8 @@ namespace IMS.View
 
         public void TriggerCameraShake(float amplitude, float duration = 0.22f)
         {
-            if ((_glide < 1f && _battleViewTarget == BattleViewShift) || _lastReducedMotion || amplitude <= 0f || duration <= 0f)
+            float battleShift = _usesIms3dField ? Ims3dBattleViewShift : BattleViewShift;
+            if ((_glide < 1f && _battleViewTarget == battleShift) || _lastReducedMotion || amplitude <= 0f || duration <= 0f)
             {
                 return;
             }
@@ -507,7 +574,7 @@ namespace IMS.View
             int col = BoardGeometry.ColOf(slot);
             float x = (col - 1.5f) * CellSpacingX;
             float z = row == 0 ? EnemyFrontZ : EnemyRearZ;
-            return new Vector3(x, 0f, z);
+            return new Vector3(x, _usesIms3dField ? Ims3dTileTopY : 0f, z);
         }
 
         public Vector3 GetPlayerCellPosition(CellRef cell)
@@ -516,16 +583,17 @@ namespace IMS.View
             {
                 return _paintedField.GetPlayerCellPosition(cell);
             }
+            float y = _usesIms3dField ? Ims3dTileTopY : 0f;
             if (cell.Kind == CellKind.Board)
             {
                 int row = BoardGeometry.RowOf(cell.Index);
                 int col = BoardGeometry.ColOf(cell.Index);
                 float x = (col - 1.5f) * CellSpacingX;
                 float z = row == 0 ? PlayerFrontZ : PlayerRearZ;
-                return new Vector3(x, 0f, z);
+                return new Vector3(x, y, z);
             }
             float rx = (cell.Index == 0 ? -0.5f : 0.5f) * ReserveSpacingX;
-            return new Vector3(rx, 0f, ReserveZ);
+            return new Vector3(rx, y, ReserveZ);
         }
 
         public Vector3 GetFortPosition()
@@ -543,7 +611,7 @@ namespace IMS.View
             {
                 return _paintedField.GetGateCenterPosition();
             }
-            return GetFortPosition() + new Vector3(0f, 2.2f, -0.7f);
+            return GetFortPosition() + new Vector3(0f, _usesIms3dField ? 1.85f : 2.2f, -0.7f);
         }
 
         public Vector3 GetFortBannerLabelPosition()
@@ -552,7 +620,7 @@ namespace IMS.View
             {
                 return _paintedField.GetFortLabelPosition();
             }
-            return GetFortPosition() + Vector3.up * 2.8f;
+            return GetFortPosition() + Vector3.up * (_usesIms3dField ? 2.5f : 2.8f);
         }
 
         public Vector3 GetFortSpirePosition(int sealIndex)
@@ -563,9 +631,9 @@ namespace IMS.View
             }
             if (sealIndex == 0)
             {
-                return new Vector3(-1.76f, 2.24f, FortZ - 0.66f);
+                return new Vector3(_usesIms3dField ? -1.55f : -1.76f, _usesIms3dField ? 1.90f : 2.24f, FortZ - 0.66f);
             }
-            return new Vector3(1.76f, 2.24f, FortZ - 0.66f);
+            return new Vector3(_usesIms3dField ? 1.55f : 1.76f, _usesIms3dField ? 1.90f : 2.24f, FortZ - 0.66f);
         }
 
         public Vector3 GetSiegeStandPosition(int survivorIndex, int survivorCount)
@@ -581,7 +649,7 @@ namespace IMS.View
             float spacing = Mathf.Min(1.30f, 4.6f / Mathf.Max(1, rowCount));
             float x = (colIdx - (rowCount - 1) * 0.5f) * spacing;
             float z = FortZ - 1.85f - row * 1.42f;
-            return new Vector3(x, 0f, z);
+            return new Vector3(x, _usesIms3dField ? Ims3dTileTopY : 0f, z);
         }
 
         public bool ScreenPointToCell(Vector2 screenPos, out CellRef cell)
@@ -591,7 +659,7 @@ namespace IMS.View
                 return _paintedField.ScreenPointToCell(screenPos, out cell);
             }
             Ray ray = _camera.ScreenPointToRay(screenPos);
-            var ground = new Plane(Vector3.up, Vector3.zero);
+            var ground = new Plane(Vector3.up, new Vector3(0f, _usesIms3dField ? Ims3dTileTopY : 0f, 0f));
             float enter;
             if (!ground.Raycast(ray, out enter))
             {
@@ -712,6 +780,62 @@ namespace IMS.View
             }
             Renderer border;
             _playerBorders.TryGetValue(cell, out border);
+
+            if (_usesIms3dField)
+            {
+                string texName = cell.Kind == CellKind.Reserve ? _ims3dReserveTileTex : _ims3dPlayerTileTex;
+                Color tint = Color.white;
+                bool showRing = false;
+                Color ringColor = Color.white;
+                switch (highlight)
+                {
+                    case CellHighlight.Closed:
+                        tint = Ims3dClosedTint;
+                        showRing = true;
+                        ringColor = Ims3dClosedRingColor;
+                        break;
+                    case CellHighlight.Legal:
+                        tint = Ims3dLegalTint;
+                        showRing = true;
+                        ringColor = Ims3dLegalRingColor;
+                        break;
+                    case CellHighlight.Match:
+                        tint = Ims3dMatchTint;
+                        showRing = true;
+                        ringColor = Ims3dMatchRingColor;
+                        break;
+                    case CellHighlight.Selected:
+                        tint = Ims3dSelectedTint;
+                        showRing = true;
+                        ringColor = Ims3dSelectedRingColor;
+                        break;
+                    default:
+                        tint = Color.white;
+                        showRing = false;
+                        break;
+                }
+                for (int i = 0; i < tiles.Length; i++)
+                {
+                    Ims3dModel.ApplyPerRendererTextureAndColor(tiles[i], texName, tint);
+                }
+                GameObject ringGo;
+                if (_ims3dHighlightRings.TryGetValue(cell, out ringGo) && ringGo != null)
+                {
+                    ringGo.SetActive(showRing);
+                    Renderer ringRend;
+                    if (showRing && _ims3dHighlightRends.TryGetValue(cell, out ringRend) && ringRend != null)
+                    {
+                        if (_ims3dHighlightBlock == null)
+                        {
+                            _ims3dHighlightBlock = new MaterialPropertyBlock();
+                        }
+                        _ims3dHighlightBlock.Clear();
+                        _ims3dHighlightBlock.SetColor(HighlightColorId, ringColor);
+                        ringRend.SetPropertyBlock(_ims3dHighlightBlock);
+                    }
+                }
+                return;
+            }
 
             if (_usesModelCells)
             {
@@ -842,7 +966,7 @@ namespace IMS.View
                 _fortVisual.Root.SetActive(true);
                 return;
             }
-            if (level > 0)
+            if (level > 0 && _ground != null)
             {
                 _ground.SetLevel(level);
             }
@@ -1048,6 +1172,7 @@ namespace IMS.View
             }
             if (reducedMotion)
             {
+                _fortVisual.Ims3dPlayer.SnapAllLayersToEnd();
                 _fortVisual.Ims3dPlayer.SnapToClipEnd(clipName);
                 return;
             }
@@ -1220,6 +1345,15 @@ namespace IMS.View
                 _fortVisual.FlagCaptured = true;
                 if (reducedMotion)
                 {
+                    _fortVisual.DoorOpenAmount = 1f;
+                    if (_fortVisual.Ims3dPlayer != null)
+                    {
+                        _fortVisual.Ims3dPlayer.SnapAllLayersToEnd();
+                    }
+                    if (_fortVisual.Ims3dBreakStage < 2)
+                    {
+                        PlayIms3dFortBreak(2, true);
+                    }
                     PlayIms3dFortBreak(3, true);
                     SetCapturedFlagVisible(_fortVisual, true);
                     return;
@@ -1681,12 +1815,20 @@ namespace IMS.View
                     {
                         v.TeamRingRenderer.enabled = !v.UsesPainted;
                     }
+                    if (v.RankPlate != null)
+                    {
+                        v.RankPlate.SetActive(true);
+                    }
                     v.Root.SetActive(true);
                 }
                 else if (v.UsesModel && v.Root.activeSelf && !v.Dying)
                 {
                     v.Dying = true;
                     v.DeathTimer = DeathSeconds;
+                    if (v.RankPlate != null)
+                    {
+                        v.RankPlate.SetActive(false);
+                    }
                     if (v.UsesIms3d && v.Ims3dPlayer != null)
                     {
                         if (reducedMotion)
@@ -3452,6 +3594,7 @@ namespace IMS.View
                 if (!_victoryFlagFlipped && _victoryClock >= flagFlipTime)
                 {
                     _victoryFlagFlipped = true;
+                    _fortVisual.DoorOpenAmount = 1f;
                     SetCapturedFlagVisible(_fortVisual, true);
                     Vector3 fortPos = GetFortPosition();
                     for (int i = 0; i < 20; i++)
@@ -3800,6 +3943,26 @@ namespace IMS.View
             {
                 _paintedField.Dispose();
             }
+            if (_ims3dSkyTex != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_ims3dSkyTex);
+                _ims3dSkyTex = null;
+            }
+            if (_ims3dSkyMat != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_ims3dSkyMat);
+                _ims3dSkyMat = null;
+            }
+            if (_ims3dHighlightMat != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_ims3dHighlightMat);
+                _ims3dHighlightMat = null;
+            }
+            if (_ims3dHighlightRingMesh != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_ims3dHighlightRingMesh);
+                _ims3dHighlightRingMesh = null;
+            }
             if (_fx != null)
             {
                 _fx.Dispose();
@@ -3878,6 +4041,238 @@ namespace IMS.View
                 case ParticleKind.Dust: return ToyMaterialLibrary.DustMesh;
                 default: return ToyMaterialLibrary.SparkMesh;
             }
+        }
+
+        private void BuildIms3dFieldAndTiles()
+        {
+            if (_ims3dFieldModel == null)
+            {
+                return;
+            }
+            Ims3dMeshData md;
+            if (_ims3dFieldModel.TryGetMesh("TilePlayer", out md) && !string.IsNullOrEmpty(md.TextureName))
+            {
+                _ims3dPlayerTileTex = md.TextureName;
+            }
+            if (_ims3dFieldModel.TryGetMesh("TileReserve", out md) && !string.IsNullOrEmpty(md.TextureName))
+            {
+                _ims3dReserveTileTex = md.TextureName;
+            }
+
+            _ims3dFieldScene = _ims3dFieldModel.CreateStaticMeshInstance(_playfieldGroup.transform, "Scene", "FieldScene", castShadows: true);
+            if (_ims3dFieldScene != null)
+            {
+                _ims3dFieldScene.transform.localPosition = Vector3.zero;
+                _ims3dFieldScene.transform.localRotation = Quaternion.identity;
+                _ims3dFieldScene.transform.localScale = Vector3.one;
+            }
+
+            Shader ringShader = Shader.Find("Sprites/Default");
+            _ims3dHighlightMat = new Material(ringShader);
+            _ims3dHighlightMat.name = "IMS_TileHighlight_Shared";
+            _ims3dHighlightMat.hideFlags = HideFlags.HideAndDontSave;
+            _ims3dHighlightRingMesh = BuildRoundedRectRingMesh(CellTileWidth + 0.04f, CellTileDepth + 0.04f, 0.085f, 0.14f);
+
+            for (int s = 0; s < BoardGeometry.BoardSlotCount; s++)
+            {
+                Vector3 pos = GetEnemySlotPosition(s);
+                GameObject tileGo = SpawnIms3dTile("TileEnemy", "EnemyCell_" + s, pos, _ims3dFieldModel);
+                _enemyTileRenderers[s] = tileGo.GetComponentsInChildren<Renderer>(true);
+            }
+
+            for (int s = 0; s < BoardGeometry.BoardSlotCount; s++)
+            {
+                CellRef c = CellRef.Board(s);
+                Vector3 pos = GetPlayerCellPosition(c);
+                GameObject tileGo = SpawnIms3dTile("TilePlayer", "PlayerCell_" + s, pos, _ims3dFieldModel);
+                _playerTileRenderers[c] = tileGo.GetComponentsInChildren<Renderer>(true);
+                _playerOpenTileGos[c] = tileGo;
+                CreateIms3dHighlightRing(c, pos);
+            }
+
+            for (int r = 0; r < BoardGeometry.ReserveSlotCount; r++)
+            {
+                CellRef c = CellRef.Reserve(r);
+                Vector3 pos = GetPlayerCellPosition(c);
+                GameObject tileGo = SpawnIms3dTile("TileReserve", "ReserveCell_" + r, pos, _ims3dFieldModel);
+                _playerTileRenderers[c] = tileGo.GetComponentsInChildren<Renderer>(true);
+                _playerOpenTileGos[c] = tileGo;
+                CreateIms3dHighlightRing(c, pos);
+            }
+        }
+
+        private GameObject SpawnIms3dTile(string meshName, string goName, Vector3 topPos, Ims3dModel fieldModel)
+        {
+            GameObject tileGo = fieldModel.CreateStaticMeshInstance(_playfieldGroup.transform, meshName, goName, castShadows: false);
+            if (tileGo != null)
+            {
+                // Tile meshes have top at Y = 0.06 in model space, so place root at Y = 0.
+                tileGo.transform.position = new Vector3(topPos.x, 0f, topPos.z);
+                tileGo.transform.rotation = Quaternion.identity;
+                tileGo.transform.localScale = Vector3.one;
+                return tileGo;
+            }
+            GameObject fallback = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            fallback.name = goName;
+            UnityEngine.Object.Destroy(fallback.GetComponent<Collider>());
+            fallback.transform.SetParent(_playfieldGroup.transform, false);
+            fallback.transform.position = new Vector3(topPos.x, Ims3dTileTopY - 0.05f, topPos.z);
+            fallback.transform.localScale = new Vector3(CellTileWidth, 0.10f, CellTileDepth);
+            fallback.GetComponent<Renderer>().sharedMaterial = GreyMaterialFactory.GetLit(0.72f);
+            return fallback;
+        }
+
+        private void CreateIms3dHighlightRing(CellRef cell, Vector3 topPos)
+        {
+            var ringGo = new GameObject("Highlight_" + cell.Kind + "_" + cell.Index);
+            ringGo.transform.SetParent(_playfieldGroup.transform, false);
+            ringGo.transform.position = new Vector3(topPos.x, Ims3dTileTopY + 0.018f, topPos.z);
+            ringGo.transform.rotation = Quaternion.identity;
+            ringGo.transform.localScale = Vector3.one;
+
+            MeshFilter mf = ringGo.AddComponent<MeshFilter>();
+            mf.sharedMesh = _ims3dHighlightRingMesh;
+            MeshRenderer mr = ringGo.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = _ims3dHighlightMat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = LightProbeUsage.Off;
+            mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            ringGo.SetActive(false);
+
+            _ims3dHighlightRings[cell] = ringGo;
+            _ims3dHighlightRends[cell] = mr;
+        }
+
+        private static Mesh BuildRoundedRectRingMesh(float width, float depth, float thickness, float radius)
+        {
+            const int cornerSteps = 4;
+            int ringCount = (cornerSteps + 1) * 4;
+            var outer = new Vector2[ringCount];
+            var inner = new Vector2[ringCount];
+            float hw = width * 0.5f;
+            float hd = depth * 0.5f;
+            float r = Mathf.Min(radius, Mathf.Min(hw, hd) - 0.02f);
+            float ihw = Mathf.Max(0.05f, hw - thickness);
+            float ihd = Mathf.Max(0.05f, hd - thickness);
+            float ir = Mathf.Max(0.02f, r - thickness * 0.6f);
+
+            float[] cx = { hw - r, -(hw - r), -(hw - r), hw - r };
+            float[] cz = { hd - r, hd - r, -(hd - r), -(hd - r) };
+            float[] icx = { ihw - ir, -(ihw - ir), -(ihw - ir), ihw - ir };
+            float[] icz = { ihd - ir, ihd - ir, -(ihd - ir), -(ihd - ir) };
+
+            int idx = 0;
+            for (int c = 0; c < 4; c++)
+            {
+                float a0 = c * (Mathf.PI * 0.5f);
+                for (int s = 0; s <= cornerSteps; s++)
+                {
+                    float a = a0 + (s / (float)cornerSteps) * (Mathf.PI * 0.5f);
+                    float ca = Mathf.Cos(a);
+                    float sa = Mathf.Sin(a);
+                    outer[idx] = new Vector2(cx[c] + ca * r, cz[c] + sa * r);
+                    inner[idx] = new Vector2(icx[c] + ca * ir, icz[c] + sa * ir);
+                    idx++;
+                }
+            }
+
+            var verts = new Vector3[ringCount * 2];
+            var tris = new int[ringCount * 6];
+            for (int i = 0; i < ringCount; i++)
+            {
+                verts[i * 2] = new Vector3(outer[i].x, 0f, outer[i].y);
+                verts[i * 2 + 1] = new Vector3(inner[i].x, 0f, inner[i].y);
+                int next = (i + 1) % ringCount;
+                int t = i * 6;
+                int o0 = i * 2;
+                int i0 = o0 + 1;
+                int o1 = next * 2;
+                int i1 = o1 + 1;
+                tris[t] = o0; tris[t + 1] = i0; tris[t + 2] = o1;
+                tris[t + 3] = i0; tris[t + 4] = i1; tris[t + 5] = o1;
+            }
+
+            var mesh = new Mesh { name = "IMS_TileHighlightRing" };
+            mesh.hideFlags = HideFlags.HideAndDontSave;
+            mesh.vertices = verts;
+            mesh.triangles = tris;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+
+        private void BuildIms3dSkyBackdrop()
+        {
+            const int texH = 128;
+            _ims3dSkyTex = new Texture2D(2, texH, TextureFormat.RGBA32, false, false);
+            _ims3dSkyTex.name = "IMS_SkyGradient_Tex";
+            _ims3dSkyTex.hideFlags = HideFlags.HideAndDontSave;
+            _ims3dSkyTex.wrapMode = TextureWrapMode.Clamp;
+            _ims3dSkyTex.filterMode = FilterMode.Bilinear;
+
+            var pixels = new Color32[2 * texH];
+            for (int y = 0; y < texH; y++)
+            {
+                // v=0 bottom (warm cream behind horizon/hills), v=1 top (light blue sky).
+                float v = y / (float)(texH - 1);
+                Color col;
+                if (v < 0.55f)
+                {
+                    col = Ims3dSkyHorizonColor;
+                }
+                else if (v < 0.78f)
+                {
+                    col = Color.Lerp(Ims3dSkyHorizonColor, Ims3dSkyMidColor, (v - 0.55f) / 0.23f);
+                }
+                else
+                {
+                    col = Color.Lerp(Ims3dSkyMidColor, Ims3dSkyTopColor, (v - 0.78f) / 0.22f);
+                }
+                Color32 c32 = (Color32)col;
+                pixels[y * 2] = c32;
+                pixels[y * 2 + 1] = c32;
+            }
+            _ims3dSkyTex.SetPixels32(pixels);
+            _ims3dSkyTex.Apply(false, true);
+
+            Shader skyShader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (skyShader == null)
+            {
+                skyShader = Shader.Find("Sprites/Default");
+            }
+            _ims3dSkyMat = new Material(skyShader);
+            _ims3dSkyMat.name = "IMS_SkyGradient_Mat";
+            _ims3dSkyMat.hideFlags = HideFlags.HideAndDontSave;
+            _ims3dSkyMat.renderQueue = (int)RenderQueue.Background;
+            if (_ims3dSkyMat.HasProperty("_ZWrite"))
+            {
+                _ims3dSkyMat.SetInt("_ZWrite", 0);
+            }
+            if (_ims3dSkyMat.HasProperty(SkyBaseMapId))
+            {
+                _ims3dSkyMat.SetTexture(SkyBaseMapId, _ims3dSkyTex);
+            }
+            _ims3dSkyMat.mainTexture = _ims3dSkyTex;
+
+            _ims3dSkyGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            _ims3dSkyGo.name = "Ims3dSkyGradient";
+            UnityEngine.Object.Destroy(_ims3dSkyGo.GetComponent<Collider>());
+            _ims3dSkyGo.transform.SetParent(_camera.transform, false);
+            _ims3dSkyGo.transform.localPosition = new Vector3(0f, 0f, 80f);
+            _ims3dSkyGo.transform.localRotation = Quaternion.identity;
+            float safeAspect = _lastAspect > 0f ? _lastAspect : 0.46f;
+            float skyH = _camera.orthographicSize * 2.04f;
+            _ims3dSkyGo.transform.localScale = new Vector3(skyH * safeAspect * 1.15f, skyH, 1f);
+
+            Renderer skyRend = _ims3dSkyGo.GetComponent<Renderer>();
+            skyRend.sharedMaterial = _ims3dSkyMat;
+            skyRend.shadowCastingMode = ShadowCastingMode.Off;
+            skyRend.receiveShadows = false;
+            skyRend.lightProbeUsage = LightProbeUsage.Off;
+            skyRend.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            _camera.backgroundColor = Ims3dSkyTopColor;
         }
 
         private void BuildGroundAndTiles()

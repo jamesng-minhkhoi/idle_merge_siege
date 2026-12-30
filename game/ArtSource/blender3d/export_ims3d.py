@@ -2,6 +2,8 @@
 Usage:
   blender -b <ice_knight.blend> -P export_ims3d.py -- unit <UnitId> <outdir>
   blender -b <fort_break.blend> -P export_ims3d.py -- fort <outdir>
+  blender -b <field.blend> -P export_ims3d.py -- field <outdir>
+  blender -b <field.blend> -P export_ims3d.py -- field_shots <outdir>
 """
 import bpy
 import os
@@ -506,12 +508,150 @@ def export_fort(outdir):
     copy_texture(blend_dir, 'Fort.png', 'Fort.png', outdir, pieces[0])
 
 
+def export_field(outdir):
+    os.makedirs(outdir, exist_ok=True)
+    blend_dir = os.path.dirname(os.path.abspath(bpy.data.filepath)) if bpy.data.filepath else os.getcwd()
+    req = (
+        ('Scene', 26000),
+        ('TileEnemy', 300),
+        ('TilePlayer', 300),
+        ('TileReserve', 300),
+    )
+    objs = []
+    meshes = []
+    one_bone = lambda _v: ((0, 0, 0, 0), (1.0, 0.0, 0.0, 0.0))
+    for mname, max_tris in req:
+        ob = bpy.data.objects.get(mname)
+        if ob is None or ob.type != 'MESH':
+            raise RuntimeError(f'Missing required field mesh: {mname}')
+        ob.data.calc_loop_triangles()
+        ntris = len(ob.data.loop_triangles)
+        if ntris > max_tris:
+            raise RuntimeError(f'Mesh {mname} exceeds budget: {ntris} > {max_tris}')
+        objs.append(ob)
+        meshes.append(build_mesh(mname, 'Field', False, [(ob, ob.matrix_world.copy(), one_bone)]))
+    bones = [('root', -1, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0))]
+    out_path = os.path.join(outdir, 'Field.bytes')
+    write_ims3d(out_path, bones, meshes, [])
+    copy_texture(blend_dir, 'Field.png', 'Field.png', outdir, objs[0])
+
+
+def field_shots(outdir):
+    os.makedirs(outdir, exist_ok=True)
+    sc = bpy.context.scene
+    scene_ob = bpy.data.objects.get('Scene')
+    t_enemy = bpy.data.objects.get('TileEnemy')
+    t_player = bpy.data.objects.get('TilePlayer')
+    t_reserve = bpy.data.objects.get('TileReserve')
+    if not all((scene_ob, t_enemy, t_player, t_reserve)):
+        raise RuntimeError('Expected Scene, TileEnemy, TilePlayer, TileReserve in field.blend')
+
+    # Hide standalone origin tiles while placing temporary cell instances for shots
+    temp_objs = []
+    saved_hide = {}
+    for ob in (t_enemy, t_player, t_reserve):
+        saved_hide[ob.name] = ob.hide_render
+        ob.hide_render = True
+
+    cell_xs = (-2.07, -0.69, 0.69, 2.07)
+    for y in (2.85, 1.45):
+        for x in cell_xs:
+            inst = bpy.data.objects.new(f'_shot_e_{x}_{y}', t_enemy.data)
+            inst.location = (x, y, 0.0)
+            bpy.context.collection.objects.link(inst)
+            temp_objs.append(inst)
+    for y in (-1.45, -2.85):
+        for x in cell_xs:
+            inst = bpy.data.objects.new(f'_shot_p_{x}_{y}', t_player.data)
+            inst.location = (x, y, 0.0)
+            bpy.context.collection.objects.link(inst)
+            temp_objs.append(inst)
+
+    # Render settings: Cycles CPU/GPU fallback, Standard color transform for true painted colors
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples = 24
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+        prefs.compute_device_type = 'METAL'
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = True
+        sc.cycles.device = 'GPU'
+    except Exception as e:
+        print('CPU', e)
+    sc.view_settings.view_transform = 'Standard'
+    sc.view_settings.exposure = 0.0
+    sc.render.image_settings.file_format = 'PNG'
+
+    # Soft sky background + warm sun light
+    world = bpy.data.worlds.new('_shot_world')
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get('Background')
+    if bg:
+        bg.inputs[0].default_value = (0.55, 0.72, 0.88, 1.0)
+        bg.inputs[1].default_value = 0.90
+    old_world = sc.world
+    sc.world = world
+
+    sun_data = bpy.data.lights.new('_shot_sun', 'SUN')
+    sun_data.energy = 2.6
+    sun_data.color = (1.0, 0.96, 0.88)
+    sun_data.angle = math.radians(8.0)
+    sun_ob = bpy.data.objects.new('_shot_sun', sun_data)
+    sun_ob.rotation_euler = (math.radians(38.0), math.radians(-14.0), math.radians(-26.0))
+    bpy.context.collection.objects.link(sun_ob)
+    temp_objs.append(sun_ob)
+
+    cam_data = bpy.data.cameras.new('_shot_cam')
+    cam_ob = bpy.data.objects.new('_shot_cam', cam_data)
+    bpy.context.collection.objects.link(cam_ob)
+    temp_objs.append(cam_ob)
+    old_cam = sc.camera
+    sc.camera = cam_ob
+
+    def render_50deg(fname, target, dist, lens, res_x, res_y):
+        elev = math.radians(50.0)
+        tgt = Vector(target)
+        pos = tgt + Vector((0.0, -dist * math.cos(elev), dist * math.sin(elev)))
+        cam_ob.location = pos
+        cam_ob.rotation_euler = (tgt - pos).normalized().to_track_quat('-Z', 'Y').to_euler()
+        cam_data.lens = lens
+        sc.render.resolution_x = res_x
+        sc.render.resolution_y = res_y
+        sc.render.filepath = os.path.join(outdir, fname)
+        bpy.ops.render.render(write_still=True)
+        print(f'SHOT {sc.render.filepath}')
+
+    render_50deg('field_main.png', (0.0, 0.85, 0.15), 12.6, 38.0, 900, 1100)
+    render_50deg('field_wide.png', (0.0, 1.55, 0.25), 17.0, 32.0, 1280, 720)
+
+    # Extra shot showing reserve tiles alongside player tiles, wall, shield & banners
+    res_insts = []
+    for x in cell_xs:
+        inst = bpy.data.objects.new(f'_shot_r_{x}', t_reserve.data)
+        inst.location = (x, -4.32, 0.0)
+        bpy.context.collection.objects.link(inst)
+        res_insts.append(inst)
+    render_50deg('field_reserve.png', (0.0, -0.55, 0.20), 9.6, 40.0, 960, 720)
+    for inst in res_insts:
+        bpy.data.objects.remove(inst)
+
+    # Restore scene state cleanly
+    sc.camera = old_cam
+    sc.world = old_world
+    for ob in temp_objs:
+        bpy.data.objects.remove(ob)
+    bpy.data.worlds.remove(world)
+    for ob in (t_enemy, t_player, t_reserve):
+        ob.hide_render = saved_hide[ob.name]
+
+
 def main():
     if '--' not in sys.argv:
-        raise RuntimeError('Expected "-- unit <UnitId> <outdir>" or "-- fort <outdir>"')
+        raise RuntimeError('Expected "-- unit <UnitId> <outdir>", "-- fort <outdir>", "-- field <outdir>", or "-- field_shots <outdir>"')
     args = sys.argv[sys.argv.index('--') + 1:]
     if not args:
-        raise RuntimeError('Missing export mode (unit or fort)')
+        raise RuntimeError('Missing export mode (unit, fort, field, or field_shots)')
     mode = args[0]
     if mode == 'unit':
         if len(args) < 3:
@@ -521,6 +661,14 @@ def main():
         if len(args) < 2:
             raise RuntimeError('Usage: -- fort <outdir>')
         export_fort(args[1])
+    elif mode == 'field':
+        if len(args) < 2:
+            raise RuntimeError('Usage: -- field <outdir>')
+        export_field(args[1])
+    elif mode == 'field_shots':
+        if len(args) < 2:
+            raise RuntimeError('Usage: -- field_shots <outdir>')
+        field_shots(args[1])
     else:
         raise RuntimeError(f'Unknown export mode: {mode}')
 

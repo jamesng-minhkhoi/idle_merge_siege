@@ -11,7 +11,13 @@ namespace IMS.View
         // IMS3D models face -Z in Unity; player troops face enemy (+Z) turned 25 deg so shoulder/face shows from behind.
         public const float Ims3dPlayerYaw = 155f;
         public const float Ims3dEnemyYaw = 0f;
-        public const float Ims3dRank1WidthRatio = 0.80f;
+        public const float Ims3dRank1WidthRatio = 0.85f;
+        public const float Ims3dMaxFortWidth = 6.20f;
+        public const float Ims3dMinFortScale = 0.72f;
+        public const float Ims3dMaxFortScale = 0.85f;
+        private static readonly Quaternion Ims3dPlateTilt = Quaternion.Euler(48f, 0f, 0f);
+        private static readonly Color RankRimColor = new Color(0.95f, 0.76f, 0.30f, 1f);
+        private static readonly Color RankTrimColor = new Color(0.96f, 0.82f, 0.42f, 1f);
 
         private readonly Dictionary<string, GameObject> _prefabCache = new Dictionary<string, GameObject>(StringComparer.Ordinal);
         private readonly GreyUnitVisualFactory _fallback = new GreyUnitVisualFactory();
@@ -24,20 +30,32 @@ namespace IMS.View
         public static float ComputeIms3dUnitScale(Ims3dModel model, int tier)
         {
             int clampedTier = Mathf.Clamp(tier, 1, 5);
-            float targetWidth = BoardView3D.CellTileWidth * Ims3dRank1WidthRatio;
-            float restWidth = 1f;
+            float targetBaseWidth = BoardView3D.CellTileWidth * Ims3dRank1WidthRatio;
+            float baseWidth = 1f;
             if (model != null)
             {
-                float totalWidth = model.RestBounds.size.x;
-                float baseDepth = model.BaseBounds.size.z;
-                restWidth = Mathf.Max(totalWidth, baseDepth);
-                if (restWidth < 0.01f)
+                baseWidth = Mathf.Max(model.BaseBounds.size.x, model.BaseBounds.size.z);
+                if (baseWidth < 0.01f)
                 {
-                    restWidth = 1f;
+                    baseWidth = Mathf.Max(model.RestBounds.size.x, model.RestBounds.size.z);
+                }
+                if (baseWidth < 0.01f)
+                {
+                    baseWidth = 1f;
                 }
             }
             float rankMul = RankScale(clampedTier) / RankScale(1);
-            return (targetWidth / restWidth) * rankMul;
+            return (targetBaseWidth / baseWidth) * rankMul;
+        }
+
+        public static float ComputeIms3dFortScale(Ims3dModel model)
+        {
+            if (model == null || model.RestBounds.size.x <= 0.01f)
+            {
+                return 0.80f;
+            }
+            float widthScale = Ims3dMaxFortWidth / model.RestBounds.size.x;
+            return Mathf.Clamp(widthScale, Ims3dMinFortScale, Ims3dMaxFortScale);
         }
 
         public static string GetModelResourcePath(UnitDef unit)
@@ -291,6 +309,64 @@ namespace IMS.View
                 }
             }
 
+            // Rank rim hugging the stone base (active at rank >= 2, matches legacy tier2_rim).
+            var rimGo = new GameObject("tier2_rim");
+            rimGo.transform.SetParent(root.transform, false);
+            rimGo.transform.localPosition = new Vector3(0f, 0.012f, 0f);
+            rimGo.transform.localRotation = Quaternion.identity;
+            rimGo.transform.localScale = Vector3.one;
+            MeshFilter rimMf = rimGo.AddComponent<MeshFilter>();
+            rimMf.sharedMesh = ToyMaterialLibrary.GetTeamRingMesh(side == TeamSide.Player);
+            MeshRenderer rimMr = rimGo.AddComponent<MeshRenderer>();
+            rimMr.sharedMaterial = ToyMaterialLibrary.SharedMaterial;
+            rimMr.shadowCastingMode = ShadowCastingMode.Off;
+            rimMr.receiveShadows = true;
+            rimMr.lightProbeUsage = LightProbeUsage.Off;
+            rimMr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            ToyMaterialLibrary.ApplyBlock(rimMr, RankRimColor, 0f, 0f);
+            rimGo.SetActive(false);
+
+            // Dark pill star plate on the front of the base, matching the target picture.
+            var plateGo = new GameObject("RankPlate");
+            plateGo.transform.SetParent(root.transform, false);
+            plateGo.transform.localRotation = Ims3dPlateTilt;
+            plateGo.transform.localScale = Vector3.one;
+
+            var plateBgGo = new GameObject("Bg");
+            plateBgGo.transform.SetParent(plateGo.transform, false);
+            plateBgGo.transform.localPosition = Vector3.zero;
+            plateBgGo.transform.localRotation = Quaternion.identity;
+            plateBgGo.transform.localScale = Vector3.one;
+
+            Sprite pillSprite = PaintedUi.Sprite("pill_dark");
+            SpriteRenderer plateBg = plateBgGo.AddComponent<SpriteRenderer>();
+            plateBg.sprite = pillSprite;
+            plateBg.sortingOrder = 5;
+            if (pillSprite != null && pillSprite.border.sqrMagnitude > 0.01f)
+            {
+                plateBg.drawMode = SpriteDrawMode.Sliced;
+            }
+
+            Sprite starSprite = PaintedUi.Sprite("ic_star");
+            var stars = new SpriteRenderer[5];
+            for (int i = 0; i < 5; i++)
+            {
+                string starName = i == 1 ? "tier2_trim" : i == 2 ? "tier3_crest" : ("Star_" + (i + 1));
+                var starGo = new GameObject(starName);
+                starGo.transform.SetParent(plateGo.transform, false);
+                starGo.transform.localRotation = Quaternion.identity;
+                SpriteRenderer sr = starGo.AddComponent<SpriteRenderer>();
+                sr.sprite = starSprite;
+                sr.sortingOrder = 6;
+                starGo.SetActive(false);
+                stars[i] = sr;
+            }
+
+            // Rank 2 left pip and rank 3 right pip + top crown accent on the star plate.
+            var capeGo = CreateRankAccentSprite(plateGo.transform, "tier2_cape", starSprite, RankTrimColor, 6);
+            var laurelGo = CreateRankAccentSprite(plateGo.transform, "tier3_laurel", starSprite, RankTrimColor, 6);
+            var crownGo = CreateRankAccentSprite(plateGo.transform, "tier3_crown", starSprite, ToyMaterialLibrary.GoldRimTint, 7);
+
             var visual = new UnitVisual(root, bodyGo, baseGo, bodyRend, baseRend)
             {
                 UsesModel = true,
@@ -299,12 +375,141 @@ namespace IMS.View
                 ModelRoot = inst.Root.transform,
                 Ims3dInstance = inst,
                 Ims3dPlayer = inst.Player,
+                Tier2Rim = rimGo,
+                Tier2Trim = stars[1].gameObject,
+                Tier2Cape = capeGo,
+                Tier3Crest = stars[2].gameObject,
+                Tier3Laurel = laurelGo,
+                Tier3Crown = crownGo,
+                RankPlate = plateGo,
+                RankPlateBg = plateBg,
+                RankPlateStars = stars,
+                TeamRingFilter = rimMf,
                 AllRenderers = inst.Renderers,
                 BaseRenderers = new Renderer[0]
             };
 
             Configure(visual, unit, tier, side);
             return visual;
+        }
+
+        private static GameObject CreateRankAccentSprite(Transform parent, string name, Sprite sprite, Color color, int sortOrder)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localRotation = Quaternion.identity;
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = color;
+            sr.sortingOrder = sortOrder;
+            go.SetActive(false);
+            return go;
+        }
+
+        private static void UpdateIms3dRankPlate(UnitVisual visual, int tier, TeamSide side)
+        {
+            int clampedTier = Mathf.Clamp(tier, 1, 5);
+            float rankMul = RankScale(clampedTier) / RankScale(1);
+            bool showT2 = clampedTier >= 2;
+            bool showT3 = clampedTier >= 3;
+
+            if (visual.Tier2Rim != null)
+            {
+                float rimScale = (BoardView3D.CellTileWidth * Ims3dRank1WidthRatio * 0.51f / 0.59f) * rankMul;
+                visual.Tier2Rim.transform.localScale = Vector3.one * rimScale;
+                if (visual.TeamRingFilter != null)
+                {
+                    visual.TeamRingFilter.sharedMesh = ToyMaterialLibrary.GetTeamRingMesh(side == TeamSide.Player);
+                }
+                MeshRenderer rimMr = visual.Tier2Rim.GetComponent<MeshRenderer>();
+                if (rimMr != null)
+                {
+                    Color rimTint = clampedTier >= 5 ? ToyMaterialLibrary.GoldRimTint
+                        : clampedTier == 4 ? ToyMaterialLibrary.BronzeRimTint
+                        : RankRimColor;
+                    ToyMaterialLibrary.ApplyBlock(rimMr, rimTint, 0f, 0f);
+                }
+                visual.Tier2Rim.SetActive(showT2);
+            }
+
+            if (visual.RankPlate == null || visual.RankPlateBg == null || visual.RankPlateStars == null)
+            {
+                return;
+            }
+
+            float baseRadius = BoardView3D.CellTileWidth * Ims3dRank1WidthRatio * 0.5f * rankMul;
+            visual.RankPlate.transform.localPosition = new Vector3(0f, 0.14f, -(baseRadius + 0.02f));
+            visual.RankPlate.transform.localRotation = Ims3dPlateTilt;
+
+            const float starWorldSize = 0.21f;
+            const float starStep = 0.22f;
+            const float plateH = 0.28f;
+            float plateW = Mathf.Max(0.42f, clampedTier * starStep + 0.18f);
+
+            Sprite pillSprite = visual.RankPlateBg.sprite;
+            if (pillSprite != null)
+            {
+                if (visual.RankPlateBg.drawMode == SpriteDrawMode.Sliced)
+                {
+                    float s = plateH / Mathf.Max(0.01f, pillSprite.bounds.size.y);
+                    visual.RankPlateBg.transform.localScale = new Vector3(s, s, 1f);
+                    visual.RankPlateBg.size = new Vector2(plateW / s, plateH / s);
+                }
+                else
+                {
+                    float sx = plateW / Mathf.Max(0.01f, pillSprite.bounds.size.x);
+                    float sy = plateH / Mathf.Max(0.01f, pillSprite.bounds.size.y);
+                    visual.RankPlateBg.transform.localScale = new Vector3(sx, sy, 1f);
+                }
+            }
+            LayoutRankStars(visual, clampedTier, starWorldSize, starStep, plateW, plateH);
+
+            if (visual.Tier2Cape != null) visual.Tier2Cape.SetActive(showT2);
+            if (visual.Tier3Laurel != null) visual.Tier3Laurel.SetActive(showT3);
+            if (visual.Tier3Crown != null) visual.Tier3Crown.SetActive(showT3);
+        }
+
+        private static void LayoutRankStars(UnitVisual visual, int clampedTier, float starSize, float starStep, float plateW, float plateH)
+        {
+            float startX = -((clampedTier - 1) * starStep) * 0.5f;
+            for (int i = 0; i < visual.RankPlateStars.Length; i++)
+            {
+                SpriteRenderer sr = visual.RankPlateStars[i];
+                if (sr == null) continue;
+                bool active = i < clampedTier;
+                sr.gameObject.SetActive(active);
+                if (!active) continue;
+                float natW = sr.sprite != null ? Mathf.Max(0.01f, sr.sprite.bounds.size.x) : 1f;
+                float sc = starSize / natW;
+                sr.transform.localPosition = new Vector3(startX + i * starStep, 0f, -0.01f);
+                sr.transform.localScale = new Vector3(sc, sc, 1f);
+            }
+
+            float accentSize = starSize * 0.45f;
+            if (visual.Tier2Cape != null)
+            {
+                SpriteRenderer sr = visual.Tier2Cape.GetComponent<SpriteRenderer>();
+                float natW = (sr != null && sr.sprite != null) ? Mathf.Max(0.01f, sr.sprite.bounds.size.x) : 1f;
+                float sc = accentSize / natW;
+                visual.Tier2Cape.transform.localPosition = new Vector3(-plateW * 0.44f, 0f, -0.012f);
+                visual.Tier2Cape.transform.localScale = new Vector3(sc, sc, 1f);
+            }
+            if (visual.Tier3Laurel != null)
+            {
+                SpriteRenderer sr = visual.Tier3Laurel.GetComponent<SpriteRenderer>();
+                float natW = (sr != null && sr.sprite != null) ? Mathf.Max(0.01f, sr.sprite.bounds.size.x) : 1f;
+                float sc = accentSize / natW;
+                visual.Tier3Laurel.transform.localPosition = new Vector3(plateW * 0.44f, 0f, -0.012f);
+                visual.Tier3Laurel.transform.localScale = new Vector3(sc, sc, 1f);
+            }
+            if (visual.Tier3Crown != null)
+            {
+                SpriteRenderer sr = visual.Tier3Crown.GetComponent<SpriteRenderer>();
+                float natW = (sr != null && sr.sprite != null) ? Mathf.Max(0.01f, sr.sprite.bounds.size.x) : 1f;
+                float sc = (starSize * 0.62f) / natW;
+                visual.Tier3Crown.transform.localPosition = new Vector3(0f, plateH * 0.56f, -0.015f);
+                visual.Tier3Crown.transform.localScale = new Vector3(sc, sc, 1f);
+            }
         }
 
         public void Configure(UnitVisual visual, UnitDef unit, int tier, TeamSide side)
@@ -342,6 +547,7 @@ namespace IMS.View
                 visual.LabelAnchorOffset = new Vector3(0f, topY, 0f);
                 visual.FootAnchorOffset = new Vector3(0f, 0.04f, -0.44f * Mathf.Max(0.95f, imsScale));
                 visual.Root.name = unit != null ? ("Unit_" + side + "_" + unit.Id + "_T" + imsTier) : "Unit";
+                UpdateIms3dRankPlate(visual, imsTier, side);
                 visual.ResetTransientAnimations();
                 return;
             }
@@ -606,11 +812,12 @@ namespace IMS.View
             visual.UsesIms3d = true;
             visual.Ims3dBreakStage = 0;
 
-            // IMS3D models already face -Z (toward the player/camera).
+            // IMS3D models already face -Z (toward the player/camera). Scale to fit screen width without covering enemy rows.
+            float fortScale = ModelUnitFactory.ComputeIms3dFortScale(model);
             Ims3dInstance inst = model.CreateInstance(visual.Root.transform, "Model");
             inst.Root.transform.localPosition = Vector3.zero;
             inst.Root.transform.localRotation = Quaternion.identity;
-            inst.Root.transform.localScale = Vector3.one;
+            inst.Root.transform.localScale = Vector3.one * fortScale;
 
             visual.ModelRoot = inst.Root.transform;
             visual.Ims3dInstance = inst;
@@ -668,7 +875,7 @@ namespace IMS.View
             if (model.TryGetMesh("Keep", out md) && md.VertexCount > 0) dustOffsets[2] = md.RestBounds.center;
             visual.BreakDustOffsets = dustOffsets;
 
-            visual.LabelAnchorOffset = new Vector3(0f, Mathf.Max(2.8f, model.RestBounds.max.y + 0.35f), 0f);
+            visual.LabelAnchorOffset = new Vector3(0f, Mathf.Max(2.5f, model.RestBounds.max.y * fortScale + 0.35f), 0f);
             visual.ResetSiegeState();
         }
 

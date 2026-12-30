@@ -168,6 +168,29 @@ namespace IMS.View
             _finished = true;
         }
 
+        /// <summary>
+        /// Immediately snaps every active layered clip to its final frame and stops them.
+        /// Used for reduced-motion fort breaks so earlier layers do not keep playing.
+        /// </summary>
+        public void SnapAllLayersToEnd()
+        {
+            for (int i = 0; i < _layers.Length; i++)
+            {
+                if (_layers[i].Active && _layers[i].Clip != null)
+                {
+                    ApplyClipTracksOnly(_layers[i].Clip, _layers[i].Clip.Duration);
+                    _layers[i].Active = false;
+                    _layers[i].Clip = null;
+                    _layers[i].Time = 0f;
+                }
+            }
+            _activeLayerCount = 0;
+            if (!_active)
+            {
+                _finished = true;
+            }
+        }
+
         public void SampleAt(string clipName, float timeSeconds)
         {
             Ims3dClip clip;

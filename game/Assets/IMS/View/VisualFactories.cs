@@ -59,6 +59,9 @@ namespace IMS.View
         public GameObject Tier3Laurel { get; set; }
         public GameObject Tier2Rim { get; set; }
         public GameObject Tier3Crown { get; set; }
+        public GameObject RankPlate { get; set; }
+        public SpriteRenderer RankPlateBg { get; set; }
+        public SpriteRenderer[] RankPlateStars { get; set; }
         public Renderer TeamRingRenderer { get; set; }
         public MeshFilter TeamRingFilter { get; set; }
         public Renderer[] AllRenderers { get; set; }
@@ -158,6 +161,10 @@ namespace IMS.View
             {
                 Ims3dPlayer.ResetToRest();
                 Ims3dPlayer.Play(Ims3dPlayer.ClipStance, 0f);
+            }
+            if (RankPlate != null)
+            {
+                RankPlate.SetActive(true);
             }
             if (BodyPart != null)
             {
