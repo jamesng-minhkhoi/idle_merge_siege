@@ -2,8 +2,10 @@
 Updated 2026-12-30. Resume from here.
 
 ## Now
-Step 3 of 9 (gate GU), round 2 of at most 3.
-- Cold look round 1 is done: `qa/evidence/ui_look/cold_look_round1.md`. Worker A repairs the drawings, brief `.worker/T12_ui_round2.md`. Then render (`ui.sh`), look, new cold look by a new agent.
+Gate GS, the first finished slice (forts 1 to 10), maturity round 1 of at most 3.
+- Styled screens are in the game. Film with sound: `qa/evidence/slice/slice_2026-12-30.mp4`, recorded by `FilmTests` through real touches (`IMS_FILM_OUT=... `).
+- Blind review of art, setting, effects and interface running; findings become round 1 in `qa/ROUND_LOG.csv`.
+- First iPhone simulator build being made.
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
@@ -16,13 +18,17 @@ Step 3 of 9 (gate GU), round 2 of at most 3.
 - Sound and music from CC0 recordings, proof in `qa/evidence/audio`. Not heard by a person yet.
 - `spec/UI_MOMENTS.csv`: 16 moments planned.
 - Texts: 136 lines in 15 languages (`content/STRINGS_EN.csv`, `content/strings`), checked by `game/Tools/check_strings.py`. Second reader was an independent AI agent: 166 findings, applied with 7 clearer English lines (`qa/evidence/ui_look/second_reader_findings.csv`). No native speaker has read them. `game/Tools/build_text.py` copies them into the game and cuts the fonts.
-- T11: looks bought with earned coins, unlock notes, language service. 54 EditMode, 11 PlayMode tests pass. The screens do not use them yet.
+- T11: looks bought with earned coins, unlock notes, language service. 54 EditMode, 11 PlayMode tests pass. 
 - Android APK built (39.1 MB) and inspected: no network permission, analytics off, stripping Medium with `Assets/link.xml`. Not run on any device, so loading and saving in a stripped build is unproven.
 
 - Real searches: 180 in 15 languages, `release/KEYWORDS.csv` (`game/Tools/keyword_search.py`, `keywords_table.py`). Store art direction D23.
 
+- Styled interface, app icon (`game/Assets/IMS/Icon`), solution player as free help.
+- Four scripted newcomers finish forts 1 to 10 by touch alone (`NewcomerTests`). Help now also comes to someone stuck before the first fight.
+- Battles play blow by blow (fort 10: 9 s, was 3.5 s). 55 EditMode and 22 PlayMode tests pass.
+
 ## Next
-1. Close gate GU. 2. Styled UI in Unity from the parts. 3. Gate GS slice.
+1. Repair the worst findings, film again. 2. Simulator run. 3. Store pictures, trailer, website, forms and review notes as finished files. 4. Gate GR.
 
 ## Waiting (human only, collected for one list at the end)
 - The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.
@@ -36,7 +42,7 @@ Step 3 of 9 (gate GU), round 2 of at most 3.
 ## Workers
 - A = agy gemini-helium-high. No shell in headless mode: briefs start with `.worker/RULES_A.md`; the lead runs the tests.
 - B = codex. Not used yet.
-- Quota 2026-12-30 06:01: A weekly 56%, five-hour 57%.
+- Quota 2026-12-30 07:30: A weekly 48%, five-hour 19% (back 10:08 local).
 
 ## Disk
-13 GB free on 2026-12-30, under the 15 GB floor. This project uses about 2 GB, all needed. A phone build needs several GB: check first.
+11 GB free on 2026-12-30, under the 15 GB floor. This project uses about 2 GB, all needed. A phone build needs several GB: check first.
