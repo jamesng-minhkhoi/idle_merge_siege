@@ -63,7 +63,7 @@ About 4 to 5 GB free on 2026-12-30, under the 15 GB floor. A phone build needs 5
 
 ## Store pages, 30 Dec evening (build 2)
 - App Store: 1.0 (2) SUBMITTED for review 30 Dec about 18:56, up to 48 hours. Manual release: approval makes nothing public.
-- Google Play: 16 changes submitted 30 Dec about 19:05 (closed test Alpha with build 2, tester list Internal Testers, listing, rating, all forms). Google runs quick checks first, then review, usually up to 7 days.
+- Google Play: 16 changes submitted 30 Dec about 19:05 (closed test Alpha with build 2, tester list Internal Testers, listing, rating, all forms). Seen 30 Dec about 19:20: Google shows it published, closed test ACTIVE with 2 (1.0). Testers join at https://play.google.com/apps/testing/com.doclapsoftware.idlemergesiege (owner sends it; the 14 days start once 12 have joined).
 - Google rating answers: mild fantasy violence against humans and creatures, childlike style, unrealistic, seen from a distance, no blood; everything else no. Internal test holds an unused draft of the same file.
 - Owner still: trader address and phone in both stores; at least 12 testers accept the invite and stay 14 days; back up the Android key and its Keychain password.
 - Next: check both reviews; tonight's paintings; build 3 (build number 3) with new icon and store pictures; other 14 store languages.
