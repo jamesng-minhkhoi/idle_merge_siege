@@ -17,7 +17,7 @@ namespace IMS.View
 
         public HelpOfferScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            bool painted = PaintedLook.Enabled;
+            bool painted = PaintedLook.PaintedInterface;
             Root = Kit.Screen("HelpOfferScreen", parent, null, Ink.Veil);
 
             if (painted)

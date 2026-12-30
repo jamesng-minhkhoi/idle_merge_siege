@@ -354,12 +354,12 @@ namespace IMS.View
             _outlineMaterial.hideFlags = HideFlags.HideAndDontSave;
             if (_outlineMaterial.HasProperty(OutlineColorId))
             {
-                // #2a1c22
-                _outlineMaterial.SetColor(OutlineColorId, new Color(42f / 255f, 28f / 255f, 34f / 255f, 1f));
+                // #282430 dark blue-brown
+                _outlineMaterial.SetColor(OutlineColorId, new Color(40f / 255f, 36f / 255f, 48f / 255f, 1f));
             }
             if (_outlineMaterial.HasProperty(OutlineWidthId))
             {
-                _outlineMaterial.SetFloat(OutlineWidthId, 0.016f);
+                _outlineMaterial.SetFloat(OutlineWidthId, 0.0096f);
             }
             return _outlineMaterial;
         }
@@ -471,7 +471,7 @@ namespace IMS.View
             return new Ims3dInstance(root, this, boneTransforms, renderers);
         }
 
-        public GameObject CreateStaticMeshInstance(Transform parent, string meshName, string instanceName = null, bool castShadows = true)
+        public GameObject CreateStaticMeshInstance(Transform parent, string meshName, string instanceName = null, bool castShadows = true, bool withOutline = false)
         {
             Ims3dMeshData md;
             if (!TryGetMesh(meshName, out md) || md == null || md.Mesh == null)
@@ -486,7 +486,15 @@ namespace IMS.View
             MeshFilter mf = go.AddComponent<MeshFilter>();
             mf.sharedMesh = md.Mesh;
             MeshRenderer mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = GetSharedMaterial(md.TextureName);
+            Material toonMat = GetSharedMaterial(md.TextureName);
+            if (withOutline && md.Outline)
+            {
+                mr.sharedMaterials = new Material[] { toonMat, GetSharedOutlineMaterial() };
+            }
+            else
+            {
+                mr.sharedMaterial = toonMat;
+            }
             mr.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             mr.receiveShadows = true;
             mr.lightProbeUsage = LightProbeUsage.Off;

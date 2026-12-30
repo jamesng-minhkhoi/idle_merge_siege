@@ -26,47 +26,58 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 CELL_XS = (-2.07, -0.69, 0.69, 2.07)
 CELL_YS_ENEMY = (2.85, 1.45)
 CELL_YS_PLAYER = (-1.45, -2.85)
-TILE_W, TILE_D, TILE_H = 1.24, 1.22, 0.10
+TILE_W, TILE_D, TILE_H = 1.28, 1.24, 0.13
 TILE_TOP_Z = 0.06
-TILE_BOT_Z = TILE_TOP_Z - TILE_H  # -0.04
+TILE_BOT_Z = TILE_TOP_Z - TILE_H  # -0.07
+
+# Bake isolation offsets so tile shaders can compute exact local coordinates after joining
+BAKE_OFFSETS = {
+    0: Vector((0.0, 0.0, 0.0)),
+    1: Vector((-5.0, 0.0, 28.0)),
+    2: Vector((0.0, 0.0, 28.0)),
+    3: Vector((5.0, 0.0, 28.0)),
+}
 
 # ------------------------------------------------------------ materials
-# Warm, soft, hand-painted Cycles EMIT shaders matching .worker/ref/game_screen.png.
+# Warm, soft, hand-painted Cycles EMIT shaders matching .worker/ref/T69_close.png (right).
 # Every material uses only proven node types/sockets from kit3d.py.
 FIELD_PALETTE = {
-    'meadow':          ('#557729', '#7f9e39', '#9cb848', '#bed366', 'meadow'),
-    'tuft':            ('#3d6220', '#6a9232', '#8fb444', '#b8d464', 'soft'),
-    'court':           ('#9c896d', '#cbb896', '#e5d4b4', '#f6ecd6', 'block'),
-    'court2':          ('#8f7d62', '#bfa988', '#dac7a6', '#eee1c8', 'block'),
-    'wall_stone':      ('#8d775c', '#c8b290', '#e3cfa9', '#f5e8ce', 'block'),
-    'wall_stone2':     ('#7f6a50', '#b9a280', '#d6c19e', '#ecdcc0', 'block'),
-    'mortar':          ('#6c5c49', '#8a7862', '#9d8a72', '#b09d84', 'block'),
-    'boulder':         ('#6c645a', '#a1988c', '#c9c0b2', '#e5ddd0', 'stone'),
-    'boulder2':        ('#625b52', '#948c80', '#b9b1a4', '#d8d0c4', 'stone'),
-    'bush_d':          ('#284b1e', '#456f2c', '#668f3c', '#8eb658', 'foliage'),
-    'bush_m':          ('#355d24', '#588534', '#7ca846', '#a8cc68', 'foliage'),
-    'bush_l':          ('#48732a', '#6f9b3e', '#96be54', '#c2e078', 'foliage'),
-    'pine_d':          ('#1f402e', '#2f5a40', '#447652', '#64986c', 'pine'),
-    'pine_m':          ('#264c34', '#396949', '#52875e', '#76ab7a', 'pine'),
-    'pine_l':          ('#305a3c', '#487c54', '#669d6c', '#8fc28e', 'pine'),
-    'trunk':           ('#3c2418', '#68422a', '#885838', '#ad7b52', 'plank'),
+    'meadow':          ('#486927', '#82a042', '#9ab64d', '#b6cc62', 'meadow'),
+    'tuft':            ('#3b5a22', '#5c8132', '#7da243', '#9bbd56', 'soft'),
+    'tuft_l':          ('#54762a', '#7c9f3e', '#9ec052', '#bfd96e', 'soft'),
+    'court':           ('#98866c', '#c7b595', '#e0d0b2', '#f2e8d2', 'block'),
+    'court2':          ('#887760', '#b7a385', '#d2c0a2', '#e7dbc3', 'block'),
+    'court3':          ('#7b6d58', '#a69478', '#c2b093', '#d9cab0', 'block'),
+    'wall_stone':      ('#846f54', '#c1ab89', '#dcc8a4', '#f0e2c6', 'block'),
+    'wall_stone2':     ('#756149', '#b19a79', '#ceb997', '#e5d6b9', 'block'),
+    'mortar':          ('#5f5140', '#7c6b56', '#907e67', '#a39179', 'block'),
+    'boulder':         ('#5c554d', '#928a7f', '#bab2a5', '#dad2c5', 'stone'),
+    'boulder2':        ('#524c45', '#837c72', '#aba498', '#ccc5b9', 'stone'),
+    'bush_d':          ('#234219', '#3d6625', '#5d8635', '#83ab4e', 'foliage'),
+    'bush_m':          ('#2f5520', '#507b2e', '#749f41', '#9ec45e', 'foliage'),
+    'bush_l':          ('#406926', '#679338', '#8eb64f', '#bad970', 'foliage'),
+    'pine_d':          ('#16312d', '#22473f', '#326053', '#4c7f6b', 'pine'),
+    'pine_m':          ('#1c3d35', '#2c564a', '#40715f', '#5d9279', 'pine'),
+    'pine_l':          ('#254a3e', '#386856', '#50856d', '#73aa8c', 'pine'),
+    'trunk':           ('#3a2216', '#653f28', '#845436', '#a9774e', 'plank'),
     'post':            ('#452a19', '#774c2e', '#9b6840', '#c49262', 'plank'),
     'banner_blue':     ('#1a3d73', '#2e66b0', '#4e8ce0', '#89bdf6', 'cloth'),
     'banner_gold':     ('#945c14', '#d6972a', '#f2c452', '#ffeda8', 'metal'),
     'shield_face':     ('#462614', '#764624', '#9b6136', '#c08452', 'plank'),
     'shield_gold':     ('#905812', '#d29326', '#f0c04e', '#ffeba4', 'metal'),
     'sword_blade':     ('#76808e', '#b8c3ce', '#e4eaf0', '#ffffff', 'metal'),
-    'laurel_gold':     ('#8f6014', '#cc9628', '#eab94c', '#ffe690', 'metal'),
-    'flower_w':        ('#c6c3b6', '#ebeae0', '#f9f8f2', '#ffffff', 'soft'),
-    'flower_p':        ('#b56878', '#e59aa8', '#f5c2cc', '#ffe6ec', 'soft'),
-    'flower_c':        ('#be7c16', '#f0b22a', '#ffda62', '#fff4b0', 'soft'),
-    'hill_near':       ('#58747c', '#749298', '#96b1b6', '#c1d4d8', 'hill'),
-    'hill_far':        ('#7894a0', '#96b2bc', '#b6cdd4', '#dbe8ec', 'hill'),
-    'tile_enemy':      ('#784846', '#ac706b', '#c68c86', '#dfb2aa', 'tile_stone'),
-    'tile_enemy_rim':  ('#966864', '#c99c94', '#e0c2b9', '#f3ded6', 'tile_stone'),
-    'tile_player':     ('#8d7d66', '#c0b197', '#d8caaf', '#ece1c9', 'tile_stone'),
-    'tile_player_rim': ('#9d8e76', '#cec0a6', '#e4d8be', '#f5ebd6', 'tile_stone'),
-    'tile_player_plus':('#564738', '#705e4c', '#84715d', '#9b8772', 'tile_recess'),
+    'laurel_gold':     ('#9a6614', '#dca32a', '#f7cd5a', '#fff0a4', 'metal'),
+    'flower_w':        ('#c8c5b8', '#ecebe1', '#faf9f4', '#ffffff', 'soft'),
+    'flower_p':        ('#b56678', '#e496a6', '#f6c2cc', '#ffe6ec', 'soft'),
+    'flower_y':        ('#c88b16', '#f2be2e', '#ffe066', '#fff5b8', 'soft'),
+    'flower_c':        ('#b57012', '#e8a224', '#ffd24c', '#fff09e', 'soft'),
+    'hill_near':       ('#516878', '#70899a', '#96b0be', '#c7dbe5', 'hill'),
+    'hill_far':        ('#738fa0', '#9ab4c4', '#c1d6e2', '#e4f0f6', 'hill_far'),
+    'tile_enemy':      ('#6e3b36', '#a8625c', '#b8726a', '#cf8e85', 'tile_enemy'),
+    'tile_enemy_rim':  ('#7d4741', '#c4837a', '#d2958c', '#e2aca3', 'tile_enemy_rim'),
+    'tile_player':     ('#7d715f', '#b9ab95', '#cabda6', '#dfd2bc', 'tile_player'),
+    'tile_player_rim': ('#8b7e6b', '#d8cbb4', '#e5dac4', '#f2e8d5', 'tile_player_rim'),
+    'tile_player_plus':('#4e4236', '#6b5d4d', '#827260', '#9b8a77', 'tile_recess'),
     'tile_reserve':    ('#7c5536', '#b88858', '#d4a876', '#e9c89c', 'wood_tile'),
     'tile_rope':       ('#825c2e', '#c09352', '#dcb26e', '#f3d8a4', 'rope'),
 }
@@ -128,6 +139,24 @@ def fmat(name):
                 val(n.inputs[i], x)
         return n.outputs[0]
 
+    def sub(a, b):
+        n = nd('ShaderNodeMath', operation='SUBTRACT')
+        for i, x in enumerate((a, b)):
+            if hasattr(x, 'node'):
+                L.new(x, n.inputs[i])
+            else:
+                val(n.inputs[i], x)
+        return n.outputs[0]
+
+    def maxv(a, b):
+        n = nd('ShaderNodeMath', operation='MAXIMUM')
+        for i, x in enumerate((a, b)):
+            if hasattr(x, 'node'):
+                L.new(x, n.inputs[i])
+            else:
+                val(n.inputs[i], x)
+        return n.outputs[0]
+
     def absv(a):
         n = nd('ShaderNodeMath', operation='ABSOLUTE')
         L.new(a, n.inputs[0])
@@ -135,18 +164,23 @@ def fmat(name):
 
     pos = nd('ShaderNodeTexCoord').outputs['Object']
 
-    def nz(scale, detail=3, stretch=None, dist=0.0):
+    def nz(scale, detail=3, stretch=None, dist=0.0, rot_z=0.0):
         n = nd('ShaderNodeTexNoise')
         val(n.inputs['Scale'], scale)
         val(n.inputs['Detail'], detail)
         val(n.inputs['Distortion'], dist)
+        vec = pos
+        if abs(rot_z) > 1e-5:
+            mr = nd('ShaderNodeMapping')
+            val(mr.inputs['Rotation'], (0.0, 0.0, rot_z))
+            L.new(vec, mr.inputs[0])
+            vec = mr.outputs[0]
         if stretch:
             mp = nd('ShaderNodeMapping')
             val(mp.inputs['Scale'], stretch)
-            L.new(pos, mp.inputs[0])
-            L.new(mp.outputs[0], n.inputs[0])
-        else:
-            L.new(pos, n.inputs[0])
+            L.new(vec, mp.inputs[0])
+            vec = mp.outputs[0]
+        L.new(vec, n.inputs[0])
         return n.outputs[0]
 
     geo = nd('ShaderNodeNewGeometry')
@@ -170,27 +204,46 @@ def fmat(name):
         ax = absv(sep_p.outputs[0])
         py = sep_p.outputs[1]
         pz = sep_p.outputs[2]
-        # Base warm sunlit green in play area, cooler mossy lush edges
-        col = mix(M, H, rng(nz(0.32, 3, dist=0.7), 0.36, 0.68, 0.0, 0.85))
-        col = mix(col, E, rng(nz(0.65, 2, dist=0.9), 0.54, 0.74, 0.0, 0.52))
-        col = mix(col, S, rng(nz(1.4, 3, dist=0.6), 0.54, 0.76, 0.0, 0.36))
-        # Fine painterly grass strokes
-        col = mix(col, E, rng(nz(5.5, 2, (1.4, 0.85, 1.0), 0.5), 0.58, 0.78, 0.0, 0.25))
-        col = mix(col, S, rng(nz(6.2, 2, (0.9, 1.4, 1.0), 0.5), 0.56, 0.78, 0.0, 0.22))
-        # Brighter warm clearing near player & enemy cells, deeper green on side banks & back woods
-        side_fade = rng(ax, 2.75, 5.2, 0.0, 0.68)
-        elev_fade = rng(pz, 0.08, 0.62, 0.0, 0.42)
-        back_fade = rng(py, 5.8, 12.2, 0.0, 0.58)
-        col = mix(col, S, side_fade)
-        col = mix(col, lin('#3e5f23'), mul(elev_fade, 0.7))
-        col = mix(col, lin('#3a5b26'), back_fade)
-        # Warm golden-green pool around center battlefield
-        front_warm = mul(rng(ax, 3.2, 0.8, 0.0, 1.0), rng(py, 4.2, -2.5, 0.0, 0.45))
-        col = mix(col, lin('#a4be4f'), front_warm)
-        # Ground contact shadows under wall, boulders, bushes, pines, banners
+        # Clean flat painted green with large soft light and dark areas (no blurry mottled noise)
+        col = M
+        col = mix(col, H, rng(nz(0.20, 1, dist=0.0), 0.34, 0.72, 0.0, 0.62))
+        col = mix(col, lin('#708d37'), rng(nz(0.32, 1, dist=0.0), 0.42, 0.78, 0.0, 0.45))
+
+        # Warmer, lighter clearing near the playable tiles
+        tile_x = rng(ax, 3.05, 1.35, 0.0, 1.0)
+        tile_y = mul(rng(py, -4.35, -3.15, 0.0, 1.0), rng(py, 4.35, 2.95, 0.0, 1.0))
+        col = mix(col, lin('#a7bd56'), mul(mul(tile_x, tile_y), 0.48))
+
+        # Calm flat warm-earth strip subtly curving along the middle wall
+        wall_path = mul(
+            rng(absv(add(py, 0.46)), 0.56, 0.14, 0.0, 1.0),
+            rng(ax, 3.0, 1.3, 0.0, 0.32),
+        )
+        col = mix(col, lin('#a49b6c'), wall_path)
+
+        # Clean calm warm earthy-olive ground between enemy tiles (flat, no voronoi crack noise)
+        e_mx = rng(ax, 3.12, 2.52, 0.0, 1.0)
+        e_my_lo = rng(py, 0.18, 0.62, 0.0, 1.0)
+        e_my_hi = rng(py, 3.98, 3.42, 0.0, 1.0)
+        enemy_mask = mul(e_mx, mul(e_my_lo, e_my_hi))
+        col = mix(col, lin('#948d68'), mul(enemy_mask, 0.58))
+
+        # Darker cool-mossy grass framing outer edges, lower corners, and elevated banks
+        side_fade = rng(ax, 2.68, 4.35, 0.0, 0.72)
+        corner_fade = mul(rng(ax, 2.15, 4.0, 0.0, 1.0), rng(py, -2.0, -5.2, 0.0, 0.58))
+        elev_fade = rng(pz, 0.08, 0.48, 0.0, 0.42)
+        col = mix(col, lin('#496b27'), side_fade)
+        col = mix(col, lin('#3d5d21'), corner_fade)
+        col = mix(col, lin('#3f6023'), mul(elev_fade, 0.55))
+
+        # Soft subtle sage softening toward the horizon edge behind the fort
+        edge_soft = rng(py, 6.25, 7.60, 0.0, 0.24)
+        col = mix(col, lin('#6f8c5e'), edge_soft)
+
+        # Ground contact shadows under wall, flagstones, boulders, bushes, pines, banners
         ao = nd('ShaderNodeAmbientOcclusion', samples=16)
-        val(ao.inputs['Distance'], 0.92)
-        col = mix(lin('#2a4218'), col, rng(ao.outputs[1], 0.14, 0.94))
+        val(ao.inputs['Distance'], 0.78)
+        col = mix(lin('#304a1b'), col, rng(ao.outputs[1], 0.18, 0.94))
 
     elif kind == 'pine':
         col = mix(col, S, rng(nz(3.2, 3, dist=0.5), 0.50, 0.74, 0.0, 0.42))
@@ -208,29 +261,41 @@ def fmat(name):
         val(ao.inputs['Distance'], 0.46)
         col = mix(lin('#1c3615'), col, rng(ao.outputs[1], 0.14, 0.90))
 
-    elif kind == 'hill':
+    elif kind in ('hill', 'hill_far'):
         sep_p = nd('ShaderNodeSeparateXYZ')
         L.new(pos, sep_p.inputs[0])
-        h_fade = rng(sep_p.outputs[2], 0.4, 5.2, 0.0, 0.72)
+        # Use screen-height v = 0.743*y + 0.669*z so shading matches the camera view exactly
+        v_scr = add(mul(sep_p.outputs[1], 0.743), mul(sep_p.outputs[2], 0.669))
+        v_lo = 5.45 if kind == 'hill' else 5.85
+        v_hi = 7.25 if kind == 'hill' else 7.35
+        h_fade = rng(v_scr, v_lo, v_hi, 0.0, 0.90)
         col = mix(S, M, h_fade)
-        col = mix(col, H, rng(sun_dot, 0.28, 0.82, 0.0, 0.78))
-        col = mix(col, E, mul(rng(sep_p.outputs[2], 2.2, 5.8, 0.0, 0.65), rng(sun_dot, 0.35, 0.85, 0.0, 1.0)))
-        col = mix(col, S, rng(nz(0.85, 3, (1.8, 1.0, 0.6), 0.6), 0.54, 0.78, 0.0, 0.28))
+        # Crisp faceted alpine lighting: strong left-facing sun gives light/dark blue-grey planes
+        dd_sky = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT')
+        L.new(geo.outputs['Normal'], dd_sky.inputs[0])
+        val(dd_sky.inputs[1], Vector((-0.95, -0.10, 0.28)).normalized())
+        sky_lit = rng(dd_sky.outputs['Value'], -0.22, 0.34, 0.0, 1.0)
+        col = mix(col, H, mul(sky_lit, 0.85))
+        col = mix(col, E, mul(rng(v_scr, v_lo + 0.55, v_hi, 0.0, 0.75), sky_lit))
+        if kind == 'hill_far':
+            # Soft pale blue aerial wash across the distant ridge peaks
+            col = mix(col, lin('#dfeef6'), rng(v_scr, 6.20, 7.35, 0.0, 0.58))
 
     elif kind == 'stone':
-        col = mix(col, S, rng(nz(4.5, 4, dist=0.5), 0.52, 0.72, 0.0, 0.52))
-        col = mix(col, E, rng(nz(7.0, 3, dist=0.4), 0.55, 0.74, 0.0, 0.30))
-        col = mix(col, lin('#768e42'), mul(rng(top, 0.55, 0.95, 0.0, 0.36), rng(nz(2.6, 3), 0.52, 0.72)))
-        col = mix(col, E, rng(sun_dot, 0.60, 0.94, 0.0, 0.36))
+        col = mix(col, S, rng(nz(4.2, 4, dist=0.45), 0.52, 0.72, 0.0, 0.48))
+        col = mix(col, E, rng(nz(6.5, 3, dist=0.35), 0.55, 0.74, 0.0, 0.32))
+        col = mix(col, H, rng(sun_dot, 0.48, 0.86, 0.0, 0.52))
+        col = mix(col, E, rng(sun_dot, 0.78, 0.96, 0.0, 0.44))
+        col = mix(col, lin('#6f8838'), mul(rng(top, 0.62, 0.96, 0.0, 0.34), rng(nz(2.8, 3), 0.54, 0.72)))
         ao = nd('ShaderNodeAmbientOcclusion', samples=16)
-        val(ao.inputs['Distance'], 0.48)
-        col = mix(lin('#3f3a34'), col, rng(ao.outputs[1], 0.16, 0.92))
+        val(ao.inputs['Distance'], 0.52)
+        col = mix(lin('#39342f'), col, rng(ao.outputs[1], 0.14, 0.92))
         bv = nd('ShaderNodeBevel', samples=8)
-        val(bv.inputs[0], 0.032)
+        val(bv.inputs[0], 0.036)
         d = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT')
         L.new(bv.outputs[0], d.inputs[0])
         L.new(geo.outputs['Normal'], d.inputs[1])
-        col = mix(col, E, mul(rng(d.outputs['Value'], 0.985, 0.84), 0.52))
+        col = mix(col, E, mul(rng(d.outputs['Value'], 0.985, 0.80), 0.62))
 
     elif kind in ('block', 'plank'):
         isl = geo.outputs['Random Per Island']
@@ -274,19 +339,49 @@ def fmat(name):
         val(ao.inputs['Distance'], 0.18)
         col = mix(tuple(a * 0.52 for a in S[:3]) + (1.0,), col, rng(ao.outputs[1], 0.14, 0.92))
 
-    elif kind == 'tile_stone':
-        col = mix(col, S, rng(nz(5.5, 4, dist=0.7), 0.50, 0.72, 0.0, 0.30))
-        col = mix(col, H, rng(nz(8.5, 3, dist=0.5), 0.52, 0.74, 0.0, 0.28))
-        col = mix(col, E, rng(sun_dot, 0.55, 0.92, 0.0, 0.32))
+    elif kind in ('tile_enemy', 'tile_enemy_rim', 'tile_player', 'tile_player_rim'):
+        is_rim = kind.endswith('_rim')
+        off = BAKE_OFFSETS[1] if kind.startswith('tile_enemy') else BAKE_OFFSETS[2]
+        sep_p = nd('ShaderNodeSeparateXYZ')
+        L.new(pos, sep_p.inputs[0])
+        lx = absv(sub(sep_p.outputs[0], off.x))
+        ly = absv(sub(sep_p.outputs[1], off.y))
+        lz = sub(sep_p.outputs[2], off.z)
+
+        # Keep exact target midtones dominant while adding stone mottling
+        col = mix(M, S, rng(nz(5.2, 4, dist=0.65), 0.52, 0.72, 0.0, 0.34 if not is_rim else 0.28))
+        col = mix(col, H, rng(nz(7.8, 3, dist=0.5), 0.52, 0.72, 0.0, 0.26))
+
+        # Hand-painted angled hairline scratches (dark groove + subtle light highlight lip)
+        sc1 = nz(5.0, 2, (1.1, 15.0, 2.0), 0.35, 0.58)
+        sc2 = nz(6.2, 2, (1.2, 13.0, 2.0), 0.30, -0.76)
+        sc_d1 = rng(sc1, 0.71, 0.755, 0.0, 0.58)
+        sc_d2 = rng(sc2, 0.72, 0.765, 0.0, 0.52)
+        sc_h1 = rng(sc1, 0.675, 0.708, 0.0, 0.28)
+        sc_dark = maxv(sc_d1, sc_d2)
+        col = mix(col, S, sc_dark)
+        col = mix(col, E, sc_h1)
+
+        # Worn corners & chipped edges (computed in exact local tile coordinates)
+        corner_d = add(mul(lx, 1.56), mul(ly, 1.61))
+        worn_c = mul(rng(corner_d, 1.38, 1.72, 0.0, 1.0), rng(nz(10.0, 3, dist=0.5), 0.34, 0.68, 0.35, 1.0))
+        chip_c = mul(rng(corner_d, 1.52, 1.78, 0.0, 1.0), rng(nz(14.0, 3, dist=0.4), 0.54, 0.72, 0.0, 0.55))
+        col = mix(col, E, mul(worn_c, 0.42 if is_rim else 0.26))
+        col = mix(col, S, chip_c)
+
+        # Thicker stone vertical edge darkening near bottom & crisp top bevel highlight
+        side_dark = rng(lz, 0.025, -0.05, 0.0, 0.62 if is_rim else 0.36)
+        col = mix(col, S, side_dark)
+        col = mix(col, E, rng(sun_dot, 0.58, 0.94, 0.0, 0.22 if is_rim else 0.16))
         ao = nd('ShaderNodeAmbientOcclusion', samples=16)
-        val(ao.inputs['Distance'], 0.14)
-        col = mix(tuple(a * 0.62 for a in S[:3]) + (1.0,), col, rng(ao.outputs[1], 0.18, 0.92))
+        val(ao.inputs['Distance'], 0.16)
+        col = mix(tuple(a * 0.58 for a in S[:3]) + (1.0,), col, rng(ao.outputs[1], 0.16, 0.92))
         bv = nd('ShaderNodeBevel', samples=8)
-        val(bv.inputs[0], 0.018)
+        val(bv.inputs[0], 0.022 if is_rim else 0.016)
         d = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT')
         L.new(bv.outputs[0], d.inputs[0])
         L.new(geo.outputs['Normal'], d.inputs[1])
-        col = mix(col, E, mul(rng(d.outputs['Value'], 0.985, 0.86), 0.38))
+        col = mix(col, E, mul(rng(d.outputs['Value'], 0.985, 0.82), 0.48 if is_rim else 0.28))
 
     elif kind == 'tile_recess':
         col = mix(col, S, rng(nz(12.0, 3), 0.48, 0.74, 0.0, 0.35))
@@ -372,19 +467,17 @@ def meadow_z(x, y):
     if blend <= 1e-5:
         return 0.0
 
-    # Gentle rolling meadow banks along both sides and behind the fort
-    side_lift = 0.42 * smoothstep((abs(x) - 3.15) / 2.6)
-    back_lift = 0.46 * smoothstep((y - 7.8) / 4.8)
-    front_dip = -0.14 * smoothstep((-5.4 - y) / 3.4)
+    # Gentle rolling meadow banks along both sides; stays flat behind fort so horizon holds near v=5.6
+    side_lift = 0.26 * smoothstep((abs(x) - 3.15) / 2.2)
+    front_dip = -0.10 * smoothstep((-5.8 - y) / 3.2)
     roll = (
-        0.14 * sin(0.62 * x + 0.35 * y)
-        + 0.10 * sin(0.45 * y - 0.50 * x + 1.1)
-        + 0.06 * sin(1.15 * x + 1.05 * y + 2.3)
+        0.09 * sin(0.62 * x + 0.35 * y)
+        + 0.06 * sin(0.45 * y - 0.50 * x + 1.1)
     )
-    return blend * (side_lift + back_lift + front_dip + roll * 0.85)
+    return blend * (side_lift + front_dip + roll * 0.65)
 
 
-def chamfer_block(name, cx, cy, z0, z1, w, d, mat_name, rz=0.0, ch=0.025, j=0.010, bottom=False):
+def chamfer_block(name, cx, cy, z0, z1, w, d, mat_name, rz=0.0, ch=0.025, j=0.010, bottom=False, rx=0.0, ry=0.0):
     """Hand-cut beveled stone block without wasted bottom face (by default). 24-28 tris."""
     hw, hd = w * 0.5, d * 0.5
     c = min(ch, hw * 0.35, hd * 0.35, (z1 - z0) * 0.42)
@@ -405,8 +498,33 @@ def chamfer_block(name, cx, cy, z0, z1, w, d, mat_name, rz=0.0, ch=0.025, j=0.01
     if bottom:
         bm.faces.new(list(reversed(r0)))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.transform(Matrix.Translation((cx, cy, 0.0)) @ Matrix.Rotation(rz, 4, 'Z'))
+    rot = Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X')
+    bm.transform(Matrix.Translation((cx, cy, 0.0)) @ rot)
     return make_obj(name, bm, mat_name, 0, smooth=True, angle=38)
+
+
+def chamfer_poly_stone(name, cx, cy, z0, z1, pts_xy, mat_name, rz=0.0, ch=0.022, j=0.008):
+    """Irregular convex polygonal flagstone with beveled top edge (no wasted bottom face)."""
+    c = min(ch, (z1 - z0) * 0.45)
+    bm = bmesh.new()
+    r0, r1, r2 = [], [], []
+    for px, py in pts_xy:
+        jx = j * (R() - 0.5) * 2.0
+        jy = j * (R() - 0.5) * 2.0
+        rad = max(0.08, hypot(px, py))
+        k = max(0.62, 1.0 - c / rad)
+        r0.append(bm.verts.new((px + jx, py + jy, z0)))
+        r1.append(bm.verts.new((px + jx, py + jy, z1 - c)))
+        r2.append(bm.verts.new((px * k + jx * 0.6, py * k + jy * 0.6, z1 + j * (R() - 0.5) * 0.5)))
+    n = len(pts_xy)
+    for i in range(n):
+        ni = (i + 1) % n
+        bm.faces.new((r0[i], r0[ni], r1[ni], r1[i]))
+        bm.faces.new((r1[i], r1[ni], r2[ni], r2[i]))
+    bm.faces.new(r2)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.transform(Matrix.Translation((cx, cy, 0.0)) @ Matrix.Rotation(rz, 4, 'Z'))
+    return make_obj(name, bm, mat_name, 0, smooth=True, angle=40)
 
 
 def add_lathe_bm(bm, prof, seg, at, rot=None, sx=1.0, sy=1.0, wob=None, mat_idx=0):
@@ -515,38 +633,85 @@ def add_leaf_bm(bm, pos, direction, normal, length, width, thick, mat_idx=0):
 
 # ------------------------------------------------------------ 1. Rolling meadow + tufts
 def build_meadow():
-    nx, ny = 36, 48
-    x0, x1 = -7.0, 7.0
-    y0, y1 = -9.0, 14.0
+    # Meadow ends at an uneven soft horizon around y ~ 7.46..7.62 (v ~ 5.55..5.66).
+    nx, ny = 28, 38
+    x0, x1 = -5.4, 5.4
+    y0 = -9.6
     bm = bmesh.new()
     grid = []
     for j in range(ny + 1):
-        y = y0 + (y1 - y0) * j / ny
+        t = j / ny
+        # Tighten the last 2 rows right along the top edge for a soft rolled-off horizon
+        if j == ny:
+            edge_drop = -0.18
+        elif j == ny - 1:
+            edge_drop = -0.04
+        else:
+            edge_drop = 0.0
         row = []
         for i in range(nx + 1):
             x = x0 + (x1 - x0) * i / nx
-            row.append(bm.verts.new((x, y, meadow_z(x, y))))
+            y_top = (
+                7.46
+                + 0.09 * sin(x * 1.15 + 0.5)
+                + 0.05 * sin(x * 2.55 - 0.9)
+                + 0.03 * sin(x * 4.30 + 1.1)
+            )
+            if j == ny:
+                y = y_top
+            elif j == ny - 1:
+                y = y_top - 0.14
+            else:
+                y = y0 + (y_top - 0.28 - y0) * (j / (ny - 2))
+            row.append(bm.verts.new((x, y, meadow_z(x, y) + edge_drop)))
         grid.append(row)
     for j in range(ny):
         for i in range(nx):
             bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
     make_obj('meadow', bm, 'meadow', 0, smooth=True, angle=80)
 
-    # Small painted grass tufts strictly along outer edges (|X| > 3.05)
+    # Sparse crisp little blade marks & small tufts (wall gaps, flagstones, outer meadow & open grass)
     bm_t = bmesh.new()
     tuft_pts = []
+    # Side edge tufts (outside tile zone |x| > 2.86)
     for side in (-1.0, 1.0):
-        for k in range(18):
-            y = -4.6 + k * 0.50 + (R() - 0.5) * 0.25
-            x = side * (3.16 + R() * 1.45)
-            tuft_pts.append((x, y))
-    for x, y in tuft_pts:
-        z = meadow_z(x, y) - 0.02
-        for b_i in range(2):
-            ang = R() * 2.0 * pi
-            h = 0.14 + R() * 0.11
-            w = 0.055 + R() * 0.025
-            lean = 0.07 + R() * 0.06
+        for k in range(11):
+            y = -4.9 + k * 0.88 + (R() - 0.5) * 0.26
+            x = side * (2.94 + R() * 0.42)
+            tuft_pts.append((x, y, 0.86, 0 if (k % 2 == 0) else 1))
+    # Wall gaps & base tufts
+    wall_tufts = [
+        (-2.42, -0.02, 1.05, 0), (-2.42, 0.08, 0.86, 1), (-2.38, -0.18, 0.78, 0),
+        (-1.05, -0.02, 1.08, 0), (-1.05, 0.09, 0.84, 1), (-1.02, -0.18, 0.80, 1),
+        (1.06, -0.02, 1.06, 0), (1.06, 0.09, 0.86, 1), (1.03, -0.18, 0.78, 0),
+        (2.44, -0.02, 1.04, 0), (2.44, 0.08, 0.88, 1), (2.40, -0.18, 0.80, 1),
+        (-1.65, -0.25, 0.76, 1), (1.68, -0.25, 0.78, 0),
+    ]
+    tuft_pts.extend(wall_tufts)
+    # Flagstone outer-fade tufts
+    flag_tufts = [
+        (-2.52, 3.60, 0.72, 1), (-2.12, 4.18, 0.78, 0), (-1.78, 3.54, 0.70, 1),
+        (2.56, 3.62, 0.74, 1), (2.16, 4.22, 0.76, 0), (1.82, 3.56, 0.70, 1),
+        (-2.78, 4.46, 0.82, 0), (2.78, 4.44, 0.80, 0),
+    ]
+    tuft_pts.extend(flag_tufts)
+    # Sparse crisp little painted blade marks in the open grass bands (never overlapping tiles)
+    blade_marks = [
+        (-2.45, -0.58, 0.46, 0), (-1.35, -0.62, 0.42, 1), (-0.42, -0.64, 0.44, 0),
+        (0.55, -0.60, 0.42, 1), (1.48, -0.62, 0.46, 0), (2.48, -0.56, 0.42, 1),
+        (-2.10, 0.56, 0.40, 0), (-0.92, 0.58, 0.38, 1), (0.85, 0.58, 0.40, 0), (2.15, 0.54, 0.38, 1),
+        (-1.52, -3.72, 0.42, 0), (-0.30, -3.76, 0.40, 1), (0.98, -3.74, 0.42, 0), (2.22, -3.70, 0.38, 1),
+        (-1.95, -5.32, 0.52, 0), (-0.75, -5.36, 0.48, 1), (0.35, -5.38, 0.50, 0), (1.92, -5.34, 0.48, 1),
+    ]
+    tuft_pts.extend(blade_marks)
+
+    for x, y, sc_t, mi in tuft_pts:
+        z = meadow_z(x, y) - 0.015
+        for b_i in range(3):
+            ang = (2.0 * pi * b_i / 3.0) + (R() - 0.5) * 0.55
+            h = (0.14 + R() * 0.10) * sc_t
+            w = (0.044 + R() * 0.018) * sc_t
+            lean = (0.068 + R() * 0.055) * sc_t
             ox = cos(ang) * w
             oy = sin(ang) * w
             lx = -sin(ang) * lean
@@ -554,71 +719,120 @@ def build_meadow():
             v0 = bm_t.verts.new((x - ox, y - oy, z))
             v1 = bm_t.verts.new((x + ox, y + oy, z))
             v2 = bm_t.verts.new((x + lx, y + ly, z + h))
-            bm_t.faces.new((v0, v1, v2))
+            f1 = bm_t.faces.new((v0, v1, v2))
+            f1.material_index = mi
             # Back blade face so visible from all camera angles
             v0b = bm_t.verts.new((x + ox, y + oy, z))
             v1b = bm_t.verts.new((x - ox, y - oy, z))
-            v2b = bm_t.verts.new((x + lx + cos(ang) * 0.012, y + ly + sin(ang) * 0.012, z + h))
-            bm_t.faces.new((v0b, v1b, v2b))
-    make_obj('tufts', bm_t, 'tuft', 0, smooth=False)
+            v2b = bm_t.verts.new((x + lx + cos(ang) * 0.010, y + ly + sin(ang) * 0.010, z + h))
+            f2 = bm_t.faces.new((v0b, v1b, v2b))
+            f2.material_index = mi
+    make_obj('tufts', bm_t, None, 0, smooth=False, mat_list=['tuft', 'tuft_l'])
 
 
-# ------------------------------------------------------------ 2. Paved court
+# ------------------------------------------------------------ 2. Irregular flagstone pavement
 def build_court():
-    # Y: 3.60 to 4.40, X: -2.90 to +2.90
-    rows = 3
-    y_min, y_max = 3.60, 4.40
-    row_h = (y_max - y_min) / rows
-    gap = 0.022
-    for r in range(rows):
-        yc = y_min + (r + 0.5) * row_h
-        n_cols = 9 if r % 2 == 0 else 10
-        x_min, x_max = -2.90, 2.90
-        for c in range(n_cols):
-            if r % 2 == 0:
-                xa = x_min + (x_max - x_min) * c / n_cols
-                xb = x_min + (x_max - x_min) * (c + 1) / n_cols
-            else:
-                if c == 0:
-                    xa, xb = x_min, x_min + 0.30
-                elif c == n_cols - 1:
-                    xa, xb = x_max - 0.30, x_max
-                else:
-                    step = (x_max - x_min - 0.60) / (n_cols - 2)
-                    xa = x_min + 0.30 + (c - 1) * step
-                    xb = xa + step
-            xc = 0.5 * (xa + xb)
-            w = max(0.18, (xb - xa) - gap)
-            d = row_h - gap
-            h_top = 0.042 + (R() - 0.5) * 0.012
-            mat = 'court' if (r + c) % 2 == 0 else 'court2'
-            chamfer_block(f'court_{r}_{c}', xc, yc, -0.04, h_top, w, d, mat, rz=(R() - 0.5) * 0.015, ch=0.018, j=0.008)
+    # Irregular flagstones clustered in front of fort gate & torches, fading outward into grass.
+    # (cx, cy, rx, ry, sides, rz, top_z, mat)
+    stones = [
+        # Center apron right in front of gate
+        (0.00, 4.46, 0.36, 0.25, 6, 0.08, 0.044, 'court'),
+        (-0.62, 4.48, 0.33, 0.23, 6, -0.14, 0.042, 'court2'),
+        (0.64, 4.46, 0.34, 0.24, 5, 0.16, 0.040, 'court'),
+        (-0.34, 4.02, 0.32, 0.22, 6, 0.22, 0.041, 'court2'),
+        (0.36, 3.98, 0.35, 0.23, 6, -0.18, 0.043, 'court'),
+        (-0.98, 4.08, 0.28, 0.21, 5, 0.30, 0.036, 'court'),
+        (1.02, 4.05, 0.30, 0.21, 6, -0.26, 0.037, 'court2'),
+        (0.02, 3.66, 0.27, 0.19, 5, 0.12, 0.034, 'court3'),
+        (-0.66, 3.64, 0.24, 0.18, 5, -0.32, 0.031, 'court2'),
+        (0.68, 3.63, 0.25, 0.18, 6, 0.28, 0.032, 'court'),
+        # Slightly looser inner wing stones around & past torches
+        (-1.26, 4.44, 0.28, 0.21, 5, -0.22, 0.038, 'court2'),
+        (1.28, 4.42, 0.29, 0.22, 6, 0.19, 0.037, 'court3'),
+        (-1.56, 3.98, 0.24, 0.18, 5, 0.42, 0.032, 'court'),
+        (1.60, 3.96, 0.25, 0.19, 5, -0.38, 0.033, 'court2'),
+        (-1.26, 3.60, 0.21, 0.16, 5, 0.18, 0.028, 'court3'),
+        (1.26, 3.58, 0.22, 0.16, 5, -0.24, 0.029, 'court'),
+        # Outer sparse stepping flagstones fading into grass (wide earthy/grassy gaps)
+        (-1.92, 4.30, 0.22, 0.17, 5, 0.35, 0.030, 'court3'),
+        (1.94, 4.28, 0.23, 0.17, 6, -0.30, 0.030, 'court'),
+        (-2.20, 3.88, 0.20, 0.15, 5, -0.45, 0.027, 'court2'),
+        (2.22, 3.85, 0.19, 0.15, 5, 0.40, 0.026, 'court3'),
+        (-2.54, 4.18, 0.18, 0.13, 5, 0.55, 0.024, 'court'),
+        (2.58, 4.14, 0.17, 0.13, 5, -0.48, 0.025, 'court2'),
+        (-2.76, 3.74, 0.14, 0.11, 5, -0.28, 0.022, 'court3'),
+        (2.78, 3.70, 0.15, 0.11, 5, 0.34, 0.022, 'court2'),
+        (-1.82, 3.55, 0.15, 0.12, 5, -0.52, 0.023, 'court2'),
+        (1.86, 3.56, 0.16, 0.12, 5, 0.46, 0.023, 'court3'),
+        # Small filler pebble chips near central apron for organic look
+        (-0.28, 4.74, 0.20, 0.14, 5, 0.20, 0.032, 'court3'),
+        (0.32, 4.72, 0.22, 0.15, 5, -0.15, 0.034, 'court2'),
+        (-0.92, 4.68, 0.16, 0.12, 5, 0.40, 0.029, 'court'),
+        (0.95, 4.68, 0.17, 0.12, 5, -0.35, 0.029, 'court3'),
+    ]
+    for idx, (cx, cy, rx, ry, sides, rz, top_z, mat) in enumerate(stones):
+        pts = []
+        a0 = R() * 0.4
+        for k in range(sides):
+            a = a0 + 2.0 * pi * k / sides + (R() - 0.5) * 0.28
+            rad_k = 0.86 + R() * 0.24
+            pts.append((cos(a) * rx * rad_k, sin(a) * ry * rad_k))
+        chamfer_poly_stone(
+            f'court_{idx}', cx, cy, -0.04, top_z, pts, mat,
+            rz=rz, ch=0.024, j=0.008,
+        )
 
 
-# ------------------------------------------------------------ 3. Low cream wall + shield + banners
+# ------------------------------------------------------------ 3. Chunky uneven wall + shield + banners
 def build_wall():
-    # Unbroken low cream stone wall at Y=0, X=-3.4..+3.4, height=0.28
-    # Inner core guarantees zero light leaks through stone joints
-    chamfer_block('wall_core', 0.0, 0.0, -0.05, 0.22, 6.72, 0.24, 'mortar', ch=0.01, j=0.0)
+    # Segmented low mortar bed leaving genuine open gaps for grass around X=-2.42, -1.05, +1.06, +2.44
+    core_segs = [
+        (-2.96, 0.72), (-1.74, 0.96), (0.00, 1.72), (1.76, 0.96), (2.97, 0.72),
+    ]
+    for i, (cx, w) in enumerate(core_segs):
+        chamfer_block(f'wall_core_{i}', cx, 0.0, -0.06, 0.15, w, 0.28, 'mortar', ch=0.012, j=0.004)
 
-    n_base = 14
-    span = 6.80
-    bw = span / n_base
-    for i in range(n_base):
-        xc = -3.40 + (i + 0.5) * bw
-        h = 0.195 + (R() - 0.5) * 0.012
-        d = 0.33 + (R() - 0.5) * 0.02
-        mat = 'wall_stone' if i % 2 == 0 else 'wall_stone2'
-        chamfer_block(f'wb_{i}', xc, 0.0, -0.04, h, bw - 0.018, d, mat, ch=0.018, j=0.008)
+    # Chunky uneven base stones (x, width, depth, h_top, y_off, rz, ry, mat)
+    base_stones = [
+        (-3.08, 0.62, 0.44, 0.26, 0.01, -0.04, 0.02, 'wall_stone'),
+        (-2.68, 0.34, 0.40, 0.20, -0.02, 0.05, -0.02, 'wall_stone2'),
+        # GAP at -2.42
+        (-2.02, 0.58, 0.44, 0.24, 0.02, 0.03, 0.02, 'wall_stone2'),
+        (-1.46, 0.54, 0.42, 0.27, -0.01, -0.04, -0.01, 'wall_stone'),
+        # GAP at -1.05
+        (-0.62, 0.58, 0.46, 0.26, 0.01, 0.02, 0.01, 'wall_stone2'),
+        (0.00, 0.68, 0.48, 0.30, 0.00, 0.00, 0.00, 'wall_stone'),
+        (0.64, 0.58, 0.46, 0.27, -0.01, -0.03, -0.01, 'wall_stone2'),
+        # GAP at +1.06
+        (1.48, 0.56, 0.42, 0.25, 0.02, 0.04, 0.02, 'wall_stone'),
+        (2.04, 0.58, 0.44, 0.28, -0.01, -0.03, -0.02, 'wall_stone2'),
+        # GAP at +2.44
+        (2.70, 0.36, 0.40, 0.21, 0.02, -0.05, 0.01, 'wall_stone'),
+        (3.10, 0.60, 0.45, 0.26, -0.01, 0.04, -0.02, 'wall_stone2'),
+    ]
+    for i, (xc, w, d, h_top, yo, rz, ry, mat) in enumerate(base_stones):
+        chamfer_block(f'wb_{i}', xc, yo, -0.05, h_top, w, d, mat, rz=rz, ry=ry, ch=0.032, j=0.016)
 
-    n_cap = 13
-    cw = span / n_cap
-    for i in range(n_cap):
-        xc = -3.40 + (i + 0.5) * cw
-        h_top = 0.280 + (R() - 0.5) * 0.010
-        d = 0.385 + (R() - 0.5) * 0.02
-        mat = 'wall_stone2' if i % 2 == 0 else 'wall_stone'
-        chamfer_block(f'wc_{i}', xc, 0.0, 0.185, h_top, cw - 0.020, d, mat, ch=0.022, j=0.008)
+    # Chunky uneven cap stones with staggered lengths, heights & grass gaps
+    cap_stones = [
+        (-3.14, 0.48, 0.48, 0.39, 0.00, 0.03, 0.00, 'wall_stone2'),  # left end pier
+        (-2.72, 0.40, 0.44, 0.33, 0.02, -0.05, 0.02, 'wall_stone'),
+        # GAP at -2.42
+        (-1.98, 0.60, 0.46, 0.36, -0.01, 0.04, -0.02, 'wall_stone'),
+        (-1.42, 0.50, 0.44, 0.32, 0.02, -0.04, 0.02, 'wall_stone2'),
+        # GAP at -1.05
+        (-0.68, 0.52, 0.48, 0.37, 0.01, -0.02, -0.01, 'wall_stone'),
+        (0.00, 0.88, 0.50, 0.46, 0.04, 0.00, 0.00, 'wall_stone2'),   # raised saddle plinth for taller shield
+        (0.70, 0.52, 0.48, 0.36, -0.01, 0.03, 0.02, 'wall_stone'),
+        # GAP at +1.06
+        (1.46, 0.50, 0.44, 0.33, 0.01, -0.04, -0.02, 'wall_stone2'),
+        (2.02, 0.62, 0.46, 0.37, -0.02, 0.03, 0.01, 'wall_stone'),
+        # GAP at +2.44
+        (2.74, 0.40, 0.44, 0.32, -0.01, 0.05, -0.02, 'wall_stone2'),
+        (3.15, 0.48, 0.48, 0.39, 0.00, -0.03, 0.00, 'wall_stone'),   # right end pier
+    ]
+    for i, (xc, w, d, h_top, yo, rz, ry, mat) in enumerate(cap_stones):
+        chamfer_block(f'wc_{i}', xc, yo, 0.17, h_top, w, d, mat, rz=rz, ry=ry, ch=0.036, j=0.015)
 
 
 def shield_outline(scale=1.0):
@@ -646,9 +860,10 @@ def shield_outline(scale=1.0):
 
 
 def build_shield_emblem():
-    # Shield + laurel sits cleanly in front/top of wall centre (~1.08 wide with laurel)
-    # Tilted back (-22° around X) so front (-Y) faces upward into the 50° overhead camera.
-    M_emb = Matrix.Translation((0.0, -0.22, 0.36)) @ Matrix.Rotation(radians(-22.0), 4, 'X')
+    # Shield + bold gold laurel branches spreading ~0.55 past each side of the shield.
+    # Tilted back (-18° around X) so front (-Y) catches the 48° overhead camera brightly.
+    emb_s = 1.28
+    M_emb = Matrix.Translation((0.0, -0.28, 0.60)) @ Matrix.Rotation(radians(-18.0), 4, 'X') @ Matrix.Scale(emb_s, 4)
     bm = bmesh.new()
     # Materials: 0=shield_gold, 1=shield_face, 2=sword_blade, 3=laurel_gold
     mats = ['shield_gold', 'shield_face', 'sword_blade', 'laurel_gold']
@@ -707,42 +922,42 @@ def build_shield_emblem():
             ms @ Vector((0.0, -0.008, -0.050)),
             ms @ Vector((0.095, 0.0, -0.055)),
         ]
-        add_tube_bm(bm, guard_pts, (0.018, 0.025, 0.018), seg=6, mat_idx=0, up=Vector((0, 0, 1)))
+        add_tube_bm(bm, guard_pts, tuple(r * emb_s for r in (0.018, 0.025, 0.018)), seg=6, mat_idx=0, up=Vector((0, 0, 1)))
         # Gold grip + pommel
         grip_pts = [ms @ Vector((0.0, 0.0, -0.055)), ms @ Vector((0.0, 0.0, -0.155))]
-        add_tube_bm(bm, grip_pts, (0.020, 0.018), seg=6, mat_idx=0)
+        add_tube_bm(bm, grip_pts, tuple(r * emb_s for r in (0.020, 0.018)), seg=6, mat_idx=0)
         add_lathe_bm(
             bm,
-            [(0.0, -0.028), (0.028, -0.010), (0.028, 0.010), (0.0, 0.028)],
+            [(0.0, -0.028 * emb_s), (0.028 * emb_s, -0.010 * emb_s), (0.028 * emb_s, 0.010 * emb_s), (0.0, 0.028 * emb_s)],
             seg=6,
             at=ms @ Vector((0.0, 0.0, -0.168)),
             mat_idx=0,
         )
 
-    # Flanking gold laurel branches (~1.08 total width across both tips)
+    # Flanking gold laurel branches positioned forward of shield rim, spreading ~0.55 past each side
     for side in (-1.0, 1.0):
         stem_local = [
-            Vector((side * 0.16, 0.008, -0.29)),
-            Vector((side * 0.34, 0.012, -0.20)),
-            Vector((side * 0.44, 0.016, -0.04)),
-            Vector((side * 0.46, 0.020, 0.14)),
-            Vector((side * 0.40, 0.024, 0.29)),
+            Vector((side * 0.18, -0.016, -0.25)),
+            Vector((side * 0.35, -0.024, -0.19)),
+            Vector((side * 0.49, -0.030, -0.07)),
+            Vector((side * 0.59, -0.034, 0.09)),
+            Vector((side * 0.64, -0.036, 0.25)),
         ]
         stem_world = [M_emb @ p for p in stem_local]
-        add_tube_bm(bm, stem_world, (0.024, 0.022, 0.020, 0.016, 0.010), seg=5, mat_idx=3)
+        add_tube_bm(bm, stem_world, tuple(r * emb_s for r in (0.028, 0.026, 0.024, 0.020, 0.012)), seg=5, mat_idx=3)
         for k in range(5):
             t = k / 4.0
             i0 = min(3, int(t * 4))
             p = stem_local[i0].lerp(stem_local[i0 + 1], t * 4 - i0) if k < 4 else stem_local[-1]
-            # Outward and inward pairs of plump gold laurel leaves
+            # Bold plump gold laurel leaves fanning clearly outward past the shield edge
             tang = (stem_local[min(4, i0 + 1)] - stem_local[max(0, i0)]).normalized()
-            out_dir = (Vector((side * 0.85, -0.18, 0.45)) + tang * 0.45).normalized()
-            in_dir = (Vector((-side * 0.25, -0.24, 0.85)) + tang * 0.55).normalized()
-            nrm = (M_emb.to_3x3() @ Vector((0.0, -1.0, 0.1))).normalized()
+            out_dir = (Vector((side * 0.92, -0.22, 0.36)) + tang * 0.28).normalized()
+            in_dir = (Vector((side * 0.15, -0.26, 0.95)) + tang * 0.35).normalized()
+            nrm = (M_emb.to_3x3() @ Vector((0.0, -1.0, 0.12))).normalized()
             wp = M_emb @ p
-            add_leaf_bm(bm, wp, M_emb.to_3x3() @ out_dir, nrm, 0.135 - 0.012 * k, 0.072, 0.026, mat_idx=3)
+            add_leaf_bm(bm, wp, M_emb.to_3x3() @ out_dir, nrm, (0.19 - 0.012 * k) * emb_s, 0.096 * emb_s, 0.032 * emb_s, mat_idx=3)
             if k < 4:
-                add_leaf_bm(bm, wp, M_emb.to_3x3() @ in_dir, nrm, 0.115 - 0.008 * k, 0.062, 0.022, mat_idx=3)
+                add_leaf_bm(bm, wp, M_emb.to_3x3() @ in_dir, nrm, (0.16 - 0.010 * k) * emb_s, 0.084 * emb_s, 0.028 * emb_s, mat_idx=3)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     make_obj('shield_emblem', bm, None, 0, smooth=True, angle=46, mat_list=mats)
@@ -757,8 +972,8 @@ def build_banners():
     ]
     mats = ['post', 'banner_gold', 'banner_blue']
     for side in (-1.0, 1.0):
-        bx = side * 3.45
-        by = -0.02
+        bx = side * 2.98
+        by = -0.26
         M = Matrix.Translation((bx, by, 0.0)) @ Matrix.Rotation(radians(-side * 12.0), 4, 'Z')
         bm = bmesh.new()
         # Post shaft + stone/wood footing collar
@@ -773,12 +988,12 @@ def build_banners():
             [(0.058, 1.30), (0.080, 1.35), (0.048, 1.43), (0.0, 1.50)],
             seg=8, at=(0, 0, 0), rot=M, mat_idx=1,
         )
-        # Horizontal crossbar in front (-Y)
-        bar_pts = [M @ Vector((-0.29, -0.09, 1.09)), M @ Vector((0.29, -0.09, 1.09))]
+        # Horizontal crossbar in front (-Y), sized so entire banner & finials stay inside |x| <= 3.28
+        bar_pts = [M @ Vector((-0.26, -0.09, 1.09)), M @ Vector((0.26, -0.09, 1.09))]
         add_tube_bm(bm, bar_pts, (0.032, 0.032), seg=6, mat_idx=0, up=Vector((0, 0, 1)))
-        for sx in (-0.30, 0.30):
+        for sx in (-0.27, 0.27):
             add_lathe_bm(
-                bm, [(0.0, -0.04), (0.046, -0.015), (0.046, 0.015), (0.0, 0.04)],
+                bm, [(0.0, -0.04), (0.044, -0.015), (0.044, 0.015), (0.0, 0.04)],
                 seg=6, at=M @ Vector((sx, -0.09, 1.09)),
                 rot=M @ Matrix.Rotation(radians(90), 4, 'Y'), mat_idx=1,
             )
@@ -836,256 +1051,342 @@ def build_banners():
         make_obj(f'banner_{"l" if side < 0 else "r"}', bm, None, 0, smooth=True, angle=42, mat_list=mats)
 
 
-# ------------------------------------------------------------ 4. Boulders, bushes, flowers (|X| > 3.0 only)
+# ------------------------------------------------------------ 4. Boulders, bushes, flowers (clear |x|<2.82 for y>-4.6)
 def build_boulders():
-    # (x, y, radius, mat) — verify |x| - radius*1.12 > 3.0 for every boulder!
+    # Flat-planed angular rocks framing both screen edges (|x| 3.05..3.35) and below reserve row (y < -5.2).
+    # (x, y, radius, h_scale, mat)
     specs = [
-        (-3.76, -3.55, 0.44, 'boulder'),
-        (-4.26, -3.05, 0.34, 'boulder2'),
-        (-3.58, -2.05, 0.28, 'boulder2'),
-        (-3.98, 1.65, 0.42, 'boulder'),
-        (-4.48, 2.25, 0.30, 'boulder2'),
-        (-3.72, 3.65, 0.36, 'boulder'),
-        (-4.35, -0.75, 0.32, 'boulder'),
-        (3.76, -3.45, 0.46, 'boulder'),
-        (4.28, -2.92, 0.33, 'boulder2'),
-        (3.60, -1.55, 0.27, 'boulder'),
-        (4.04, 1.50, 0.40, 'boulder2'),
-        (4.52, 2.12, 0.31, 'boulder'),
-        (3.74, 3.72, 0.37, 'boulder'),
-        (4.32, -0.68, 0.31, 'boulder2'),
+        # Left side clusters (centered at |x| 3.16..3.35, clear of |x|<2.82 and banner pocket y -0.55..0.55)
+        (-3.28, -4.95, 0.40, 0.72, 'boulder'),
+        (-3.22, -4.15, 0.34, 0.68, 'boulder2'),
+        (-3.32, -2.95, 0.42, 0.74, 'boulder'),
+        (-3.18, -1.85, 0.32, 0.66, 'boulder2'),
+        (-3.30, -0.92, 0.38, 0.70, 'boulder'),
+        (-3.28, 0.96, 0.39, 0.72, 'boulder'),
+        (-3.20, 1.98, 0.33, 0.66, 'boulder2'),
+        (-3.32, 3.05, 0.42, 0.74, 'boulder'),
+        (-3.24, 3.88, 0.35, 0.68, 'boulder2'),
+        # Right side clusters (centered at |x| 3.16..3.35)
+        (3.26, -4.90, 0.40, 0.72, 'boulder2'),
+        (3.22, -4.08, 0.34, 0.68, 'boulder'),
+        (3.34, -2.86, 0.43, 0.74, 'boulder'),
+        (3.20, -1.78, 0.32, 0.66, 'boulder2'),
+        (3.30, -0.88, 0.38, 0.70, 'boulder2'),
+        (3.28, 1.02, 0.39, 0.72, 'boulder2'),
+        (3.20, 2.06, 0.33, 0.66, 'boulder'),
+        (3.32, 3.12, 0.42, 0.74, 'boulder2'),
+        (3.24, 3.92, 0.35, 0.68, 'boulder'),
+        # Below the reserve row (y < -5.2)
+        (-2.55, -5.52, 0.42, 0.68, 'boulder'),
+        (-1.62, -5.58, 0.44, 0.72, 'boulder2'),
+        (-0.38, -5.78, 0.30, 0.64, 'boulder'),
+        (0.58, -5.74, 0.32, 0.66, 'boulder2'),
+        (1.54, -5.60, 0.45, 0.74, 'boulder'),
+        (2.52, -5.52, 0.40, 0.68, 'boulder2'),
     ]
-    for idx, (x, y, r, mat) in enumerate(specs):
-        assert abs(x) - r * 1.15 > 2.98, f'Boulder {idx} encroaches field: x={x}, r={r}'
+    for idx, (x, y, r, hs, mat) in enumerate(specs):
+        if y > -4.6:
+            assert abs(x) - r * 1.12 >= 2.82, f'Boulder {idx} encroaches tiles: x={x}, y={y}, r={r}'
         bm = bmesh.new()
-        z0 = meadow_z(x, y) - 0.08
-        prof = [
-            (0.0, 0.0),
-            (r * 0.96, 0.06 * r),
-            (r * 1.06, 0.36 * r),
-            (r * 0.94, 0.68 * r),
-            (r * 0.62, 0.90 * r),
-            (0.0, 0.98 * r),
-        ]
-        ph1, ph2 = R() * 6.28, R() * 6.28
-        sy = 0.80 + R() * 0.28
-        sx = 0.92 + R() * 0.20
-        add_lathe_bm(
-            bm, prof, seg=9, at=(x, y, z0),
-            rot=Matrix.Rotation(R() * 6.28, 4, 'Z'),
-            sx=sx, sy=sy,
-            wob=lambda a, z, p1=ph1, p2=ph2: 1.0 + 0.11 * sin(2 * a + p1) + 0.07 * sin(3 * a + p2 + z * 2.0),
-        )
+        z0 = meadow_z(x, y) - 0.10
+        sx = 0.90 + R() * 0.16
+        sy = 0.80 + R() * 0.16
+        rz = R() * 6.28
+        M = Matrix.Translation((x, y, z0)) @ Matrix.Rotation(rz, 4, 'Z')
+        # Flat-bottomed faceted boulder seed points for crisp rock planes
+        n_base = 7
+        for k in range(n_base):
+            a = 2.0 * pi * k / n_base + (R() - 0.5) * 0.28
+            rr = r * (0.86 + R() * 0.18)
+            bm.verts.new(M @ Vector((cos(a) * rr * sx, sin(a) * rr * sy, 0.0)))
+        n_mid = 7
+        for k in range(n_mid):
+            a = 2.0 * pi * (k + 0.5) / n_mid + (R() - 0.5) * 0.30
+            rr = r * (0.72 + R() * 0.24)
+            zz = r * hs * (0.42 + R() * 0.26)
+            bm.verts.new(M @ Vector((cos(a) * rr * sx, sin(a) * rr * sy, zz)))
+        # Slight angled flat top plateau (3-4 points)
+        n_top = 4
+        t_off_x = (R() - 0.5) * r * 0.22
+        t_off_y = (R() - 0.5) * r * 0.20
+        for k in range(n_top):
+            a = 2.0 * pi * k / n_top + (R() - 0.5) * 0.38
+            rr = r * (0.28 + R() * 0.20)
+            zz = r * hs * (0.86 + R() * 0.18)
+            bm.verts.new(M @ Vector((t_off_x + cos(a) * rr * sx, t_off_y + sin(a) * rr * sy, zz)))
+
+        bmesh.ops.convex_hull(bm, input=list(bm.verts))
+        unused_v = [v for v in bm.verts if not v.link_faces]
+        if unused_v:
+            bmesh.ops.delete(bm, geom=unused_v, context='VERTS')
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        make_obj(f'boulder_{idx}', bm, mat, 0, smooth=True, angle=46)
+        make_obj(f'boulder_{idx}', bm, mat, 0, smooth=False)
 
 
 def build_bushes():
-    # (x, y, scale) — leafy multi-puff rounded bushes strictly outside |X| > 3.0
+    # Leafy bushes framing both sides (|x| 3.12..3.35), below reserve row (y < -5.2),
+    # and hiding the uneven meadow horizon edge (y 7.12..7.38).
+    # (x, y, scale)
     specs = [
-        (-3.92, -4.15, 1.05), (-4.72, -3.55, 1.15), (-3.80, -2.55, 0.88),
-        (-4.52, -1.65, 1.08), (-3.95, -0.78, 0.82), (-4.18, 0.68, 0.92),
-        (-3.82, 2.38, 0.88), (-4.38, 3.25, 1.04),
-        (3.96, -4.05, 1.08), (4.76, -3.48, 1.12), (3.85, -2.42, 0.90),
-        (4.56, -1.52, 1.06), (3.92, -0.65, 0.84), (4.22, 0.72, 0.95),
-        (3.86, 2.45, 0.90), (4.42, 3.30, 1.02),
+        # Left side clusters
+        (-3.26, -5.32, 0.78), (-3.22, -4.42, 0.68), (-3.30, -3.52, 0.74),
+        (-3.16, -2.42, 0.58), (-3.28, -1.38, 0.72), (-3.34, -0.35, 0.66),
+        (-3.28, 1.48, 0.72), (-3.20, 2.52, 0.64), (-3.32, 3.50, 0.74),
+        # Right side clusters
+        (3.26, -5.28, 0.78), (3.22, -4.38, 0.68), (3.30, -3.46, 0.74),
+        (3.16, -2.36, 0.58), (3.28, -1.32, 0.72), (3.34, -0.30, 0.66),
+        (3.28, 1.54, 0.72), (3.20, 2.58, 0.64), (3.32, 3.56, 0.74),
+        # Below the reserve row (y < -5.2)
+        (-2.95, -5.45, 0.76), (-1.02, -5.72, 0.66), (1.06, -5.70, 0.68), (2.96, -5.45, 0.76),
+        # Horizon-hiding bushes along the uneven meadow edge (y ~ 7.12..7.38)
+        (-3.38, 7.26, 0.92), (-2.86, 7.34, 0.88), (-2.30, 7.22, 0.84), (-1.78, 7.32, 0.80),
+        (1.80, 7.34, 0.82), (2.32, 7.24, 0.86), (2.88, 7.32, 0.88), (3.40, 7.24, 0.92),
     ]
     mats = ['bush_d', 'bush_m', 'bush_l']
     for idx, (x, y, s) in enumerate(specs):
-        assert abs(x) - 0.56 * s > 3.0, f'Bush {idx} encroaches field: x={x}, s={s}'
+        if -4.6 < y < 4.2:
+            assert abs(x) - 0.55 * s >= 2.82, f'Bush {idx} encroaches tiles: x={x}, y={y}, s={s}'
         bm = bmesh.new()
-        zb = meadow_z(x, y)
-        puffs = [
-            (0.0, 0.0, 0.25 * s, 0.34 * s, 0.31 * s, 0),
-            (-0.24 * s, -0.06 * s, 0.20 * s, 0.26 * s, 0.24 * s, 1),
-            (0.24 * s, 0.05 * s, 0.21 * s, 0.25 * s, 0.23 * s, 1),
-            (0.02 * s, -0.05 * s, 0.37 * s, 0.22 * s, 0.19 * s, 2),
+        zb = meadow_z(x, y) - 0.04
+        # Low dark inner core so zero hollow gaps show between leaves
+        core_prof = [
+            (0.0, 0.0), (0.30 * s, 0.08 * s), (0.28 * s, 0.26 * s), (0.0, 0.38 * s),
         ]
-        for px, py, pz, rx, rz, mi in puffs:
-            ox = x + px + (R() - 0.5) * 0.04
-            oy = y + py + (R() - 0.5) * 0.04
-            oz = zb + pz - 0.04
-            prof = [
-                (sin(pi * k / 5) * rx, -cos(pi * k / 5) * rz)
-                for k in range(6)
-            ]
-            ph = R() * 6.28
-            add_lathe_bm(
-                bm, prof, seg=10, at=(ox, oy, oz),
-                sx=1.0, sy=0.92 + R() * 0.14,
-                wob=lambda a, z, p=ph: 1.0 + 0.05 * sin(3 * a + p),
-                mat_idx=mi,
-            )
+        add_lathe_bm(bm, core_prof, seg=6, at=(x, y, zb), mat_idx=0)
+        # 3 layered rings of curved pointed leaves radiating outward (12 leaves/bush)
+        rings = (
+            (6, 0.14 * s, 0.17 * s, 0.34 * s, 0.22 * s, 0.075 * s, 0.28, 0),
+            (4, 0.26 * s, 0.10 * s, 0.30 * s, 0.20 * s, 0.070 * s, 0.58, 1),
+            (2, 0.34 * s, 0.04 * s, 0.25 * s, 0.17 * s, 0.062 * s, 0.96, 2),
+        )
+        for n_l, z_off, rad_off, l_len, l_wid, l_thk, pitch, mi in rings:
+            a_base = R() * 6.28
+            for k in range(n_l):
+                a = a_base + 2.0 * pi * k / n_l + (R() - 0.5) * 0.35
+                ca, sa = cos(a), sin(a)
+                origin = Vector((x + ca * rad_off, y + sa * rad_off, zb + z_off))
+                direction = Vector((ca * cos(pitch), sa * cos(pitch), sin(pitch) + (R() - 0.5) * 0.14)).normalized()
+                normal = Vector((-ca * sin(pitch) * 0.35, -sa * sin(pitch) * 0.35, 1.0)).normalized()
+                add_leaf_bm(
+                    bm, origin, direction, normal,
+                    l_len * (0.88 + R() * 0.22),
+                    l_wid * (0.88 + R() * 0.22),
+                    l_thk,
+                    mat_idx=mi if (k % 3 != 0 or mi != 0) else 1,
+                )
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        make_obj(f'bush_{idx}', bm, None, 0, smooth=True, angle=85, mat_list=mats)
+        make_obj(f'bush_{idx}', bm, None, 0, smooth=True, angle=44, mat_list=mats)
 
 
 def build_flowers():
-    # Small white and pink 5-petal flowers along both side edges (|X| > 3.0)
+    # Crisp 5-petal painted flowers clustered along both sides (|x| 3.05..3.26, clear of |x|<2.82).
     clusters = [
-        (-3.26, -3.12, 'flower_p'), (-3.42, -2.96, 'flower_w'), (-3.22, -2.72, 'flower_w'),
-        (-3.52, -1.35, 'flower_p'), (-3.34, -1.16, 'flower_w'), (-3.44, -0.95, 'flower_p'),
-        (-3.28, 0.96, 'flower_w'), (-3.48, 1.15, 'flower_p'), (-3.32, 1.38, 'flower_w'),
-        (-3.36, 2.75, 'flower_p'), (-3.54, 2.95, 'flower_w'), (-3.28, 3.12, 'flower_p'),
-        (-3.32, -3.95, 'flower_w'),
-        (3.28, -3.05, 'flower_w'), (3.44, -2.86, 'flower_p'), (3.24, -2.62, 'flower_p'),
-        (3.48, -1.25, 'flower_w'), (3.32, -1.06, 'flower_p'), (3.45, -0.85, 'flower_w'),
-        (3.30, 1.02, 'flower_p'), (3.48, 1.20, 'flower_w'), (3.34, 1.42, 'flower_p'),
-        (3.38, 2.82, 'flower_w'), (3.56, 3.00, 'flower_p'), (3.26, 3.18, 'flower_w'),
-        (3.34, -3.88, 'flower_p'),
+        # Left side
+        (-3.08, -4.32, 'flower_w', 0.86), (-3.22, -4.02, 'flower_p', 0.78),
+        (-3.12, -3.26, 'flower_y', 0.88), (-3.06, -2.58, 'flower_w', 0.82),
+        (-3.16, -1.62, 'flower_p', 0.84), (-3.08, -1.16, 'flower_w', 0.78),
+        (-3.14, 0.72, 'flower_y', 0.82), (-3.08, 1.24, 'flower_w', 0.86),
+        (-3.18, 1.76, 'flower_p', 0.80), (-3.10, 2.74, 'flower_w', 0.84),
+        (-3.18, 3.36, 'flower_y', 0.78), (-3.12, 3.74, 'flower_p', 0.80),
+        # Right side
+        (3.08, -4.26, 'flower_p', 0.86), (3.22, -3.96, 'flower_w', 0.78),
+        (3.12, -3.18, 'flower_w', 0.88), (3.06, -2.52, 'flower_y', 0.82),
+        (3.16, -1.56, 'flower_w', 0.84), (3.08, -1.10, 'flower_p', 0.78),
+        (3.14, 0.78, 'flower_p', 0.82), (3.08, 1.30, 'flower_y', 0.86),
+        (3.18, 1.82, 'flower_w', 0.80), (3.10, 2.80, 'flower_p', 0.84),
+        (3.18, 3.42, 'flower_w', 0.78), (3.12, 3.80, 'flower_y', 0.80),
     ]
-    mats = ['flower_w', 'flower_p', 'flower_c']
+    mats = ['flower_w', 'flower_p', 'flower_y', 'flower_c', 'bush_m']
+    mat_idx_map = {'flower_w': 0, 'flower_p': 1, 'flower_y': 2}
     bm = bmesh.new()
-    for x, y, mname in clusters:
-        assert abs(x) > 3.12, f'Flower encroaches field: x={x}'
-        mi = 0 if mname == 'flower_w' else 1
-        sc = 0.88 + R() * 0.34
-        z = meadow_z(x, y) + 0.045 + R() * 0.03
+    for x, y, mname, sc_base in clusters:
+        mi = mat_idx_map[mname]
+        sc = sc_base * (1.00 + R() * 0.14)
+        if y > -4.6:
+            assert abs(x) - 0.17 * sc >= 2.82, f'Flower encroaches tiles: x={x}, y={y}, sc={sc}'
+        z = meadow_z(x, y) + 0.068 + R() * 0.020
         tilt = Matrix.Rotation(radians((R() - 0.5) * 18.0), 4, 'X') @ Matrix.Rotation(radians((R() - 0.5) * 18.0), 4, 'Y')
         rot0 = R() * 6.28
+        center = Vector((x, y, z))
+        # 2 small green backing leaves underneath
+        for li in range(2):
+            la = rot0 + li * pi + (R() - 0.5) * 0.6
+            ldir = Vector((cos(la), sin(la), 0.14)).normalized()
+            add_leaf_bm(bm, center - Vector((0, 0, 0.030)), ldir, Vector((0, 0, 1)), 0.15 * sc, 0.075 * sc, 0.020, mat_idx=4)
+        # 5 plump rounded cupped petals
         for p_i in range(5):
             a = rot0 + 2.0 * pi * p_i / 5.0
-            pdir = Vector((cos(a), sin(a), 0.16)).normalized()
-            v0 = bm.verts.new(Vector((x, y, z)) + tilt @ (pdir * 0.015 * sc))
+            pdir = Vector((cos(a), sin(a), 0.15)).normalized()
             perp = Vector((-sin(a), cos(a), 0.0))
-            v1 = bm.verts.new(Vector((x, y, z)) + tilt @ (pdir * 0.068 * sc - perp * 0.038 * sc))
-            v2 = bm.verts.new(Vector((x, y, z)) + tilt @ (pdir * 0.105 * sc))
-            v3 = bm.verts.new(Vector((x, y, z)) + tilt @ (pdir * 0.068 * sc + perp * 0.038 * sc))
-            f = bm.faces.new((v0, v1, v2, v3))
+            v0 = bm.verts.new(center + tilt @ (pdir * 0.022 * sc))
+            v1 = bm.verts.new(center + tilt @ (pdir * 0.062 * sc - perp * 0.046 * sc))
+            v2 = bm.verts.new(center + tilt @ (pdir * 0.106 * sc - perp * 0.038 * sc + Vector((0, 0, 0.008))))
+            v3 = bm.verts.new(center + tilt @ (pdir * 0.124 * sc + Vector((0, 0, 0.010))))
+            v4 = bm.verts.new(center + tilt @ (pdir * 0.106 * sc + perp * 0.038 * sc + Vector((0, 0, 0.008))))
+            v5 = bm.verts.new(center + tilt @ (pdir * 0.062 * sc + perp * 0.046 * sc))
+            f = bm.faces.new((v0, v1, v2, v3, v4, v5))
             f.material_index = mi
-        # Tiny golden center button
+        # Prominent golden domed center
         add_lathe_bm(
             bm,
-            [(0.030 * sc, 0.0), (0.026 * sc, 0.022 * sc), (0.0, 0.030 * sc)],
-            seg=6, at=(x, y, z), rot=tilt, mat_idx=2,
+            [(0.038 * sc, 0.0), (0.034 * sc, 0.024 * sc), (0.0, 0.036 * sc)],
+            seg=6, at=(x, y, z), rot=tilt, mat_idx=3,
         )
-    make_obj('flowers', bm, None, 0, smooth=True, angle=85, mat_list=mats)
+    make_obj('flowers', bm, None, 0, smooth=True, angle=70, mat_list=mats)
 
 
-# ------------------------------------------------------------ 5. Rounded layered pines
+# ------------------------------------------------------------ 5. Dark blue-green pointed layered pines
 def build_pines():
-    # Pines beside field: strictly |X| > 3.6
-    # Pines behind & beside fort: strictly |X| > 3.4 or Y > 7.5
-    specs = [
-        # Left of field (|X| > 3.6)
-        (-4.85, -3.15, 0.92), (-5.45, -1.35, 1.12), (-4.78, 0.55, 0.98),
-        (-5.55, 2.35, 1.18), (-4.92, 3.85, 1.05),
-        # Right of field (|X| > 3.6)
-        (4.88, -3.05, 0.94), (5.52, -1.25, 1.10), (4.82, 0.65, 1.00),
-        (5.60, 2.42, 1.16), (4.96, 3.92, 1.08),
-        # Left & right beside fort (|X| > 3.4 even at widest bough tips)
-        (-4.60, 5.45, 1.15), (-5.95, 5.15, 1.32), (-4.88, 6.85, 1.24), (-6.18, 7.10, 1.38),
-        (4.62, 5.52, 1.14), (5.98, 5.20, 1.34), (4.90, 6.92, 1.26), (6.20, 7.15, 1.36),
-        # Behind fort (Y > 7.5)
-        (-5.65, 9.25, 1.48), (-3.85, 9.05, 1.35), (-2.15, 9.55, 1.44),
-        (-0.35, 10.05, 1.56), (1.45, 9.55, 1.46), (3.15, 9.05, 1.36),
-        (4.85, 9.20, 1.44), (6.15, 9.85, 1.42),
-        (-4.45, 10.95, 1.58), (0.85, 11.35, 1.62),
+    # Behind/beside fort: 5 each side, |x| 2.0..3.4, y 6.7..7.4, h 1.6..2.3.
+    # Side edges: small pines centered at |x| 3.16..3.35, y -5.1..3.8, clearing |x| < 2.82.
+    # (x, y, total_height)
+    fort_specs = [
+        # Left behind/beside fort
+        (-2.08, 7.05, 2.24), (-2.45, 7.30, 1.92), (-2.82, 6.82, 2.18),
+        (-3.12, 7.22, 1.84), (-3.36, 6.86, 1.66),
+        # Right behind/beside fort
+        (2.06, 7.08, 2.26), (2.46, 7.28, 1.96), (2.84, 6.84, 2.16),
+        (3.14, 7.24, 1.88), (3.36, 6.88, 1.64),
+    ]
+    side_specs = [
+        # Small pines along left screen edge
+        (-3.28, -5.05, 1.24), (-3.22, -3.72, 1.12), (-3.30, -2.18, 1.28),
+        (-3.26, 2.24, 1.20), (-3.32, 3.68, 1.28),
+        # Small pines along right screen edge
+        (3.28, -5.02, 1.26), (3.22, -3.66, 1.10), (3.30, -2.12, 1.28),
+        (3.26, 2.30, 1.22), (3.32, 3.74, 1.26),
     ]
     mats = ['trunk', 'pine_d', 'pine_m', 'pine_l']
-    for idx, (x, y, s) in enumerate(specs):
-        if y < 4.2:
-            assert abs(x) > 3.6, f'Field pine {idx} too close: x={x}, y={y}'
-        else:
-            assert (abs(x) > 3.4 or y > 7.5), f'Fort pine {idx} inside fort pad: x={x}, y={y}'
+    all_specs = []
+    for x, y, h in fort_specs:
+        assert 2.0 <= abs(x) <= 3.4, f'Fort pine x out of range: x={x}'
+        assert 6.7 <= y <= 7.4, f'Fort pine y out of range: y={y}'
+        assert 1.6 <= h <= 2.3, f'Fort pine height out of range: h={h}'
+        all_specs.append((x, y, h))
+    for x, y, h in side_specs:
+        if y > -4.6:
+            assert abs(x) - 0.324 * h >= 2.82, f'Side pine encroaches tiles: x={x}, y={y}, h={h}'
+        all_specs.append((x, y, h))
+
+    for idx, (x, y, h) in enumerate(all_specs):
         bm = bmesh.new()
-        zb = meadow_z(x, y) - 0.10
-        # Short tapered trunk
+        zb = meadow_z(x, y) - 0.08
+        # Short visible tapered trunk
         add_lathe_bm(
             bm,
-            [(0.18 * s, 0.0), (0.14 * s, 0.56 * s), (0.11 * s, 0.90 * s)],
-            seg=7, at=(x, y, zb), mat_idx=0,
+            [(0.075 * h, 0.0), (0.056 * h, 0.24 * h), (0.042 * h, 0.42 * h)],
+            seg=6, at=(x, y, zb), mat_idx=0,
         )
-        # 3 rounded, softly scalloped, layered dark green tiers (zero sharp cone facets)
+        # 4 clear pointed drooping branch tiers stacked cleanly up to exact height h
         tiers = [
-            (0.46 * s, 0.90 * s, 1.04 * s, 1, 0.0),
-            (1.12 * s, 0.72 * s, 0.92 * s, 2, 0.39),
-            (1.74 * s, 0.50 * s, 0.88 * s, 3, 0.78),
+            (0.18 * h, 0.30 * h, 0.34 * h, 1, 0.00),
+            (0.38 * h, 0.245 * h, 0.30 * h, 2, 0.42),
+            (0.56 * h, 0.19 * h, 0.26 * h, 2, 0.85),
+            (0.73 * h, 0.13 * h, 0.27 * h, 3, 1.26),
         ]
         for z_off, rad, hh, mi, phase in tiers:
-            # Soft rounded convex skirt with smooth bottom tuck
+            # Crisp pointed conical-flared skirt with tucked dark shadow underside
             prof = [
-                (0.0, 0.06 * hh),
-                (0.92 * rad, 0.02 * hh),
-                (1.02 * rad, 0.22 * hh),
-                (0.76 * rad, 0.62 * hh),
+                (0.0, 0.08 * hh),
+                (rad * 1.00, 0.00 * hh),
+                (rad * 0.62, 0.42 * hh),
                 (0.0, hh),
             ]
-            # Smooth harmonic lobes (8 lobes on 16 radial segments = silky round waves!)
+            # 8 sharp scalloped branch points around 16 segments on both skirt rim and mid flare
+            def pine_wob(a, z, ph=phase):
+                return 1.0 + 0.16 * abs(cos(4.0 * a + ph)) - 0.08
+
             add_lathe_bm(
                 bm, prof, seg=16, at=(x, y, zb + z_off),
-                rot=Matrix.Rotation(phase + (R() - 0.5) * 0.25, 4, 'Z'),
-                wob=lambda a, z, ph=phase: 1.0 + 0.075 * cos(8.0 * a + ph),
+                rot=Matrix.Rotation(phase + (R() - 0.5) * 0.22, 4, 'Z'),
+                wob=pine_wob,
                 mat_idx=mi,
             )
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        make_obj(f'pine_{idx}', bm, None, 0, smooth=True, angle=85, mat_list=mats)
+        make_obj(f'pine_{idx}', bm, None, 0, smooth=True, angle=46, mat_list=mats)
 
 
-# ------------------------------------------------------------ 6. Far blue-grey hills (Y > 12)
+# ------------------------------------------------------------ 6. Faceted blue-grey mountains (y 8.4..10.0)
 def build_hills():
-    def hill_ridge(name, y_front, y_back, nx, ny, mat, h_fn):
+    # Camera projection: v = 0.743*y + 0.669*z -> z = (v - 0.743*y) / 0.669
+    def z_for_v(y, v_target):
+        return (v_target - 0.743 * y) / 0.669
+
+    def ridge_peak(x, px, width, height):
+        t = max(0.0, 1.0 - abs(x - px) / width)
+        return height * (t ** 1.15)
+
+    def hill_ridge(name, ys, nx, mat, peak_v_fn, v_base=5.0):
         bm = bmesh.new()
-        x0, x1 = -10.8, 10.8
+        x0, x1 = -5.6, 5.6
         grid = []
-        for j in range(ny + 1):
-            v = j / ny
-            y = y_front + (y_back - y_front) * v
+        for j, y in enumerate(ys):
             row = []
             for i in range(nx + 1):
                 u = i / nx
                 x = x0 + (x1 - x0) * u
-                z = h_fn(x, v)
-                row.append(bm.verts.new((x, y, z)))
+                # Alternate mid-slope vertices slightly in X for crisp diagonal alpine facets
+                if j == 1 and 0 < i < nx:
+                    x += 0.10 if (i % 2 == 0) else -0.10
+                vp = min(7.35, peak_v_fn(x))
+                if j == 0 or j == len(ys) - 1:
+                    vt = v_base
+                elif j == 1:
+                    vt = v_base + 0.54 * (vp - v_base)
+                else:
+                    vt = vp
+                row.append(bm.verts.new((x, y, z_for_v(y, vt))))
             grid.append(row)
-        for j in range(ny):
+        for j in range(len(ys) - 1):
             for i in range(nx):
                 bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
-        make_obj(name, bm, mat, 0, smooth=True, angle=80)
+        make_obj(name, bm, mat, 0, smooth=False)
 
-    def near_h(x, v):
-        env = sin(v * pi * 0.92)
-        side = 2.6 * smoothstep((abs(x) - 2.2) / 4.2)
-        peaks = (
-            1.45 * math.exp(-((x + 5.6) / 2.6) ** 2)
-            + 1.30 * math.exp(-((x - 5.9) / 2.7) ** 2)
-            + 0.70 * math.exp(-((x + 1.8) / 2.4) ** 2)
-            + 0.65 * math.exp(-((x - 2.2) / 2.5) ** 2)
+    def near_v(x):
+        return 5.80 + max(
+            ridge_peak(x, -4.40, 1.60, 1.25),
+            ridge_peak(x, -3.05, 1.35, 1.40),
+            ridge_peak(x, -2.05, 1.15, 1.18),
+            ridge_peak(x, -0.90, 1.00, 0.45),
+            ridge_peak(x, 0.05, 1.05, 0.52),
+            ridge_peak(x, 0.95, 0.95, 0.42),
+            ridge_peak(x, 2.10, 1.15, 1.12),
+            ridge_peak(x, 3.00, 1.35, 1.42),
+            ridge_peak(x, 4.45, 1.60, 1.22),
         )
-        base = 0.25 + (1.35 + side + peaks + 0.30 * sin(x * 0.85)) * env
-        return base if v > 0.0 else 0.05
 
-    def far_h(x, v):
-        env = sin(v * pi * 0.95)
-        peaks = (
-            4.5 * math.exp(-((x + 5.4) / 2.5) ** 2)
-            + 4.1 * math.exp(-((x - 5.6) / 2.6) ** 2)
-            + 2.4 * math.exp(-((x + 9.2) / 2.8) ** 2)
-            + 2.3 * math.exp(-((x - 9.4) / 2.9) ** 2)
-            + 1.7 * math.exp(-((x - 0.3) / 3.8) ** 2)
+    def far_v(x):
+        return 6.00 + max(
+            ridge_peak(x, -4.60, 1.80, 1.18),
+            ridge_peak(x, -3.45, 1.50, 1.32),
+            ridge_peak(x, -2.45, 1.40, 1.26),
+            ridge_peak(x, -1.35, 1.20, 0.72),
+            ridge_peak(x, -0.10, 1.30, 0.54),
+            ridge_peak(x, 1.40, 1.20, 0.78),
+            ridge_peak(x, 2.50, 1.40, 1.28),
+            ridge_peak(x, 3.50, 1.50, 1.30),
+            ridge_peak(x, 4.70, 1.80, 1.15),
         )
-        base = 0.40 + (1.65 + peaks + 0.38 * sin(x * 0.7 + 0.8)) * env
-        return base if v > 0.0 else 0.15
 
-    hill_ridge('hills_near', 12.15, 14.35, 30, 5, 'hill_near', near_h)
-    hill_ridge('hills_far', 13.75, 16.40, 32, 5, 'hill_far', far_h)
+    hill_ridge('hills_near', (8.40, 8.62, 8.84, 9.05), 28, 'hill_near', near_v, v_base=5.0)
+    hill_ridge('hills_far', (9.15, 9.42, 9.70, 9.98), 28, 'hill_far', far_v, v_base=5.0)
 
 
 # ------------------------------------------------------------ 7. Three tile meshes (<= 300 tris each)
 def build_tile_enemy():
-    """Rounded-corner soft rose-red slab with raised lighter rim. 1.24x1.22x0.10, top Z=0.06."""
+    """Rounded-corner deeper dusty-rose slab with thicker stone edge. 1.28x1.24x0.13, top Z=0.06."""
     hx, hy, r = TILE_W * 0.5, TILE_D * 0.5, 0.135
     outer = rounded_rect_ring(hx, hy, r, 3)  # 16 verts
-    inner1 = rounded_rect_ring(hx - 0.032, hy - 0.032, max(0.05, r - 0.032), 3)
-    inner2 = rounded_rect_ring(hx - 0.092, hy - 0.092, max(0.04, r - 0.088), 3)
-    inner3 = rounded_rect_ring(hx - 0.116, hy - 0.116, max(0.03, r - 0.108), 3)
+    inner1 = rounded_rect_ring(hx - 0.036, hy - 0.036, max(0.05, r - 0.034), 3)
+    inner2 = rounded_rect_ring(hx - 0.106, hy - 0.106, max(0.04, r - 0.092), 3)
+    inner3 = rounded_rect_ring(hx - 0.128, hy - 0.128, max(0.03, r - 0.110), 3)
     bm = bmesh.new()
     # Materials: 0=tile_enemy_rim, 1=tile_enemy
     r0 = [bm.verts.new((x, y, TILE_BOT_Z)) for x, y in outer]
-    r1 = [bm.verts.new((x * 0.996, y * 0.996, 0.032)) for x, y in outer]
+    r1 = [bm.verts.new((x * 0.996, y * 0.996, 0.034)) for x, y in outer]
     r2 = [bm.verts.new((x, y, TILE_TOP_Z)) for x, y in inner1]
     r3 = [bm.verts.new((x, y, TILE_TOP_Z)) for x, y in inner2]
-    r4 = [bm.verts.new((x, y, TILE_TOP_Z - 0.005)) for x, y in inner3]
+    r4 = [bm.verts.new((x, y, TILE_TOP_Z - 0.011)) for x, y in inner3]
     n = len(outer)
     for i in range(n):
         ni = (i + 1) % n
@@ -1102,14 +1403,14 @@ def build_tile_enemy():
     f_bot = bm.faces.new(list(reversed(r0)))
     f_bot.material_index = 0
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return make_obj('TileEnemy', bm, None, 1, smooth=True, angle=52, mat_list=['tile_enemy_rim', 'tile_enemy'])
+    return make_obj('TileEnemy', bm, None, 1, smooth=True, angle=50, mat_list=['tile_enemy_rim', 'tile_enemy'])
 
 
 def build_tile_player():
-    """Warm cream-grey rounded-corner slab with engraved plus. 1.24x1.22x0.10, top Z=0.06. 240 tris."""
+    """Warm stone beige-grey slab with thicker edge & engraved plus. 1.28x1.24x0.13, top Z=0.06. 240 tris."""
     hx, hy, cr = TILE_W * 0.5, TILE_D * 0.5, 0.14
     cx, cy = hx - cr, hy - cr
-    L, W = 0.175, 0.052
+    L, W = 0.195, 0.056
     mid_lw = 0.5 * (L + W)
 
     # First quadrant (7 points, 0° to 90°), mirrored cleanly into 24-vertex strictly monotonic rings
@@ -1136,7 +1437,7 @@ def build_tile_player():
         return pts
 
     outer = expand_ring(q1_rect)
-    top_rim = [(x * 0.942, y * 0.940) for x, y in outer]
+    top_rim = [(x * 0.908, y * 0.904) for x, y in outer]
     cross_lip = expand_ring(q1_cross)
     # Crisp vertical recessed cross walls (no overhang at inner cross corners)
     cross_bot = list(cross_lip)
@@ -1144,10 +1445,10 @@ def build_tile_player():
     bm = bmesh.new()
     # Materials: 0=tile_player_rim, 1=tile_player, 2=tile_player_plus
     r0 = [bm.verts.new((x, y, TILE_BOT_Z)) for x, y in outer]
-    r1 = [bm.verts.new((x, y, 0.038)) for x, y in outer]
+    r1 = [bm.verts.new((x, y, 0.034)) for x, y in outer]
     r2 = [bm.verts.new((x, y, TILE_TOP_Z)) for x, y in top_rim]
-    r3 = [bm.verts.new((x, y, TILE_TOP_Z - 0.001)) for x, y in cross_lip]
-    r4 = [bm.verts.new((x, y, TILE_TOP_Z - 0.015)) for x, y in cross_bot]
+    r3 = [bm.verts.new((x, y, TILE_TOP_Z - 0.002)) for x, y in cross_lip]
+    r4 = [bm.verts.new((x, y, TILE_TOP_Z - 0.018)) for x, y in cross_bot]
     n = len(outer)  # 24
     for i in range(n):
         ni = (i + 1) % n
@@ -1301,12 +1602,7 @@ def main():
         assert tris_by_part[pid] <= 300, f'{names[pid]} exceeds 300 tris: {tris_by_part[pid]}'
 
     # Move the three tiles high & apart during baking so AO rays stay isolated
-    bake_offsets = {
-        0: Vector((0.0, 0.0, 0.0)),
-        1: Vector((-5.0, 0.0, 28.0)),
-        2: Vector((0.0, 0.0, 28.0)),
-        3: Vector((5.0, 0.0, 28.0)),
-    }
+    bake_offsets = BAKE_OFFSETS
     t_enemy.location = bake_offsets[1]
     t_player.location = bake_offsets[2]
     t_reserve.location = bake_offsets[3]
@@ -1326,7 +1622,7 @@ def main():
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.mesh.quads_convert_to_tris()
-    bpy.ops.uv.smart_project(angle_limit=radians(66), island_margin=0.0028, area_weight=0.25)
+    bpy.ops.uv.smart_project(angle_limit=radians(66), island_margin=0.0028, area_weight=0.35)
     bpy.ops.object.mode_set(mode='OBJECT')
 
     m_baked = bake_atlas(joined, os.path.join(OUT, 'Field.png'), size=2048, samples=16)

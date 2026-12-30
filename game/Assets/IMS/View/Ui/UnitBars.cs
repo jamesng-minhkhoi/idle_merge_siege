@@ -107,7 +107,7 @@ namespace IMS.View
 
         public UnitBars(Transform parent)
         {
-            _painted = PaintedLook.Enabled;
+            _painted = PaintedLook.PaintedInterface;
             _container = UiKit.Rect("UnitBars", parent);
             UiKit.Stretch(_container);
         }

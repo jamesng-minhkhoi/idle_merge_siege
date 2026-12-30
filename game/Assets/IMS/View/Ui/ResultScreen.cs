@@ -62,7 +62,7 @@ namespace IMS.View
 
         public ResultScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            _painted = PaintedLook.Enabled;
+            _painted = PaintedLook.PaintedInterface;
             Root = Kit.Screen("ResultScreen", parent, null, Ink.Veil);
 
             if (_painted)

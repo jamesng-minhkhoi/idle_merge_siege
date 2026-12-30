@@ -583,13 +583,13 @@ def field_shots(outdir):
     sc.view_settings.exposure = 0.0
     sc.render.image_settings.file_format = 'PNG'
 
-    # Soft sky background + warm sun light
+    # Soft light sky background + warm sun light
     world = bpy.data.worlds.new('_shot_world')
     world.use_nodes = True
     bg = world.node_tree.nodes.get('Background')
     if bg:
-        bg.inputs[0].default_value = (0.55, 0.72, 0.88, 1.0)
-        bg.inputs[1].default_value = 0.90
+        bg.inputs[0].default_value = (0.68, 0.82, 0.94, 1.0)
+        bg.inputs[1].default_value = 1.0
     old_world = sc.world
     sc.world = world
 

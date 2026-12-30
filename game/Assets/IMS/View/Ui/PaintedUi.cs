@@ -252,6 +252,16 @@ namespace IMS.View
                 name = "pill_dark";
             }
 
+            if (PaintedLook.World3D)
+            {
+                string ui3dName = Ui3d.MapPaintedName(name);
+                if (ui3dName != null)
+                {
+                    Sprite ui3d = Ui3d.TryLoad(ui3dName);
+                    if (ui3d != null) return ui3d;
+                }
+            }
+
             Sprite cached;
             if (Cache.TryGetValue(name, out cached) && cached != null)
             {
@@ -289,6 +299,12 @@ namespace IMS.View
             if (string.IsNullOrEmpty(unitId))
             {
                 return null;
+            }
+
+            if (PaintedLook.World3D)
+            {
+                Sprite ui3dPortrait = Ui3d.TryLoadPortrait(unitId);
+                if (ui3dPortrait != null) return ui3dPortrait;
             }
 
             Sprite cached;
@@ -332,9 +348,19 @@ namespace IMS.View
             {
                 return;
             }
+            if (PaintedLook.World3D)
+            {
+                string ui3dName = Ui3d.MapPaintedName(name);
+                if (ui3dName != null)
+                {
+                    Ui3d.ApplySliced(img, ui3dName, name);
+                    return;
+                }
+            }
             Sprite s = Sprite(name);
             img.sprite = s;
             img.type = (s != null && s.border.sqrMagnitude > 0.01f) ? Image.Type.Sliced : Image.Type.Simple;
+            img.pixelsPerUnitMultiplier = 1f;
         }
 
         public static Sprite ResolvePart(string part)

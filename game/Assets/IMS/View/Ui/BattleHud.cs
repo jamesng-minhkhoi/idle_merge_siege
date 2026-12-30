@@ -32,10 +32,13 @@ namespace IMS.View
         private const float SealPopHideDuration = 0.18f;
 
         private readonly bool _painted;
+        private readonly bool _world3D;
         private readonly RectTransform _topBar;
         private readonly RectTransform _topBlock;
         private readonly RectTransform _levelPill;
         private readonly Text _levelText;
+        private readonly RectTransform _topCoinsPill;
+        private readonly Text _topCoinsText;
         private readonly RectTransform _trayRect;
         private readonly RectTransform _trayContent;
         private readonly RectTransform _trayGroup;
@@ -59,6 +62,7 @@ namespace IMS.View
         private bool _sealPopping;
         private float _sealPopTimer;
         private int _lastLevel = -1;
+        private int _lastTopCoins = -1;
         private int _lastAllyAlive = -1;
         private int _lastEnemyAlive = -1;
         private string _lastLang;
@@ -72,17 +76,131 @@ namespace IMS.View
 
         public RectTransform TrayRect { get { return _trayRect; } }
         public RectTransform LevelPillRect { get { return _levelPill; } }
+        public RectTransform CoinsPillRect { get { return _topCoinsPill; } }
         public UiButton PauseButton { get; private set; }
         public UiButton SpeedButton { get; private set; }
         public int Speed { get { return _speed; } }
 
         public BattleHud(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            _painted = PaintedLook.Enabled;
+            _painted = PaintedLook.PaintedInterface;
+            _world3D = PaintedLook.World3D;
 
             // Non-blocking root: NO raycast image.
             Root = UiKit.Rect("BattleHud", parent);
             UiKit.Stretch(Root);
+
+            if (_world3D)
+            {
+                // Same top pills as Draft screen; NO bottom tray.
+                _topBar = UiKit.Rect("TopBar", Root);
+                _topBar.anchorMin = new Vector2(0f, 1f);
+                _topBar.anchorMax = new Vector2(1f, 1f);
+                _topBar.pivot = new Vector2(0.5f, 1f);
+                _topBar.offsetMin = new Vector2(0f, -60f);
+                _topBar.offsetMax = Vector2.zero;
+
+                _topBlock = UiKit.Rect("Top", _topBar);
+                UiKit.Stretch(_topBlock);
+
+                _levelPill = UiKit.Rect("LevelPill", _topBlock);
+                _levelPill.anchorMin = new Vector2(0f, 0.5f);
+                _levelPill.anchorMax = new Vector2(0f, 0.5f);
+                _levelPill.pivot = new Vector2(0f, 0.5f);
+                _levelPill.sizeDelta = new Vector2(114f, 38f);
+                _levelPill.anchoredPosition = new Vector2(8f, 0f);
+                var stagePillImg = _levelPill.gameObject.AddComponent<Image>();
+                Ui3d.ApplySliced(stagePillImg, "pill", "pill_dark");
+                stagePillImg.raycastTarget = false;
+
+                RectTransform stageTxtRt = UiKit.Rect("LevelText", _levelPill);
+                UiKit.Stretch(stageTxtRt);
+                stageTxtRt.offsetMin = new Vector2(9f, 2f);
+                stageTxtRt.offsetMax = new Vector2(-9f, -2f);
+                _levelText = Kit.LabelIn(stageTxtRt, null, 16f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
+
+                PauseButton = Make3dPauseButton(_topBlock, () => Pause?.Invoke());
+                var p3Rt = (RectTransform)PauseButton.transform;
+                p3Rt.anchorMin = p3Rt.anchorMax = new Vector2(1f, 0.5f);
+                p3Rt.pivot = new Vector2(1f, 0.5f);
+                p3Rt.anchoredPosition = new Vector2(-8f, 0f);
+
+                _topCoinsPill = UiKit.Rect("CoinsPill", _topBlock);
+                _topCoinsPill.anchorMin = new Vector2(1f, 0.5f);
+                _topCoinsPill.anchorMax = new Vector2(1f, 0.5f);
+                _topCoinsPill.pivot = new Vector2(1f, 0.5f);
+                _topCoinsPill.sizeDelta = new Vector2(86f, 38f);
+                _topCoinsPill.anchoredPosition = new Vector2(-60f, 0f);
+                var topCoinBg = _topCoinsPill.gameObject.AddComponent<Image>();
+                Ui3d.ApplySliced(topCoinBg, "pill", "pill_dark");
+                topCoinBg.raycastTarget = false;
+
+                RectTransform topCoinIconRt = UiKit.Rect("Icon", _topCoinsPill);
+                topCoinIconRt.anchorMin = new Vector2(0f, 0.5f);
+                topCoinIconRt.anchorMax = new Vector2(0f, 0.5f);
+                topCoinIconRt.pivot = new Vector2(0f, 0.5f);
+                topCoinIconRt.sizeDelta = new Vector2(22f, 22f);
+                topCoinIconRt.anchoredPosition = new Vector2(8f, 0f);
+                var topCoinIcon = topCoinIconRt.gameObject.AddComponent<Image>();
+                topCoinIcon.sprite = Ui3d.SpriteOrPainted("icon_coin", "ic_coin");
+                topCoinIcon.preserveAspect = true;
+                topCoinIcon.raycastTarget = false;
+
+                RectTransform topCoinTxtRt = UiKit.Rect("Count", _topCoinsPill);
+                UiKit.Stretch(topCoinTxtRt);
+                topCoinTxtRt.offsetMin = new Vector2(31f, 2f);
+                topCoinTxtRt.offsetMax = new Vector2(-8f, -2f);
+                _topCoinsText = Kit.LabelIn(topCoinTxtRt, null, 16f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
+
+                // No tray in Battle screen (3D look). Keep inactive placeholder so TrayRect stays readable.
+                _trayRect = UiKit.Rect("Tray", Root);
+                _trayRect.gameObject.SetActive(false);
+
+                // Compact speed toggle bottom-right, inside safe area (>= 120 px touch target).
+                SpeedButton = Make3dSpeedButton(Root, OnSpeedPressed);
+                var sp3Rt = (RectTransform)SpeedButton.transform;
+                sp3Rt.anchorMin = sp3Rt.anchorMax = new Vector2(1f, 0f);
+                sp3Rt.pivot = new Vector2(1f, 0f);
+                sp3Rt.anchoredPosition = new Vector2(-10f, 12f);
+                sp3Rt.sizeDelta = new Vector2(50f, 50f);
+
+                RectTransform sp3IconRt = UiKit.Rect("SpeedIcon", SpeedButton.Content);
+                sp3IconRt.anchorMin = new Vector2(0.22f, 0.46f);
+                sp3IconRt.anchorMax = new Vector2(0.78f, 0.88f);
+                sp3IconRt.offsetMin = sp3IconRt.offsetMax = Vector2.zero;
+                _speedIcon = sp3IconRt.gameObject.AddComponent<Image>();
+                _speedIcon.preserveAspect = true;
+                _speedIcon.raycastTarget = false;
+
+                RectTransform sp3TxtRt = UiKit.Rect("SpeedText", SpeedButton.Content);
+                sp3TxtRt.anchorMin = new Vector2(0.10f, 0.10f);
+                sp3TxtRt.anchorMax = new Vector2(0.90f, 0.46f);
+                sp3TxtRt.offsetMin = sp3TxtRt.offsetMax = Vector2.zero;
+                _speedText = Kit.LabelIn(sp3TxtRt, null, 14f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
+                UpdateSpeedVisual();
+
+                // Slim dark pill siege progress bar(s) at bottom during Siege only (no tray).
+                RectTransform sealRow3Rt = UiKit.Rect("SiegeSealRow", Root);
+                sealRow3Rt.anchorMin = new Vector2(0f, 0f);
+                sealRow3Rt.anchorMax = new Vector2(1f, 0f);
+                sealRow3Rt.offsetMin = new Vector2(12f, 21f);
+                sealRow3Rt.offsetMax = new Vector2(-70f, 51f);
+                _traySealRow = sealRow3Rt.gameObject;
+                _traySeals[0] = BuildTraySealBar("SiegeBar_0", sealRow3Rt);
+                _traySeals[1] = BuildTraySealBar("SiegeBar_1", sealRow3Rt);
+                _traySeals[1].Root.gameObject.SetActive(false);
+                _traySealRow.SetActive(false);
+
+                _fieldBanner = UiKit.Rect("FieldBanner", _topBlock);
+                _bannerFade = _fieldBanner.gameObject.AddComponent<CanvasGroup>();
+                _fieldBanner.gameObject.SetActive(false);
+
+                _sealLayer = UiKit.Rect("SealLayer", Root);
+                UiKit.Stretch(_sealLayer);
+                _sealLayer.gameObject.SetActive(false);
+
+                return;
+            }
 
             if (_painted)
             {
@@ -302,7 +420,7 @@ namespace IMS.View
 
         private void ApplySafeAreaOffsets()
         {
-            if (!_painted) return;
+            if (!_painted || _world3D) return;
             _trayRect.offsetMin = new Vector2(-_safeLeft, -_safeBottom);
             _trayRect.offsetMax = new Vector2(_safeRight, PaintedField.TrayLogicalHeight - _safeBottom);
             _trayContent.offsetMin = new Vector2(_safeLeft, _safeBottom);
@@ -332,6 +450,90 @@ namespace IMS.View
                 _enemyCountText.text = Kit.Loc.FormatNumber(enemyAlive);
             }
             _lastLang = Kit.Loc.Current;
+        }
+
+        private UiButton Make3dPauseButton(RectTransform parent, Action onPress)
+        {
+            const float size = 44f;
+            RectTransform rt = UiKit.Rect("btn_pause", parent);
+            rt.sizeDelta = new Vector2(size, size);
+            var ui = rt.gameObject.AddComponent<UiButton>();
+            RectTransform art = UiKit.Rect("Art", rt);
+            UiKit.Stretch(art);
+            var artImg = art.gameObject.AddComponent<Image>();
+
+            Sprite sq = Ui3d.TryLoad("btn_square");
+            Sprite ic = Ui3d.TryLoad("icon_pause");
+            bool has3d = sq != null && ic != null;
+            Sprite rest = has3d ? sq : PaintedUi.Sprite("pause");
+            Ui3d.ApplySprite(artImg, rest, false);
+            artImg.preserveAspect = true;
+            artImg.raycastTarget = true;
+            artImg.raycastPadding = new Vector4(-3f, -3f, -3f, -3f);
+
+            ui.Art = artImg;
+            ui.Rest = rest;
+            ui.Content = UiKit.Rect("Content", rt);
+            UiKit.Stretch(ui.Content);
+
+            if (has3d)
+            {
+                RectTransform icRt = UiKit.Rect("Icon", ui.Content);
+                icRt.anchorMin = new Vector2(0.22f, 0.22f);
+                icRt.anchorMax = new Vector2(0.78f, 0.78f);
+                icRt.offsetMin = icRt.offsetMax = Vector2.zero;
+                var icImg = icRt.gameObject.AddComponent<Image>();
+                icImg.sprite = ic;
+                icImg.preserveAspect = true;
+                icImg.raycastTarget = false;
+            }
+
+            var btn = rt.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.targetGraphic = artImg;
+            btn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
+                onPress?.Invoke();
+            });
+            ui.Button = btn;
+            return ui;
+        }
+
+        private UiButton Make3dSpeedButton(RectTransform parent, Action onPress)
+        {
+            RectTransform rt = UiKit.Rect("btn_speed", parent);
+            rt.sizeDelta = new Vector2(50f, 50f);
+            var ui = rt.gameObject.AddComponent<UiButton>();
+            RectTransform art = UiKit.Rect("Art", rt);
+            UiKit.Stretch(art);
+            var artImg = art.gameObject.AddComponent<Image>();
+
+            Sprite sq = Ui3d.TryLoad("btn_square");
+            if (sq != null)
+            {
+                Ui3d.ApplySprite(artImg, sq, false);
+                artImg.preserveAspect = true;
+            }
+            else
+            {
+                Ui3d.ApplySliced(artImg, "btn_green", "btn_green");
+            }
+            artImg.raycastTarget = true;
+            ui.Art = artImg;
+            ui.Rest = artImg.sprite;
+            ui.Content = UiKit.Rect("Content", rt);
+            UiKit.Stretch(ui.Content);
+            var btn = rt.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.targetGraphic = artImg;
+            btn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
+                onPress?.Invoke();
+            });
+            ui.Button = btn;
+            return ui;
         }
 
         private UiButton MakePaintedButton(RectTransform parent, string name, string restSprite, string pressedSprite, float w, float h, Action onPress)
@@ -613,11 +815,21 @@ namespace IMS.View
             if (_painted)
             {
                 NodeDef node = session != null ? session.CurrentNode : null;
-                if (node != null && (_lastLevel != node.Level || _lastLang != Kit.Loc.Current))
+                bool langChanged = _lastLang != Kit.Loc.Current;
+                if (node != null && (_lastLevel != node.Level || langChanged))
                 {
                     _lastLevel = node.Level;
                     _lastLang = Kit.Loc.Current;
                     _levelText.text = Kit.Loc.T("fort.level", Kit.Loc.FormatNumber(node.Level));
+                }
+                if (_world3D && _topCoinsText != null && session != null && session.Progress != null)
+                {
+                    int totalCoins = session.Progress.Coins;
+                    if (_lastTopCoins != totalCoins || langChanged)
+                    {
+                        _lastTopCoins = totalCoins;
+                        _topCoinsText.text = Kit.Loc.FormatNumber(totalCoins);
+                    }
                 }
                 if (_phaseTitle != null)
                 {

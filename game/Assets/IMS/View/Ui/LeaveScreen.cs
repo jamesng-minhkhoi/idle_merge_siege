@@ -17,7 +17,7 @@ namespace IMS.View
 
         public LeaveScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            bool painted = PaintedLook.Enabled;
+            bool painted = PaintedLook.PaintedInterface;
             Root = Kit.Screen("LeaveScreen", parent, null, new Color32(26, 32, 32, 148));
 
             if (painted)

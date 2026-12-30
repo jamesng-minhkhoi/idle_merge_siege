@@ -2,7 +2,8 @@
 Updated 2026-12-30. Resume from here.
 
 ## Now
-All three maturity rounds are used. Final independent score: 5.5 of 10 in art, setting, effects, HUD and menus (target 8). Open rows stay "left for an update"; release work goes on (D-SHIP-FIRST, D36).
+3D look (D38, D39). The Ice Knight, breaking fort, battlefield and new HUD run in the game behind `PaintedLook.Use3D(true)`; the default is still the 2D look. Shown on the Design board 30 Dec 21:47 ("NEW: 3D battle in the game"), WAITING for the owner's review. After approval: the other 11 troops, two or three at a time, each group on the board first.
+Stores: build 2 (2D look) waits for Apple review and is in Google's closed test. Never release build 2; the 3D game goes out as build 3.
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
@@ -40,8 +41,8 @@ All three maturity rounds are used. Final independent score: 5.5 of 10 in art, s
 - Android build needs about 5 GB free by itself; run it alone, never beside an upload.
 
 ## Next
-0. Queued for 21:09 (`.worker/T59_later.sh`, `T60_ui.sh`, `T63_map.sh`): red Flame Knight, Phoenix, Moss Guardian, Snow Golem, Winter Spirit; panel parts, icons, broken gate; map meadow, map stop, win fort. Then cut out, place, compare, test.
-0b. Then: small fort pictures, ranks 2 and 3, lands autumn, snow, ember, icon, store pictures; gate GA evidence (side by side, zoom, cold look).
+0. Painting queues T59, T60, T63 are stopped (2D pictures are only guides now; Phoenix picture missing).
+0b. Pictures of the running 3D game: `zsh .worker/look3d.sh` (add `IMS_LOOK_FILM=1` for the attack film). HUD parts: `hud_parts.py`, run it alone (it runs out of graphics memory beside another Blender).
 Needs `OWNER_STEPS.md`. Then: set ID, publisher and links (`site/settings.json`, `UiLinks`), signed builds, store records, TestFlight and Play test, phone checks, gate GR, submission, release.
 
 ## Waiting (human only, collected for one list at the end)

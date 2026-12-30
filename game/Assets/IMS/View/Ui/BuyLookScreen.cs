@@ -51,7 +51,7 @@ namespace IMS.View
 
         public BuyLookScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            _painted = PaintedLook.Enabled;
+            _painted = PaintedLook.PaintedInterface;
             Root = Kit.Screen("BuyLookScreen", parent, _painted ? "fort_header" : null, new Color32(0x6B, 0x55, 0x3A, 0xFF));
 
             if (_painted)

@@ -44,7 +44,7 @@ namespace IMS.View
 
         public SettingsScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            _painted = PaintedLook.Enabled;
+            _painted = PaintedLook.PaintedInterface;
             Root = Kit.Screen("SettingsScreen", parent, _painted ? "fort_header" : null, new Color32(0x2E, 0x40, 0x42, 0xFF));
             if (!_painted) AddOptionalClothBg(Root);
 

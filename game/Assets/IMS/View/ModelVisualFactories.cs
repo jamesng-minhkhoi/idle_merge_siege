@@ -8,16 +8,18 @@ namespace IMS.View
 {
     public sealed class ModelUnitFactory : IUnitVisualFactory
     {
-        // IMS3D models face -Z in Unity; player troops face enemy (+Z) turned 25 deg so shoulder/face shows from behind.
-        public const float Ims3dPlayerYaw = 155f;
-        public const float Ims3dEnemyYaw = 0f;
-        public const float Ims3dRank1WidthRatio = 0.85f;
-        public const float Ims3dMaxFortWidth = 6.20f;
+        // IMS3D models face -Z in Unity; both sides rest three-quarter front facing screen right.
+        public const float Ims3dPlayerYaw = -35f;
+        public const float Ims3dEnemyYaw = -35f;
+        public const float Ims3dUnitTiltDegrees = 14f;
+        public const float Ims3dFortTiltDegrees = 20f;
+        public const float Ims3dRank1WidthRatio = 0.62f;
+        public const float Ims3dRank1HeightRatio = 1.20f;
+        public const float Ims3dUnitForwardOffsetZ = -0.10f;
+        public const float Ims3dMaxFortWidth = 6.10f;
         public const float Ims3dMinFortScale = 0.72f;
-        public const float Ims3dMaxFortScale = 0.85f;
-        private static readonly Quaternion Ims3dPlateTilt = Quaternion.Euler(48f, 0f, 0f);
-        private static readonly Color RankRimColor = new Color(0.95f, 0.76f, 0.30f, 1f);
-        private static readonly Color RankTrimColor = new Color(0.96f, 0.82f, 0.42f, 1f);
+        public const float Ims3dMaxFortScale = 0.95f;
+        private static readonly Quaternion Ims3dPlateTilt = Quaternion.Euler(BoardView3D.Ims3dCameraPitch, 0f, 0f);
 
         private readonly Dictionary<string, GameObject> _prefabCache = new Dictionary<string, GameObject>(StringComparer.Ordinal);
         private readonly GreyUnitVisualFactory _fallback = new GreyUnitVisualFactory();
@@ -25,6 +27,20 @@ namespace IMS.View
         public static float GetIms3dBaseYaw(TeamSide side)
         {
             return side == TeamSide.Player ? Ims3dPlayerYaw : Ims3dEnemyYaw;
+        }
+
+        public static float DirectionToIms3dYaw(Vector3 dir)
+        {
+            return Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg;
+        }
+
+        public static float Ims3dRankScale(int tier)
+        {
+            return tier <= 1 ? 1.00f
+                : tier == 2 ? 1.04f
+                : tier == 3 ? 1.08f
+                : tier == 4 ? 1.12f
+                : 1.16f;
         }
 
         public static float ComputeIms3dUnitScale(Ims3dModel model, int tier)
@@ -44,8 +60,23 @@ namespace IMS.View
                     baseWidth = 1f;
                 }
             }
-            float rankMul = RankScale(clampedTier) / RankScale(1);
-            return (targetBaseWidth / baseWidth) * rankMul;
+            float scale = targetBaseWidth / baseWidth;
+            if (model != null)
+            {
+                float modelHeight = model.RestBounds.max.y - model.BaseBounds.min.y;
+                if (modelHeight > 0.01f)
+                {
+                    float tileScreenH = BoardView3D.CellTileDepth * Mathf.Sin(BoardView3D.Ims3dCameraPitch * Mathf.Deg2Rad);
+                    float effPitchRad = (BoardView3D.Ims3dCameraPitch - Ims3dUnitTiltDegrees) * Mathf.Deg2Rad;
+                    float projectedHeight = modelHeight * Mathf.Cos(effPitchRad);
+                    if (projectedHeight > 0.01f)
+                    {
+                        float heightCap = (tileScreenH * Ims3dRank1HeightRatio) / projectedHeight;
+                        scale = Mathf.Min(scale, heightCap);
+                    }
+                }
+            }
+            return scale * Ims3dRankScale(clampedTier);
         }
 
         public static float ComputeIms3dFortScale(Ims3dModel model)
@@ -286,15 +317,72 @@ namespace IMS.View
             var root = new GameObject("UnitVisual");
             root.transform.SetParent(parent, false);
 
-            Ims3dInstance inst = model.CreateInstance(root.transform, "Model");
-            inst.Root.transform.localPosition = Vector3.zero;
-            inst.Root.transform.localRotation = Quaternion.Euler(0f, GetIms3dBaseYaw(side), 0f);
+            float restYaw = GetIms3dBaseYaw(side);
+            Vector3 baseCenter = model.BaseBounds.center;
+            float baseMinY = model.BaseBounds.min.y;
+            float baseMaxY = model.BaseBounds.max.y;
+            float baseHeight = Mathf.Max(0f, baseMaxY - baseMinY);
+
+            var modelPivot = new GameObject("Model");
+            modelPivot.transform.SetParent(root.transform, false);
+            modelPivot.transform.localPosition = Vector3.zero;
+            modelPivot.transform.localRotation = Quaternion.identity;
+            modelPivot.transform.localScale = Vector3.one;
+
+            Ims3dMeshData baseMeshData;
+            bool hasSeparateBase = model.Meshes.Length > 1 && model.TryGetMesh("Base", out baseMeshData) && baseMeshData != null && baseMeshData.Mesh != null;
+
+            Transform baseYawTr = null;
+            GameObject baseStaticGo = null;
+            Renderer baseStaticRend = null;
+            if (hasSeparateBase)
+            {
+                var baseYawGo = new GameObject("BaseYawPivot");
+                baseYawGo.transform.SetParent(modelPivot.transform, false);
+                baseYawGo.transform.localPosition = Vector3.zero;
+                baseYawGo.transform.localRotation = Quaternion.Euler(0f, restYaw, 0f);
+                baseYawGo.transform.localScale = Vector3.one;
+                baseYawTr = baseYawGo.transform;
+
+                baseStaticGo = model.CreateStaticMeshInstance(baseYawGo.transform, "Base", "BaseStatic", castShadows: true, withOutline: true);
+                if (baseStaticGo != null)
+                {
+                    baseStaticGo.transform.localPosition = new Vector3(-baseCenter.x, -baseMinY, -baseCenter.z);
+                    baseStaticGo.transform.localRotation = Quaternion.identity;
+                    baseStaticGo.transform.localScale = Vector3.one;
+                    baseStaticRend = baseStaticGo.GetComponent<Renderer>();
+                }
+            }
+
+            float baseRadiusLocal = Mathf.Max(0.2f, Mathf.Max(model.BaseBounds.extents.x, model.BaseBounds.extents.z));
+            var tiltPivotGo = new GameObject("TiltPivot");
+            tiltPivotGo.transform.SetParent(modelPivot.transform, false);
+            tiltPivotGo.transform.localPosition = hasSeparateBase
+                ? new Vector3(0f, baseHeight, 0f)
+                : new Vector3(0f, 0f, -baseRadiusLocal);
+            tiltPivotGo.transform.localRotation = Quaternion.Euler(Ims3dUnitTiltDegrees, 0f, 0f);
+            tiltPivotGo.transform.localScale = Vector3.one;
+
+            var yawPivotGo = new GameObject("YawPivot");
+            yawPivotGo.transform.SetParent(tiltPivotGo.transform, false);
+            yawPivotGo.transform.localPosition = hasSeparateBase
+                ? Vector3.zero
+                : new Vector3(0f, 0f, baseRadiusLocal);
+            yawPivotGo.transform.localRotation = Quaternion.Euler(0f, restYaw, 0f);
+            yawPivotGo.transform.localScale = Vector3.one;
+
+            Ims3dInstance inst = model.CreateInstance(yawPivotGo.transform, "Ims3dRig");
+            inst.Root.transform.localPosition = hasSeparateBase
+                ? new Vector3(-baseCenter.x, -baseMaxY, -baseCenter.z)
+                : new Vector3(-baseCenter.x, -baseMinY, -baseCenter.z);
+            inst.Root.transform.localRotation = Quaternion.identity;
             inst.Root.transform.localScale = Vector3.one;
 
             GameObject bodyGo = inst.Root;
-            GameObject baseGo = inst.Root;
+            GameObject baseGo = baseStaticGo != null ? baseStaticGo : inst.Root;
             Renderer bodyRend = inst.Renderers.Length > 0 ? inst.Renderers[0] : null;
-            Renderer baseRend = bodyRend;
+            Renderer baseRend = baseStaticRend != null ? baseStaticRend : bodyRend;
+            var activeRenderers = new List<Renderer>(inst.Renderers.Length + 1);
             for (int i = 0; i < model.Meshes.Length && i < inst.Renderers.Length; i++)
             {
                 if (string.Equals(model.Meshes[i].Name, "Body", StringComparison.Ordinal))
@@ -304,29 +392,22 @@ namespace IMS.View
                 }
                 else if (string.Equals(model.Meshes[i].Name, "Base", StringComparison.Ordinal))
                 {
+                    if (hasSeparateBase && baseStaticGo != null)
+                    {
+                        inst.Renderers[i].enabled = false;
+                        continue;
+                    }
                     baseGo = inst.Renderers[i].gameObject;
                     baseRend = inst.Renderers[i];
                 }
+                activeRenderers.Add(inst.Renderers[i]);
+            }
+            if (baseStaticRend != null)
+            {
+                activeRenderers.Add(baseStaticRend);
             }
 
-            // Rank rim hugging the stone base (active at rank >= 2, matches legacy tier2_rim).
-            var rimGo = new GameObject("tier2_rim");
-            rimGo.transform.SetParent(root.transform, false);
-            rimGo.transform.localPosition = new Vector3(0f, 0.012f, 0f);
-            rimGo.transform.localRotation = Quaternion.identity;
-            rimGo.transform.localScale = Vector3.one;
-            MeshFilter rimMf = rimGo.AddComponent<MeshFilter>();
-            rimMf.sharedMesh = ToyMaterialLibrary.GetTeamRingMesh(side == TeamSide.Player);
-            MeshRenderer rimMr = rimGo.AddComponent<MeshRenderer>();
-            rimMr.sharedMaterial = ToyMaterialLibrary.SharedMaterial;
-            rimMr.shadowCastingMode = ShadowCastingMode.Off;
-            rimMr.receiveShadows = true;
-            rimMr.lightProbeUsage = LightProbeUsage.Off;
-            rimMr.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            ToyMaterialLibrary.ApplyBlock(rimMr, RankRimColor, 0f, 0f);
-            rimGo.SetActive(false);
-
-            // Dark pill star plate on the front of the base, matching the target picture.
+            // Dark pill star plate on the front of the base, matching the target picture (no orange rank rings).
             var plateGo = new GameObject("RankPlate");
             plateGo.transform.SetParent(root.transform, false);
             plateGo.transform.localRotation = Ims3dPlateTilt;
@@ -362,89 +443,63 @@ namespace IMS.View
                 stars[i] = sr;
             }
 
-            // Rank 2 left pip and rank 3 right pip + top crown accent on the star plate.
-            var capeGo = CreateRankAccentSprite(plateGo.transform, "tier2_cape", starSprite, RankTrimColor, 6);
-            var laurelGo = CreateRankAccentSprite(plateGo.transform, "tier3_laurel", starSprite, RankTrimColor, 6);
-            var crownGo = CreateRankAccentSprite(plateGo.transform, "tier3_crown", starSprite, ToyMaterialLibrary.GoldRimTint, 7);
-
             var visual = new UnitVisual(root, bodyGo, baseGo, bodyRend, baseRend)
             {
                 UsesModel = true,
                 UsesIms3d = true,
                 ModelKey = unit.Id,
-                ModelRoot = inst.Root.transform,
+                ModelRoot = modelPivot.transform,
+                TiltPivot = tiltPivotGo.transform,
+                YawPivot = yawPivotGo.transform,
+                BaseStatic = baseYawTr,
+                CurrentYaw = restYaw,
+                TargetYaw = restYaw,
                 Ims3dInstance = inst,
                 Ims3dPlayer = inst.Player,
-                Tier2Rim = rimGo,
                 Tier2Trim = stars[1].gameObject,
-                Tier2Cape = capeGo,
                 Tier3Crest = stars[2].gameObject,
-                Tier3Laurel = laurelGo,
-                Tier3Crown = crownGo,
                 RankPlate = plateGo,
                 RankPlateBg = plateBg,
                 RankPlateStars = stars,
-                TeamRingFilter = rimMf,
-                AllRenderers = inst.Renderers,
-                BaseRenderers = new Renderer[0]
+                AllRenderers = activeRenderers.ToArray(),
+                BaseRenderers = baseStaticRend != null ? new Renderer[] { baseStaticRend } : new Renderer[0]
             };
 
             Configure(visual, unit, tier, side);
             return visual;
         }
 
-        private static GameObject CreateRankAccentSprite(Transform parent, string name, Sprite sprite, Color color, int sortOrder)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localRotation = Quaternion.identity;
-            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = sprite;
-            sr.color = color;
-            sr.sortingOrder = sortOrder;
-            go.SetActive(false);
-            return go;
-        }
-
         private static void UpdateIms3dRankPlate(UnitVisual visual, int tier, TeamSide side)
         {
             int clampedTier = Mathf.Clamp(tier, 1, 5);
-            float rankMul = RankScale(clampedTier) / RankScale(1);
-            bool showT2 = clampedTier >= 2;
-            bool showT3 = clampedTier >= 3;
-
-            if (visual.Tier2Rim != null)
-            {
-                float rimScale = (BoardView3D.CellTileWidth * Ims3dRank1WidthRatio * 0.51f / 0.59f) * rankMul;
-                visual.Tier2Rim.transform.localScale = Vector3.one * rimScale;
-                if (visual.TeamRingFilter != null)
-                {
-                    visual.TeamRingFilter.sharedMesh = ToyMaterialLibrary.GetTeamRingMesh(side == TeamSide.Player);
-                }
-                MeshRenderer rimMr = visual.Tier2Rim.GetComponent<MeshRenderer>();
-                if (rimMr != null)
-                {
-                    Color rimTint = clampedTier >= 5 ? ToyMaterialLibrary.GoldRimTint
-                        : clampedTier == 4 ? ToyMaterialLibrary.BronzeRimTint
-                        : RankRimColor;
-                    ToyMaterialLibrary.ApplyBlock(rimMr, rimTint, 0f, 0f);
-                }
-                visual.Tier2Rim.SetActive(showT2);
-            }
-
             if (visual.RankPlate == null || visual.RankPlateBg == null || visual.RankPlateStars == null)
             {
                 return;
             }
-
-            float baseRadius = BoardView3D.CellTileWidth * Ims3dRank1WidthRatio * 0.5f * rankMul;
-            visual.RankPlate.transform.localPosition = new Vector3(0f, 0.14f, -(baseRadius + 0.02f));
+            Ims3dModel imsModel = visual.Ims3dInstance != null ? visual.Ims3dInstance.Model : null;
+            float baseWidth = 1f;
+            if (imsModel != null)
+            {
+                baseWidth = Mathf.Max(imsModel.BaseBounds.size.x, imsModel.BaseBounds.size.z);
+                if (baseWidth < 0.01f)
+                {
+                    baseWidth = Mathf.Max(imsModel.RestBounds.size.x, imsModel.RestBounds.size.z);
+                }
+                if (baseWidth < 0.01f)
+                {
+                    baseWidth = 1f;
+                }
+            }
+            float baseRadius = baseWidth * visual.BaseScale * 0.5f;
+            Vector3 camFwd = Quaternion.Euler(BoardView3D.Ims3dCameraPitch, 0f, 0f) * Vector3.forward;
+            // Shift along -camFwd so the tilted pill never Z-clips into the stone base rim (screen pos unchanged in ortho).
+            visual.RankPlate.transform.localPosition = new Vector3(0f, 0.04f, Ims3dUnitForwardOffsetZ - baseRadius - 0.02f) - camFwd * 0.22f;
             visual.RankPlate.transform.localRotation = Ims3dPlateTilt;
 
-            const float starWorldSize = 0.21f;
-            const float starStep = 0.22f;
-            const float plateH = 0.28f;
-            float plateW = Mathf.Max(0.42f, clampedTier * starStep + 0.18f);
+            float starWorldSize = clampedTier >= 5 ? 0.155f : 0.175f;
+            float starStep = clampedTier >= 5 ? 0.165f : 0.185f;
+            const float plateH = 0.26f;
+            float plateW = Mathf.Max(0.42f, (clampedTier - 1) * starStep + starWorldSize + 0.22f);
 
             Sprite pillSprite = visual.RankPlateBg.sprite;
             if (pillSprite != null)
@@ -462,14 +517,10 @@ namespace IMS.View
                     visual.RankPlateBg.transform.localScale = new Vector3(sx, sy, 1f);
                 }
             }
-            LayoutRankStars(visual, clampedTier, starWorldSize, starStep, plateW, plateH);
-
-            if (visual.Tier2Cape != null) visual.Tier2Cape.SetActive(showT2);
-            if (visual.Tier3Laurel != null) visual.Tier3Laurel.SetActive(showT3);
-            if (visual.Tier3Crown != null) visual.Tier3Crown.SetActive(showT3);
+            LayoutRankStars(visual, clampedTier, starWorldSize, starStep);
         }
 
-        private static void LayoutRankStars(UnitVisual visual, int clampedTier, float starSize, float starStep, float plateW, float plateH)
+        private static void LayoutRankStars(UnitVisual visual, int clampedTier, float starSize, float starStep)
         {
             float startX = -((clampedTier - 1) * starStep) * 0.5f;
             for (int i = 0; i < visual.RankPlateStars.Length; i++)
@@ -483,32 +534,6 @@ namespace IMS.View
                 float sc = starSize / natW;
                 sr.transform.localPosition = new Vector3(startX + i * starStep, 0f, -0.01f);
                 sr.transform.localScale = new Vector3(sc, sc, 1f);
-            }
-
-            float accentSize = starSize * 0.45f;
-            if (visual.Tier2Cape != null)
-            {
-                SpriteRenderer sr = visual.Tier2Cape.GetComponent<SpriteRenderer>();
-                float natW = (sr != null && sr.sprite != null) ? Mathf.Max(0.01f, sr.sprite.bounds.size.x) : 1f;
-                float sc = accentSize / natW;
-                visual.Tier2Cape.transform.localPosition = new Vector3(-plateW * 0.44f, 0f, -0.012f);
-                visual.Tier2Cape.transform.localScale = new Vector3(sc, sc, 1f);
-            }
-            if (visual.Tier3Laurel != null)
-            {
-                SpriteRenderer sr = visual.Tier3Laurel.GetComponent<SpriteRenderer>();
-                float natW = (sr != null && sr.sprite != null) ? Mathf.Max(0.01f, sr.sprite.bounds.size.x) : 1f;
-                float sc = accentSize / natW;
-                visual.Tier3Laurel.transform.localPosition = new Vector3(plateW * 0.44f, 0f, -0.012f);
-                visual.Tier3Laurel.transform.localScale = new Vector3(sc, sc, 1f);
-            }
-            if (visual.Tier3Crown != null)
-            {
-                SpriteRenderer sr = visual.Tier3Crown.GetComponent<SpriteRenderer>();
-                float natW = (sr != null && sr.sprite != null) ? Mathf.Max(0.01f, sr.sprite.bounds.size.x) : 1f;
-                float sc = (starSize * 0.62f) / natW;
-                visual.Tier3Crown.transform.localPosition = new Vector3(0f, plateH * 0.56f, -0.015f);
-                visual.Tier3Crown.transform.localScale = new Vector3(sc, sc, 1f);
             }
         }
 
@@ -538,14 +563,44 @@ namespace IMS.View
                 visual.BaseScale = imsScale;
                 visual.BaseTierTint = Color.white;
 
+                float restYaw = GetIms3dBaseYaw(side);
+                visual.CurrentYaw = restYaw;
+                visual.TargetYaw = restYaw;
+                visual.TurnHoldTimer = 0f;
                 if (visual.ModelRoot != null)
                 {
-                    visual.ModelRoot.localRotation = Quaternion.Euler(0f, GetIms3dBaseYaw(side), 0f);
+                    visual.ModelRoot.localRotation = visual.YawPivot != null ? Quaternion.identity : Quaternion.Euler(0f, restYaw, 0f);
                     visual.ModelRoot.localScale = Vector3.one * imsScale;
                 }
-                float topY = imsModel != null ? (imsModel.RestBounds.max.y * imsScale + 0.14f) : (1.48f * imsScale);
-                visual.LabelAnchorOffset = new Vector3(0f, topY, 0f);
-                visual.FootAnchorOffset = new Vector3(0f, 0.04f, -0.44f * Mathf.Max(0.95f, imsScale));
+                float localForwardZ = imsScale > 0.01f ? (Ims3dUnitForwardOffsetZ / imsScale) : Ims3dUnitForwardOffsetZ;
+                if (visual.TiltPivot != null)
+                {
+                    Vector3 tp = visual.TiltPivot.localPosition;
+                    tp.z = visual.BaseStatic != null
+                        ? localForwardZ
+                        : (-Mathf.Max(0.2f, imsModel != null ? Mathf.Max(imsModel.BaseBounds.extents.x, imsModel.BaseBounds.extents.z) : 0.2f) + localForwardZ);
+                    visual.TiltPivot.localPosition = tp;
+                    visual.TiltPivot.localRotation = Quaternion.Euler(Ims3dUnitTiltDegrees, 0f, 0f);
+                }
+                if (visual.YawPivot != null)
+                {
+                    visual.YawPivot.localRotation = Quaternion.Euler(0f, restYaw, 0f);
+                }
+                if (visual.BaseStatic != null)
+                {
+                    visual.BaseStatic.localPosition = new Vector3(0f, 0f, localForwardZ);
+                    visual.BaseStatic.localRotation = Quaternion.Euler(0f, restYaw, 0f);
+                }
+                float baseWidth = 1f;
+                if (imsModel != null)
+                {
+                    baseWidth = Mathf.Max(imsModel.BaseBounds.size.x, imsModel.BaseBounds.size.z);
+                    if (baseWidth < 0.01f) baseWidth = Mathf.Max(imsModel.RestBounds.size.x, imsModel.RestBounds.size.z);
+                    if (baseWidth < 0.01f) baseWidth = 1f;
+                }
+                float topY = imsModel != null ? ((imsModel.RestBounds.max.y - imsModel.BaseBounds.min.y) * imsScale + 0.14f) : (1.48f * imsScale);
+                visual.LabelAnchorOffset = new Vector3(0f, topY, Ims3dUnitForwardOffsetZ);
+                visual.FootAnchorOffset = new Vector3(0f, 0.04f, Ims3dUnitForwardOffsetZ - baseWidth * imsScale * 0.5f);
                 visual.Root.name = unit != null ? ("Unit_" + side + "_" + unit.Id + "_T" + imsTier) : "Unit";
                 UpdateIms3dRankPlate(visual, imsTier, side);
                 visual.ResetTransientAnimations();
@@ -785,6 +840,9 @@ namespace IMS.View
             visual.Ims3dPlayer = null;
             visual.Ims3dBreakStage = 0;
             visual.BreakDustOffsets = null;
+            visual.Ims3dFrontOffsetZ = 0f;
+            visual.Ims3dBaseRotation = Quaternion.identity;
+            visual.Root.transform.localRotation = Quaternion.identity;
 
             if (rule == FortRule.GATE)
             {
@@ -812,10 +870,16 @@ namespace IMS.View
             visual.UsesIms3d = true;
             visual.Ims3dBreakStage = 0;
 
-            // IMS3D models already face -Z (toward the player/camera). Scale to fit screen width without covering enemy rows.
+            // IMS3D models already face -Z (toward the player/camera). Tilt the fort root back 20 deg around its ground front edge.
             float fortScale = ModelUnitFactory.ComputeIms3dFortScale(model);
+            float frontZ = model.RestBounds.min.z * fortScale;
+            float baseMinY = model.RestBounds.min.y * fortScale;
+            visual.Ims3dFrontOffsetZ = frontZ;
+            visual.Ims3dBaseRotation = Quaternion.Euler(ModelUnitFactory.Ims3dFortTiltDegrees, 0f, 0f);
+            visual.Root.transform.localRotation = visual.Ims3dBaseRotation;
+
             Ims3dInstance inst = model.CreateInstance(visual.Root.transform, "Model");
-            inst.Root.transform.localPosition = Vector3.zero;
+            inst.Root.transform.localPosition = new Vector3(0f, -baseMinY, -frontZ);
             inst.Root.transform.localRotation = Quaternion.identity;
             inst.Root.transform.localScale = Vector3.one * fortScale;
 
@@ -869,13 +933,14 @@ namespace IMS.View
                 new Vector3(0.0f, 1.0f, -0.6f),
                 new Vector3(0.0f, 1.8f, -0.3f)
             };
+            Vector3 fortLocalShift = new Vector3(0f, -baseMinY, -frontZ);
             Ims3dMeshData md;
-            if (model.TryGetMesh("Tower", out md) && md.VertexCount > 0) dustOffsets[0] = md.RestBounds.center;
-            if (model.TryGetMesh("Doors", out md) && md.VertexCount > 0) dustOffsets[1] = md.RestBounds.center;
-            if (model.TryGetMesh("Keep", out md) && md.VertexCount > 0) dustOffsets[2] = md.RestBounds.center;
+            if (model.TryGetMesh("Tower", out md) && md.VertexCount > 0) dustOffsets[0] = visual.Ims3dBaseRotation * (md.RestBounds.center * fortScale + fortLocalShift);
+            if (model.TryGetMesh("Doors", out md) && md.VertexCount > 0) dustOffsets[1] = visual.Ims3dBaseRotation * (md.RestBounds.center * fortScale + fortLocalShift);
+            if (model.TryGetMesh("Keep", out md) && md.VertexCount > 0) dustOffsets[2] = visual.Ims3dBaseRotation * (md.RestBounds.center * fortScale + fortLocalShift);
             visual.BreakDustOffsets = dustOffsets;
 
-            visual.LabelAnchorOffset = new Vector3(0f, Mathf.Max(2.5f, model.RestBounds.max.y * fortScale + 0.35f), 0f);
+            visual.LabelAnchorOffset = new Vector3(0f, Mathf.Max(2.5f, (model.RestBounds.max.y - model.RestBounds.min.y) * fortScale + 0.35f), 0f);
             visual.ResetSiegeState();
         }
 

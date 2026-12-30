@@ -17,7 +17,7 @@ namespace IMS.View
 
         public PauseScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            bool painted = PaintedLook.Enabled;
+            bool painted = PaintedLook.PaintedInterface;
             Root = Kit.Screen("PauseScreen", parent, null, Ink.Veil);
 
             if (painted)

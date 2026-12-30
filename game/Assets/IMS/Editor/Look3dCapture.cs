@@ -6,6 +6,7 @@ using IMS.View;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace IMS.EditorTools
 {
@@ -20,6 +21,7 @@ namespace IMS.EditorTools
 
         private static int _stage;
         private static int _wait;
+        private static int _frame;
         private static double _deadline;
         private static string _outputDir;
 
@@ -27,7 +29,7 @@ namespace IMS.EditorTools
         {
             if (SessionState.GetBool(Active, false))
             {
-                PaintedLook.Enabled = false;
+                PaintedLook.Use3D(true);
                 Watch();
             }
         }
@@ -44,7 +46,7 @@ namespace IMS.EditorTools
             // Boot selects in-memory save and settings before the first editor update.
             Environment.SetEnvironmentVariable("IMS_TOUR_OUT", output);
             SessionState.SetBool(PrevPaintedKey, PaintedLook.Enabled);
-            PaintedLook.Enabled = false;
+            PaintedLook.Use3D(true);
             SessionState.SetBool(Active, true);
             EditorSceneManager.OpenScene("Assets/IMS/Scenes/Boot.unity");
             Watch();
@@ -88,14 +90,19 @@ namespace IMS.EditorTools
                         boot.Router.Playback.Stop();
                         boot.ReplaceSessionForTour(PrepareLevel(catalog));
                         PlaceIceKnights(board, iceKnight);
+                        board.ResetPlayerHighlightsForBattle();
                         board.SetFort(FortRule.GATE, 8);
-                        board.TickAnimations(0.05f, false);
+                        TickSeconds(board, 1.2f);
+                        Time.timeScale = 0f;
                         _wait = 2;
                         return;
                     }
                     if (--_wait > 0) return;
 
-                    Capture(boot, Path.Combine(_outputDir, "draft.png"), keepCanvas: true);
+                    board.ResetPlayerHighlightsForBattle();
+                    Capture(boot, Path.Combine(_outputDir, "draft.png"), keepCanvas: true, CaptureWidth, CaptureHeight);
+                    Capture(boot, Path.Combine(_outputDir, "draft_16x9.png"), keepCanvas: true, 1080, 1920);
+                    Time.timeScale = 1f;
                     _stage = 1;
                     _wait = 0;
                     return;
@@ -103,62 +110,153 @@ namespace IMS.EditorTools
 
                 if (_stage == 1)
                 {
-                    board.SetBattleView(true, true);
-                    board.ResetPlayerHighlightsForBattle();
-                    PlaceIceKnights(board, iceKnight);
-                    board.TriggerUnitAttackLunge(9001, board.GetEnemySlotPosition(0), false);
-                    board.TriggerUnitHit(9010, board.GetPlayerCellPosition(CellRef.Board(0)), false);
-                    for (int i = 0; i < 6; i++) board.TickAnimations(1f / 60f, false);
+                    if (_wait == 0)
+                    {
+                        board.SetBattleView(true, true);
+                        board.ResetPlayerHighlightsForBattle();
+                        PlaceIceKnights(board, iceKnight);
+                        board.TriggerUnitAttackLunge(9001, board.GetEnemySlotPosition(0), false);
+                        board.TriggerUnitHit(9010, board.GetPlayerCellPosition(CellRef.Board(0)), false);
+                        for (int i = 0; i < 6; i++) board.TickAnimations(1f / 60f, false);
+                        Time.timeScale = 0f;
+                        _wait = 2;
+                        return;
+                    }
+                    if (--_wait > 0) return;
 
                     Capture(boot, Path.Combine(_outputDir, "battle.png"), keepCanvas: false);
+                    Time.timeScale = 1f;
                     _stage = 2;
+                    _wait = 0;
                     return;
                 }
 
                 if (_stage == 2)
                 {
-                    board.SetFort(FortRule.GATE, 8);
-                    board.SetGateProgress(1, 3);
-                    TickSeconds(board, 2.5f);
+                    if (_wait == 0)
+                    {
+                        board.SetFort(FortRule.GATE, 8);
+                        board.SetGateProgress(1, 3);
+                        TickSeconds(board, 2.5f);
+                        Time.timeScale = 0f;
+                        _wait = 2;
+                        return;
+                    }
+                    if (--_wait > 0) return;
+
                     Capture(boot, Path.Combine(_outputDir, "gate_hit1.png"), keepCanvas: false);
+                    Time.timeScale = 1f;
                     _stage = 3;
+                    _wait = 0;
                     return;
                 }
 
                 if (_stage == 3)
                 {
-                    board.SetGateProgress(2, 3);
-                    TickSeconds(board, 2.5f);
+                    if (_wait == 0)
+                    {
+                        board.SetGateProgress(2, 3);
+                        TickSeconds(board, 2.5f);
+                        Time.timeScale = 0f;
+                        _wait = 2;
+                        return;
+                    }
+                    if (--_wait > 0) return;
+
                     Capture(boot, Path.Combine(_outputDir, "gate_hit2.png"), keepCanvas: false);
+                    Time.timeScale = 1f;
                     _stage = 4;
+                    _wait = 0;
                     return;
                 }
 
                 if (_stage == 4)
                 {
-                    board.TriggerSiegeVictory(false);
-                    // Clear hit-stop freeze (0.08 s) then step 0.5 s into Break3 so the keep is mid fall.
-                    TickSeconds(board, 0.08f + 0.50f);
+                    if (_wait == 0)
+                    {
+                        board.TriggerSiegeVictory(false);
+                        // Clear hit-stop freeze (0.08 s) then step 0.5 s into Break3 so the keep is mid fall.
+                        TickSeconds(board, 0.08f + 0.50f);
+                        Time.timeScale = 0f;
+                        _wait = 2;
+                        return;
+                    }
+                    if (--_wait > 0) return;
+
                     Capture(boot, Path.Combine(_outputDir, "gate_break3_mid.png"), keepCanvas: false);
+                    Time.timeScale = 1f;
                     _stage = 5;
+                    _wait = 0;
                     return;
                 }
 
                 if (_stage == 5)
                 {
-                    float break3Duration = GetClipDuration(board, "Break3", 1.2f);
-                    TickSeconds(board, Mathf.Max(0.5f, break3Duration - 0.50f + 0.5f));
+                    if (_wait == 0)
+                    {
+                        float break3Duration = GetClipDuration(board, "Break3", 1.2f);
+                        TickSeconds(board, Mathf.Max(0.5f, break3Duration - 0.50f + 0.5f));
+                        Time.timeScale = 0f;
+                        _wait = 2;
+                        return;
+                    }
+                    if (--_wait > 0) return;
+
                     Capture(boot, Path.Combine(_outputDir, "gate_after.png"), keepCanvas: false);
+                    Time.timeScale = 1f;
                     _stage = 6;
+                    _wait = 0;
                     return;
                 }
 
                 if (_stage == 6)
                 {
-                    board.SetFort(FortRule.GATE, 8);
-                    board.TickAnimations(0.05f, false);
+                    if (_wait == 0)
+                    {
+                        board.SetFort(FortRule.GATE, 8);
+                        board.TickAnimations(0.05f, false);
+                        Time.timeScale = 0f;
+                        _wait = 2;
+                        return;
+                    }
+                    if (--_wait > 0) return;
+
                     CaptureFortClose(boot, Path.Combine(_outputDir, "fort_close.png"));
-                    Finish(0);
+                    Time.timeScale = 1f;
+                    if (Environment.GetEnvironmentVariable("IMS_LOOK_FILM") != "1")
+                    {
+                        Finish(0);
+                        return;
+                    }
+                    Directory.CreateDirectory(Path.Combine(_outputDir, "film"));
+                    _stage = 7;
+                    _wait = 0;
+                    _frame = 0;
+                    return;
+                }
+
+                // Optional film of the whole attack at 30 pictures a second (IMS_LOOK_FILM=1).
+                if (_stage == 7)
+                {
+                    if (_wait == 0)
+                    {
+                        Time.timeScale = 1f;
+                        if (_frame % 30 == 5 && _frame < 125)
+                        {
+                            for (int k = 0; k < 4; k++) board.TriggerUnitAttackLunge(9001 + k, board.GetEnemySlotPosition(k), false);
+                        }
+                        if (_frame == 15) board.SetGateProgress(1, 3);
+                        if (_frame == 65) board.SetGateProgress(2, 3);
+                        if (_frame == 115) board.TriggerSiegeVictory(false);
+                        board.TickAnimations(1f / 30f, false);
+                        Time.timeScale = 0f;
+                        _wait = 2;
+                        return;
+                    }
+                    if (--_wait > 0) return;
+                    Capture(boot, Path.Combine(_outputDir, "film", _frame.ToString("D3") + ".png"), keepCanvas: false);
+                    _wait = 0;
+                    if (++_frame >= 200) Finish(0);
                     return;
                 }
             }
@@ -171,8 +269,9 @@ namespace IMS.EditorTools
 
         private static void Finish(int code)
         {
+            Time.timeScale = 1f;
             EditorApplication.update -= Update;
-            PaintedLook.Enabled = SessionState.GetBool(PrevPaintedKey, true);
+            PaintedLook.Use3D(false); PaintedLook.Enabled = SessionState.GetBool(PrevPaintedKey, true);
             SessionState.SetBool(Active, false);
             EditorApplication.Exit(code);
         }
@@ -285,30 +384,53 @@ namespace IMS.EditorTools
             }
         }
 
-        private static void Capture(Boot boot, string path, bool keepCanvas)
+        private static void ShowF01OnOfferCardIfAvailable(DraftHud draft)
+        {
+            if (draft == null) return;
+            Sprite f01 = Ui3d.UnitPortrait("F01");
+            if (f01 == null) return;
+            RectTransform offer = draft.GetOfferRect(0);
+            if (offer == null) return;
+            Transform pTr = offer.Find("Content/Portrait");
+            Image pImg = pTr != null ? pTr.GetComponent<Image>() : null;
+            if (pImg != null)
+            {
+                pImg.sprite = f01;
+                pImg.enabled = true;
+            }
+            Transform fTr = offer.Find("Content/Faction");
+            Image fImg = fTr != null ? fTr.GetComponent<Image>() : null;
+            if (fImg != null)
+            {
+                fImg.sprite = Ui3d.FactionBadge(Faction.Frost);
+            }
+        }
+
+        private static void Capture(Boot boot, string path, bool keepCanvas, int width = CaptureWidth, int height = CaptureHeight)
         {
             Camera cam = boot.WorldCamera;
             RenderTexture previous = cam.targetTexture;
             RenderTexture active = RenderTexture.active;
             float aspect = cam.aspect;
             bool canvasEnabled = boot.Router.Canvas.enabled;
-            RenderTexture rt = RenderTexture.GetTemporary(CaptureWidth, CaptureHeight, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            var pixels = new Texture2D(CaptureWidth, CaptureHeight, TextureFormat.RGB24, false);
+            RenderTexture rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var pixels = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
             {
                 cam.targetTexture = rt;
-                cam.aspect = (float)CaptureWidth / CaptureHeight;
+                cam.aspect = (float)width / height;
                 boot.UpdateCameraFramingForAspect(cam.aspect);
                 boot.Board.SnapCamera();
                 boot.Router.SetSafeAreaOverride(new Rect(0, 0, 1, 1));
                 boot.Router.Canvas.enabled = keepCanvas;
                 if (keepCanvas)
                 {
-                    boot.ForceUiRebuildForSize(CaptureWidth, CaptureHeight);
+                    boot.ForceUiRebuildForSize(width, height);
+                    ShowF01OnOfferCardIfAvailable(boot.Router.DraftHud);
                 }
                 cam.Render();
                 RenderTexture.active = rt;
-                pixels.ReadPixels(new Rect(0, 0, CaptureWidth, CaptureHeight), 0, 0, false);
+                pixels.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 byte[] png = pixels.EncodeToPNG();
                 if (png == null || png.Length == 0) throw new IOException(path);
                 File.WriteAllBytes(path, png);

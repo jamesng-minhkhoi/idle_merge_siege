@@ -64,7 +64,7 @@ namespace IMS.View
 
         public ScoutScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            _painted = PaintedLook.Enabled;
+            _painted = PaintedLook.PaintedInterface;
             Root = Kit.Screen("ScoutScreen", parent, _painted ? "fort_header" : "scene_table", new Color32(0x53, 0x3A, 0x26, 0xFF));
 
             RectTransform top = Kit.Block("Top", Root, UiEdge.Top);

@@ -143,6 +143,24 @@ namespace IMS.Tests.PlayMode
                     for (int tier = 1; tier <= 3; tier++)
                     {
                         UnitVisual v = factory.Create(rootGo.transform, unit, tier, TeamSide.Player);
+                        if (v.UsesIms3d)
+                        {
+                            // Approved 3D look: rank is shown only by that many stars on a centred plate, no rings.
+                            Assert.IsNull(v.Tier2Rim, unit.Id + " has no rim in 3D");
+                            Assert.IsTrue(v.RankPlate != null && v.RankPlate.activeInHierarchy, unit.Id + " plate, rank " + tier);
+                            Assert.AreEqual(0f, v.RankPlate.transform.localPosition.x, 0.01f, unit.Id + " plate centred");
+                            int stars = 0;
+                            float starX = 0f;
+                            foreach (SpriteRenderer star in v.RankPlateStars)
+                            {
+                                if (star == null || !star.gameObject.activeInHierarchy || !star.enabled || star.sprite == null) continue;
+                                stars++;
+                                starX += star.transform.localPosition.x;
+                            }
+                            Assert.AreEqual(tier, stars, unit.Id + " stars, rank " + tier);
+                            Assert.AreEqual(0f, starX, 0.01f, unit.Id + " stars centred");
+                            continue;
+                        }
                         AssertDrawn(v.Tier2Rim, tier >= 2, unit.Id + " rim, rank " + tier);
                         AssertDrawn(v.Tier2Trim, tier >= 2, unit.Id + " trim, rank " + tier);
                         AssertDrawn(v.Tier3Crown, tier >= 3, unit.Id + " crown, rank " + tier);

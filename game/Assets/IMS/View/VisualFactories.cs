@@ -45,6 +45,12 @@ namespace IMS.View
         public int Tier { get; set; }
         public TeamSide Side { get; set; }
         public Transform ModelRoot { get; set; }
+        public Transform TiltPivot { get; set; }
+        public Transform YawPivot { get; set; }
+        public Transform BaseStatic { get; set; }
+        public float CurrentYaw { get; set; }
+        public float TargetYaw { get; set; }
+        public float TurnHoldTimer { get; set; }
         public Transform BasePart { get; set; }
         public Transform BodyPart { get; set; }
         public Transform HeadPart { get; set; }
@@ -143,15 +149,36 @@ namespace IMS.View
             LastAppliedBaseTint = new Color(-1f, -1f, -1f, -1f);
             HasLastWorldPos = false;
             MoveGraceTimer = 0f;
+            TurnHoldTimer = 0f;
 
-            if (ModelRoot != null)
+            if (UsesIms3d)
+            {
+                float restYaw = ModelUnitFactory.GetIms3dBaseYaw(Side);
+                CurrentYaw = restYaw;
+                TargetYaw = restYaw;
+                if (ModelRoot != null)
+                {
+                    ModelRoot.localPosition = Vector3.zero;
+                    ModelRoot.localRotation = YawPivot != null ? Quaternion.identity : Quaternion.Euler(0f, restYaw, 0f);
+                    ModelRoot.localScale = Vector3.one * BaseScale;
+                }
+                if (TiltPivot != null)
+                {
+                    TiltPivot.localRotation = Quaternion.Euler(ModelUnitFactory.Ims3dUnitTiltDegrees, 0f, 0f);
+                }
+                if (YawPivot != null)
+                {
+                    YawPivot.localRotation = Quaternion.Euler(0f, restYaw, 0f);
+                }
+                if (BaseStatic != null)
+                {
+                    BaseStatic.localRotation = Quaternion.Euler(0f, restYaw, 0f);
+                }
+            }
+            else if (ModelRoot != null)
             {
                 ModelRoot.localPosition = Vector3.zero;
-                if (UsesIms3d)
-                {
-                    ModelRoot.localRotation = Quaternion.Euler(0f, ModelUnitFactory.GetIms3dBaseYaw(Side), 0f);
-                }
-                else if (!UsesPainted)
+                if (!UsesPainted)
                 {
                     ModelRoot.localRotation = Side == TeamSide.Player ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
                 }
@@ -194,8 +221,16 @@ namespace IMS.View
         public Ims3dPlayer Ims3dPlayer { get; set; }
         public int Ims3dBreakStage { get; set; }
         public Vector3[] BreakDustOffsets { get; set; }
+        public float Ims3dFrontOffsetZ { get; set; }
+        public Quaternion Ims3dBaseRotation { get; set; } = Quaternion.identity;
         public FortRule Rule { get; set; }
         public Transform ModelRoot { get; set; }
+        public Transform TiltPivot { get; set; }
+        public Transform YawPivot { get; set; }
+        public Transform BaseStatic { get; set; }
+        public float CurrentYaw { get; set; }
+        public float TargetYaw { get; set; }
+        public float TurnHoldTimer { get; set; }
         public Transform DoorLeft { get; set; }
         public Transform DoorRight { get; set; }
         public Transform Flag { get; set; }

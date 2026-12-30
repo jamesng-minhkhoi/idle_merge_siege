@@ -4,8 +4,9 @@ Shader "IMS/PaintedToon"
     {
         [MainTexture] _BaseMap ("Albedo", 2D) = "white" {}
         [MainColor] _BaseColor ("Tint", Color) = (1, 1, 1, 1)
-        _Ambient ("Ambient", Range(0, 1)) = 0.72
-        _MainLightStrength ("Main Light", Range(0, 1)) = 0.28
+        _Ambient ("Ambient", Range(0, 1)) = 0.58
+        _MainLightStrength ("Main Light", Range(0, 1)) = 0.42
+        _ShadowTint ("Shadow Tint", Color) = (0.87, 0.90, 0.97, 1.0)
     }
 
     SubShader
@@ -28,6 +29,7 @@ Shader "IMS/PaintedToon"
             half4 _BaseColor;
             half _Ambient;
             half _MainLightStrength;
+            half4 _ShadowTint;
         CBUFFER_END
         ENDHLSL
 
@@ -93,8 +95,13 @@ Shader "IMS/PaintedToon"
                 Light mainLight = GetMainLight(shadowCoord);
                 half3 normalWS = normalize(input.normalWS);
                 half ndl = dot(normalWS, (half3)mainLight.direction);
-                half wrapped = saturate(ndl * 0.5h + 0.5h);
-                half3 lit = _Ambient.xxx + (half3)mainLight.color * (_MainLightStrength * wrapped * (half)mainLight.shadowAttenuation);
+                half wrapT = saturate(ndl * 0.55h + 0.45h);
+                half wrapped = wrapT * wrapT * (3.0h - 2.0h * wrapT);
+                half shadowFactor = lerp(0.58h, 1.0h, (half)mainLight.shadowAttenuation);
+                half hemi = lerp(0.88h, 1.04h, saturate(normalWS.y * 0.5h + 0.5h));
+                half3 env = _ShadowTint.rgb * (_Ambient * hemi);
+                half3 key = (half3)mainLight.color * (_MainLightStrength * wrapped * shadowFactor);
+                half3 lit = env + key;
                 // Keep painted whites from burning out: lit multiplier never exceeds 1.0 on any channel.
                 half maxLit = max(lit.r, max(lit.g, lit.b));
                 lit *= rcp(max(1.0h, maxLit));

@@ -839,7 +839,7 @@ namespace IMS.View
 
         private static Color32 PickBackdropColor(UiPage topPage)
         {
-            if (PaintedLook.Enabled)
+            if (PaintedLook.PaintedInterface)
             {
                 return PaintedUi.FortPageGround;
             }
@@ -892,7 +892,7 @@ namespace IMS.View
             _safeAreaRect.offsetMin = Vector2.zero;
             _safeAreaRect.offsetMax = Vector2.zero;
 
-            if (PaintedLook.Enabled && _canvasRect != null && (_draftHud != null || _battleHud != null))
+            if (PaintedLook.PaintedInterface && _canvasRect != null && (_draftHud != null || _battleHud != null))
             {
                 Canvas.ForceUpdateCanvases();
                 float cw = _canvasRect.rect.width;
@@ -1016,7 +1016,7 @@ namespace IMS.View
             {
                 _unitBars.Clear();
                 _worldLabels.ClearLabels();
-                if (PaintedLook.Enabled && _draftHud != null)
+                if (PaintedLook.PaintedInterface && _draftHud != null)
                 {
                     _draftHud.UpdateEmptyTileSigns(null, null, null, null);
                 }
@@ -1027,7 +1027,7 @@ namespace IMS.View
             {
                 _unitBars.Clear();
                 _worldLabels.ClearLabels();
-                if (PaintedLook.Enabled && _draftHud != null)
+                if (PaintedLook.PaintedInterface && _draftHud != null)
                 {
                     _draftHud.UpdateEmptyTileSigns(null, null, null, null);
                 }
@@ -1135,7 +1135,7 @@ namespace IMS.View
                         }
                     }
                 }
-                if (PaintedLook.Enabled)
+                if (PaintedLook.PaintedInterface)
                 {
                     _battleHud.SetTroopCounts(allyAlive, enemyAlive);
                 }
@@ -1234,7 +1234,7 @@ namespace IMS.View
                 out local);
             float dy = bob ? Mathf.Sin(_handAnimTime * 6f) * 6f : 0f;
             _handRect.localPosition = local + (target == _draftHud.FightButton.transform
-                ? (PaintedLook.Enabled ? new Vector2(0f, 18f + dy) : new Vector2(96f, dy))
+                ? (PaintedLook.PaintedInterface ? new Vector2(0f, 18f + dy) : new Vector2(96f, dy))
                 : new Vector2(0f, 18f + dy));
         }
 

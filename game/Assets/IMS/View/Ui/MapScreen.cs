@@ -238,7 +238,7 @@ namespace IMS.View
 
         public MapScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            _painted = PaintedLook.Enabled;
+            _painted = PaintedLook.PaintedInterface;
             if (_painted)
             {
                 // Calm meadow backdrop (or Resources/Painted/Ground/map_<land>), never the battle board.

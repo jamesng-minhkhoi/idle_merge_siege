@@ -140,7 +140,7 @@ namespace IMS.View
             RectTransform rt = Rect(name, parent);
             Stretch(rt);
             var bg = rt.gameObject.AddComponent<Image>();
-            bool painted = PaintedLook.Enabled;
+            bool painted = PaintedLook.PaintedInterface;
             bg.color = painted
                 ? (!string.IsNullOrEmpty(backgroundPart) ? (Color)PaintedUi.BackdropGreen : new Color(0.07f, 0.12f, 0.07f, Mathf.Max(0.45f, colour.a)))
                 : colour;
@@ -206,7 +206,7 @@ namespace IMS.View
         /// <summary>Updates a painted full-screen field or fort-header backdrop for the given campaign level.</summary>
         public static void SetScreenFieldLevel(RectTransform screenRoot, int level)
         {
-            if (!PaintedLook.Enabled || screenRoot == null) return;
+            if (!PaintedLook.PaintedInterface || screenRoot == null) return;
             Transform hdr = screenRoot.Find("FortHeader");
             if (hdr != null)
             {
@@ -223,7 +223,7 @@ namespace IMS.View
         /// <summary>Adds a painted field backdrop + soft dark green veil to an existing full-screen root.</summary>
         public static Image EnsurePaintedFieldBackground(RectTransform screenRoot, int level = 1)
         {
-            if (!PaintedLook.Enabled || screenRoot == null) return null;
+            if (!PaintedLook.PaintedInterface || screenRoot == null) return null;
             Transform existing = screenRoot.Find("Background");
             Image img;
             if (existing != null)
@@ -283,7 +283,7 @@ namespace IMS.View
         /// <summary>A part at its place. contain keeps its proportions inside the box (CSS object-fit: contain).</summary>
         public Image Img(RectTransform parent, string part, float x, float y, float w, float h, Shade shade = Shade.None, bool contain = false)
         {
-            bool painted = PaintedLook.Enabled;
+            bool painted = PaintedLook.PaintedInterface;
             Sprite s = painted ? (PaintedUi.ResolvePart(part) ?? Sprite(part)) : Sprite(part);
             if (contain && s != null)
             {
@@ -314,6 +314,10 @@ namespace IMS.View
             if (!preserveAspect && s != null && s.border.sqrMagnitude > 0.01f)
             {
                 img.type = Image.Type.Sliced;
+                if (PaintedLook.World3D && s.name.StartsWith("UI3D", StringComparison.Ordinal))
+                {
+                    img.pixelsPerUnitMultiplier = Ui3d.TargetPpu / Mathf.Max(1f, s.pixelsPerUnit);
+                }
             }
             img.raycastTarget = false;
             return img;
@@ -322,7 +326,7 @@ namespace IMS.View
         /// <summary>The tent with its table. On a wide screen the same wall goes on to both sides, mirrored so that the edges meet.</summary>
         public void Tent(RectTransform parent)
         {
-            if (PaintedLook.Enabled) return;
+            if (PaintedLook.PaintedInterface) return;
             const float x = -18f, y = -78f, w = 396f, h = 858f;
             for (int side = -1; side <= 1; side++)
             {
@@ -334,17 +338,21 @@ namespace IMS.View
         /// <summary>Swaps the picture (and its shadow) of something made by Img.</summary>
         public void SetPart(Image img, string part)
         {
-            if (PaintedLook.Enabled)
+            if (PaintedLook.PaintedInterface)
             {
                 Sprite s = PaintedUi.ResolvePart(part) ?? Sprite(part);
                 img.sprite = s;
                 if (s != null && s.border.sqrMagnitude > 0.01f && !img.preserveAspect)
                 {
                     img.type = Image.Type.Sliced;
+                    img.pixelsPerUnitMultiplier = (PaintedLook.World3D && s.name.StartsWith("UI3D", StringComparison.Ordinal))
+                        ? (Ui3d.TargetPpu / Mathf.Max(1f, s.pixelsPerUnit))
+                        : 1f;
                 }
                 else
                 {
                     img.type = Image.Type.Simple;
+                    img.pixelsPerUnitMultiplier = 1f;
                 }
                 Transform psh = img.transform.parent.Find("Shadow");
                 if (psh != null) psh.gameObject.SetActive(false);
@@ -387,7 +395,7 @@ namespace IMS.View
         /// <summary>The loudest thing on a screen: the red painted plate (or teal plate when legacy).</summary>
         public UiButton Main(RectTransform parent, string key, float x, float y, float w, float h, Action onPress)
         {
-            if (PaintedLook.Enabled)
+            if (PaintedLook.PaintedInterface)
             {
                 bool nearlySquare = Mathf.Abs(w - h) <= Mathf.Min(w, h) * 0.25f;
                 string rest = nearlySquare ? "btn_play" : "btn_red";
@@ -417,7 +425,7 @@ namespace IMS.View
         /// <summary>Secondary action button: green painted plate (falls back to Tag in legacy look).</summary>
         public UiButton Secondary(RectTransform parent, string key, float x, float y, float w, float h, Action onPress, float size = 16f)
         {
-            if (PaintedLook.Enabled)
+            if (PaintedLook.PaintedInterface)
             {
                 UiButton pb = MakePaintedButton(parent, "btn_tag_linen", "btn_green", "btn_green_pressed", x, y, w, h, onPress, SfxCue.S09_Press);
                 pb.Disabled = PaintedUi.Sprite("pill_dark");
@@ -436,7 +444,7 @@ namespace IMS.View
         /// <summary>Quiet action pill button (dark pill in painted look, linen tag in legacy look).</summary>
         public UiButton Tag(RectTransform parent, string key, float x, float y, float w, float h, Action onPress, float size = 15f)
         {
-            if (PaintedLook.Enabled)
+            if (PaintedLook.PaintedInterface)
             {
                 UiButton pb = MakePaintedButton(parent, "btn_tag_linen", "pill_dark", "pill_dark_pressed", x, y, w, h, onPress, SfxCue.S09_Press);
                 pb.DimWhenDisabled = true;
@@ -467,7 +475,7 @@ namespace IMS.View
         public UiButton PartButton(RectTransform parent, string part, float x, float y, float w, float h, Action onPress,
             Shade shade = Shade.Hud, SfxCue cue = SfxCue.S09_Press)
         {
-            if (PaintedLook.Enabled)
+            if (PaintedLook.PaintedInterface)
             {
                 string mapped = PaintedUi.MapPartName(part);
                 string pressed = mapped == "pill_dark" ? "pill_dark_pressed" : mapped == "btn_red" ? "btn_red_pressed" : mapped == "btn_green" ? "btn_green_pressed" : null;
@@ -554,6 +562,10 @@ namespace IMS.View
             if (rest != null && rest.border.sqrMagnitude > 0.01f)
             {
                 ui.Art.type = Image.Type.Sliced;
+                if (PaintedLook.World3D && rest.name.StartsWith("UI3D", StringComparison.Ordinal))
+                {
+                    ui.Art.pixelsPerUnitMultiplier = Ui3d.TargetPpu / Mathf.Max(1f, rest.pixelsPerUnit);
+                }
             }
             if (!string.IsNullOrEmpty(pressedPart))
             {
@@ -602,15 +614,17 @@ namespace IMS.View
             t.verticalOverflow = VerticalWrapMode.Truncate;
             t.resizeTextForBestFit = true;
             t.resizeTextMaxSize = t.fontSize;
-            t.resizeTextMinSize = PaintedLook.Enabled
-                ? Mathf.Max(9, Mathf.RoundToInt(size * 0.55f))
-                : Mathf.Max(10, Mathf.RoundToInt(size * 0.7f));
+            t.resizeTextMinSize = PaintedLook.World3D
+                ? Mathf.Max(10, Mathf.RoundToInt(size * 0.55f))
+                : PaintedLook.PaintedInterface
+                    ? Mathf.Max(9, Mathf.RoundToInt(size * 0.55f))
+                    : Mathf.Max(10, Mathf.RoundToInt(size * 0.7f));
             t.lineSpacing = 0.92f;
             t.raycastTarget = false;
             t.supportRichText = false;
                         _texts.Add(new KeyValuePair<Text, bool>(t, title));
             if (!string.IsNullOrEmpty(key)) SetKey(t, key);
-            if (!wrap) rt.gameObject.AddComponent<OneLineText>().Init(t);
+            if (!wrap) rt.gameObject.AddComponent<OneLineText>().Init(t, PaintedLook.World3D ? 10 : 9);
             return t;
         }
 
@@ -636,6 +650,7 @@ namespace IMS.View
         private float _lastWidth;
         private Font _lastFont;
         private int _max;
+        private int _min = 9;
         private int _wrapAt;
 
         public void WrapAt(int minimum)
@@ -645,10 +660,11 @@ namespace IMS.View
             Fit();
         }
 
-        public void Init(Text t)
+        public void Init(Text t, int minSize = 9)
         {
             _t = t;
             _max = t.fontSize;
+            _min = minSize;
             t.resizeTextForBestFit = false;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             t.verticalOverflow = VerticalWrapMode.Overflow;
@@ -669,7 +685,7 @@ namespace IMS.View
             _t.horizontalOverflow = HorizontalWrapMode.Overflow;
             _t.fontSize = _max;
             float need = _t.preferredWidth;
-            if (need > width) _t.fontSize = Mathf.Max(_wrapAt > 0 ? _wrapAt : 9, Mathf.FloorToInt(_max * width / need));
+            if (need > width) _t.fontSize = Mathf.Max(_wrapAt > 0 ? _wrapAt : _min, Mathf.FloorToInt(_max * width / need));
             if (_wrapAt > 0 && _t.preferredWidth > width) _t.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
     }

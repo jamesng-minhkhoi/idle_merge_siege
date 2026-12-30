@@ -168,12 +168,15 @@ namespace IMS.View
         private static readonly Color Ims3dClosedRingColor = new Color(0.24f, 0.26f, 0.34f, 0.75f);
         private static readonly Color Ims3dSkyTopColor = new Color(0.52f, 0.74f, 0.91f, 1f);
         private static readonly Color Ims3dSkyMidColor = new Color(0.76f, 0.88f, 0.96f, 1f);
-        private static readonly Color Ims3dSkyHorizonColor = new Color(0.96f, 0.92f, 0.83f, 1f);
-        private const float Ims3dCameraPitch = 48f;
-        private const float Ims3dCameraTargetZ = 0.90f;
-        private const float Ims3dMinOrthoSize = 7.80f;
-        private const float Ims3dHalfWidth = 3.60f;
-        private const float Ims3dBattleViewShift = 0.75f;
+        private static readonly Color Ims3dSkyHorizonColor = new Color(0.92f, 0.93f, 0.86f, 1f);
+        private static readonly Color Ims3dMeadowFillColor = new Color(0.44f, 0.58f, 0.22f, 1f);
+        public const float Ims3dCameraPitch = 48f;
+        private const float Ims3dCameraTargetZ = 0.25f;
+        private const float Ims3dMinOrthoSize = 7.60f;
+        private const float Ims3dHalfWidth = 3.28f;
+        private const float Ims3dBattleMinOrthoSize = 7.60f;
+        private const float Ims3dBattleHalfWidth = 3.28f;
+        private const float Ims3dBattleViewShift = 1.25f;
         private readonly bool _painted;
         private readonly PaintedField _paintedField;
         private readonly PaintedUnitFactory _paintedUnitFactory;
@@ -247,6 +250,7 @@ namespace IMS.View
         private const float BattleViewShift = 1.35f;
         private const float ResultViewShift = 2.6f; // on top of the battle shift: survivors stand below the banner
         private Vector3 _glideStart;
+        private float _orthoStart;
         private float _glide = 1f;
         private float _battleViewTarget;
         private float _animClock;
@@ -419,6 +423,7 @@ namespace IMS.View
             {
                 // Start at the displayed pose, including any unfinished pan or shake.
                 _glideStart = _camera.transform.position;
+                _orthoStart = _camera.orthographicSize;
                 _shakeOffset = Vector3.zero;
                 _shakeTimer = 0f;
                 _battleViewTarget = target;
@@ -475,11 +480,18 @@ namespace IMS.View
                 Quaternion fieldRot = Quaternion.Euler(Ims3dCameraPitch, 0f, 0f);
                 Vector3 fieldTarget = new Vector3(0f, 0f, Ims3dCameraTargetZ);
                 _camera.transform.rotation = fieldRot;
+                float glideT = Mathf.SmoothStep(0f, 1f, _glide);
                 Vector3 fieldBasePos = fieldTarget - (fieldRot * Vector3.forward) * 26f
                     + (fieldRot * Vector3.up) * _battleViewTarget;
-                fieldBasePos = Vector3.Lerp(_glideStart, fieldBasePos, Mathf.SmoothStep(0f, 1f, _glide));
+                fieldBasePos = Vector3.Lerp(_glideStart, fieldBasePos, glideT);
                 _camera.transform.position = fieldBasePos + _shakeOffset;
-                _camera.orthographicSize = Mathf.Max(Ims3dMinOrthoSize, Ims3dHalfWidth / safeAspect);
+                bool inBattle = _battleViewTarget > 0.01f;
+                float targetOrtho = inBattle
+                    ? Mathf.Max(Ims3dBattleMinOrthoSize, Ims3dBattleHalfWidth / safeAspect)
+                    : Mathf.Max(Ims3dMinOrthoSize, Ims3dHalfWidth / safeAspect);
+                _camera.orthographicSize = (_glide < 1f && _orthoStart > 0.1f)
+                    ? Mathf.Lerp(_orthoStart, targetOrtho, glideT)
+                    : targetOrtho;
                 if (_ims3dSkyGo != null)
                 {
                     float skyH = _camera.orthographicSize * 2.04f;
@@ -973,7 +985,6 @@ namespace IMS.View
             if (_fortVisual == null)
             {
                 _fortVisual = _fortFactory.Create(_playfieldGroup.transform, rule);
-                _fortVisual.Root.transform.position = GetFortPosition();
             }
             else
             {
@@ -984,7 +995,16 @@ namespace IMS.View
                     Array.Clear(_broken, 0, 2);
                 }
                 _fortFactory.Configure(_fortVisual, rule);
+            }
+            if (_fortVisual.UsesIms3d)
+            {
+                _fortVisual.Root.transform.position = GetFortPosition() + new Vector3(0f, 0f, _fortVisual.Ims3dFrontOffsetZ);
+                _fortVisual.Root.transform.localRotation = _fortVisual.Ims3dBaseRotation;
+            }
+            else
+            {
                 _fortVisual.Root.transform.position = GetFortPosition();
+                _fortVisual.Root.transform.localRotation = Quaternion.identity;
             }
             _gateShake = 0f;
             SetGateProgress(0, 1);
@@ -1221,7 +1241,7 @@ namespace IMS.View
                 }
                 else
                 {
-                    _fortVisual.Root.transform.position = GetFortPosition() + Vector3.right * sx;
+                    _fortVisual.Root.transform.position = GetFortPosition() + new Vector3(sx, 0f, _fortVisual.UsesIms3d ? _fortVisual.Ims3dFrontOffsetZ : 0f);
                 }
             }
             else if (_painted && _paintedField != null)
@@ -1734,7 +1754,14 @@ namespace IMS.View
             }
             else if (v.UsesModel && v.ModelRoot != null)
             {
-                v.ModelRoot.localRotation = Quaternion.Euler(0f, v.UsesIms3d ? ModelUnitFactory.GetIms3dBaseYaw(side) : GetUnitBaseYaw(side), 0f);
+                if (v.UsesIms3d)
+                {
+                    v.ModelRoot.localRotation = v.YawPivot != null ? Quaternion.identity : Quaternion.Euler(0f, v.CurrentYaw, 0f);
+                }
+                else
+                {
+                    v.ModelRoot.localRotation = Quaternion.Euler(0f, GetUnitBaseYaw(side), 0f);
+                }
             }
             if (v.TeamRingRenderer != null)
             {
@@ -2045,6 +2072,11 @@ namespace IMS.View
             if (dir.sqrMagnitude < 0.001f) dir = v.Side == TeamSide.Player ? Vector3.forward : Vector3.back;
             v.LungeDir = dir.normalized;
             v.LungeTimer = 0.22f;
+            if (v.UsesIms3d)
+            {
+                v.TargetYaw = ModelUnitFactory.DirectionToIms3dYaw(v.LungeDir);
+                v.TurnHoldTimer = 0.55f;
+            }
         }
 
         public void TriggerUnitHop(int id, bool reducedMotion)
@@ -2145,9 +2177,18 @@ namespace IMS.View
                 slideVis.Root.transform.position = fromPos;
                 if (slideVis.ModelRoot != null)
                 {
-                    slideVis.ModelRoot.localRotation = slideVis.UsesPainted
-                        ? _camera.transform.rotation
-                        : Quaternion.Euler(0f, slideVis.UsesIms3d ? ModelUnitFactory.Ims3dPlayerYaw : PlayerBaseYaw, 0f);
+                    if (slideVis.UsesPainted)
+                    {
+                        slideVis.ModelRoot.localRotation = _camera.transform.rotation;
+                    }
+                    else if (slideVis.UsesIms3d)
+                    {
+                        slideVis.ModelRoot.localRotation = slideVis.YawPivot != null ? Quaternion.identity : Quaternion.Euler(0f, ModelUnitFactory.Ims3dPlayerYaw, 0f);
+                    }
+                    else
+                    {
+                        slideVis.ModelRoot.localRotation = Quaternion.Euler(0f, PlayerBaseYaw, 0f);
+                    }
                 }
                 _mergeSlides.Add(new ActiveMergeSlide
                 {
@@ -2376,10 +2417,15 @@ namespace IMS.View
                     if (_dragGhost.BodyRenderer != null) _dragGhost.BodyRenderer.sortingOrder = -10;
                     if (_dragGhost.PaintedShadowRenderer != null) _dragGhost.PaintedShadowRenderer.sortingOrder = -11;
                 }
+                else if (_dragGhost.UsesIms3d)
+                {
+                    _dragGhost.ModelRoot.localRotation = Quaternion.Euler(_dragGhost.DragTiltX, 0f, _dragGhost.DragTiltZ)
+                        * (_dragGhost.YawPivot != null ? Quaternion.identity : Quaternion.Euler(0f, ModelUnitFactory.Ims3dPlayerYaw, 0f));
+                }
                 else
                 {
                     _dragGhost.ModelRoot.localRotation = Quaternion.Euler(_dragGhost.DragTiltX, 0f, _dragGhost.DragTiltZ)
-                        * Quaternion.Euler(0f, _dragGhost.UsesIms3d ? ModelUnitFactory.Ims3dPlayerYaw : PlayerBaseYaw, 0f);
+                        * Quaternion.Euler(0f, PlayerBaseYaw, 0f);
                 }
             }
         }
@@ -2870,7 +2916,7 @@ namespace IMS.View
             if (v.Dying)
             {
                 mr.localPosition = Vector3.zero;
-                mr.localRotation = Quaternion.Euler(0f, baseYaw, 0f);
+                mr.localRotation = v.YawPivot != null ? Quaternion.identity : Quaternion.Euler(0f, v.CurrentYaw, 0f);
                 mr.localScale = Vector3.one * baseScale;
                 if (v.Ims3dPlayer != null && !reducedMotion)
                 {
@@ -2881,6 +2927,7 @@ namespace IMS.View
 
             Vector3 curPos = v.Root.transform.position;
             bool moving = false;
+            Vector3 moveDir = Vector3.zero;
             if (!reducedMotion)
             {
                 Vector3 target;
@@ -2891,6 +2938,7 @@ namespace IMS.View
                     if (dx * dx + dz * dz > 0.0004f)
                     {
                         moving = true;
+                        moveDir = new Vector3(dx, 0f, dz);
                     }
                 }
                 if (!moving && v.HasLastWorldPos)
@@ -2900,6 +2948,7 @@ namespace IMS.View
                     if (dx * dx + dz * dz > 0.00001f)
                     {
                         moving = true;
+                        moveDir = new Vector3(dx, 0f, dz);
                     }
                 }
             }
@@ -2936,11 +2985,36 @@ namespace IMS.View
 
             if (reducedMotion)
             {
+                v.CurrentYaw = baseYaw;
+                v.TargetYaw = baseYaw;
+                v.TurnHoldTimer = 0f;
                 mr.localPosition = Vector3.zero;
-                mr.localRotation = Quaternion.Euler(0f, baseYaw, 0f);
+                mr.localRotation = v.YawPivot != null ? Quaternion.identity : Quaternion.Euler(0f, baseYaw, 0f);
+                if (v.TiltPivot != null) v.TiltPivot.localRotation = Quaternion.Euler(ModelUnitFactory.Ims3dUnitTiltDegrees, 0f, 0f);
+                if (v.YawPivot != null) v.YawPivot.localRotation = Quaternion.Euler(0f, baseYaw, 0f);
+                if (v.BaseStatic != null) v.BaseStatic.localRotation = Quaternion.Euler(0f, baseYaw, 0f);
                 mr.localScale = Vector3.one * baseScale;
                 return;
             }
+
+            if (moving && v.LungeTimer <= 0f && moveDir.sqrMagnitude > 0.0001f)
+            {
+                v.TargetYaw = ModelUnitFactory.DirectionToIms3dYaw(moveDir);
+                v.TurnHoldTimer = 0.25f;
+            }
+            else if (v.LungeTimer <= 0f)
+            {
+                if (v.TurnHoldTimer > 0f)
+                {
+                    v.TurnHoldTimer = Mathf.Max(0f, v.TurnHoldTimer - dt);
+                }
+                if (v.TurnHoldTimer <= 0f)
+                {
+                    v.TargetYaw = baseYaw;
+                }
+            }
+            float turnRate = Mathf.Abs(Mathf.DeltaAngle(v.TargetYaw, baseYaw)) > 1f ? 14f : 7f;
+            v.CurrentYaw = Mathf.LerpAngle(v.CurrentYaw, v.TargetYaw, Mathf.Clamp01(dt * turnRate));
 
             Vector3 localOffset = Vector3.zero;
             Vector3 scaleMul = Vector3.one;
@@ -3025,7 +3099,10 @@ namespace IMS.View
             }
 
             mr.localPosition = localOffset;
-            mr.localRotation = Quaternion.Euler(0f, baseYaw, 0f);
+            mr.localRotation = v.YawPivot != null ? Quaternion.identity : Quaternion.Euler(0f, v.CurrentYaw, 0f);
+            if (v.TiltPivot != null) v.TiltPivot.localRotation = Quaternion.Euler(ModelUnitFactory.Ims3dUnitTiltDegrees, 0f, 0f);
+            if (v.YawPivot != null) v.YawPivot.localRotation = Quaternion.Euler(0f, v.CurrentYaw, 0f);
+            if (v.BaseStatic != null) v.BaseStatic.localRotation = Quaternion.Euler(0f, v.CurrentYaw, 0f);
             mr.localScale = scaleMul * baseScale;
         }
 
@@ -4205,34 +4282,36 @@ namespace IMS.View
 
         private void BuildIms3dSkyBackdrop()
         {
+            const int texW = 256;
             const int texH = 128;
-            _ims3dSkyTex = new Texture2D(2, texH, TextureFormat.RGBA32, false, false);
+            _ims3dSkyTex = new Texture2D(texW, texH, TextureFormat.RGBA32, false, false);
             _ims3dSkyTex.name = "IMS_SkyGradient_Tex";
             _ims3dSkyTex.hideFlags = HideFlags.HideAndDontSave;
             _ims3dSkyTex.wrapMode = TextureWrapMode.Clamp;
             _ims3dSkyTex.filterMode = FilterMode.Bilinear;
 
-            var pixels = new Color32[2 * texH];
-            for (int y = 0; y < texH; y++)
+            var pixels = new Color32[texW * texH];
+            for (int x = 0; x < texW; x++)
             {
-                // v=0 bottom (warm cream behind horizon/hills), v=1 top (light blue sky).
-                float v = y / (float)(texH - 1);
-                Color col;
-                if (v < 0.55f)
+                for (int y = 0; y < texH; y++)
                 {
-                    col = Ims3dSkyHorizonColor;
+                    float v = y / (float)(texH - 1);
+                    Color col;
+                    if (v < 0.72f)
+                    {
+                        // Grass fill prevents any cream strip if a tall viewport peeks past the southern field edge.
+                        col = Ims3dMeadowFillColor;
+                    }
+                    else if (v < 0.90f)
+                    {
+                        col = Color.Lerp(Ims3dSkyHorizonColor, Ims3dSkyMidColor, (v - 0.72f) / 0.18f);
+                    }
+                    else
+                    {
+                        col = Color.Lerp(Ims3dSkyMidColor, Ims3dSkyTopColor, (v - 0.90f) / 0.10f);
+                    }
+                    pixels[y * texW + x] = (Color32)col;
                 }
-                else if (v < 0.78f)
-                {
-                    col = Color.Lerp(Ims3dSkyHorizonColor, Ims3dSkyMidColor, (v - 0.55f) / 0.23f);
-                }
-                else
-                {
-                    col = Color.Lerp(Ims3dSkyMidColor, Ims3dSkyTopColor, (v - 0.78f) / 0.22f);
-                }
-                Color32 c32 = (Color32)col;
-                pixels[y * 2] = c32;
-                pixels[y * 2 + 1] = c32;
             }
             _ims3dSkyTex.SetPixels32(pixels);
             _ims3dSkyTex.Apply(false, true);

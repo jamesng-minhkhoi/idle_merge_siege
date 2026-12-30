@@ -258,6 +258,10 @@ namespace IMS.Tests.PlayMode
                 UnitVisual uv = board.ShowUnit(1, f01, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(0)));
                 Assert.IsTrue(uv.UsesIms3d, "BoardView3D should use IMS3D model for F01 when PaintedLook.Enabled is false.");
                 Assert.IsNotNull(uv.Ims3dPlayer);
+                Assert.IsNull(uv.Tier2Rim, "IMS3D troops should not show orange rank rings.");
+                Assert.AreEqual(ModelUnitFactory.Ims3dPlayerYaw, uv.CurrentYaw, 0.01f);
+                Assert.AreEqual(ModelUnitFactory.Ims3dEnemyYaw, ModelUnitFactory.GetIms3dBaseYaw(TeamSide.Enemy), 0.01f);
+                Assert.AreEqual(ModelUnitFactory.Ims3dUnitTiltDegrees, uv.TiltPivot.localEulerAngles.x, 0.1f);
 
                 board.TriggerUnitAttackLunge(1, board.GetEnemySlotPosition(0), false);
                 Assert.AreEqual(Ims3dPlayer.ClipAttack, uv.Ims3dPlayer.CurrentClipName);
@@ -272,6 +276,7 @@ namespace IMS.Tests.PlayMode
                 FortVisual fv = board.FortVisual;
                 Assert.IsNotNull(fv);
                 Assert.IsTrue(fv.UsesIms3d, "BoardView3D should use IMS3D model for GATE fort.");
+                Assert.AreEqual(ModelUnitFactory.Ims3dFortTiltDegrees, fv.Root.transform.localEulerAngles.x, 0.1f);
                 Assert.AreEqual(0, board.GateStage(0));
 
                 int boneCount = fv.Ims3dInstance.Bones.Length;
@@ -303,6 +308,27 @@ namespace IMS.Tests.PlayMode
                 if (board != null) board.Dispose();
                 PaintedLook.Enabled = prevPainted;
             }
+        }
+
+        [Test]
+        public void ComputeIms3dUnitScale_FitsTileAndModestRankGrowth()
+        {
+            Ims3dModel f01 = Ims3dModel.Load("Models3D/F01");
+            Assert.IsNotNull(f01);
+
+            float s1 = ModelUnitFactory.ComputeIms3dUnitScale(f01, 1);
+            float s2 = ModelUnitFactory.ComputeIms3dUnitScale(f01, 2);
+            float s3 = ModelUnitFactory.ComputeIms3dUnitScale(f01, 3);
+
+            Assert.AreEqual(1.04f, s2 / s1, 0.005f, "Two-star troop should be +4% over one-star.");
+            Assert.AreEqual(1.08f, s3 / s1, 0.005f, "Three-star troop should be +8% over one-star.");
+
+            float baseWidth = Mathf.Max(f01.BaseBounds.size.x, f01.BaseBounds.size.z);
+            Assert.LessOrEqual(baseWidth * s1, BoardView3D.CellTileWidth * 0.625f, "One-star base should not exceed ~0.62 of tile width.");
+
+            float tileScreenH = BoardView3D.CellTileDepth * Mathf.Sin(BoardView3D.Ims3dCameraPitch * Mathf.Deg2Rad);
+            float projH = (f01.RestBounds.max.y - f01.BaseBounds.min.y) * s1 * Mathf.Cos((BoardView3D.Ims3dCameraPitch - ModelUnitFactory.Ims3dUnitTiltDegrees) * Mathf.Deg2Rad);
+            Assert.LessOrEqual(projH, tileScreenH * 1.21f, "One-star projected height should be at most ~1.2x tile screen height.");
         }
     }
 }
