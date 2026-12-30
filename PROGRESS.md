@@ -2,10 +2,10 @@
 Updated 2026-12-30. Resume from here.
 
 ## Now
-Gate GS, the first finished slice (forts 1 to 10), maturity round 1 of at most 3.
-- Styled screens are in the game. Film with sound: `qa/evidence/slice/slice_2026-12-30.mp4`, recorded by `FilmTests` through real touches (`IMS_FILM_OUT=... `).
-- Blind review of art, setting, effects and interface running; findings become round 1 in `qa/ROUND_LOG.csv`.
-- First iPhone simulator build being made.
+Gate GS, maturity round 3 of 3 (the last).
+- Round 1 and 2 are in `qa/ROUND_LOG.csv`. Round 2 scores by a Gemini session that saw film sheets only: art 4.5, setting 4, effects 3.5, HUD and menus 4.5 (target 8 each).
+- Codex works on `.worker/T33_round3.md`: march over the bridge, gate damage, shots and hits, contrast.
+- Then: full tests, film, final independent review with stills and film. An area still under 8 stays open as "left for an update".
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
@@ -26,9 +26,10 @@ Gate GS, the first finished slice (forts 1 to 10), maturity round 1 of at most 3
 - Styled interface, app icon (`game/Assets/IMS/Icon`), solution player as free help.
 - Four scripted newcomers finish forts 1 to 10 by touch alone (`NewcomerTests`). Help now also comes to someone stuck before the first fight.
 - Battles play blow by blow (fort 10: 9 s, was 3.5 s). 55 EditMode and 22 PlayMode tests pass.
+- Round 2 (ec302e1, a9a67a4): hits land on impact, war banners, props per land; endless loop in crowded health bars found and fixed; bought looks now show in play; pictures compressed on phones (223 were not); store picture, trailer and capture tools; draft store forms in `release/forms`; website built in `site/`, not online.
 
 ## Next
-1. Repair the worst findings, film again. 2. Simulator run. 3. Store pictures, trailer, website, forms and review notes as finished files. 4. Gate GR.
+1. Full tests and film of round 3, final review. 2. `StoreCaptures.Run` (IMS_STORE_OUT), then `game/Tools/build_store_art.py` and `build_trailer.py`. 3. Android bundle and size, iPhone build. 4. Tune L003, L038, L208. 5. Gate GR.
 
 ## Waiting (human only, collected for one list at the end)
 - The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.
@@ -41,8 +42,8 @@ Gate GS, the first finished slice (forts 1 to 10), maturity round 1 of at most 3
 
 ## Workers
 - A = agy gemini-helium-high. No shell in headless mode: briefs start with `.worker/RULES_A.md`; the lead runs the tests.
-- B = codex. Not used yet.
-- Quota 2026-12-30 07:30: A weekly 48%, five-hour 19% (back 10:08 local).
+- B = codex, in use. Unity itself runs one at a time.
+- Quota 2026-12-30 13:28: A weekly 49%, five-hour 100%.
 
 ## Disk
-11 GB free on 2026-12-30, under the 15 GB floor. This project uses about 2 GB, all needed. A phone build needs several GB: check first.
+About 7.4 GB free on 2026-12-30, under the 15 GB floor. After a phone build delete `game/Library/Bee/artifacts` and `game/Library/Bee/Android`.
