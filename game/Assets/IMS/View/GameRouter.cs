@@ -948,6 +948,12 @@ namespace IMS.View
             _draftHud.Refresh();
         }
 
+        /// <summary>Finishes the tray's way out at once (still pictures).</summary>
+        public void SnapDraftExit()
+        {
+            _draftHud.TickExit(1f);
+        }
+
         private void UpdateBattleSealRing(GameSession session)
         {
             if (session == null || session.State != GameState.Siege || session.CurrentNode == null)

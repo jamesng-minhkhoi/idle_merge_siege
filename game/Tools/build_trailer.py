@@ -1,4 +1,4 @@
-"""Cut the first 20–28 seconds of an edited gameplay reel. Ignore source audio."""
+"""Cut the first 20–28 seconds or join selected parts of a gameplay reel. Ignore source audio."""
 import argparse
 import subprocess
 from pathlib import Path
@@ -17,8 +17,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("film_mp4", type=Path)
     parser.add_argument("out_dir", type=Path)
+    parser.add_argument("--parts", help="START-END,START-END in seconds, totaling 20 to 30 seconds")
     args = parser.parse_args()
-    length = min(duration(args.film_mp4), 28)
+    source_length = duration(args.film_mp4)
+    length = min(source_length, 28)
+    cuts = ""
+    if args.parts is not None:
+        clips = []
+        length = 0
+        for part in args.parts.split(","):
+            try:
+                start, end = map(float, part.split("-"))
+            except ValueError:
+                parser.error("Expected START-END in seconds for each part")
+            if not 0 <= start < end <= source_length:
+                parser.error(f"Invalid range for this film: {part}")
+            label = f"[clip{len(clips)}]"
+            cuts += f"[0:v:0]trim=start={start}:end={end},setpts=PTS-STARTPTS{label};"
+            clips.append(label)
+            length += end - start
+        length = round(length, 9)
+        if not 20 <= length <= 30:
+            parser.error("Parts must total 20 to 30 seconds")
+        cuts += "".join(clips) + f"concat=n={len(clips)}:v=1:a=0[cut]"
     if length < 20:
         parser.error("Need at least 20 seconds of real gameplay")
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -32,12 +53,14 @@ def main():
             video = (f"scale={size}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
                      f"pad={size}:(ow-iw)/2:(oh-ih)/2:color=0x08282c,setsar=1,"
                      f"fade=t=out:st={length-.4}:d=0.4")
+            filters = ["-filter_complex", music, "-map", "0:v:0", "-vf", video]
+            if cuts:
+                filters = ["-filter_complex", f"{music};{cuts};[cut]{video}[v]", "-map", "[v]"]
             path = Path(tmp) / output.name
             subprocess.run([
                 "ffmpeg", "-v", "error", "-xerror", "-i", args.film_mp4,
                 "-i", AUDIO / "M02_field.wav", "-i", AUDIO / "M03_siege.wav",
-                "-filter_complex", music, "-map", "0:v:0", "-map", "[a]",
-                "-vf", video, "-t", str(length), "-c:v", "libx264", "-preset", "fast",
+                *filters, "-map", "[a]", "-t", str(length), "-c:v", "libx264", "-preset", "fast",
                 "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                 "-movflags", "+faststart", path], check=True)
             if abs(duration(path) - length) > .1:

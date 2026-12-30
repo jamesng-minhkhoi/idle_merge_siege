@@ -70,9 +70,30 @@ namespace IMS.View
             Foliage.SetFloat("_TopFrom", 0.22f);
 
             var mesh = new Mesh { name = "IMS_GroundPlane" };
-            mesh.vertices = new[] { new Vector3(X0, Y, Z0), new Vector3(X0, Y, Z1), new Vector3(X1, Y, Z1), new Vector3(X1, Y, Z0) };
-            mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
-            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            // Wide screens see past the picture, so a mirrored copy continues it on each side without a seam.
+            const float W = X1 - X0;
+            var vertices = new Vector3[12];
+            var uvs = new Vector2[12];
+            var triangles = new int[18];
+            for (int i = 0; i < 3; i++)
+            {
+                float left = X0 + (i - 1) * W;
+                float uLeft = i == 1 ? 0f : 1f;
+                int v = i * 4, t = i * 6;
+                vertices[v] = new Vector3(left, Y, Z0);
+                vertices[v + 1] = new Vector3(left, Y, Z1);
+                vertices[v + 2] = new Vector3(left + W, Y, Z1);
+                vertices[v + 3] = new Vector3(left + W, Y, Z0);
+                uvs[v] = new Vector2(uLeft, 0f);
+                uvs[v + 1] = new Vector2(uLeft, 1f);
+                uvs[v + 2] = new Vector2(1f - uLeft, 1f);
+                uvs[v + 3] = new Vector2(1f - uLeft, 0f);
+                triangles[t] = v; triangles[t + 1] = v + 1; triangles[t + 2] = v + 2;
+                triangles[t + 3] = v; triangles[t + 4] = v + 2; triangles[t + 5] = v + 3;
+            }
+            mesh.vertices = vertices;
+            mesh.uv = uvs;
+            mesh.triangles = triangles;
             mesh.RecalculateBounds();
 
             var go = new GameObject("PaintedGround");

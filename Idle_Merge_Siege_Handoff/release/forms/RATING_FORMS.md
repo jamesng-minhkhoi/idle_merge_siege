@@ -6,8 +6,8 @@ Every legal, tax, publisher-identity, territorial, or store-policy fact that onl
 ## Factual Description of Violence & Content (Copy-Ready Basis)
 What actually happens in this build:
 - Players recruit, merge, and position **stylized wooden/painted miniature toy fantasy figures** (knights, mages, treants, archers, fairies, snow golems, phoenixes, etc. — `game/Assets/Resources/Content/units.json:3-146`) on a tabletop board against opposing toy figures.
-- In battle (`Field` phase, up to 20 ticks), figures hop, lunge, and fire stylized arrows or glowing ember/frost/gold orbs (`game/Assets/IMS/View/BattlePlaybackController.cs:829-838, 899-915`; `game/Assets/IMS/View/BoardView3D.cs:1986-2004`).
-- When a figure is defeated, it **tips backward (up to 70°), sinks slightly, shrinks, turns grey, and vanishes over 0.24 s** (`game/Assets/IMS/View/BoardView3D.cs:142, 1986-2004`). With `Less motion` enabled, it stays upright, turns grey, and vanishes (`BoardView3D.cs:1991-1996`).
+- In battle (`Field` phase, up to 20 ticks), figures hop, lunge, and fire stylized arrows or glowing ember/frost/gold orbs (`game/Assets/IMS/View/BattlePlaybackController.cs:829-838, 899-915`; `game/Assets/IMS/View/BoardView3D.cs:2090-2120`).
+- When a figure is defeated, it **tips backward (up to 70°), sinks slightly, shrinks, turns grey, and vanishes over 0.24 s** (`game/Assets/IMS/View/BoardView3D.cs:148, 2090-2120`). With `Less motion` enabled, it stays upright, turns grey, and vanishes (`BoardView3D.cs:2090-2120`).
 - In the `Siege` phase (up to 12 beats), surviving figures strike a miniature fort gate/seal. On victory, the wooden doors swing open, the seal emblem drops, red wax shards scatter, flags swap, and paper confetti falls (`BoardView3D.cs:620-660, 2418-2463`).
 - **There is NO blood, NO gore, NO dismemberment, NO corpses left behind, NO realistic weapons or human injury, NO screaming/torture, NO horror, NO sexual content, NO profanity, NO drugs/alcohol/tobacco, NO gambling, and NO real-world historical conflict.**
 - Note: Localized fort name `fort.TWIN` was specifically changed away from "Twin Towers" phrases to "Spires"/"Guglie"/"Iglice" across languages after the second-reader review (`Idle_Merge_Siege_Handoff/qa/evidence/ui_look/second_reader_findings.csv`).
@@ -19,7 +19,7 @@ What actually happens in this build:
 
 | Question / Category | Suggested Answer | Evidence / Notes |
 |---|---|---|
-| Cartoon or Fantasy Violence | **Infrequent / Mild** *(verify visually on final build; could qualify as Frequent/Mild because every level has toy battles — choose **Frequent/Mild** to stay conservative and truthful!)* | Stylized toy figures fight automatically on every fort (`units.json`, `BoardView3D.cs:1986-2004`). Tip over, turn grey, vanish; no blood or gore. Note: `GAME_PROFILE.md:31` assumes stylized fantasy non-graphic. |
+| Cartoon or Fantasy Violence | **Frequent / Mild** (every level includes combat, verify on final build) | Stylized toy figures fight automatically on every fort (`units.json`, `BoardView3D.cs:2090-2120`). Tip over, turn grey, vanish; no blood or gore. Note: `GAME_PROFILE.md:31` assumes stylized fantasy non-graphic. |
 | Realistic Violence | **None** | Toy miniatures only (`DECISIONS.csv:8` Art A hand-painted miniature). |
 | Prolonged Graphic or Sadistic Realistic Violence | **None** | None. |
 | Profanity or Crude Humor | **None** | Verified English strings in `Idle_Merge_Siege_Handoff/content/STRINGS_EN.csv:1-137`. |
@@ -31,7 +31,7 @@ What actually happens in this build:
 | Sexual Content or Nudity | **None** | None. |
 | Graphic Sexual Content and Nudity | **None** | None. |
 | Contests | **None** | Single-player PvE only (`GAME_PROFILE.md:37`). |
-| Unrestricted Web Access | **No** | No webview/browser in app. Only optional `Application.OpenURL` for Privacy/Support pages (`SettingsScreen.cs:213-219`, currently empty `""`). |
+| Unrestricted Web Access | **No** | No webview/browser in app. Only optional `Application.OpenURL` for Privacy/Support pages (`SettingsScreen.cs:218-224`, currently empty `""`). |
 | Gambling and Contests (real money) | **No** | Free, no IAP, no gambling (`DECISIONS.csv:20`). |
 | Loot Boxes / Random Paid Items | **No** | No purchases in v1 (`DECISIONS.csv:20`); offers are bought with free match-only credits, never real money. |
 | Made for Kids (Apple Kids Category) | **No** — not specifically targeted to children (`GAME_PROFILE.md:31, 38`). | **`OWNER MUST ANSWER`:** Do you want to list Idle Merge Siege outside the Kids Category (general audience / 13+ design target)? |
@@ -45,7 +45,7 @@ What actually happens in this build:
 | Question / Category | Suggested Answer | Evidence / Notes |
 |---|---|---|
 | Category / App Type | **Game** | `game/ProjectSettings/ProjectSettings.asset:277` (`AndroidIsGame: 1`), `:278` (`androidAppCategory: 3`). |
-| Violence — Does the game contain violence? | **Yes** (fantasy violence against non-realistic toy/fantasy characters) | Stylized toy figures battle on a tabletop board and tip over/vanish with no blood or gore (`BoardView3D.cs:1986-2004`, `units.json:1-180`). Answer follow-up questions truthfully: **Implied or mild cartoon/fantasy violence, NO blood/gore, NO realistic humans, NO disturbing death/injury, NO reward for violence beyond standard game win/stars.** |
+| Violence — Does the game contain violence? | **Yes** (fantasy violence against non-realistic toy/fantasy characters) | Stylized toy figures battle on a tabletop board and tip over/vanish with no blood or gore (`BoardView3D.cs:2090-2120`, `units.json:1-180`). Answer follow-up questions truthfully: **Implied or mild cartoon/fantasy violence, NO blood/gore, NO realistic humans, NO disturbing death/injury, NO reward for violence beyond standard game win/stars.** |
 | Fear / Horror | **No** | None. |
 | Sexuality | **No** | None. |
 | Simulated Gambling | **No** | No wagering or casino mechanics (`RULES_CONTRACT.md:17-31`, `DECISIONS.csv:20`). |
@@ -54,7 +54,7 @@ What actually happens in this build:
 | Crude Humor | **No** | None. |
 | Users interact or exchange content online (chat, UGC, multiplayer)? | **No** | Single-player PvE offline (`GAME_PROFILE.md:37, 39`). |
 | Shares current physical location with other users? | **No** | `ProjectSettings.asset:281` (`androidUseLowAccuracyLocation: 0`), no location code. |
-| Allows users to purchase digital goods (real money)? | **No** | `DECISIONS.csv:20` (`D-SHIP-FIRST`); looks are earned-coin only (`RULES_CONTRACT.csv` / `economy.json:60-76`). |
+| Allows users to purchase digital goods (real money)? | **No** | `DECISIONS.csv:20` (`D-SHIP-FIRST`); looks are earned-coin only (`economy.json:60-76`). |
 | Contains swastikas / Nazi / hate symbols? | **No** | Original fantasy factions (Ember, Grove, Frost) (`DECISIONS.csv:8`). |
 | IARC contact email | **`OWNER MUST ANSWER`** | Exact email address to receive official IARC rating certificates and updates. |
 
@@ -66,7 +66,7 @@ What actually happens in this build:
 |---|---|---|---|
 | Google Play | Does your app contain ads? | **No, my app does not contain ads** | `DECISIONS.csv:20` (`D-SHIP-FIRST`); `GAME_PROFILE.md:41`; `game/Packages/manifest.json:1-18`; `packages-lock.json:1-226`. |
 | App Store Connect | Contains third-party advertising / uses IDFA / ATT? | **No** | Same as above. |
-| **Contradiction note** | Unused JSON keys in shipped content | Flagged loudly | `game/Assets/Resources/Content/economy.json:77-84` still contains an unused `"ads"` JSON object, and `WEBSITE_PAGES.csv:6` still lists `app-ads`. No ad SDK or ad code exists. |
+| Source check | Offline play | No accounts, ads or real-money purchases | `ContentLoader.cs` uses earned-coin prices from `economy.json`. `AndroidManifestCleaner.cs` removes INTERNET and ACCESS_NETWORK_STATE. Verify the final merged manifest. |
 
 ---
 
@@ -83,9 +83,9 @@ What actually happens in this build:
 
 | Platform | Question | Answer | Evidence / Notes |
 |---|---|---|---|
-| App Store Connect | Does your app use encryption? | **No** (verify on final Xcode `Info.plist`) | No network calls, no TLS/SSL usage in game code, no `unitywebrequest` module (`packages-lock.json:1-226`). `SHA256` is used strictly for **integrity checksums** on local saves (`game/Assets/IMS/Application/SaveStore.cs:233`) and **deterministic PRNG seeding** (`game/Docs/RULES_CONTRACT.md:21`), not confidentiality encryption. `ProjectSettings.asset` does **not** currently set `ITSAppUsesNonExemptEncryption` (`NO`). |
-| App Store Connect | `ITSAppUsesNonExemptEncryption` in `Info.plist` | **Not set in repo yet** | Set explicitly to `<false/>` in iOS post-build step before uploading if no exempt/non-exempt encryption is added. |
-| App Store Connect | Uses encryption exempt under standard OS/Apple rules (if linking HTTPS Privacy/Support via Safari)? | **Not in-app** | `Application.OpenURL` (`SettingsScreen.cs:217`) hands off to the OS browser; the app itself makes no HTTPS connections. Confirm with legal counsel if unsure. |
+| App Store Connect | Does your app use encryption? | **No** (verify on final Xcode `Info.plist`) | No network calls, no TLS/SSL usage in game code, no `unitywebrequest` module (`packages-lock.json:1-226`). `SHA256` is used strictly for **integrity checksums** on local saves (`game/Assets/IMS/Application/SaveStore.cs:233`) and **deterministic PRNG seeding** (`game/Assets/IMS/Domain/Rng.cs:97`), not confidentiality encryption. |
+| App Store Connect | `ITSAppUsesNonExemptEncryption` in `Info.plist` | **Set to false by the iOS post-build step** | Verify the exported plist against `game/Assets/IMS/Editor/IosPlist.cs` before upload. |
+| App Store Connect | Uses encryption exempt under standard OS/Apple rules (if linking HTTPS Privacy/Support via Safari)? | **Not in-app** | `Application.OpenURL` (`SettingsScreen.cs:222`) hands off to the OS browser; the app itself makes no HTTPS connections. Confirm with legal counsel if unsure. |
 | **Legal export confirmation** | Final export compliance attestation | **`OWNER MUST ANSWER`** | Confirm you authorize answering "No" to non-exempt encryption for v1.0, and confirm whether distribution excludes any embargoed/restricted countries. |
 
 ---

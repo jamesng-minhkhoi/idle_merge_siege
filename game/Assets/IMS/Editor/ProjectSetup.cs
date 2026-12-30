@@ -264,8 +264,21 @@ namespace IMS.EditorTools
                     Debug.LogError("[ProjectSetup] Missing source content file: " + src);
                     continue;
                 }
-                File.Copy(src, dst, true);
+                if (fileName == "economy.json")
+                    File.WriteAllText(dst, WithoutPaidIdeas(File.ReadAllText(src)));
+                else
+                    File.Copy(src, dst, true);
             }
+        }
+
+        /// <summary>Version 1 has no adverts and no purchases, so the design notes about them stay out of the app.</summary>
+        public static string WithoutPaidIdeas(string economy)
+        {
+            string text = System.Text.RegularExpressions.Regex.Replace(economy, "\\n  \"ads\": \\{[^{}]*\\},", "");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "\\n  \"paid_proposals\": \\[[^\\[\\]]*\\],", "");
+            if (text.Contains("\"ads\"") || text.Contains("paid_proposals"))
+                throw new System.InvalidOperationException("economy.json still holds adverts or prices");
+            return text;
         }
 
         private static void CreateBootSceneAndBuildSettings()

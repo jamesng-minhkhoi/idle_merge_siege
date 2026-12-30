@@ -131,6 +131,9 @@ namespace IMS.View
             new Vector3(-3.05f, 8.35f, 1.55f), new Vector3(-1.70f, 8.60f, 1.45f), new Vector3(-0.35f, 8.80f, 1.60f), new Vector3(1.00f, 8.55f, 1.45f), new Vector3(2.35f, 8.70f, 1.60f), new Vector3(3.55f, 8.30f, 1.45f),
             new Vector3(-3.62f, 2.55f, 1.05f), new Vector3(3.66f, 2.20f, 1.10f), new Vector3(-3.66f, -2.55f, 1.10f), new Vector3(3.60f, -3.10f, 1.05f),
             new Vector3(-3.10f, -4.75f, 1.05f), new Vector3(3.22f, -4.85f, 1.10f),
+            // Only wide screens (tablets) see these.
+            new Vector3(-5.10f, 6.70f, 1.40f), new Vector3(5.05f, 6.55f, 1.45f), new Vector3(-6.60f, 7.60f, 1.55f), new Vector3(6.55f, 7.45f, 1.50f),
+            new Vector3(-5.05f, 1.35f, 1.15f), new Vector3(5.15f, 0.95f, 1.20f), new Vector3(-5.35f, -3.60f, 1.20f), new Vector3(5.25f, -4.10f, 1.15f),
         };
         private static readonly Vector3[] EdgeSpots =
         {
@@ -3070,6 +3073,9 @@ namespace IMS.View
                 SpawnProp(wallPrefab, "Wall_R0", new Vector3(3.82f, -0.08f, FortZ), 180f, 1.0f);
                 SpawnProp(wallPrefab, "Wall_L1", new Vector3(-5.82f, -0.08f, FortZ), 180f, 1.0f);
                 SpawnProp(wallPrefab, "Wall_R1", new Vector3(5.82f, -0.08f, FortZ), 180f, 1.0f);
+                // Only wide screens (tablets) see these.
+                SpawnProp(wallPrefab, "Wall_L2", new Vector3(-7.82f, -0.08f, FortZ), 180f, 1.0f);
+                SpawnProp(wallPrefab, "Wall_R2", new Vector3(7.82f, -0.08f, FortZ), 180f, 1.0f);
             }
 
             if (pinePrefab != null)

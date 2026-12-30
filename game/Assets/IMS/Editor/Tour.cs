@@ -232,6 +232,7 @@ namespace IMS.EditorTools
                     {
                         boot.Router.Playback.StepOne(session, true, null, boot.Router.RefreshAll);
                     }
+                    boot.Router.SnapDraftExit();
                     SettleEffects(boot, 0.8f);
                     break;
 

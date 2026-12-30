@@ -24,3 +24,4 @@ game/*.slnx
 __pycache__/
 game/Tools/Solver/out/
 game/.utmp/
+/release_out/
