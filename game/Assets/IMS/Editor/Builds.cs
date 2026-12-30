@@ -47,6 +47,7 @@ namespace IMS.EditorTools
             {
                 Directory.CreateDirectory(folder);
             }
+            IconSetup.Apply();
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { "Assets/IMS/Scenes/Boot.unity" },

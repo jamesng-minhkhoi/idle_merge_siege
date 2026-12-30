@@ -25,23 +25,34 @@ namespace IMS.EditorTools
         private static readonly Vector2Int[] Resolutions = new Vector2Int[]
         {
             new Vector2Int(1080, 2340),
-            new Vector2Int(750, 1334),
-            new Vector2Int(1536, 2048)
+            new Vector2Int(1536, 2048),
+            new Vector2Int(720, 1280)
         };
 
         private static readonly string[] ShotNames = new string[]
         {
-            "s01_map",
-            "s02_s03_scout",
-            "s04_draft_l1",
-            "s04_draft_l6",
-            "s05_field",
-            "s06_siege",
-            "s07_result",
-            "s07_result_win",
-            "s07_result_loss",
-            "s11_settings",
-            "pause",
+            "ui_map",
+            "ui_scout",
+            "ui_draft_l1",
+            "ui_draft_l6",
+            "ui_field",
+            "ui_siege",
+            "ui_result_win",
+            "ui_result_loss",
+            "ui_pause",
+            "ui_leave",
+            "ui_settings",
+            "ui_language",
+            "ui_book_troops",
+            "ui_book_looks",
+            "ui_buy_look",
+            "ui_idle_claim",
+            "ui_unlock",
+            "ui_help_offer",
+            "ui_settings_de",
+            "ui_result_win_de",
+            "ui_leave_de",
+            "ui_map_ja",
             "units_16",
             "fort_gate",
             "fort_rune",
@@ -135,7 +146,7 @@ namespace IMS.EditorTools
             {
                 SetupShot(boot, ShotNames[shotIdx]);
                 SessionState.SetBool(KeyConfigured, true);
-                SessionState.SetInt(KeyWaitFrames, 2);
+                SessionState.SetInt(KeyWaitFrames, ShotNames[Mathf.Min(shotIdx, ShotNames.Length - 1)].StartsWith("ui_result_win") ? 1500 : 2);
                 return;
             }
 
@@ -168,28 +179,37 @@ namespace IMS.EditorTools
             var clock = new ManualClock(1_700_000_000L);
             GameSession session;
 
+            // Default back to English before each shot unless overridden below.
+            string targetLang = shotName.EndsWith("_de", StringComparison.Ordinal)
+                ? "de"
+                : shotName.EndsWith("_ja", StringComparison.Ordinal)
+                    ? "ja"
+                    : "en";
+            boot.Localization.SetChoice(targetLang);
+
             switch (shotName)
             {
-                case "s01_map":
+                case "ui_map":
+                case "ui_map_ja":
                     session = MakeProgressSession(catalog, clock, completedUpTo: 4);
                     clock.AdvanceSeconds(7200L); // 2h offline income ready
                     boot.ReplaceSessionForTour(session);
                     break;
 
-                case "s02_s03_scout":
+                case "ui_scout":
                     session = MakeProgressSession(catalog, clock, completedUpTo: 9);
                     session.OpenScout("L010");
                     boot.ReplaceSessionForTour(session);
                     break;
 
-                case "s04_draft_l1":
+                case "ui_draft_l1":
                     session = new GameSession(catalog, clock);
                     session.OpenScout("L001");
                     session.EnterDraft();
                     boot.ReplaceSessionForTour(session);
                     break;
 
-                case "s04_draft_l6":
+                case "ui_draft_l6":
                     session = MakeProgressSession(catalog, clock, completedUpTo: 5);
                     session.OpenScout("L006");
                     session.EnterDraft();
@@ -198,7 +218,7 @@ namespace IMS.EditorTools
                     boot.ReplaceSessionForTour(session);
                     break;
 
-                case "s05_field":
+                case "ui_field":
                     session = MakeProgressSession(catalog, clock, completedUpTo: 5);
                     session.OpenScout("L006");
                     session.EnterDraft();
@@ -215,16 +235,13 @@ namespace IMS.EditorTools
                     SettleEffects(boot, 0.8f);
                     break;
 
-                case "s06_siege":
+                case "ui_siege":
                     session = MakeProgressSession(catalog, clock, completedUpTo: 9);
                     session.OpenScout("L010");
                     Faction pref = SeedDeriver.GetRunePreferredFaction(session.CurrentNode.Seed);
                     session.SelectPacks(new Faction[] { pref });
                     session.EnterDraft();
-                    for (int i = 0; i < 6 && session.CurrentDraft.Credits > 0; i++)
-                    {
-                        session.BuyOffer(0);
-                    }
+                    ApplySolutionOrDefault(session, "L010");
                     session.StartBattle();
                     session.AdvanceFromField();
                     boot.ReplaceSessionForTour(session);
@@ -235,14 +252,12 @@ namespace IMS.EditorTools
                     SettleEffects(boot, 0.8f);
                     break;
 
-                case "s07_result":
+                case "ui_result_win":
+                case "ui_result_win_de":
                     session = MakeProgressSession(catalog, clock, completedUpTo: 5);
                     session.OpenScout("L006");
                     session.EnterDraft();
-                    for (int i = 0; i < 5 && session.CurrentDraft.Credits > 0; i++)
-                    {
-                        session.BuyOffer(0);
-                    }
+                    ApplySolutionOrDefault(session, "L006");
                     session.StartBattle();
                     session.AdvanceFromField();
                     if (session.State == GameState.Siege)
@@ -252,51 +267,83 @@ namespace IMS.EditorTools
                     boot.ReplaceSessionForTour(session);
                     break;
 
-                case "s07_result_win":
-                    session = MakeProgressSession(catalog, clock, completedUpTo: 5);
-                    session.OpenScout("L006");
-                    session.EnterDraft();
-                    for (int i = 0; i < 5 && session.CurrentDraft.Credits > 0; i++)
-                    {
-                        session.BuyOffer(0);
-                    }
-                    session.StartBattle();
-                    session.AdvanceFromField();
-                    if (session.State == GameState.Siege)
-                    {
-                        session.AdvanceFromSiege();
-                    }
+                case "ui_result_loss":
+                    session = BuildLossSession(catalog, clock);
                     boot.ReplaceSessionForTour(session);
                     break;
 
-                case "s07_result_loss":
-                    session = MakeProgressSession(catalog, clock, completedUpTo: 9);
-                    session.OpenScout("L010");
-                    session.SelectPacks(new Faction[] { Faction.Grove });
-                    session.EnterDraft();
-                    session.BuyOffer(0);
-                    session.StartBattle();
-                    session.AdvanceFromField();
-                    if (session.State == GameState.Siege)
-                    {
-                        session.AdvanceFromSiege();
-                    }
-                    boot.ReplaceSessionForTour(session);
-                    break;
-
-                case "s11_settings":
-                    session = MakeProgressSession(catalog, clock, completedUpTo: 4);
-                    boot.ReplaceSessionForTour(session);
-                    boot.Router.OpenSettings();
-                    break;
-
-                case "pause":
+                case "ui_pause":
                     session = MakeProgressSession(catalog, clock, completedUpTo: 5);
                     session.OpenScout("L006");
                     session.EnterDraft();
                     session.BuyOffer(0);
                     boot.ReplaceSessionForTour(session);
                     boot.Router.OpenPause();
+                    break;
+
+                case "ui_leave":
+                case "ui_leave_de":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 5);
+                    session.OpenScout("L006");
+                    session.EnterDraft();
+                    session.BuyOffer(0);
+                    boot.ReplaceSessionForTour(session);
+                    boot.Router.OpenPause();
+                    boot.Router.Open(UiPage.Leave);
+                    break;
+
+                case "ui_settings":
+                case "ui_settings_de":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 4);
+                    boot.ReplaceSessionForTour(session);
+                    boot.Router.OpenSettings();
+                    break;
+
+                case "ui_language":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 4);
+                    boot.ReplaceSessionForTour(session);
+                    boot.Router.OpenSettings();
+                    boot.Router.Open(UiPage.Language);
+                    break;
+
+                case "ui_book_troops":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 5);
+                    boot.ReplaceSessionForTour(session);
+                    boot.Router.Open(UiPage.Book, "troops");
+                    break;
+
+                case "ui_book_looks":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 12);
+                    boot.ReplaceSessionForTour(session);
+                    boot.Router.Open(UiPage.Book, "looks");
+                    break;
+
+                case "ui_buy_look":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 24);
+                    boot.ReplaceSessionForTour(session);
+                    boot.Router.Open(UiPage.Book, "looks");
+                    boot.Router.Open(UiPage.BuyLook, "fort_crystal");
+                    break;
+
+                case "ui_idle_claim":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 4);
+                    clock.AdvanceSeconds(7200L);
+                    boot.ReplaceSessionForTour(session);
+                    boot.Router.Open(UiPage.IdleClaim);
+                    break;
+
+                case "ui_unlock":
+                    session = MakeProgressSession(catalog, clock, completedUpTo: 4);
+                    boot.ReplaceSessionForTour(session);
+                    IReadOnlyList<UnlockNote> pending = session.PendingUnlocks();
+                    string unlockId = pending.Count > 0 ? pending[0].Id : null;
+                    boot.Router.Open(UiPage.Unlock, unlockId);
+                    break;
+
+                case "ui_help_offer":
+                    session = BuildLossSession(catalog, clock);
+                    boot.ReplaceSessionForTour(session);
+                    boot.Router.Open(UiPage.HelpOffer);
                     break;
 
                 case "units_16":
@@ -361,6 +408,43 @@ namespace IMS.EditorTools
             }
         }
 
+        private static GameSession BuildLossSession(ContentCatalog catalog, ManualClock clock)
+        {
+            GameSession session = MakeProgressSession(catalog, clock, completedUpTo: 9);
+            session.OpenScout("L010");
+            session.SelectPacks(new Faction[] { Faction.Grove });
+            session.EnterDraft();
+            session.BuyOffer(0);
+            session.StartBattle();
+            session.AdvanceFromField();
+            if (session.State == GameState.Siege)
+            {
+                session.AdvanceFromSiege();
+            }
+            return session;
+        }
+
+        private static void ApplySolutionOrDefault(GameSession session, string nodeId)
+        {
+            TextAsset asset = Resources.Load<TextAsset>("Content/solutions");
+            var book = new SolutionBook(asset != null ? asset.text : string.Empty);
+            List<SolutionMove> moves = book.Find(nodeId, session.SelectedPacks);
+            if (moves != null && moves.Count > 0)
+            {
+                for (int i = 0; i < moves.Count; i++)
+                {
+                    SolutionMove m = moves[i];
+                    if (m.IsBuy) session.BuyOffer(m.OfferIndex);
+                    else session.MoveOrMerge(m.From, m.To);
+                }
+                return;
+            }
+            for (int i = 0; i < 6 && session.CurrentDraft != null && session.CurrentDraft.Credits > 0; i++)
+            {
+                session.BuyOffer(0);
+            }
+        }
+
         private static void SettleEffects(Boot boot, float seconds)
         {
             const float step = 0.05f;
@@ -377,6 +461,7 @@ namespace IMS.EditorTools
             GameSession session = MakeProgressSession(catalog, clock, completedUpTo: 9);
             session.OpenScout("L010");
             boot.ReplaceSessionForTour(session);
+            boot.Board.SetPlayfieldVisible(true);
             boot.Board.SetFort(fort);
             boot.Board.SetFortPreferredFaction(preferred);
         }
@@ -415,7 +500,7 @@ namespace IMS.EditorTools
             RenderTexture prevTarget = cam.targetTexture;
             float prevAspect = cam.aspect;
             // IMS_TOUR_CLEAN=1: the bare scene without interface, used as background for interface drawings.
-            var hidden = new System.Collections.Generic.List<Canvas>();
+            var hidden = new List<Canvas>();
             if (Environment.GetEnvironmentVariable("IMS_TOUR_CLEAN") == "1")
             {
                 foreach (Canvas c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))

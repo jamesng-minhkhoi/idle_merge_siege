@@ -58,9 +58,11 @@ namespace IMS.View
         public Action<int> BuyOffer;
         public Action Fight;
         public Action Pause;
+        public Action ShowMe;
 
         public RectTransform TrayRect { get { return _trayRect; } }
         public UiButton PauseButton { get; private set; }
+        public UiButton ShowMeButton { get; private set; }
         public UiButton FightButton { get; private set; }
         public UiButton GetOfferButton(int index) { return _slots[index].Button; }
 
@@ -74,6 +76,8 @@ namespace IMS.View
             _bottomBlock = Kit.Block("Bottom", Root, UiEdge.Bottom);
 
             PauseButton = Kit.PartButton(_topBlock, "btn_pause", 12f, 12f, 44f, 44f, () => Pause?.Invoke(), Shade.Hud);
+            ShowMeButton = Kit.Tag(_topBlock, "help.show", 216f, 12f, 132f, 44f, () => ShowMe?.Invoke(), 13f);
+            ShowMeButton.gameObject.SetActive(false);
 
             // Tip strip (linen slip above the tray; non-blocking)
             _tipStrip = Kit.Box("TipStrip", _bottomBlock, 14f, 562f, 260f, 34f);
@@ -223,6 +227,15 @@ namespace IMS.View
             }
         }
 
+        public void SetShowMeAvailable(bool available)
+        {
+            if (ShowMeButton != null && ShowMeButton.gameObject.activeSelf != available)
+            {
+                ShowMeButton.gameObject.SetActive(available);
+                LayoutTipStrip();
+            }
+        }
+
         public void SetTip(string key)
         {
             string normalized = key ?? string.Empty;
@@ -344,10 +357,14 @@ namespace IMS.View
 
         private void LayoutTipStrip()
         {
-            float w = _hasShop ? 260f : 332f;
-            float y = _hasShop ? 562f : 654f;
+            // With the tray out, the strip would lie on the last row of squares, so it moves beside the pause button.
+            RectTransform home = _hasShop ? _topBlock : _bottomBlock;
+            if (_tipStrip.parent != home) _tipStrip.SetParent(home, false);
+            bool besideTag = _hasShop && ShowMeButton.gameObject.activeSelf;
+            float w = _hasShop ? 278f : 332f;
+            float y = _hasShop ? (besideTag ? 64f : 17f) : 654f;
             float h = 34f;
-            UiKit.Place(_tipStrip, 14f, y, w, h);
+            UiKit.Place(_tipStrip, _hasShop ? 68f : 14f, y, w, h);
             UiKit.Place(_tipText.rectTransform, 8f, 2f, w - 16f, h - 4f);
         }
 

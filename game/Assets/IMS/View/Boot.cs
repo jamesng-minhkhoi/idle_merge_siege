@@ -22,6 +22,7 @@ namespace IMS.View
         private SaveStore _saveStore;
         private GameSession _session;
         private SettingsStore _settings;
+        private Localization _localization;
         private TextService _text;
         private GuideController _guide;
         private AudioService _audio;
@@ -37,6 +38,7 @@ namespace IMS.View
         public GameSession Session { get { return _session; } }
         public SaveStore SaveStore { get { return _saveStore; } }
         public TextService Text { get { return _text; } }
+        public Localization Localization { get { return _localization; } }
         public SettingsStore Settings { get { return _settings; } }
         public GuideController Guide { get { return _guide; } }
         public AudioService Audio { get { return _audio; } }
@@ -85,6 +87,7 @@ namespace IMS.View
                 _audio = gameObject.AddComponent<AudioService>();
             }
             _audio.Initialize(_settings);
+            _localization = new Localization(_settings);
             _text = new TextService(_settings.Language);
             _guide = new GuideController();
 
@@ -139,7 +142,15 @@ namespace IMS.View
             }
 
             _board = new BoardView3D(transform);
-            _router = new GameRouter(transform, _board, _text, _settings, _guide, () => _session, SaveNow);
+            _router = new GameRouter(
+                transform,
+                _board,
+                _localization,
+                _settings,
+                _guide,
+                () => _session,
+                SaveNow,
+                labels => new BattlePlaybackController(_board, labels, _text));
             _router.SetMapBanner(_bootBanner);
             _router.RefreshAll();
 
@@ -229,8 +240,7 @@ namespace IMS.View
         {
             _session = session;
             _readOnlyNewerSave = true;
-            _router.ClosePause();
-            _router.CloseSettings();
+            _router.CloseAll();
             _router.RefreshAll();
         }
 

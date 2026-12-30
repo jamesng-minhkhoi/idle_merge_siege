@@ -51,6 +51,11 @@ namespace IMS.View
 
             RectTransform middle = Kit.Block("Middle", Root, UiEdge.Middle);
             Kit.Img(middle, "container_seal_rail", 2f, 84f, 356f, 622f, Shade.Pop, contain: false);
+            string[] pennants = { "pennant_ember", "pennant_grove", "pennant_frost" };
+            for (int i = 0; i < pennants.Length; i++)
+            {
+                Kit.Img(middle, pennants[i], 74f + 82f * i, 692f, 48f, 70f, Shade.Soft, contain: true);
+            }
 
             // Title sheet header (60, 132, 240, 46)
             Sprite speech = Resources.Load<Sprite>("UI/icon_speech");

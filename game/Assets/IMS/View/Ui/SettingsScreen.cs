@@ -47,7 +47,9 @@ namespace IMS.View
 
             RectTransform middle = Kit.Block("Middle", Root, UiEdge.Middle);
             Kit.Img(middle, "container_trunk", 4f, 96f, 352f, 396f, Shade.Pop, contain: false);
-            Kit.Label(middle, "settings.title", 51f, 147f, 258f, 50f, 14.5f, title: true, colour: new Color32(0x5C, 0x4B, 0x3B, 0xFF), align: TextAnchor.MiddleCenter, wrap: false);
+            Kit.Img(middle, "fort_gate", 68f, 148f, 52f, 48f, Shade.Soft, contain: true);
+            Kit.Img(middle, "unit_E01", 246f, 146f, 44f, 50f, Shade.Soft, contain: true);
+            Kit.Label(middle, "settings.title", 122f, 147f, 122f, 50f, 14.5f, title: true, colour: new Color32(0x5C, 0x4B, 0x3B, 0xFF), align: TextAnchor.MiddleCenter, wrap: false);
 
             // 4 rows evenly spaced inside the trunk's linen interior (y = 246..426)
             BuildStrapRow(middle, 0, "icon_horn", "settings.sound", 246f, false);

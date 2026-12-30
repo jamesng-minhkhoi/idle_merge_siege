@@ -245,6 +245,13 @@ namespace IMS.Tests.PlayMode
                 if (level < 10)
                 {
                     boot.Router.ResultNextButton.onClick.Invoke();
+                    // Something new is shown one page at a time before the next fort opens.
+                    int unlockPages = 0;
+                    while (boot.Router.TopPage == UiPage.Unlock)
+                    {
+                        Assert.Less(unlockPages++, 6, "Unlock pages never end after " + nodeId);
+                        boot.Router.UnlockWelcomeButton.onClick.Invoke();
+                    }
                 }
             }
 

@@ -185,6 +185,17 @@ namespace IMS.View
             return img;
         }
 
+        /// <summary>The tent with its table. On a wide screen the same wall goes on to both sides, mirrored so that the edges meet.</summary>
+        public void Tent(RectTransform parent)
+        {
+            const float x = -18f, y = -78f, w = 396f, h = 858f;
+            for (int side = -1; side <= 1; side++)
+            {
+                Image img = Img(parent, "scene_tent", x + side * (w - 1f), y, w, h);
+                if (side != 0) img.transform.parent.localScale = new Vector3(-1f, 1f, 1f);
+            }
+        }
+
         /// <summary>Swaps the picture (and its shadow) of something made by Img.</summary>
         public void SetPart(Image img, string part)
         {

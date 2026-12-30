@@ -52,7 +52,7 @@ namespace IMS.View
         {
             Root = Kit.Screen("BuyLookScreen", parent, null, new Color32(0x6B, 0x55, 0x3A, 0xFF));
             RectTransform bgBlock = Kit.Block("Bg", Root, UiEdge.Middle);
-            Kit.Img(bgBlock, "scene_tent", -18f, -78f, 396f, 858f, Shade.None, false);
+            Kit.Tent(bgBlock);
 
             RectTransform top = Kit.Block("Top", Root, UiEdge.Top);
             BackButton = Kit.PartButton(top, "btn_back", 16f, 16f, 48f, 48f, OnBackPressed, Shade.Hud, SfxCue.S09_Press);

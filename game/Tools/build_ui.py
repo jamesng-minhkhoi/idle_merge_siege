@@ -8,6 +8,7 @@ from PIL import Image, ImageFilter
 OUT = pathlib.Path(__file__).resolve().parents[1] / "Assets/Resources/UI"
 PAD = 0.10          # same number as UiKit.ShadowPad
 NO_SHADOW = ("scene_table", "seal_seg_", "scales_front", "health_bar", "bit_")
+WITH_SHADOW = ("bit_check_badge",)
 SKIP = ("outline", "container_mini_case_looks_", "look_preview")
 
 def shadow(im: Image.Image, big: bool) -> Image.Image:
@@ -32,7 +33,7 @@ def main() -> None:
             if p.name == "container_crate.png":  # its rendered ground shadow ends in a visible edge
                 im.putalpha(im.getchannel("A").point(lambda v: max(0, (v - 70) * 255 // 185)))
             im.save(OUT / p.name, optimize=True); wanted.add(p.name)
-            if not p.name.startswith(NO_SHADOW):
+            if not p.name.startswith(NO_SHADOW) or p.stem in WITH_SHADOW:
                 s = shadow(im, p.name.startswith("container_"))
                 s.save(OUT / (p.stem + "_s.png"), optimize=True); wanted.add(p.stem + "_s.png")
     for old in OUT.glob("*.png"):

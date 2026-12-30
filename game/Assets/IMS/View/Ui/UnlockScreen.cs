@@ -37,7 +37,7 @@ namespace IMS.View
         {
             Root = Kit.Screen("UnlockScreen", parent, null, new Color32(0x6B, 0x55, 0x3A, 0xFF));
             RectTransform bgBlock = Kit.Block("Bg", Root, UiEdge.Middle);
-            Kit.Img(bgBlock, "scene_tent", -18f, -78f, 396f, 858f, Shade.None, false);
+            Kit.Tent(bgBlock);
 
             // Soft warm light burst behind the showcase item.
             float burstCy = StandY - 112f;
@@ -84,11 +84,11 @@ namespace IMS.View
             _rankRow.SetActive(false);
 
             // Linen name tag on table in front of crate.
-            Kit.Img(bgBlock, "btn_tag_linen", 56f, 526f, 224f, 70f, Shade.Soft);
-            Kit.Img(bgBlock, "tag_nail", 56f + 224f * 0.232f - 6f, 555f, 12f, 12f, Shade.Soft, true);
-            float tx = 56f + 224f * 0.2713f + 4f;
-            _titleText = Kit.Label(bgBlock, null, tx, 532f, 146f, 32f, 19f, true, Ink.Dark, TextAnchor.MiddleCenter, false);
-            _subText = Kit.Label(bgBlock, null, tx, 562f, 146f, 24f, 12.5f, false, Ink.Dark, TextAnchor.MiddleCenter, false);
+            Kit.Img(bgBlock, "btn_tag_linen", 40f, 516f, 264f, 90f, Shade.Soft);
+            Kit.Img(bgBlock, "tag_nail", 40f + 264f * 0.232f - 6f, 555f, 12f, 12f, Shade.Soft, true);
+            float tx = 40f + 264f * 0.2713f + 4f;
+            _titleText = Kit.Label(bgBlock, null, tx, 531f, 172f, 32f, 19f, true, Ink.Dark, TextAnchor.MiddleCenter, false);
+            _subText = Kit.Label(bgBlock, null, tx, 562f, 172f, 24f, 13f, false, Ink.Dark, TextAnchor.MiddleCenter, false);
 
             // Main button.
             RectTransform bot = Kit.Block("Bottom", Root, UiEdge.Bottom);

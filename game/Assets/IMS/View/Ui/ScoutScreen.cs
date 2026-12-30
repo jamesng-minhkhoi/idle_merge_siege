@@ -46,6 +46,7 @@ namespace IMS.View
         private readonly PackView[] _packs = new PackView[3];
 
         public UiButton BackButton { get; }
+        public UiButton SettingsButton { get; }
         public UiButton MarchButton { get; }
         public UiButton EmberPackButton { get { return _packs[0].Hit; } }
         public UiButton GrovePackButton { get { return _packs[1].Hit; } }
@@ -57,6 +58,7 @@ namespace IMS.View
 
             RectTransform top = Kit.Block("Top", Root, UiEdge.Top);
             BackButton = Kit.PartButton(top, "btn_back", 16f, 16f, 48f, 48f, OnBackPressed, Shade.Hud, SfxCue.S09_Press);
+            SettingsButton = Kit.Tag(top, "settings.title", 212f, 12f, 132f, 40f, () => Host.Open(UiPage.Settings), 13f);
 
             // Clipboard field report.
             Kit.Img(top, "container_field_report", 16f, 40f, 328f, 448f, Shade.Pop);
@@ -285,6 +287,11 @@ namespace IMS.View
                 if (chosen && !pv.WasChosen && !Host.ReducedMotion)
                 {
                     pv.PopTimer = 0.22f;
+                }
+                else if (!chosen)
+                {
+                    pv.PopTimer = 0f;
+                    pv.BannerBox.localScale = Vector3.one;
                 }
                 pv.WasChosen = chosen;
             }
