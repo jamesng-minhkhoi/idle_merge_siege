@@ -1,0 +1,31 @@
+Stage: content; required files: 57; structural errors: 28
+Store work: 2 done, 12 working, 0 waiting owner, 3 blocked, 3 not started, 1 not applicable
+- Store plan: should be done by --stage content: ACCOUNTS (BLOCKED)
+- Store plan: should be done by --stage content: NAME_AND_IDS (WORKING)
+- Store plan: should be done by --stage content: MARKET (WORKING)
+- Idea gate: no passing evidence for PROMISE
+- Idea gate: no passing evidence for CORE_TEST
+- Idea gate: no passing evidence for APPEAL
+- Unknown evidence NONE in D25
+- Unknown evidence NONE in D26
+- Unknown evidence NONE in D27
+- Fewer than five games studied for decision D27; write COVERAGE_GAP: and why, if fewer exist
+- First slice: the owner's yes needs status PASS, date and own words
+- First slice: evidence must be the video file the owner saw
+- First slice: not passed: FM3
+- First slice: not passed: CF1
+- Independent score below 8 (or not from 0 to 10): VA1
+- First slice: not passed: VA1
+- Independent score below 8 (or not from 0 to 10): VA4
+- First slice: not passed: VA4
+- Independent score below 8 (or not from 0 to 10): FX2
+- First slice: not passed: FX2
+- Independent score below 8 (or not from 0 to 10): UI2
+- First slice: not passed: UI2
+- First slice: not passed: UI5
+- First slice: not passed: UI6
+- First slice: not passed: UI7
+- Score must come from a named reviewer who is not the builder: AU2
+- Independent score below 8 (or not from 0 to 10): AU2
+- First slice: not passed: AU2
+Structure only. Verify cohort relevance, evidence, quality, real builds and approvals independently.

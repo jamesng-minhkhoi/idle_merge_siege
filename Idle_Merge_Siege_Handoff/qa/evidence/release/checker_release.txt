@@ -1,0 +1,277 @@
+Stage: release; required files: 57; structural errors: 274
+Store work: 2 done, 12 working, 0 waiting owner, 3 blocked, 3 not started, 1 not applicable
+- Store plan: should be done by --stage content: ACCOUNTS (BLOCKED)
+- Store plan: should be done by --stage content: NAME_AND_IDS (WORKING)
+- Store plan: should be done by --stage content: MARKET (WORKING)
+- Store plan: should be done by --stage release: STORE_RECORDS (BLOCKED)
+- Store plan: should be done by --stage release: TEST_CHANNELS (BLOCKED)
+- Store plan: should be done by --stage release: WEBSITE (WORKING)
+- Store plan: should be done by --stage release: ICON (WORKING)
+- Store plan: should be done by --stage release: STORE_TEXT (WORKING)
+- Store plan: should be done by --stage release: SCREENSHOTS (WORKING)
+- Store plan: should be done by --stage release: STORE_BANNER (WORKING)
+- Store plan: should be done by --stage release: VIDEO (WORKING)
+- Store plan: should be done by --stage release: SOCIAL_AND_PRESS (WORKING)
+- Store plan: should be done by --stage release: DATA_FORMS (WORKING)
+- Store plan: should be done by --stage release: RATING_FORMS (WORKING)
+- Store plan: should be done by --stage release: REVIEW_NOTES (WORKING)
+- Store plan: should be done by --stage release: STORE_MATCH_CHECK (NOT_STARTED)
+- Idea gate: no passing evidence for PROMISE
+- Idea gate: no passing evidence for CORE_TEST
+- Idea gate: no passing evidence for APPEAL
+- Still a guess at release, with no LIVE: question to test it: D08
+- Still a guess at release, with no LIVE: question to test it: D15
+- Still a guess at release, with no LIVE: question to test it: D16
+- Unknown evidence NONE in D25
+- Unknown evidence NONE in D26
+- Unknown evidence NONE in D27
+- Fewer than five games studied for decision D27; write COVERAGE_GAP: and why, if fewer exist
+- No research questions for loop R3
+- No research questions for loop R4
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q01
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q02
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q04
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q06
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q07
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q09
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q11
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q12
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q13
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q15
+- Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: Q16
+- First slice: the owner's yes needs status PASS, date and own words
+- First slice: evidence must be the video file the owner saw
+- Store page incomplete: ios en
+- Store page incomplete: ios es
+- Store page incomplete: ios pt-br
+- Store page incomplete: ios fr
+- Store page incomplete: ios de
+- Store page incomplete: ios it
+- Store page incomplete: ios ru
+- Store page incomplete: ios pl
+- Store page incomplete: ios tr
+- Store page incomplete: ios id
+- Store page incomplete: ios vi
+- Store page incomplete: ios ja
+- Store page incomplete: ios ko
+- Store page incomplete: ios zh-hans
+- Store page incomplete: ios zh-hant
+- Store page incomplete: android en
+- Store page incomplete: android es
+- Store page incomplete: android pt-br
+- Store page incomplete: android fr
+- Store page incomplete: android de
+- Store page incomplete: android it
+- Store page incomplete: android ru
+- Store page incomplete: android pl
+- Store page incomplete: android tr
+- Store page incomplete: android id
+- Store page incomplete: android vi
+- Store page incomplete: android ja
+- Store page incomplete: android ko
+- Fewer than five searched phrases for android zh-hans (0)
+- Store page incomplete: android zh-hans
+- Store page incomplete: android zh-hant
+- Website page has no public https address: home
+- Website page not checked live: home
+- Website page not approved by the owner: home
+- Website page has no public https address: privacy
+- Website page not checked live: privacy
+- Website page not approved by the owner: privacy
+- Website page has no public https address: support
+- Website page not checked live: support
+- Website page not approved by the owner: support
+- Website brief not answered: FIVE_SECONDS
+- Website brief not answered: LARGEST_GAP
+- Website brief not answered: SCORE
+- Maturity not passed: FM1 (OPEN)
+- Maturity not passed: FM2 (OPEN)
+- Maturity not passed: FM3 (OPEN)
+- Maturity not passed: CF1 (OPEN)
+- Maturity not passed: CF2 (OPEN)
+- Maturity not passed: CF3 (OPEN)
+- Maturity not passed: DP1 (OPEN)
+- Maturity not passed: DP2 (OPEN)
+- Maturity not passed: DP3 (OPEN)
+- Maturity not passed: DP4 (OPEN)
+- Maturity not passed: DP6 (OPEN)
+- Maturity not passed: DP7 (OPEN)
+- Maturity not passed: RT1 (OPEN)
+- Maturity not passed: RT2 (OPEN)
+- Maturity not passed: RT5 (OPEN)
+- Maturity not passed: ST1 (OPEN)
+- Maturity not passed: CH1 (OPEN)
+- Maturity not passed: VA1 (OPEN)
+- Maturity not passed: VA2 (OPEN)
+- Maturity not passed: VA3 (OPEN)
+- Maturity not passed: VA4 (OPEN)
+- Maturity not passed: FX1 (OPEN)
+- Maturity not passed: FX2 (OPEN)
+- Maturity not passed: FX3 (OPEN)
+- Maturity not passed: UI2 (OPEN)
+- Maturity not passed: UI3 (OPEN)
+- Maturity not passed: UI4 (OPEN)
+- Maturity not passed: UI5 (OPEN)
+- Maturity not passed: UI6 (OPEN)
+- Maturity not passed: UI7 (OPEN)
+- Maturity not passed: AU1 (OPEN)
+- Maturity not passed: AU2 (OPEN)
+- Maturity not passed: LC2 (OPEN)
+- Maturity not passed: AC1 (OPEN)
+- Maturity not passed: PF1 (OPEN)
+- Maturity not passed: PF2 (OPEN)
+- Maturity not passed: MK1 (OPEN)
+- Maturity not passed: MK2 (OPEN)
+- Maturity not passed: MK5 (OPEN)
+- Maturity not passed: MK3 (OPEN)
+- Maturity not passed: MK4 (OPEN)
+- Maturity not passed: MK6 (OPEN)
+- Maturity not passed: GAP1 (OPEN)
+- Maturity not passed: X02 (OPEN)
+- Maturity not passed: X04 (OPEN)
+- One of the last two rounds still found critical or high gaps: round 2
+- One of the last two rounds still found critical or high gaps: round 3
+- Store art missing: icon ios (0 of 1)
+- Store art missing: screenshot ios (0 of 4)
+- Store art missing: icon android (0 of 1)
+- Store art missing: screenshot android (0 of 4)
+- Store art missing: feature_graphic android (0 of 1)
+- Store art missing: logo  (0 of 1)
+- Store art missing: key_art  (0 of 1)
+- Store art missing: promo_video  (0 of 1)
+- No owner's yes to the store pictures and video (G5, STORE_ART_YES)
+- Asset not passed: A_Detailed_Unit_Fort_HUD_Concept
+- Asset not passed: A_Sample_Gameplay_Flow
+- Asset not passed: Concept_A_Hand_Painted_Miniature
+- Asset not passed: Concept_B_Low_Poly_Toys
+- Asset not passed: Concept_C_Illustrated_Isometric
+- Asset not passed: C01
+- Missing actual output, or not the kind of file its name says: C01
+- Asset not passed: C02
+- Missing actual output, or not the kind of file its name says: C02
+- Asset not passed: C03
+- Missing actual output, or not the kind of file its name says: C03
+- Asset not passed: C04
+- Missing actual output, or not the kind of file its name says: C04
+- Asset not passed: C05
+- Missing actual output, or not the kind of file its name says: C05
+- Asset not passed: C06
+- Missing actual output, or not the kind of file its name says: C06
+- Asset not passed: C_ios_1
+- Missing actual output, or not the kind of file its name says: C_ios_1
+- Asset not passed: C_ios_2
+- Missing actual output, or not the kind of file its name says: C_ios_2
+- Asset not passed: C_ios_3
+- Missing actual output, or not the kind of file its name says: C_ios_3
+- Asset not passed: C_ios_4
+- Missing actual output, or not the kind of file its name says: C_ios_4
+- Asset not passed: C_ios_5
+- Missing actual output, or not the kind of file its name says: C_ios_5
+- Asset not passed: C_android_1
+- Missing actual output, or not the kind of file its name says: C_android_1
+- Asset not passed: C_android_2
+- Missing actual output, or not the kind of file its name says: C_android_2
+- Asset not passed: C_android_3
+- Missing actual output, or not the kind of file its name says: C_android_3
+- Asset not passed: C_android_4
+- Missing actual output, or not the kind of file its name says: C_android_4
+- Asset not passed: C_android_5
+- Missing actual output, or not the kind of file its name says: C_android_5
+- Audio cue lacks verified proof: M01
+- Missing runtime sound file: M01
+- Audio cue lacks verified proof: M02
+- Missing runtime sound file: M02
+- Audio cue lacks verified proof: M03
+- Missing runtime sound file: M03
+- Audio cue lacks verified proof: M04
+- Missing runtime sound file: M04
+- Audio cue lacks verified proof: M05
+- Missing runtime sound file: M05
+- Audio cue lacks verified proof: S01
+- Missing runtime sound file: S01
+- Audio cue lacks verified proof: S02
+- Missing runtime sound file: S02
+- Audio cue lacks verified proof: S03
+- Missing runtime sound file: S03
+- Audio cue lacks verified proof: S04
+- Missing runtime sound file: S04
+- Audio cue lacks verified proof: S05
+- Missing runtime sound file: S05
+- Audio cue lacks verified proof: S06
+- Missing runtime sound file: S06
+- Audio cue lacks verified proof: S07
+- Missing runtime sound file: S07
+- Audio cue lacks verified proof: S08
+- Missing runtime sound file: S08
+- Audio cue lacks verified proof: S09
+- Missing runtime sound file: S09
+- Audio cue lacks verified proof: S10
+- Missing runtime sound file: S10
+- Audio cue lacks verified proof: S11
+- Missing runtime sound file: S11
+- Audio cue lacks verified proof: S12
+- Missing runtime sound file: S12
+- Audio cue lacks verified proof: S13
+- Missing runtime sound file: S13
+- Audio cue lacks verified proof: S14
+- Missing runtime sound file: S14
+- Gate lacks passing evidence: G0
+- Gate lacks passing evidence: G1
+- Gate lacks passing evidence: GS
+- Gate lacks passing evidence: G2
+- Gate lacks passing evidence: GM
+- Gate lacks passing evidence: G3
+- Gate lacks passing evidence: G4
+- Gate lacks passing evidence: G5
+- Release candidate: no passing evidence for CHANGES_SINCE_ROUND on ios
+- Release candidate: no passing evidence for CLEAN_INSTALL on ios
+- Release candidate: no passing evidence for OFFLINE_START on ios
+- Release candidate: no passing evidence for UPDATE_KEEPS on ios
+- Release candidate: no passing evidence for INTERRUPT on ios
+- Release candidate: no passing evidence for ALL_LANGUAGES on ios
+- Release candidate: no passing evidence for LANGUAGE_CHOICE on ios
+- Release candidate: no passing evidence for STORE_MATCH on ios
+- Release candidate: no passing evidence for WAY_BACK on ios
+- Release candidate: no passing evidence for CHANGES_SINCE_ROUND on android
+- Release candidate: no passing evidence for CLEAN_INSTALL on android
+- Release candidate: no passing evidence for OFFLINE_START on android
+- Release candidate: no passing evidence for UPDATE_KEEPS on android
+- Release candidate: no passing evidence for INTERRUPT on android
+- Release candidate: no passing evidence for ALL_LANGUAGES on android
+- Release candidate: no passing evidence for LANGUAGE_CHOICE on android
+- Release candidate: no passing evidence for STORE_MATCH on android
+- Release candidate: no passing evidence for WAY_BACK on android
+- Not a plain number in LIVE_PLAN: FTUE1 go_value ">=90%"
+- Not a plain number in LIVE_PLAN: FTUE1 stop_value "<80%"
+- Not a plain number in LIVE_PLAN: FTUE1 min_players "200 starters"
+- Not a plain number in LIVE_PLAN: FTUE3 go_value ">=80%"
+- Not a plain number in LIVE_PLAN: FTUE3 stop_value "<65%"
+- Not a plain number in LIVE_PLAN: FTUE3 min_players "200 starters"
+- Not a plain number in LIVE_PLAN: FTUE10 go_value ">=60%"
+- Not a plain number in LIVE_PLAN: FTUE10 stop_value "<45%"
+- Not a plain number in LIVE_PLAN: FTUE10 min_players "200 starters"
+- Not a plain number in LIVE_PLAN: RET_D1 go_value ">=35%"
+- Not a plain number in LIVE_PLAN: RET_D1 stop_value "<22%"
+- Not a plain number in LIVE_PLAN: RET_D1 min_players "500 cohort matured D1"
+- Not a plain number in LIVE_PLAN: RET_D7 go_value ">=10%"
+- Not a plain number in LIVE_PLAN: RET_D7 stop_value "<4%"
+- Not a plain number in LIVE_PLAN: RET_D7 min_players "500 cohort matured D7"
+- Not a plain number in LIVE_PLAN: RET_D30 go_value ">=4%"
+- Not a plain number in LIVE_PLAN: RET_D30 stop_value "<1%"
+- Not a plain number in LIVE_PLAN: RET_D30 min_players "500 cohort matured D30"
+- Not a plain number in LIVE_PLAN: LPROG_D7 go_value "<75 available"
+- Not a plain number in LIVE_PLAN: LPROG_D7 stop_value ">=75/100"
+- Not a plain number in LIVE_PLAN: LPROG_D7 min_players "200 D7 actives if feasible"
+- Not a plain number in LIVE_PLAN: STAR3 go_value "monitor"
+- Not a plain number in LIVE_PLAN: STAR3 stop_value "clear build dominates"
+- Not a plain number in LIVE_PLAN: STAR3 min_players "200 clears per sample"
+- Not a plain number in LIVE_PLAN: RETRY go_value "monitor"
+- Not a plain number in LIVE_PLAN: RETRY stop_value "forced RNG complaints"
+- Not a plain number in LIVE_PLAN: RETRY min_players "200 attempts per sample"
+- Not a plain number in LIVE_PLAN: ADOPT go_value "100% safe path"
+- Not a plain number in LIVE_PLAN: ADOPT stop_value "any duplicate/missing required reward"
+- Not a plain number in LIVE_PLAN: ADOPT min_players "all scripted cases"
+- Not a plain number in LIVE_PLAN: STORE_CVR go_value "baseline then compare"
+- Not a plain number in LIVE_PLAN: STORE_CVR stop_value "false claim/poor UX"
+- Not a plain number in LIVE_PLAN: STORE_CVR min_players "500 valid visitors each"
+Structure only. Verify cohort relevance, evidence, quality, real builds and approvals independently.

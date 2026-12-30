@@ -1,0 +1,290 @@
+Round 3 evidence inventory, 2026-12-30. Repository snapshot 800b8f6. Historical runs have no verified release build number.
+Existing NUnit reports from scratchpad (unity paths recorded in game/Logs).
+unity/EditMode.xml {'id': '2', 'testcasecount': '56', 'result': 'Passed', 'total': '56', 'passed': '56', 'failed': '0', 'inconclusive': '0', 'skipped': '0', 'asserts': '0', 'engine-version': '3.5.0.0', 'clr-version': '4.0.30319.42000', 'start-time': '2026-12-30 07:06:14Z', 'end-time': '2026-12-30 07:06:16Z', 'duration': '1.3586372'}
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_E01_GuardAura_ReducesFirstHitOnNearestAlly
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_E02_Vanguard_And_G01_Roots
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_E03_Splash_HitsLowestIdAdjacentEnemy
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_E04_Hunter_TargetsFurthestEligible
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_F01_Guard_FieldStartOnly_NotSiegeStart
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_F02_Chill_SkipsTargetNextActionOnce
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_F03_Sturdy_BonusOnlyWhenAloneInColumn
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_F04_Ward_ShieldsLowestHpAllyEveryThirdAction
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_G03_Heal_EveryThirdAction_AndAttacksWhenNobodyWounded
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Ability_G04_Armor_And_StacksWithE01GuardAura
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.AllFiveFortRules_Exact
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.FieldCap20_And_SiegeCap12_Exact
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.L001_MergedSquad_WinsWithThreeStars
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.L001_UnmergedSquad_DoesNotWin
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.PercentAndStars_ExactFormulaExamples
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.SimultaneousKO_IsLoss
+Passed IMS.Tests.EditMode.CombatAndSiegeTests.Synergy_L12_BothSidesShield_And_ThreeRolesSiegeBonus
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.Determinism_1000Seeds_IdenticalAndSaveRestoreExact
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.FullBoardAndReserve_ImmediateMergeOrRefused
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.FullBoardAndReserve_NoMatch_RefusesPurchaseAndPreservesRng
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.L001_InitializesWithTwoE02InReserve_NoShop
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.MoveMergeSwap_And_RefusedActions_Exact
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.Pity_AfterTwoMisses_ReplacesThirdOfferAndResetsDrought
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.Pity_OnLastCredit_AlwaysProvidesMatch
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.SeedDerivation_IsOrderIndependentAndCanonical
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.SwapDifferentSquad_And_MaxTierMergeRefused
+Passed IMS.Tests.EditMode.DraftAndDeterminismTests.Xorshift32_And_RejectionSampling_Exact
+Passed IMS.Tests.EditMode.LocalizationTests.AllFifteenLanguageFilesExistWithMatchingKeysAndPlaceholders
+Passed IMS.Tests.EditMode.LocalizationTests.FallbackUsesEnglishThenKeyWithSingleWarning
+Passed IMS.Tests.EditMode.LocalizationTests.FormatsTwelveHundredForDeEnFrVi
+Passed IMS.Tests.EditMode.LocalizationTests.LegacyTextServiceStillWorks
+Passed IMS.Tests.EditMode.LocalizationTests.PhoneLanguageMappingCoversRequiredRules
+Passed IMS.Tests.EditMode.LooksAndUnlockNotesTests.DamagedSaveCosmeticsAreCleanedOnLoad
+Passed IMS.Tests.EditMode.LooksAndUnlockNotesTests.DomainBuyCoversOkNotEnoughAlreadyOwnedUnknownAndNeverNegative
+Passed IMS.Tests.EditMode.LooksAndUnlockNotesTests.DomainUseTogglesOwnedLooksIndependently
+Passed IMS.Tests.EditMode.LooksAndUnlockNotesTests.EconomyLoadsAllFourCosmeticsWithExactPrices
+Passed IMS.Tests.EditMode.LooksAndUnlockNotesTests.OldSaveLoadsWithNoCosmeticsAndExistingUnlocksAlreadySeen
+Passed IMS.Tests.EditMode.LooksAndUnlockNotesTests.PendingUnlocksAreOldestFirstAndMarkUnlockSeenPersists
+Passed IMS.Tests.EditMode.LooksAndUnlockNotesTests.PendingUnlocksClassifiesMergeRankCorrectly
+Passed IMS.Tests.EditMode.LooksAndUnlockNotesTests.SessionBuySavesAtomicallyAndRollsBackOnFailedWrite
+Passed IMS.Tests.EditMode.NumbersAndBoardTests.Affinity_CyclePermilles_Exact
+Passed IMS.Tests.EditMode.NumbersAndBoardTests.BoardOpeningOrders_L1ToL5_And_L6Plus
+Passed IMS.Tests.EditMode.NumbersAndBoardTests.ContentLoader_LoadsAll240Nodes_WithUniqueSeeds
+Passed IMS.Tests.EditMode.NumbersAndBoardTests.ContentLoader_RejectsDuplicateEnemySlotsAndDuplicateSeeds
+Passed IMS.Tests.EditMode.NumbersAndBoardTests.FixedOffers_L003ToL008_ValidNewUnitAndLastShopMatch
+Passed IMS.Tests.EditMode.NumbersAndBoardTests.HalfUpRounding_PermilleMultipliers_Exact
+Passed IMS.Tests.EditMode.NumbersAndBoardTests.SquadStats_UsePermilleMultipliersFromContent
+Passed IMS.Tests.EditMode.NumbersAndBoardTests.UnlockRules_ExactByLevel
+Passed IMS.Tests.EditMode.PersistenceAndIdleTests.GameSession_StateMachine_AndExactResumeAcrossStates
+Passed IMS.Tests.EditMode.PersistenceAndIdleTests.IdleIncome_RateCapFractionCarry_AndClockRollbackPaysZero
+Passed IMS.Tests.EditMode.PersistenceAndIdleTests.ResultCoins_NeverPaidTwice_AndThirdStarPaysBonusOnce
+Passed IMS.Tests.EditMode.PersistenceAndIdleTests.SaveStore_BothDamaged_ReturnsCorrupted
+Passed IMS.Tests.EditMode.PersistenceAndIdleTests.SaveStore_DamagedPrimary_FallsBackWithoutOverwritingGoodBackup
+Passed IMS.Tests.EditMode.PersistenceAndIdleTests.SaveStore_UnknownNewerSchema_DetectedAndNotOverwritten
+Passed IMS.Tests.EditMode.SolutionBookTests.EveryPublicFort_HasARecordedSolution_ThatWinsTwoStars
+Passed IMS.Tests.EditMode.ThreeStarTests.EveryCampaignFort_HasALegalThreeStarReplay
+unity/PlayMode.xml {'id': '2', 'testcasecount': '44', 'result': 'Skipped:Ignored', 'total': '44', 'passed': '43', 'failed': '0', 'inconclusive': '0', 'skipped': '1', 'asserts': '0', 'engine-version': '3.5.0.0', 'clr-version': '4.0.30319.42000', 'start-time': '2026-12-30 07:06:24Z', 'end-time': '2026-12-30 07:07:37Z', 'duration': '72.1665903'}
+Passed IMS.Tests.PlayMode.BattleOrderTests.DamageReversesAtBothThresholdsAndSplitsBySpire
+Passed IMS.Tests.PlayMode.BattleOrderTests.EachRoundMatchesRecordedHealthShieldsAndSeals(1,Ember)
+Passed IMS.Tests.PlayMode.BattleOrderTests.EachRoundMatchesRecordedHealthShieldsAndSeals(10,Grove)
+Passed IMS.Tests.PlayMode.BattleOrderTests.EachRoundMatchesRecordedHealthShieldsAndSeals(20,Ember)
+Passed IMS.Tests.PlayMode.BattleOrderTests.EachRoundMatchesRecordedHealthShieldsAndSeals(30,Frost)
+Passed IMS.Tests.PlayMode.BattleOrderTests.MarchCrossesBridgeBeforeSiege(1)
+Passed IMS.Tests.PlayMode.BattleOrderTests.MarchCrossesBridgeBeforeSiege(2)
+Passed IMS.Tests.PlayMode.BattleOrderTests.ResumeRestoresDamageWithoutReplayingImpacts
+Passed IMS.Tests.PlayMode.BattleOrderTests.ShotsChangeHpOnContact_NoEmptyStrikesOrEarlyDeaths(1)
+Passed IMS.Tests.PlayMode.BattleOrderTests.ShotsChangeHpOnContact_NoEmptyStrikesOrEarlyDeaths(2)
+Skipped IMS.Tests.PlayMode.FilmTests.Film
+Passed IMS.Tests.PlayMode.GreyUiPlayModeTests.Boot_FirstLaunch_OpensL1Directly
+Passed IMS.Tests.PlayMode.GreyUiPlayModeTests.Input_SecondFingerIgnored_And_FocusLossCancelsDrag
+Passed IMS.Tests.PlayMode.GreyUiPlayModeTests.KillAndRestore_InEveryState_ResumesExactly
+Passed IMS.Tests.PlayMode.GreyUiPlayModeTests.RepeatedBattles_20Times_NoObjectGrowth
+Passed IMS.Tests.PlayMode.GreyUiPlayModeTests.ScriptedPlayer_FinishesL1ToL10_ViaPointerPath
+Passed IMS.Tests.PlayMode.GreyUiPlayModeTests.TextService_HasEveryKeyUsedInCode_And_FiresLanguageChanged
+Passed IMS.Tests.PlayMode.HelpOfferPlayModeTests.ThreeLosses_AcceptHelp_PlaySolution_WinsWithTwoOrMoreStars
+Passed IMS.Tests.PlayMode.LooksPlayModeTests.TwentyTogglesRestorePlayerAndLeaveEnemyAlone("frame_amber")
+Passed IMS.Tests.PlayMode.LooksPlayModeTests.TwentyTogglesRestorePlayerAndLeaveEnemyAlone("banner_grove")
+Passed IMS.Tests.PlayMode.LooksPlayModeTests.TwentyTogglesRestorePlayerAndLeaveEnemyAlone("fort_crystal")
+Passed IMS.Tests.PlayMode.LooksPlayModeTests.TwentyTogglesRestorePlayerAndLeaveEnemyAlone("champion_skin")
+Passed IMS.Tests.PlayMode.LooksPlayModeTests.TwentyTogglesRestorePlayerAndLeaveEnemyAlone("all")
+Passed IMS.Tests.PlayMode.NewcomerTests.Clumsy_CopiesBadly
+Passed IMS.Tests.PlayMode.NewcomerTests.Copier_DoesOnlyWhatTheHandShows
+Passed IMS.Tests.PlayMode.NewcomerTests.Helpless_PressesOnlyTheHelp
+Passed IMS.Tests.PlayMode.NewcomerTests.Random_TouchesAnywhere
+Passed IMS.Tests.PlayMode.WorldModelPlayModeTests.AllAudioCues_LoadFromResources
+Passed IMS.Tests.PlayMode.WorldModelPlayModeTests.AllFortRules_HaveModelsWithRequiredChildren
+Passed IMS.Tests.PlayMode.WorldModelPlayModeTests.AllUnitIds_HaveModelsWithRequiredChildren
+Passed IMS.Tests.PlayMode.WorldModelPlayModeTests.EveryUnit_ShowsItsRankParts
+Passed IMS.Tests.PlayMode.WorldModelPlayModeTests.FullL1AndL10Run_WithModels_HasNoErrors
+Passed IMS.Tests.PlayMode.WorldModelPlayModeTests.ReducedMotionPath_SkipsHopsShakesAndKnockback
+Passed IMS.Tests.PlayMode.WorldRound3Tests.BattleHighlights_OpenAllBoardCells_AndRuneGemsStayVisibleWhenUnchosen
+Passed IMS.Tests.PlayMode.WorldRound3Tests.CrowdedHealthBars_AlwaysFindAPlace
+Passed IMS.Tests.PlayMode.WorldRound3Tests.Fight_GlidesDownFromDisplayedDraftWithoutReversing("L001")
+Passed IMS.Tests.PlayMode.WorldRound3Tests.Fight_GlidesDownFromDisplayedDraftWithoutReversing("L010")
+Passed IMS.Tests.PlayMode.WorldRound3Tests.Fight_GlidesDownFromDisplayedDraftWithoutReversing("L024")
+Passed IMS.Tests.PlayMode.WorldRound3Tests.Fight_GlidesDownFromDisplayedDraftWithoutReversing("L035")
+Passed IMS.Tests.PlayMode.WorldRound3Tests.HitFeedback_UsesWarmTintAtMost012_NeverWhiteFlash
+Passed IMS.Tests.PlayMode.WorldRound3Tests.ResultScene_Loss_ClosesGate_ShowsEnemiesOnly_NoPlayers
+Passed IMS.Tests.PlayMode.WorldRound3Tests.ResultScene_Win_OpensGate_ShowsBannerAndSurvivorsOnly
+Passed IMS.Tests.PlayMode.WorldRound3Tests.TallUnitScales_StayAtOrAbove085_AndShrinkTallestUnits
+Passed IMS.Tests.PlayMode.WorldRound3Tests.TeamRings_AndCoolMeadow_SeparateAtAGlance
+one/r.xml {'id': '2', 'testcasecount': '1', 'result': 'Passed', 'total': '1', 'passed': '1', 'failed': '0', 'inconclusive': '0', 'skipped': '0', 'asserts': '0', 'engine-version': '3.5.0.0', 'clr-version': '4.0.30319.42000', 'start-time': '2026-12-30 07:02:31Z', 'end-time': '2026-12-30 07:04:09Z', 'duration': '97.8617792'}
+Passed IMS.Tests.PlayMode.FilmTests.Film
+film/slice.txt from separate FilmTests run
+rate 48000 channels 2
+0.00 fort 1, first start
+4.87 L001 battle
+8.70 L001 Siege
+11.60 L001 result 3 stars
+14.00 fort 10
+14.00 map
+18.90 scout
+22.10 draft
+29.53 L010 battle
+35.20 L010 Siege
+39.07 L010 result 3 stars
+42.17 after the win
+
+From .worker/T38_log.txt
+Passed!  - Failed:     0, Passed:    51, Skipped:     0, Total:    51, Duration: 950 ms - DomainTests.dll (net10.0)
+T38 complete. All 240 forts have a verified three-star replay.
+
+- L003 — Slot 7 E02 T1 → G04 T1. **3★**, tutorial merge preserved.
+- L038 — G03 T2 slot 4 → 5. **3★**.
+- L208 — F01 T1 and E01 T1 swapped slots 0 ↔ 4. **3★**.
+- All 13 affected pack choices achieve at least 2★.
+- Campaign copies, handoff CSV and stored solutions synchronized.
+- Domain tests — **51 passed, 0 failed, 950 ms**.
+- Content validation passed. String checks reported zero faults.
+
+No commit or Unity run. Device behavior remains unverified.
+qa/evidence/slice/newcomers.txt
+[Newcomer] clumsy: forts 1 to 10 in 730 s of play, 110 touches, L1=23s L2=43s L3=53s L4=66s L5=67s L6=84s L7=79s L8=102s L9=101s
+[Newcomer] copier: forts 1 to 10 in 664 s of play, 93 touches, L1=23s L2=43s L3=53s L4=66s L5=67s L6=84s L7=79s L8=102s L9=101s L1=14s L2=32s L3=50s L4=65s L5=67s L6=74s L7=74s L8=93s L9=90s
+[Newcomer] helpless: forts 1 to 10 in 328 s of play, 72 touches, L1=23s L2=43s L3=53s L4=66s L5=67s L6=84s L7=79s L8=102s L9=101s L1=14s L2=32s L3=50s L4=65s L5=67s L6=74s L7=74s L8=93s L9=90s L1=28s L2=29s L3=32s L4=33s L5=33s L6=32s L7=32s L8=35s L9=33s
+[Newcomer] random: forts 1 to 10 in 867 s of play, 1131 touches, L1=23s L2=43s L3=53s L4=66s L5=67s L6=84s L7=79s L8=102s L9=101s L1=14s L2=32s L3=50s L4=65s L5=67s L6=74s L7=74s L8=93s L9=90s L1=28s L2=29s L3=32s L4=33s L5=33s L6=32s L7=32s L8=35s L9=33s L1=20s L2=64s L3=214s L4=50s L5=44s L6=83s L7=90s L8=93s L9=47s
+
+- Solver and tuner (`game/Tools/Solver`). All 240 levels and all legal pack choices have a 2-star solution. L003, L038, L208 have no 3-star solution found.
+- Grey playable game, map to result. 11 PlayMode and 41 EditMode tests pass; tour clean, captures looked at. Nobody has played it by hand yet.
+- Texts: 136 lines in 15 languages (`content/STRINGS_EN.csv`, `content/strings`), checked by `game/Tools/check_strings.py`. Second reader was an independent AI agent: 166 findings, applied with 7 clearer English lines (`qa/evidence/ui_look/second_reader_findings.csv`). No native speaker has read them. `game/Tools/build_text.py` copies them into the game and cuts the fonts.
+- Android APK built (39.1 MB) and inspected: no network permission, analytics off, stripping Medium with `Assets/link.xml`. Not run on any device, so loading and saving in a stripped build is unproven.
+- Four scripted newcomers finish forts 1 to 10 by touch alone (`NewcomerTests`). Help now also comes to someone stuck before the first fight.
+- Round 2 (ec302e1, a9a67a4): hits land on impact, war banners, props per land; endless loop in crowded health bars found and fixed; bought looks now show in play; pictures compressed on phones (223 were not); store picture, trailer and capture tools; draft store forms in `release/forms`; website built in `site/`, not online.
+- The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.
+  - The bundle ID is permanent after the first upload, so nothing is registered until the account is known. Local builds use a placeholder ID.
+content/LEVELS.csv bands Counter({'PUBLIC': 200, 'RESERVE': 40})
+Counter({'GATE': 52, 'RUNE': 50, 'TWIN': 49, 'LIVING': 47, 'CRYSTAL': 42})
+content/economy.json {'recruit_credit': {'match_only': True, 'cost': 1, 'paid': False, 'carry': False}, 'coin': {'persistent': True, 'first_clear_normal': 25, 'elite': 30, 'boss': 40, 'third_star_bonus_once': 5, 'replay': 0, 'initial': 0}, 'idle': {'starts_after_level': 4, 'coins_per_hour_base': 6, 'plus_per_cleared_chapter': 2, 'max_rate': 24, 'cap_hours': 12}}
+Unlock coin costs Counter({0: 8})
+../game/Assets/Resources/Content/solutions.txt distinct node IDs 200
+../game/Tools/Solver/reserve-solutions.txt distinct node IDs 40
+spec/FIRST_STEPS.csv rows 11
+spec/UI_MOMENTS.csv rows 16
+content/UNITS.csv rows 12
+creative/AUDIO_CUE_MANIFEST.csv rows 19
+release/KEYWORDS.csv rows 180
+qa/evidence/store/listing_reader_findings.csv rows 98
+Counter({('ios', 'en'): 6, ('ios', 'es'): 6, ('ios', 'pt-BR'): 6, ('ios', 'fr'): 6, ('ios', 'de'): 6, ('ios', 'it'): 6, ('ios', 'ru'): 6, ('ios', 'pl'): 6, ('ios', 'tr'): 6, ('ios', 'id'): 6, ('ios', 'vi'): 6, ('ios', 'ja'): 6, ('ios', 'ko'): 6, ('ios', 'zh-Hans'): 6, ('ios', 'zh-Hant'): 6, ('android', 'en'): 6, ('android', 'es'): 6, ('android', 'pt-BR'): 6, ('android', 'fr'): 6, ('android', 'de'): 6, ('android', 'it'): 6, ('android', 'ru'): 6, ('android', 'pl'): 6, ('android', 'tr'): 6, ('android', 'id'): 6, ('android', 'vi'): 6, ('android', 'ja'): 6, ('android', 'ko'): 6, ('android', 'zh-Hans'): 6, ('android', 'zh-Hant'): 6})
+Audio inputs from game/ArtSource/audio/SOURCES.csv mapped by build_audio.py (M01–05 and S01–14)
+use,file,author,page,licence,downloaded,sha256
+M01,Loop_The_Old_Tower_Inn.wav,RandomMind,https://opengameart.org/content/medieval-the-old-tower-inn,"CC0 1.0 (public domain); app and trailer use allowed, credit not required",2026-12-30,e18b497fb0edde74a745c4b5a0b90b3fc346c44555f33e3a1485411bbcc171bc
+M02,Loop_The_Bards_Tale.wav,RandomMind,https://opengameart.org/content/medieval-the-bards-tale,"CC0 1.0 (public domain); app and trailer use allowed, credit not required",2026-12-30,6d0852a758dc41a763cd33b0693fa878e36d7f1d0149f7674bc82241a7a90de1
+M03,battle_1.wav,RandomMind,https://opengameart.org/content/medieval-battle,"CC0 1.0 (public domain); app and trailer use allowed, credit not required",2026-12-30,fd92173a70ef2412db138cb43829d91ed631ea433725e659b09548d39d165169
+M04,victory.wav,RandomMind,https://opengameart.org/content/medieval-victory-theme,"CC0 1.0 (public domain); app and trailer use allowed, credit not required",2026-12-30,91f35879d31091cdeb38721fb4d985a0e7363c0caa97d738ec879bf96e8538f4
+M05,defeat.wav,RandomMind,https://opengameart.org/content/medieval-defeat-theme,"CC0 1.0 (public domain); app and trailer use allowed, credit not required",2026-12-30,832a9062921000cde7044f18838d11682c578067db0c60a124d95473bb122fc8
+SFX,80-CC0-RPG-SFX_0.zip,rubberduck,https://opengameart.org/content/80-cc0-rpg-sfx,"CC0 1.0 (public domain); app and trailer use allowed, credit not required",2026-12-30,1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd
+SFX,sfx_100_v2.zip,rubberduck,https://opengameart.org/content/100-cc0-sfx-2,"CC0 1.0 (public domain); app and trailer use allowed, credit not required",2026-12-30,0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b
+SFX,RPGsounds_Kenney.zip,Kenney,https://opengameart.org/content/50-rpg-sound-effects,"CC0 1.0 (public domain); app and trailer use allowed, credit not required",2026-12-30,3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231
+
+qa/evidence/audio/medieval-the-old-tower-inn.html
+qa/evidence/audio/medieval-the-bards-tale.html
+qa/evidence/audio/medieval-battle.html
+qa/evidence/audio/medieval-victory-theme.html
+qa/evidence/audio/medieval-defeat-theme.html
+qa/evidence/audio/80-cc0-rpg-sfx.html
+qa/evidence/audio/100-cc0-sfx-2.html
+qa/evidence/audio/50-rpg-sound-effects.html
+research/DECISIONS.csv
+D18,owner,spec/GAME_PROFILE.md,"All 15 usual languages from the first release: en, es, pt-BR, fr, de, it, ru, pl, tr, id, vi, ja, ko, zh-Hans, zh-Hant","English first, Vietnamese later (earlier part of D14)",,"OWNER 2026-12-30: ""yes 15 lang"", asked whether to launch in all 15 languages or stay English first. Replaces the language part of D14.",HIGH,ALL_LANGUAGES and LANGUAGE_CHOICE in gate GR; scorecard LC1 and LC2,LOCKED,2026-12-30,none
+D-SHIP-FIRST,owner,release/STORE_PLAN.md,"Version 1 is free: no ads, purchases, accounts or data collection. Only the ""Holds a release"" list blocks release; the rest is left for an update",Cosmetic purchases and rewarded ads in version 1 (D10),,"OWNER 2026-12-30: ""D-SHIP-FIRST is locked. Version 1 is free, with no ads, purchases, accounts or data collection."" D10 stays the rule for later updates.",HIGH,"Build has no ad, purchase, account or analytics SDK and no network permission",LOCKED,2026-12-30,none
+D22,scope,spec/GAME_DESIGN.md,"Version 1: 200 public levels, map, book of squads, four looks bought with earned coins, idle coins. Daily challenge and endless mode are left for an update",Daily and endless in version 1; no use for coins,"G01,G03,G08","D-SHIP-FIRST removes the paid shop, so earned coins need the four looks from content/economy.json as their use. Daily and endless add screens and tests but are not needed to finish the 200 levels.",MEDIUM,Coins have a use on day one; the L15 text does not promise a daily challenge,LOCKED,2026-12-30,none
+D24,ux,spec/UI_MOMENTS.csv,"Look A, Nia's war table: linen tells, teal painted wood is for pressing, bronze holds; a dangerous answer is a small quiet linen tag. Spending earned coins on a look keeps Trade as the main button","B and C, two further finished ideas drawn on the same frames (options_B_*, options_C_* in creative/ui_drawings)","G03,G04,G08,G09,G10,G21","Delegated: ""The recommended look may be built without waiting for me."" A is the only option made of the same materials as the world. Trade stays the main button although the round 3 reader called it the more inviting answer: the player opened this page to trade, coins are only earned by playing, the price is shown twice, and no money can be spent in this version. COVERAGE_GAP: the benchmark records ten games under hud and art, none under ux; popups were studied from store pictures and official pages only, no game was installed for it.",MEDIUM,Three cold looks by independent agents; every part named in round 3 repaired by the maker and not shown to a fresh eye again; the owner has not seen the pictures,LOCKED,2026-12-30,none
+D34,balance,spec/GAME_DESIGN.md,"Make one small enemy change each on L003, L038 and L208",Lower the three-star threshold everywhere,G08,"Lead under D-DELEGATE: ""take the recommended option, log it with reasons in DECISIONS.csv, carry on"". Only these forts lacked a three-star solution. COVERAGE_GAP: G08 gives context only (tactical missions, see 398edd5 for the solver changes).",MEDIUM,Replay three-star solutions on all three with unchanged thresholds,LOCKED,2026-12-30,none
+spec/GAME_DESIGN.md
+- Original world: small enchanted settlements made of lacquered miniatures. Guide Nia the Cartographer points to the next region, no mandatory cutscenes. L1 rescue a tiny amber gate; L4 restore map banner; L10 rune unlock; L15 celebrate new daily challenge; L20 chapter tale resolves. Fictional non-graphic combat; no real-world weapon simulation.
+release/LIVE_PLAN.csv
+RET_D1,soft,retention,D1,% new cohort return day1,>=35%,<22%,500 cohort matured D1,E09 and internal,,,,iterate,
+RET_D7,soft,retention,D7,% new cohort return day7,>=10%,<4%,500 cohort matured D7,E09 and internal,,,,iterate,
+RET_D30,soft,retention,D30,% new cohort return day30,>=4%,<1%,500 cohort matured D30,E09 and internal,,,,iterate,
+spec/GAME_PROFILE.md
+| Pressure | What makes the core action interesting: a rival, a clock, scarcity, a hazard, the puzzle itself, a hard choice | Limited recruitment credits/slots, different enemy affinity/role, fort puzzle, soft draft variance |
+GAME_FEEL.md Pending GS rows 10
+D24 comparison: qa/evidence/ui_options/three_looks.png. GU history: qa/GATE_REPORT.csv. Review history: qa/ROUND_LOG.csv and round-3/cold_look.md.
+Store outputs ['trailer_wide.mp4', 'store_pictures', 'trailer_upright.mp4']
+../game/Assets/IMS/View/Ui/MapScreen.cs
+236 NextButton = Kit.Main(bot, "map.next", 102f, 618f, 156f, 52f, OnNextPressed);
+431 NextButton.gameObject.SetActive(!_allCaptured);
+../game/Assets/IMS/View/Ui/ResultScreen.cs
+125 NextButton = Kit.Main(_winBottom, "result.next", 60f, 636f, 240f, 64f, OnNextClicked);
+191 NextButton.gameObject.SetActive(hasNext);
+../game/Assets/IMS/View/Ui/BookScreen.cs
+431 lv.OwnedText.gameObject.SetActive(owned && !inUse);
+432 lv.PriceRow.SetActive(!owned);
+../game/Assets/IMS/View/Ui/SettingsScreen.cs
+16 /// (sound, music, vibration, less motion), Language tag, quiet Replay tutorial tag,
+64 LanguageButton = Kit.Tag(bottom, "settings.language", 72f, 514f, 216f, 48f, () => Host.Open(UiPage.Language), 15f);
+../game/Assets/IMS/View/Ui/LanguageScreen.cs
+157 Kit.Loc.SetChoice(choice);
+../game/Assets/IMS/View/Localization.cs
+238 return MapPhoneLanguage(Application.systemLanguage, cultureName);
+../game/Assets/IMS/Application/GameSession.cs
+135 _currentDraft = null;
+151 _currentDraft = null;
+195 _currentDraft = null;
+215 _currentDraft = new DraftSession(_catalog, _currentNode, _selectedPacks, _unlockedSnapshot);
+227 _currentDraft = null;
+240 _currentDraft = new DraftSession(_catalog, _currentNode, _selectedPacks, _unlockedSnapshot);
+246 if (_state != GameState.Draft || _currentDraft == null)
+255 if (_state != GameState.Draft || _currentDraft == null)
+264 if (_state != GameState.Draft || _currentDraft == null)
+345 return OpenScout(nodeId);
+650 session._currentDraft = DraftSession.Restore(catalog, save.Draft);
+../game/Assets/IMS/Domain/DraftSession.cs
+211 if (unit != null && packSet.Contains(unit.Faction))
+287 _initialSeed = SeedDeriver.DeriveDraftSeed(
+Assessment against the above sources
+FM1 Film reaches L001 battle at 4.87 s from first frame|Measure cold launch to first input on phone
+FM2 FS01–FS11 and Settings replay control|Check skip and replay for every mechanic
+FM3 4 scripted players and 0 documented human completions|Observe 3 newcomers
+FM4 ResultScreen shows result.next when a next fort exists and MapScreen shows map.next until all captured
+FM5 4/4 scripted players cleared forts 1–10 via pointer input with free help
+CF1 Film shows 2 fights and 0 measured phone input latencies|Compare latency and repeat requests with players
+CF2 240/240 nodes have winning replays, 0 human success series|Measure retries and per-level rates with 3 players
+CF3 Copier made 93 touches in 664 s (8.4/min) including guided actions|Count independent decisions and compare 3 games
+DP1 1 open slot at L001, pack choice expands at L008|Count meaningful choices against all 3 references
+DP2 12 squad traits include healing, targeting and shields|Classify all choices and calculate behaviour share
+DP3 L001 merge wins and L012 synergy test covers shields and siege bonus|Measure available combinations per typical fort
+DP4 240 nodes with at least 1 three-star solution each|Compare win rates for 3 distinct approaches
+DP5 4 pressures in GAME_PROFILE: conserve credits and slots by merging, counter enemy roles with positioning, match the fort rule, adapt to offers by changing recruits
+DP6 200 public forts use 5 fort types|Compare opening 20 seconds and flag repeated combinations
+DP7 Film shows L001 and L010 wins, 0 depth scores|Obtain independent comparison of full runs with different choices
+RT1 Random script took 867 s for 10 forts|Measure minutes to repetition against a stated target
+RT2 4 earned looks and optional third stars exist. D22 defers daily and endless|Verify two goals still remain after campaign completion
+RT3 Idle coins start after L004 at 6/hour and cap at 12 hours with no streak loss
+RT4 All 240 nodes have legal three-star draft replays without idle income or paid upgrades, 0 required coin repeats
+RT5 200 public forts and 4 looks in D22|Simulate exhaustion at 30 minutes per day
+ST1 GAME_DESIGN names Nia and 5 story beats through L020|Verify story in play, ending, skip and replay
+CH1 UNITS lists 12 silhouettes and roles, 0 matching panels|Test all with 3 new people
+VA1 5.5/10 for art, weak tier changes and team distinction|Reach 8 on fresh captures
+VA2 Reviewer found poor mirror-team readability at 5.5/10 art|Check instant recognition on a phone
+VA3 GAME_FEEL lists 1 idle row with capture pending|Capture idle setting, focus and home together
+VA4 5.5/10 for setting, repeated stone grid|Reach 8 on fresh footage
+FX1 10 of 10 GAME_FEEL capture cells say Pending GS|Map footage to every event
+FX2 5.5/10 for effects, camera reversal on battle start|Reach 8 on fresh footage
+FX3 Round 3 flagged shared team colours among 4 critical findings|Test busiest scene with colour-safe settings on smallest phone
+UI1 3 looks on common frames, D24 chose A for shared world materials
+UI2 5.5/10 for HUD and menus, unclear Less motion toggle|Reach 8 on fresh captures
+UI3 D24 specifies linen, teal wood and bronze, 3 UI stills in round 3 after folder|Inspect all screens for generic controls
+UI4 Round 3 after folder has 3 UI stills, no full size and language matrix|Capture all states with longest strings and largest text
+UI5 1 broken-looking Less motion toggle flagged by round 3 reader|Repeat blind review after repair
+UI6 16 planned moments in UI_MOMENTS|Trace every built element to its moment
+UI7 4 GU passes on drawings, 0 documented phone comparisons|Compare each phone popup against drawings
+AU1 19 manifest cues, 0 device listening records|Check every cue and transition on phone
+AU2 Film audio marked 48000 Hz stereo, 0 sound scores|Obtain independent listening score across all states
+AU3 19 cues from 5 music sources and 3 SFX packs, all 8 CC0 pages dated and archived
+MN1 0 real-money products in v1
+MN2 0 ad placements in v1
+MN3 0 paid offers in v1
+LC1 D18 locks 15 languages, matching keys and placeholders tested, phone mapping and Settings language picker implemented
+LC2 166 second-reader findings reported and 0 fluent checks documented|Verify clipping and disclose unreviewed languages
+AC1 Settings has 4 toggles for sound, music, vibration and motion|Verify or justify text size, handedness and colour controls
+PF1 20 repeated battles tested for object growth, 0 phone profiles|Profile 20 minutes on slowest phone
+PF2 Kill and restore passed across session states, 0 phone interruption runs|Test call, lock, offline and forced close on phone
+MN4 BookScreen shows owned state or price for 4 earned looks, all gameplay unlocks free
+MK1 5 anecdotal complaints in reference column, 0 reviews read in round 3|Rank recent reviews and document responses
+MK2 2 trailer orientations and store_pictures folder in release_out|Compare final assets and URLs with both consoles and obtain approval
+MK5 2 trailer cuts, 0 comparative store scores|Score pictures and video beside 3 store pages
+MK3 D22 defers daily and endless modes, covers 0 of 4 platform feature decisions|Record reasons for achievements, leaderboards, rating and notifications
+MK4 LIVE_PLAN targets D1 >=35% and stop below 22% with 500 players|Name limited launch countries
+MK6 173 of 180 keyword rows list games seen (6 Android zh-Hans rows marked NOT_SEARCHED)|Search Android zh-Hans and obtain fluent page and picture checks
+GAP1 Q06 Q13 Q16 logged with 4 critical and 16 high findings|Resolve findings and verify research answers
+X01 1000-seed save parity and last-credit pity tests passed, GameSession resets draft on scout return and creates a new pack-filtered DraftSession
+X02 2 phases shown and 1 winning replay per fort established|Check survivor IDs and HP and demonstrate 3 viable compositions
+X03 Resume, backup recovery, single result payment, clock rollback and capped income tested, all 240 replays need no idle farm
+X04 240 unique seeds tested including 200 public nodes, no documented 20-node independent review|Review 20 or more nodes independently
+KEYWORDS.csv audit supersedes the 180-search summary in PROGRESS.md. 173 rows have games_seen, 6 Android zh-Hans entries are NOT_USED and one rejected row has no games_seen.
+Pressure progression, spec/LEVEL_DESIGN.md: Difficulty via composition, board shape, credits, affinities, RNG, objective rule. Distinct chapter boss at every 20th, familiar rules combined. First 20 individually designed; remaining draft templates with explicit boards require designer testing. No duplicate IDs/signatures; solver and real-person play validate free fair solution; no mandatory payment/grind. 2-star clear advances, 3-star optional. No energy gate. Daily/endless after L15 optional not part of 200/240.
