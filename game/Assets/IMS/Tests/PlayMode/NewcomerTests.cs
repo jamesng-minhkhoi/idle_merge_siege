@@ -54,7 +54,7 @@ namespace IMS.Tests.PlayMode
                 Assert.Less(Time.time - start, limit, who + " is stuck. Cleared " + lastCleared + ", seen " + Seen() + "," + _log);
 
                 Vector2 at;
-                if (FindVisible("btn_main_rest", out at))
+                if (FindMainPlate(out at))
                 {
                     // One big painted plate that can be pressed. While the board waits for a move the hand counts more.
                     bool hand = !onlyHelp && HandVisible();

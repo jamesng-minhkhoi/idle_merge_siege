@@ -102,6 +102,8 @@ namespace IMS.View
         public GuideController Guide { get { return _guide; } }
         public WorldLabelsOverlay WorldLabels { get { return _worldLabels; } }
         public UnitBars UnitBars { get { return _unitBars; } }
+        public DraftHud DraftHud { get { return _draftHud; } }
+        public BattleHud BattleHud { get { return _battleHud; } }
         public Localization Localization { get { return _loc; } }
         public UiKit Kit { get { return _kit; } }
         public Button UnlockWelcomeButton { get { return _unlockScreen.WelcomeButton.Button; } }
@@ -273,6 +275,7 @@ namespace IMS.View
             _helpOfferScreen.ShowMe = OnHelpOfferShowMe;
 
             HideAllScreensAndPages();
+            ApplySafeArea(force: true);
 
             _loc.Changed += OnLanguageChanged;
         }
@@ -884,6 +887,22 @@ namespace IMS.View
             }
             _safeAreaRect.offsetMin = Vector2.zero;
             _safeAreaRect.offsetMax = Vector2.zero;
+
+            if (PaintedLook.Enabled && _canvasRect != null && (_draftHud != null || _battleHud != null))
+            {
+                Canvas.ForceUpdateCanvases();
+                float cw = _canvasRect.rect.width;
+                float ch = _canvasRect.rect.height;
+                if (cw > 1f && ch > 1f)
+                {
+                    float left = _safeAreaRect.anchorMin.x * cw;
+                    float right = (1f - _safeAreaRect.anchorMax.x) * cw;
+                    float bottom = _safeAreaRect.anchorMin.y * ch;
+                    float top = (1f - _safeAreaRect.anchorMax.y) * ch;
+                    if (_draftHud != null) _draftHud.SetSafeAreaInsets(left, right, top, bottom);
+                    if (_battleHud != null) _battleHud.SetSafeAreaInsets(left, right, top, bottom);
+                }
+            }
         }
 
         private void OnLanguageChanged(string lang)
@@ -993,6 +1012,10 @@ namespace IMS.View
             {
                 _unitBars.Clear();
                 _worldLabels.ClearLabels();
+                if (PaintedLook.Enabled && _draftHud != null)
+                {
+                    _draftHud.UpdateEmptyTileSigns(null, null, null, null);
+                }
                 return;
             }
 
@@ -1000,10 +1023,26 @@ namespace IMS.View
             {
                 _unitBars.Clear();
                 _worldLabels.ClearLabels();
+                if (PaintedLook.Enabled && _draftHud != null)
+                {
+                    _draftHud.UpdateEmptyTileSigns(null, null, null, null);
+                }
                 return;
             }
 
             Camera cam = _board.Camera;
+            bool painted = PaintedLook.Enabled && _board.IsPainted && _board.PaintedField != null;
+            float tileLogicalWidth = 44f;
+            if (painted && cam != null)
+            {
+                PaintedField.TileQuad q = _board.PaintedField.GetPlayerTile(0);
+                Vector3 wl = _board.PaintedField.ImageToGroundWorld(Vector2.Lerp(q.TL, q.BL, 0.5f));
+                Vector3 wr = _board.PaintedField.ImageToGroundWorld(Vector2.Lerp(q.TR, q.BR, 0.5f));
+                float pxW = Mathf.Abs(cam.WorldToScreenPoint(wr).x - cam.WorldToScreenPoint(wl).x);
+                float scale = _canvas != null ? Mathf.Max(0.1f, _canvas.scaleFactor) : 1f;
+                tileLogicalWidth = Mathf.Max(28f, pxW / scale);
+            }
+
             _unitBars.BeginFrame(session.State == GameState.Draft);
             _worldLabels.BeginFrame();
             NodeDef node = session.CurrentNode;
@@ -1011,6 +1050,10 @@ namespace IMS.View
 
             if (session.State == GameState.Draft && node != null && session.CurrentDraft != null)
             {
+                if (painted)
+                {
+                    _draftHud.UpdateEmptyTileSigns(cam, _board, node, session.CurrentDraft);
+                }
                 for (int i = 0; i < node.Enemies.Count; i++)
                 {
                     int uid = FieldSim.EnemyIdStart + i;
@@ -1020,7 +1063,8 @@ namespace IMS.View
                     UnitDef u = session.Catalog.GetUnit(e.UnitId);
                     TierDef t = session.Catalog.GetTier(e.Tier);
                     int hp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : 0;
-                    _unitBars.PlaceUnitBar(cam, v.GetWorldLabelPosition(), u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true);
+                    Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
+                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true, tileLogicalWidth: tileLogicalWidth);
                     if (inspectedId.HasValue && inspectedId.Value == uid)
                     {
                         _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u, e.Tier, hp, hp, 0), darkStyle: true, width: 108f, height: 32f);
@@ -1034,7 +1078,8 @@ namespace IMS.View
                     UnitDef u = session.Catalog.GetUnit(s.UnitId);
                     TierDef t = session.Catalog.GetTier(s.Tier);
                     int maxHp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : s.Hp;
-                    _unitBars.PlaceUnitBar(cam, v.GetWorldLabelPosition(), u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false);
+                    Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
+                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false, tileLogicalWidth: tileLogicalWidth);
                     if (inspectedId.HasValue && inspectedId.Value == s.Id)
                     {
                         _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u, s.Tier, s.Hp, maxHp, 0), darkStyle: false, width: 108f, height: 32f);
@@ -1043,17 +1088,52 @@ namespace IMS.View
             }
             else if ((session.State == GameState.Field || session.State == GameState.Siege) && _playback != null)
             {
-                foreach (KeyValuePair<int, VisualCombatantState> kv in _playback.Units)
+                if (painted)
                 {
-                    VisualCombatantState u = kv.Value;
-                    if (!u.Alive) continue;
-                    UnitVisual v;
-                    if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
-                    _unitBars.PlaceUnitBar(cam, v.GetWorldLabelPosition(), u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy);
-                    if (inspectedId.HasValue && inspectedId.Value == u.Id)
+                    _draftHud.UpdateEmptyTileSigns(null, null, null, null);
+                }
+                int allyAlive = 0;
+                int enemyAlive = 0;
+                var unitsDict = _playback.Units as Dictionary<int, VisualCombatantState>;
+                if (unitsDict != null)
+                {
+                    foreach (KeyValuePair<int, VisualCombatantState> kv in unitsDict)
                     {
-                        _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 108f, height: 32f);
+                        VisualCombatantState u = kv.Value;
+                        if (!u.Alive) continue;
+                        if (u.Side == TeamSide.Enemy) enemyAlive++;
+                        else allyAlive++;
+                        UnitVisual v;
+                        if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
+                        Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
+                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth);
+                        if (inspectedId.HasValue && inspectedId.Value == u.Id)
+                        {
+                            _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 108f, height: 32f);
+                        }
                     }
+                }
+                else
+                {
+                    foreach (KeyValuePair<int, VisualCombatantState> kv in _playback.Units)
+                    {
+                        VisualCombatantState u = kv.Value;
+                        if (!u.Alive) continue;
+                        if (u.Side == TeamSide.Enemy) enemyAlive++;
+                        else allyAlive++;
+                        UnitVisual v;
+                        if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
+                        Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
+                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth);
+                        if (inspectedId.HasValue && inspectedId.Value == u.Id)
+                        {
+                            _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 108f, height: 32f);
+                        }
+                    }
+                }
+                if (PaintedLook.Enabled)
+                {
+                    _battleHud.SetTroopCounts(allyAlive, enemyAlive);
                 }
             }
 
@@ -1150,7 +1230,7 @@ namespace IMS.View
                 out local);
             float dy = bob ? Mathf.Sin(_handAnimTime * 6f) * 6f : 0f;
             _handRect.localPosition = local + (target == _draftHud.FightButton.transform
-                ? new Vector2(96f, dy)
+                ? (PaintedLook.Enabled ? new Vector2(0f, 18f + dy) : new Vector2(96f, dy))
                 : new Vector2(0f, 18f + dy));
         }
 

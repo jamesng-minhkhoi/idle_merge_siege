@@ -39,6 +39,7 @@ namespace IMS.View
         internal Sprite Pressed;
         internal Sprite Disabled;
         internal Color LabelRest;
+        internal bool DimWhenDisabled;
         private bool _down;
 
         public bool Interactable
@@ -66,12 +67,24 @@ namespace IMS.View
                 transform.localScale = _down ? new Vector3(0.96f, 0.96f, 1f) : Vector3.one;
                 Art.color = on ? RestTint : new Color(0.74f, 0.70f, 0.66f, 1f);
             }
-            else if (Content != null)
+            else
             {
-                Content.anchoredPosition = _down ? new Vector2(0f, -3f) : Vector2.zero;
+                if (DimWhenDisabled)
+                {
+                    Art.color = on ? RestTint : new Color(0.60f, 0.56f, 0.52f, 1f);
+                }
+                if (Content != null)
+                {
+                    Content.anchoredPosition = _down ? new Vector2(0f, -3f) : Vector2.zero;
+                }
             }
             if (Shadow != null) Shadow.enabled = !(_down && Pressed != null);
-            if (Label != null) Label.color = !on && Disabled != null ? Ink.Dark : LabelRest;
+            if (Label != null)
+            {
+                if (!on && Disabled != null) Label.color = Ink.Dark;
+                else if (!on && DimWhenDisabled) Label.color = new Color(LabelRest.r, LabelRest.g, LabelRest.b, 0.62f);
+                else Label.color = LabelRest;
+            }
         }
     }
 
@@ -213,6 +226,18 @@ namespace IMS.View
             img.color = colour;
             img.raycastTarget = false;
             return img;
+        }
+
+        /// <summary>Writing inside an existing RectTransform; updates fonts and text across all 15 languages.</summary>
+        public Text LabelIn(RectTransform rt, string key, float size, bool title = false, Color? colour = null,
+            TextAnchor align = TextAnchor.MiddleCenter, bool wrap = true, int minSize = 0)
+        {
+            Text t = AddText(rt, key, size, title, colour ?? Ink.Dark, align, wrap);
+            if (minSize > 0)
+            {
+                t.resizeTextMinSize = minSize;
+            }
+            return t;
         }
 
         /// <summary>Writing in a box; it shrinks (to 70 %) before it may leave the box. key null = set .text yourself.</summary>

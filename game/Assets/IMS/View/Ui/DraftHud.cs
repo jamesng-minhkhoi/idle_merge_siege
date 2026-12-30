@@ -17,6 +17,7 @@ namespace IMS.View
             public UiButton Button;
             public RectTransform Rect;
             public CanvasGroup Frame;
+            public Image CardBg;
             public Image Role;
             public Text Name;
             public Image Portrait;
@@ -39,11 +40,20 @@ namespace IMS.View
 
         private static Sprite _clearSprite;
 
+        private readonly bool _painted;
         private readonly RectTransform _topBlock;
         private readonly RectTransform _bottomBlock;
         private readonly CanvasGroup _drawerGroup;
         private float _exit;
         private readonly RectTransform _trayRect;
+        private readonly RectTransform _trayContent;
+        private readonly RectTransform _trayGroup;
+        private readonly RectTransform _offersGroup;
+        private readonly RectTransform _topBar;
+        private readonly RectTransform _levelPill;
+        private readonly Text _levelText;
+        private readonly RectTransform _tileSignLayer;
+        private readonly Image[] _emptyPluses = new Image[BoardGeometry.BoardSlotCount];
         private readonly Image _drawer;
         private static Sprite _linen;
         private readonly RectTransform _creditsPill;
@@ -55,7 +65,15 @@ namespace IMS.View
         private string _tipKey = string.Empty;
         private bool _hasShop;
         private float _pulseClock;
+        private float _creditsPopTimer;
+        private int _lastCredits = -1;
+        private int _lastLevel = -1;
+        private string _lastLang;
         private bool _slotsBuilt;
+        private float _safeLeft;
+        private float _safeRight;
+        private float _safeTop;
+        private float _safeBottom;
 
         public Action<int> BuyOffer;
         public Action Fight;
@@ -63,6 +81,10 @@ namespace IMS.View
         public Action ShowMe;
 
         public RectTransform TrayRect { get { return _trayRect; } }
+        public RectTransform TipStripRect { get { return _tipStrip; } }
+        public RectTransform LevelPillRect { get { return _levelPill; } }
+        public RectTransform CreditsPillRect { get { return _creditsPill; } }
+        public RectTransform GetOfferRect(int index) { return _slots[index].Rect; }
         public UiButton PauseButton { get; private set; }
         public UiButton ShowMeButton { get; private set; }
         public UiButton FightButton { get; private set; }
@@ -70,9 +92,196 @@ namespace IMS.View
 
         public DraftHud(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
+            _painted = PaintedLook.Enabled;
+
             // Non-blocking root: NO raycast image so board drags/taps pass straight through.
             Root = UiKit.Rect("DraftHud", parent);
             UiKit.Stretch(Root);
+
+            if (_painted)
+            {
+                _tileSignLayer = UiKit.Rect("EmptyTileSigns", Root);
+                UiKit.Stretch(_tileSignLayer);
+                Sprite plusSp = PaintedUi.Sprite("ic_plus");
+                for (int i = 0; i < _emptyPluses.Length; i++)
+                {
+                    RectTransform prt = UiKit.Rect("Plus_" + i, _tileSignLayer);
+                    prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
+                    prt.sizeDelta = new Vector2(22f, 22f);
+                    var pImg = prt.gameObject.AddComponent<Image>();
+                    pImg.sprite = plusSp;
+                    pImg.color = new Color(1f, 1f, 1f, 0.35f);
+                    pImg.preserveAspect = true;
+                    pImg.raycastTarget = false;
+                    prt.gameObject.SetActive(false);
+                    _emptyPluses[i] = pImg;
+                }
+
+                _topBar = UiKit.Rect("TopBar", Root);
+                _topBar.anchorMin = new Vector2(0f, 1f);
+                _topBar.anchorMax = new Vector2(1f, 1f);
+                _topBar.pivot = new Vector2(0.5f, 1f);
+                _topBar.sizeDelta = new Vector2(0f, 60f);
+                _topBar.anchoredPosition = Vector2.zero;
+
+                _topBlock = UiKit.Rect("Top", _topBar);
+                UiKit.Stretch(_topBlock);
+
+                // Top-left dark pill with level label.
+                _levelPill = UiKit.Rect("LevelPill", _topBlock);
+                _levelPill.anchorMin = new Vector2(0f, 0.5f);
+                _levelPill.anchorMax = new Vector2(0f, 0.5f);
+                _levelPill.pivot = new Vector2(0f, 0.5f);
+                _levelPill.sizeDelta = new Vector2(118f, 38f);
+                _levelPill.anchoredPosition = new Vector2(12f, 0f);
+                var pillImg = _levelPill.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(pillImg, "pill_dark");
+                pillImg.raycastTarget = false;
+
+                RectTransform lvlTxtRt = UiKit.Rect("LevelText", _levelPill);
+                UiKit.Stretch(lvlTxtRt);
+                lvlTxtRt.offsetMin = new Vector2(10f, 3f);
+                lvlTxtRt.offsetMax = new Vector2(-10f, -3f);
+                _levelText = Kit.LabelIn(lvlTxtRt, null, 16f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 11);
+
+                // Top-right pause button (44x44).
+                PauseButton = MakePaintedSpriteButton(_topBlock, "btn_pause", "pause", null, 44f, 44f, () => Pause?.Invoke());
+                var pauseRt = (RectTransform)PauseButton.transform;
+                pauseRt.anchorMin = pauseRt.anchorMax = new Vector2(1f, 0.5f);
+                pauseRt.pivot = new Vector2(1f, 0.5f);
+                pauseRt.anchoredPosition = new Vector2(-12f, 0f);
+
+                // Show Me button sits cleanly left of Pause when offered.
+                ShowMeButton = MakePaintedSpriteButton(_topBlock, "help.show", "plate_scout", null, 114f, 44f, () => ShowMe?.Invoke());
+                var showRt = (RectTransform)ShowMeButton.transform;
+                showRt.anchorMin = showRt.anchorMax = new Vector2(1f, 0.5f);
+                showRt.pivot = new Vector2(1f, 0.5f);
+                showRt.anchoredPosition = new Vector2(-64f, 0f);
+                RectTransform showLblRt = UiKit.Rect("Label", ShowMeButton.Content);
+                UiKit.Stretch(showLblRt);
+                showLblRt.offsetMin = new Vector2(8f, 4f);
+                showLblRt.offsetMax = new Vector2(-8f, -4f);
+                ShowMeButton.Label = Kit.LabelIn(showLblRt, "help.show", 13f, title: true, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true, minSize: 11);
+                ShowMeButton.LabelRest = PaintedUi.InkDark;
+                ShowMeButton.gameObject.SetActive(false);
+
+                // Bottom full-width tray from lower edge of field to physical bottom of screen.
+                _bottomBlock = UiKit.Rect("Bottom", Root);
+                UiKit.Stretch(_bottomBlock);
+                _drawerGroup = _bottomBlock.gameObject.AddComponent<CanvasGroup>();
+
+                _trayRect = UiKit.Rect("Tray", _bottomBlock);
+                _trayRect.anchorMin = new Vector2(0f, 0f);
+                _trayRect.anchorMax = new Vector2(1f, 0f);
+                _trayRect.pivot = new Vector2(0.5f, 0f);
+                _trayRect.sizeDelta = new Vector2(0f, PaintedField.TrayLogicalHeight);
+                _trayRect.anchoredPosition = Vector2.zero;
+
+                var trayImg = _trayRect.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+                _drawer = trayImg;
+
+                _trayContent = UiKit.Rect("TrayContent", _trayRect);
+                UiKit.Stretch(_trayContent);
+
+                _trayGroup = UiKit.Rect("TrayGroup", _trayContent);
+                _trayGroup.anchorMin = new Vector2(0.5f, 0f);
+                _trayGroup.anchorMax = new Vector2(0.5f, 1f);
+                _trayGroup.pivot = new Vector2(0.5f, 0.5f);
+                _trayGroup.sizeDelta = new Vector2(344f, 0f);
+                _trayGroup.offsetMin = new Vector2(-172f, 8f);
+                _trayGroup.offsetMax = new Vector2(172f, -10f);
+
+                _offersGroup = UiKit.Rect("OffersGroup", _trayGroup);
+                _offersGroup.anchorMin = new Vector2(0f, 0f);
+                _offersGroup.anchorMax = new Vector2(0f, 1f);
+                _offersGroup.pivot = new Vector2(0f, 0.5f);
+                _offersGroup.sizeDelta = new Vector2(236f, 0f);
+                _offersGroup.anchoredPosition = Vector2.zero;
+                BuildPaintedOfferSlots();
+
+                // Right column: recruit count pill above large red PLAY-shaped button.
+                RectTransform rightCol = UiKit.Rect("RightColumn", _trayGroup);
+                rightCol.anchorMin = new Vector2(1f, 0f);
+                rightCol.anchorMax = new Vector2(1f, 1f);
+                rightCol.pivot = new Vector2(1f, 0.5f);
+                rightCol.sizeDelta = new Vector2(100f, 0f);
+                rightCol.anchoredPosition = Vector2.zero;
+
+                _creditsPill = UiKit.Rect("CreditsPill", rightCol);
+                _creditsPill.anchorMin = new Vector2(0f, 1f);
+                _creditsPill.anchorMax = new Vector2(1f, 1f);
+                _creditsPill.pivot = new Vector2(0.5f, 1f);
+                _creditsPill.sizeDelta = new Vector2(0f, 34f);
+                _creditsPill.anchoredPosition = Vector2.zero;
+                var credBg = _creditsPill.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(credBg, "pill_dark");
+                credBg.raycastTarget = false;
+
+                RectTransform credIconRt = UiKit.Rect("Icon", _creditsPill);
+                credIconRt.anchorMin = new Vector2(0f, 0.5f);
+                credIconRt.anchorMax = new Vector2(0f, 0.5f);
+                credIconRt.pivot = new Vector2(0f, 0.5f);
+                credIconRt.sizeDelta = new Vector2(22f, 22f);
+                credIconRt.anchoredPosition = new Vector2(12f, 0f);
+                var credIcon = credIconRt.gameObject.AddComponent<Image>();
+                credIcon.sprite = Resources.Load<Sprite>("UI/icon_credit") ?? PaintedUi.Sprite("ic_coin");
+                credIcon.preserveAspect = true;
+                credIcon.raycastTarget = false;
+
+                RectTransform credTxtRt = UiKit.Rect("Count", _creditsPill);
+                credTxtRt.anchorMin = new Vector2(0f, 0f);
+                credTxtRt.anchorMax = new Vector2(1f, 1f);
+                credTxtRt.offsetMin = new Vector2(36f, 2f);
+                credTxtRt.offsetMax = new Vector2(-10f, -2f);
+                _creditsText = Kit.LabelIn(credTxtRt, null, 20f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 12);
+
+                FightButton = MakePaintedSpriteButton(rightCol, "battle.start", "btn_play", "btn_play_pressed", 100f, 100f, () => Fight?.Invoke());
+                FightButton.DimWhenDisabled = true;
+                var fightRt = (RectTransform)FightButton.transform;
+                fightRt.anchorMin = new Vector2(0f, 0f);
+                fightRt.anchorMax = new Vector2(1f, 1f);
+                fightRt.offsetMin = Vector2.zero;
+                fightRt.offsetMax = new Vector2(0f, -42f);
+
+                RectTransform swordsRt = UiKit.Rect("Swords", FightButton.Content);
+                swordsRt.anchorMin = new Vector2(0.20f, 0.42f);
+                swordsRt.anchorMax = new Vector2(0.80f, 0.89f);
+                swordsRt.offsetMin = swordsRt.offsetMax = Vector2.zero;
+                var swordsImg = swordsRt.gameObject.AddComponent<Image>();
+                swordsImg.sprite = PaintedUi.Sprite("ic_swords");
+                swordsImg.preserveAspect = true;
+                swordsImg.raycastTarget = false;
+
+                RectTransform fightLblRt = UiKit.Rect("Label", FightButton.Content);
+                fightLblRt.anchorMin = new Vector2(0.06f, 0.09f);
+                fightLblRt.anchorMax = new Vector2(0.94f, 0.44f);
+                fightLblRt.offsetMin = fightLblRt.offsetMax = Vector2.zero;
+                FightButton.Label = Kit.LabelIn(fightLblRt, "battle.start", 18f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true, minSize: 11);
+                FightButton.LabelRest = PaintedUi.InkLight;
+
+                // Small paper hint plate sitting over the lower grass strip directly above the tray.
+                _tipStrip = UiKit.Rect("TipStrip", _bottomBlock);
+                _tipStrip.anchorMin = new Vector2(0.5f, 0f);
+                _tipStrip.anchorMax = new Vector2(0.5f, 0f);
+                _tipStrip.pivot = new Vector2(0.5f, 0f);
+                _tipStrip.sizeDelta = new Vector2(328f, 26f);
+                _tipStrip.anchoredPosition = new Vector2(0f, PaintedField.TrayLogicalHeight + 2f);
+                var tipBg = _tipStrip.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(tipBg, "plate_scout");
+                tipBg.raycastTarget = false;
+
+                RectTransform tipTxtRt = UiKit.Rect("TipText", _tipStrip);
+                UiKit.Stretch(tipTxtRt);
+                tipTxtRt.offsetMin = new Vector2(12f, 2f);
+                tipTxtRt.offsetMax = new Vector2(-12f, -2f);
+                _tipText = Kit.LabelIn(tipTxtRt, null, 12f, title: false, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true, minSize: 10);
+                _tipStrip.gameObject.SetActive(false);
+
+                ApplySafeAreaOffsets();
+                return;
+            }
 
             _topBlock = Kit.Block("Top", Root, UiEdge.Top);
             _bottomBlock = Kit.Block("Bottom", Root, UiEdge.Bottom);
@@ -117,6 +326,256 @@ namespace IMS.View
             FightButton = Kit.Main(_bottomBlock, "battle.start", 72f, 702f, 216f, 54f, () => Fight?.Invoke());
             FightButton.Label.rectTransform.offsetMax -= new Vector2(14f, 0f);
             FightButton.Label.rectTransform.offsetMin += new Vector2(14f, 0f);
+        }
+
+        public void SetSafeAreaInsets(float left, float right, float top, float bottom)
+        {
+            if (!_painted) return;
+            _safeLeft = left;
+            _safeRight = right;
+            _safeTop = top;
+            _safeBottom = bottom;
+            ApplySafeAreaOffsets();
+        }
+
+        private void ApplySafeAreaOffsets()
+        {
+            if (!_painted) return;
+            _trayRect.offsetMin = new Vector2(-_safeLeft, -_safeBottom);
+            _trayRect.offsetMax = new Vector2(_safeRight, PaintedField.TrayLogicalHeight - _safeBottom);
+            _trayContent.offsetMin = new Vector2(_safeLeft, _safeBottom);
+            _trayContent.offsetMax = new Vector2(-_safeRight, 0f);
+            float padBot = _safeBottom >= 8f ? 4f : 8f;
+            _trayGroup.offsetMin = new Vector2(-172f, padBot);
+            _trayGroup.offsetMax = new Vector2(172f, -10f);
+
+            _topBar.offsetMin = new Vector2(-_safeLeft, -60f + _safeTop);
+            _topBar.offsetMax = new Vector2(_safeRight, _safeTop);
+            _topBlock.offsetMin = new Vector2(_safeLeft, 0f);
+            _topBlock.offsetMax = new Vector2(-_safeRight, -_safeTop);
+
+            _tipStrip.anchoredPosition = new Vector2(0f, PaintedField.TrayLogicalHeight + 2f - _safeBottom);
+        }
+
+        public void UpdateEmptyTileSigns(Camera cam, BoardView3D board, NodeDef node, DraftSession draft)
+        {
+            if (!_painted || _tileSignLayer == null) return;
+            bool canShow = cam != null && board != null && board.IsPainted && board.PaintedField != null && node != null && draft != null;
+            if (!canShow)
+            {
+                for (int i = 0; i < _emptyPluses.Length; i++)
+                {
+                    if (_emptyPluses[i].gameObject.activeSelf) _emptyPluses[i].gameObject.SetActive(false);
+                }
+                return;
+            }
+
+            PaintedField pf = board.PaintedField;
+            for (int s = 0; s < BoardGeometry.BoardSlotCount; s++)
+            {
+                Image img = _emptyPluses[s];
+                bool show = BoardGeometry.IsSlotOpen(node.Level, node.Slots, s) && draft.GetSquadAt(CellRef.Board(s)) == null;
+                if (img.gameObject.activeSelf != show) img.gameObject.SetActive(show);
+                if (!show) continue;
+
+                PaintedField.TileQuad q = pf.GetPlayerTile(s);
+                Vector3 centerWorld = pf.ImageToGroundWorld(q.Center());
+                Vector3 leftWorld = pf.ImageToGroundWorld(Vector2.Lerp(q.TL, q.BL, 0.5f));
+                Vector3 rightWorld = pf.ImageToGroundWorld(Vector2.Lerp(q.TR, q.BR, 0.5f));
+
+                Vector2 localCenter;
+                Vector2 localLeft;
+                Vector2 localRight;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_tileSignLayer, cam.WorldToScreenPoint(centerWorld), cam, out localCenter);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_tileSignLayer, cam.WorldToScreenPoint(leftWorld), cam, out localLeft);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_tileSignLayer, cam.WorldToScreenPoint(rightWorld), cam, out localRight);
+
+                float tileLocalW = Mathf.Max(20f, Mathf.Abs(localRight.x - localLeft.x));
+                float iconSize = Mathf.Clamp(tileLocalW * 0.30f, 16f, 34f);
+                RectTransform rt = img.rectTransform;
+                rt.localPosition = localCenter;
+                rt.sizeDelta = new Vector2(iconSize, iconSize);
+            }
+        }
+
+        private UiButton MakePaintedSpriteButton(RectTransform parent, string name, string restSprite, string pressedSprite, float w, float h, Action onPress)
+        {
+            RectTransform rt = UiKit.Rect(name, parent);
+            rt.sizeDelta = new Vector2(w, h);
+            var ui = rt.gameObject.AddComponent<UiButton>();
+            RectTransform art = UiKit.Rect("Art", rt);
+            UiKit.Stretch(art);
+            var artImg = art.gameObject.AddComponent<Image>();
+            Sprite rest = PaintedUi.Sprite(restSprite);
+            artImg.sprite = rest;
+            artImg.type = (rest != null && rest.border.sqrMagnitude > 0.01f) ? Image.Type.Sliced : Image.Type.Simple;
+            artImg.raycastTarget = true;
+            ui.Art = artImg;
+            ui.Rest = rest;
+            if (!string.IsNullOrEmpty(pressedSprite))
+            {
+                ui.Pressed = PaintedUi.Sprite(pressedSprite);
+            }
+            ui.Content = UiKit.Rect("Content", rt);
+            UiKit.Stretch(ui.Content);
+            var btn = rt.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.targetGraphic = artImg;
+            btn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
+                onPress?.Invoke();
+            });
+            ui.Button = btn;
+            return ui;
+        }
+
+        private void BuildPaintedOfferSlots()
+        {
+            if (_slotsBuilt) return;
+            _slotsBuilt = true;
+            Sprite cardRest = PaintedUi.Sprite("card");
+            Sprite cardChosen = PaintedUi.Sprite("card_chosen");
+            Sprite pillSprite = PaintedUi.Sprite("pill_dark");
+            // Same token as the counter pill: recruits, not the coins earned between battles.
+            Sprite coinSprite = Resources.Load<Sprite>("UI/icon_credit") ?? PaintedUi.Sprite("ic_coin");
+            Sprite starSprite = PaintedUi.Sprite("ic_star");
+
+            for (int i = 0; i < 3; i++)
+            {
+                int idx = i;
+                RectTransform slotRt = UiKit.Rect("Offer_" + i, _offersGroup);
+                slotRt.anchorMin = new Vector2(0f, 0f);
+                slotRt.anchorMax = new Vector2(0f, 1f);
+                slotRt.pivot = new Vector2(0f, 0.5f);
+                slotRt.sizeDelta = new Vector2(76f, 0f);
+                slotRt.anchoredPosition = new Vector2(i * 80f, 0f);
+
+                var uiBtn = slotRt.gameObject.AddComponent<UiButton>();
+                var artRt = UiKit.Rect("Art", slotRt);
+                UiKit.Stretch(artRt);
+                var artImg = artRt.gameObject.AddComponent<Image>();
+                artImg.sprite = cardRest;
+                artImg.type = (cardRest != null && cardRest.border.sqrMagnitude > 0.01f) ? Image.Type.Sliced : Image.Type.Simple;
+                artImg.color = Color.white;
+                artImg.raycastTarget = true;
+                uiBtn.Art = artImg;
+                uiBtn.Rest = cardRest;
+
+                var contentRt = UiKit.Rect("Content", slotRt);
+                UiKit.Stretch(contentRt);
+                uiBtn.Content = contentRt;
+
+                var btn = slotRt.gameObject.AddComponent<Button>();
+                btn.transition = Selectable.Transition.None;
+                btn.targetGraphic = artImg;
+                btn.onClick.AddListener(() =>
+                {
+                    AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
+                    BuyOffer?.Invoke(idx);
+                });
+                uiBtn.Button = btn;
+
+                // Subtle chosen glow border (uses card_chosen sprite).
+                RectTransform frame = UiKit.Rect("MatchFrame", contentRt);
+                UiKit.Stretch(frame);
+                CanvasGroup glow = frame.gameObject.AddComponent<CanvasGroup>();
+                glow.blocksRaycasts = false;
+                var frameImg = frame.gameObject.AddComponent<Image>();
+                frameImg.sprite = cardChosen;
+                frameImg.type = (cardChosen != null && cardChosen.border.sqrMagnitude > 0.01f) ? Image.Type.Sliced : Image.Type.Simple;
+                frameImg.raycastTarget = false;
+                frame.gameObject.SetActive(false);
+
+                // Painted troop picture (Resources/Painted/Units/<id>_1, else legacy UI/unit_<id>).
+                RectTransform pRt = UiKit.Rect("Portrait", contentRt);
+                pRt.anchorMin = new Vector2(0.06f, 0.44f);
+                pRt.anchorMax = new Vector2(0.94f, 0.95f);
+                pRt.offsetMin = pRt.offsetMax = Vector2.zero;
+                Image pImg = pRt.gameObject.AddComponent<Image>();
+                pImg.preserveAspect = true;
+                pImg.raycastTarget = false;
+
+                // Small faction icon in upper-left corner of card.
+                RectTransform fRt = UiKit.Rect("Faction", contentRt);
+                fRt.anchorMin = fRt.anchorMax = new Vector2(0f, 1f);
+                fRt.pivot = new Vector2(0f, 1f);
+                fRt.sizeDelta = new Vector2(15f, 15f);
+                fRt.anchoredPosition = new Vector2(4f, -4f);
+                Image fImg = fRt.gameObject.AddComponent<Image>();
+                fImg.preserveAspect = true;
+                fImg.raycastTarget = false;
+
+                // Hidden role image kept non-null to satisfy shared slot struct cleanly.
+                RectTransform rRt = UiKit.Rect("Role", contentRt);
+                rRt.sizeDelta = Vector2.zero;
+                Image role = rRt.gameObject.AddComponent<Image>();
+                role.enabled = false;
+                role.raycastTarget = false;
+
+                // Rank star directly beneath portrait.
+                RectTransform starRt = UiKit.Rect("RankStar", contentRt);
+                starRt.anchorMin = starRt.anchorMax = new Vector2(0.5f, 0.405f);
+                starRt.pivot = new Vector2(0.5f, 0.5f);
+                starRt.sizeDelta = new Vector2(13f, 13f);
+                Image starImg = starRt.gameObject.AddComponent<Image>();
+                starImg.sprite = starSprite;
+                starImg.preserveAspect = true;
+                starImg.raycastTarget = false;
+
+                // Unit name (readable >= 11 logical; wraps cleanly across 2 lines for long translations).
+                RectTransform nameRt = UiKit.Rect("Name", contentRt);
+                nameRt.anchorMin = new Vector2(0.05f, 0.185f);
+                nameRt.anchorMax = new Vector2(0.95f, 0.375f);
+                nameRt.offsetMin = nameRt.offsetMax = Vector2.zero;
+                Text name = Kit.LabelIn(nameRt, null, 12f, title: true, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true, minSize: 11);
+
+                // Dark cost pill at bottom of card.
+                RectTransform priceRt = UiKit.Rect("PricePlate", contentRt);
+                priceRt.anchorMin = new Vector2(0.09f, 0.04f);
+                priceRt.anchorMax = new Vector2(0.91f, 0.175f);
+                priceRt.offsetMin = priceRt.offsetMax = Vector2.zero;
+                Image pf = priceRt.gameObject.AddComponent<Image>();
+                pf.sprite = pillSprite;
+                pf.type = (pillSprite != null && pillSprite.border.sqrMagnitude > 0.01f) ? Image.Type.Sliced : Image.Type.Simple;
+                pf.raycastTarget = false;
+
+                RectTransform coinRt = UiKit.Rect("Coin", priceRt);
+                coinRt.anchorMin = new Vector2(0f, 0.5f);
+                coinRt.anchorMax = new Vector2(0f, 0.5f);
+                coinRt.pivot = new Vector2(0f, 0.5f);
+                coinRt.sizeDelta = new Vector2(13f, 13f);
+                coinRt.anchoredPosition = new Vector2(7f, 0f);
+                Image coinImg = coinRt.gameObject.AddComponent<Image>();
+                coinImg.sprite = coinSprite;
+                coinImg.preserveAspect = true;
+                coinImg.raycastTarget = false;
+
+                RectTransform pTxtRt = UiKit.Rect("CostText", priceRt);
+                pTxtRt.anchorMin = new Vector2(0f, 0f);
+                pTxtRt.anchorMax = new Vector2(1f, 1f);
+                pTxtRt.offsetMin = new Vector2(20f, 0f);
+                pTxtRt.offsetMax = new Vector2(-5f, 0f);
+                Text pText = Kit.LabelIn(pTxtRt, null, 12f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 11);
+                pText.text = Kit.Loc.FormatNumber(1);
+
+                _slots[i] = new OfferSlot
+                {
+                    Button = uiBtn,
+                    Rect = slotRt,
+                    Frame = glow,
+                    CardBg = artImg,
+                    Role = role,
+                    Name = name,
+                    Portrait = pImg,
+                    PortraitRect = pRt,
+                    FactionIcon = fImg,
+                    PriceFill = pf,
+                    PriceText = pText,
+                    LastUnitId = null,
+                    IsMatch = false
+                };
+            }
         }
 
         private void BuildOfferSlots()
@@ -210,7 +669,7 @@ namespace IMS.View
             if (ShowMeButton != null && ShowMeButton.gameObject.activeSelf != available)
             {
                 ShowMeButton.gameObject.SetActive(available);
-                LayoutTipStrip();
+                if (!_painted) LayoutTipStrip();
             }
         }
 
@@ -231,7 +690,7 @@ namespace IMS.View
             {
                 Kit.SetKey(_tipText, _tipKey);
                 _tipStrip.gameObject.SetActive(true);
-                LayoutTipStrip();
+                if (!_painted) LayoutTipStrip();
             }
         }
 
@@ -242,6 +701,48 @@ namespace IMS.View
             DraftSession draft = session != null ? session.CurrentDraft : null;
 
             _hasShop = node != null && node.Level >= 3 && draft != null;
+
+            if (_painted)
+            {
+                _trayRect.gameObject.SetActive(true);
+                _offersGroup.gameObject.SetActive(_hasShop && !draft.ShopClosed);
+                _creditsPill.gameObject.SetActive(_hasShop);
+
+                if (node != null && (_lastLevel != node.Level || _lastLang != Kit.Loc.Current))
+                {
+                    _lastLevel = node.Level;
+                    _lastLang = Kit.Loc.Current;
+                    _levelText.text = Kit.Loc.T("fort.level", Kit.Loc.FormatNumber(node.Level));
+                }
+
+                if (_hasShop)
+                {
+                    if (_lastCredits >= 0 && _lastCredits != draft.Credits && !Host.ReducedMotion)
+                    {
+                        _creditsPopTimer = 0.18f;
+                    }
+                    _lastCredits = draft.Credits;
+                    _creditsText.text = Kit.Loc.FormatNumber(draft.Credits);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        RefreshOffer(i, session.Catalog, draft, node.MaxTier);
+                    }
+                }
+                else
+                {
+                    _lastCredits = -1;
+                }
+
+                FightButton.Interactable = draft != null && draft.CanStartBattle;
+
+                if (!string.IsNullOrEmpty(_tipKey))
+                {
+                    _tipText.text = Kit.Loc.T(_tipKey);
+                    _tipStrip.gameObject.SetActive(true);
+                }
+                return;
+            }
+
             _trayRect.gameObject.SetActive(_hasShop);
             _creditsPill.gameObject.SetActive(_hasShop);
             LayoutTipStrip();
@@ -269,6 +770,18 @@ namespace IMS.View
 
         public void ShowForState(bool draft, bool field)
         {
+            if (_painted)
+            {
+                Show(draft);
+                if (draft)
+                {
+                    _topBlock.gameObject.SetActive(true);
+                    _drawerGroup.interactable = _drawerGroup.blocksRaycasts = true;
+                    _drawerGroup.alpha = 1f;
+                    _bottomBlock.anchoredPosition = Vector2.zero;
+                }
+                return;
+            }
             if (field && IsOpen && !Host.ReducedMotion)
             {
                 _topBlock.gameObject.SetActive(false);
@@ -286,6 +799,7 @@ namespace IMS.View
 
         public void TickExit(float dt)
         {
+            if (_painted) return;
             if (!IsOpen) return;
             _exit = Host.ReducedMotion ? 1f : Mathf.Clamp01(_exit + dt / 0.2f);
             _drawerGroup.alpha = 1f - _exit;
@@ -295,6 +809,13 @@ namespace IMS.View
 
         public override void Tick(float dt)
         {
+            if (_painted && _creditsPopTimer > 0f)
+            {
+                _creditsPopTimer = Mathf.Max(0f, _creditsPopTimer - dt);
+                float t = _creditsPopTimer / 0.18f;
+                float s = Host.ReducedMotion ? 1f : (1f + 0.18f * Mathf.Sin(t * Mathf.PI));
+                _creditsPill.localScale = new Vector3(s, s, 1f);
+            }
             if (!_hasShop) return;
             _pulseClock += dt;
             float pulse = Host.ReducedMotion ? 1f : (0.82f + 0.18f * Mathf.Sin(_pulseClock * 3f));
@@ -313,12 +834,19 @@ namespace IMS.View
             bool exists = !draft.ShopClosed && index < draft.Offers.Count;
             slot.Rect.gameObject.SetActive(exists);
             slot.Portrait.gameObject.SetActive(exists);
-            slot.FactionIcon.transform.parent.gameObject.SetActive(exists);
-            slot.PriceFill.color = draft.Credits > 0 ? Color.white : new Color32(160, 75, 60, 255);
+            if (!_painted)
+            {
+                slot.FactionIcon.transform.parent.gameObject.SetActive(exists);
+                slot.PriceFill.color = draft.Credits > 0 ? Color.white : new Color32(160, 75, 60, 255);
+                Vector2 position = slot.Rect.anchoredPosition;
+                position.x = SlotCentersX[index] - TrayX;
+                slot.Rect.anchoredPosition = position;
+            }
+            else
+            {
+                slot.PriceFill.color = draft.Credits > 0 ? Color.white : new Color32(145, 78, 66, 255);
+            }
             slot.PriceText.text = Kit.Loc.FormatNumber(1);
-            Vector2 position = slot.Rect.anchoredPosition;
-            position.x = SlotCentersX[index] - TrayX;
-            slot.Rect.anchoredPosition = position;
             if (!exists)
             {
                 slot.Button.Interactable = false;
@@ -335,16 +863,37 @@ namespace IMS.View
             if (!string.Equals(slot.LastUnitId, unitId, StringComparison.Ordinal))
             {
                 slot.LastUnitId = unitId;
-                Sprite portrait = LoadOptionalSprite("unit_" + unitId);
-                slot.Portrait.sprite = portrait;
-                PlacePortrait(slot.PortraitRect, unitId);
-                Kit.SetKey(slot.Name, "unit." + unitId);
-                Kit.SetPart(slot.Role, RolePart(unit != null ? unit.Role : UnitRole.Melee));
-                slot.Portrait.enabled = portrait != null;
+                if (_painted)
+                {
+                    Sprite portrait = PaintedUi.UnitPortraitSprite(unitId);
+                    slot.Portrait.sprite = portrait;
+                    slot.Portrait.enabled = portrait != null;
+                    Kit.SetKey(slot.Name, "unit." + unitId);
+                }
+                else
+                {
+                    Sprite portrait = LoadOptionalSprite("unit_" + unitId);
+                    slot.Portrait.sprite = portrait;
+                    PlacePortrait(slot.PortraitRect, unitId);
+                    Kit.SetKey(slot.Name, "unit." + unitId);
+                    Kit.SetPart(slot.Role, RolePart(unit != null ? unit.Role : UnitRole.Melee));
+                    slot.Portrait.enabled = portrait != null;
+                }
             }
 
             Faction faction = unit != null ? unit.Faction : Faction.Ember;
-            Kit.SetPart(slot.FactionIcon, GetFactionPart(faction));
+            if (_painted)
+            {
+                slot.FactionIcon.sprite = PaintedUi.Sprite(PaintedUi.FactionIconName(faction));
+                if (slot.CardBg != null)
+                {
+                    slot.CardBg.sprite = PaintedUi.Sprite(isMatch ? "card_chosen" : "card");
+                }
+            }
+            else
+            {
+                Kit.SetPart(slot.FactionIcon, GetFactionPart(faction));
+            }
 
             float dim = canBuy ? 1f : 0.62f;
             Color tint = new Color(dim, dim, dim, 1f);
@@ -358,6 +907,7 @@ namespace IMS.View
 
         private void LayoutTipStrip()
         {
+            if (_painted) return;
             // With the tray out, the strip would lie on the last row of squares, so it moves beside the pause button.
             RectTransform home = _hasShop ? _topBlock : _bottomBlock;
             if (_tipStrip.parent != home) _tipStrip.SetParent(home, false);
@@ -378,7 +928,7 @@ namespace IMS.View
 
         private void FitTip()
         {
-            if (!_hasShop || !_tipStrip.gameObject.activeSelf) return;
+            if (_painted || !_hasShop || !_tipStrip.gameObject.activeSelf) return;
             _tipText.fontSize = 16;
             float width = _tipText.rectTransform.rect.width;
             if (_tipText.preferredWidth > width)

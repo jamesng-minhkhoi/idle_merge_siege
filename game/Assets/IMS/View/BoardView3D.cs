@@ -1497,7 +1497,7 @@ namespace IMS.View
             }
             if (v.TeamRingRenderer != null)
             {
-                v.TeamRingRenderer.enabled = !dead;
+                v.TeamRingRenderer.enabled = !dead && !v.UsesPainted;
             }
             _unitTargetPos[id] = worldPos;
             _unitDead[id] = dead;
@@ -1567,7 +1567,7 @@ namespace IMS.View
                     v.GreyAmount = 0f;
                     if (v.TeamRingRenderer != null)
                     {
-                        v.TeamRingRenderer.enabled = true;
+                        v.TeamRingRenderer.enabled = !v.UsesPainted;
                     }
                     v.Root.SetActive(true);
                 }

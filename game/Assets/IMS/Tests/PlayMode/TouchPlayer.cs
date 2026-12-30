@@ -85,6 +85,15 @@ namespace IMS.Tests.PlayMode
             return RectTransformUtility.WorldToScreenPoint(t.GetComponentInParent<Canvas>().worldCamera, t.position);
         }
 
+        /// <summary>The one big plate to press: the wooden one, or the red Fight plate of the painted battle tray.</summary>
+        protected static bool FindMainPlate(out Vector2 at)
+        {
+            if (FindVisible("btn_main_rest", out at)) return true;
+            DraftHud hud = Boot.Instance.Router.DraftHud;
+            UiButton fight = PaintedLook.Enabled && hud != null ? hud.FightButton : null;
+            return fight != null && fight.isActiveAndEnabled && fight.Button.interactable && CanTouch(fight.Button, out at);
+        }
+
         protected static bool FindVisible(string sprite, out Vector2 at)
         {
             foreach (Image img in UnityEngine.Object.FindObjectsByType<Image>(FindObjectsSortMode.None))

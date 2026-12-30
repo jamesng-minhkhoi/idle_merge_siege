@@ -31,7 +31,21 @@ namespace IMS.View
         private const float SealPunchDuration = 0.12f;
         private const float SealPopHideDuration = 0.18f;
 
+        private readonly bool _painted;
+        private readonly RectTransform _topBar;
         private readonly RectTransform _topBlock;
+        private readonly RectTransform _levelPill;
+        private readonly Text _levelText;
+        private readonly RectTransform _trayRect;
+        private readonly RectTransform _trayContent;
+        private readonly RectTransform _trayGroup;
+        private readonly Text _phaseTitle;
+        private readonly GameObject _troopsRow;
+        private readonly Text _allyCountText;
+        private readonly Text _enemyCountText;
+        private readonly GameObject _traySealRow;
+        private readonly SealRing[] _traySeals = new SealRing[2];
+        private readonly Image _speedIcon;
         private readonly RectTransform _fieldBanner;
         private readonly CanvasGroup _bannerFade;
         private BattleResult _fieldResult;
@@ -44,19 +58,202 @@ namespace IMS.View
         private bool _sealHidden;
         private bool _sealPopping;
         private float _sealPopTimer;
+        private int _lastLevel = -1;
+        private int _lastAllyAlive = -1;
+        private int _lastEnemyAlive = -1;
+        private string _lastLang;
+        private float _safeLeft;
+        private float _safeRight;
+        private float _safeTop;
+        private float _safeBottom;
 
         public Action Pause;
         public Action ToggleSpeed;
 
+        public RectTransform TrayRect { get { return _trayRect; } }
+        public RectTransform LevelPillRect { get { return _levelPill; } }
         public UiButton PauseButton { get; private set; }
         public UiButton SpeedButton { get; private set; }
         public int Speed { get { return _speed; } }
 
         public BattleHud(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
+            _painted = PaintedLook.Enabled;
+
             // Non-blocking root: NO raycast image.
             Root = UiKit.Rect("BattleHud", parent);
             UiKit.Stretch(Root);
+
+            if (_painted)
+            {
+                _topBar = UiKit.Rect("TopBar", Root);
+                _topBar.anchorMin = new Vector2(0f, 1f);
+                _topBar.anchorMax = new Vector2(1f, 1f);
+                _topBar.pivot = new Vector2(0.5f, 1f);
+                _topBar.sizeDelta = new Vector2(0f, 60f);
+                _topBar.anchoredPosition = Vector2.zero;
+
+                _topBlock = UiKit.Rect("Top", _topBar);
+                UiKit.Stretch(_topBlock);
+
+                _levelPill = UiKit.Rect("LevelPill", _topBlock);
+                _levelPill.anchorMin = new Vector2(0f, 0.5f);
+                _levelPill.anchorMax = new Vector2(0f, 0.5f);
+                _levelPill.pivot = new Vector2(0f, 0.5f);
+                _levelPill.sizeDelta = new Vector2(118f, 38f);
+                _levelPill.anchoredPosition = new Vector2(12f, 0f);
+                var pillImg = _levelPill.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(pillImg, "pill_dark");
+                pillImg.raycastTarget = false;
+
+                RectTransform lvlTxtRt = UiKit.Rect("LevelText", _levelPill);
+                UiKit.Stretch(lvlTxtRt);
+                lvlTxtRt.offsetMin = new Vector2(10f, 3f);
+                lvlTxtRt.offsetMax = new Vector2(-10f, -3f);
+                _levelText = Kit.LabelIn(lvlTxtRt, null, 16f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 11);
+
+                PauseButton = MakePaintedButton(_topBlock, "btn_pause", "pause", null, 44f, 44f, () => Pause?.Invoke());
+                var pauseRt = (RectTransform)PauseButton.transform;
+                pauseRt.anchorMin = pauseRt.anchorMax = new Vector2(1f, 0.5f);
+                pauseRt.pivot = new Vector2(1f, 0.5f);
+                pauseRt.anchoredPosition = new Vector2(-12f, 0f);
+
+                // Same bottom tray panel as Draft, no green gap.
+                _trayRect = UiKit.Rect("Tray", Root);
+                _trayRect.anchorMin = new Vector2(0f, 0f);
+                _trayRect.anchorMax = new Vector2(1f, 0f);
+                _trayRect.pivot = new Vector2(0.5f, 0f);
+                _trayRect.sizeDelta = new Vector2(0f, PaintedField.TrayLogicalHeight);
+                _trayRect.anchoredPosition = Vector2.zero;
+                var trayImg = _trayRect.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+
+                _trayContent = UiKit.Rect("TrayContent", _trayRect);
+                UiKit.Stretch(_trayContent);
+
+                _trayGroup = UiKit.Rect("TrayGroup", _trayContent);
+                _trayGroup.anchorMin = new Vector2(0.5f, 0f);
+                _trayGroup.anchorMax = new Vector2(0.5f, 1f);
+                _trayGroup.pivot = new Vector2(0.5f, 0.5f);
+                _trayGroup.offsetMin = new Vector2(-172f, 10f);
+                _trayGroup.offsetMax = new Vector2(172f, -12f);
+
+                // Left area: phase title, remaining troops row, and siege progress bar (keeps fort & gate clear).
+                RectTransform infoCol = UiKit.Rect("InfoColumn", _trayGroup);
+                infoCol.anchorMin = new Vector2(0f, 0f);
+                infoCol.anchorMax = new Vector2(1f, 1f);
+                infoCol.offsetMin = Vector2.zero;
+                infoCol.offsetMax = new Vector2(-104f, 0f);
+
+                RectTransform titleRt = UiKit.Rect("PhaseTitle", infoCol);
+                titleRt.anchorMin = new Vector2(0f, 0.64f);
+                titleRt.anchorMax = new Vector2(1f, 1f);
+                titleRt.offsetMin = Vector2.zero;
+                titleRt.offsetMax = Vector2.zero;
+                _phaseTitle = Kit.LabelIn(titleRt, "battle.field", 22f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleLeft, wrap: false, minSize: 12);
+
+                RectTransform troopsRt = UiKit.Rect("TroopsRow", infoCol);
+                troopsRt.anchorMin = new Vector2(0f, 0.36f);
+                troopsRt.anchorMax = new Vector2(1f, 0.64f);
+                troopsRt.offsetMin = Vector2.zero;
+                troopsRt.offsetMax = Vector2.zero;
+                _troopsRow = troopsRt.gameObject;
+
+                var troopsBg = troopsRt.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(troopsBg, "pill_dark");
+                troopsBg.raycastTarget = false;
+
+                RectTransform allyDot = UiKit.Rect("AllyDot", troopsRt);
+                allyDot.anchorMin = allyDot.anchorMax = new Vector2(0f, 0.5f);
+                allyDot.pivot = new Vector2(0f, 0.5f);
+                allyDot.sizeDelta = new Vector2(12f, 12f);
+                allyDot.anchoredPosition = new Vector2(14f, 0f);
+                var allyDotImg = allyDot.gameObject.AddComponent<Image>();
+                allyDotImg.color = PaintedUi.HpAlly;
+                allyDotImg.raycastTarget = false;
+
+                RectTransform allyTxtRt = UiKit.Rect("AllyCount", troopsRt);
+                allyTxtRt.anchorMin = new Vector2(0f, 0f);
+                allyTxtRt.anchorMax = new Vector2(0.42f, 1f);
+                allyTxtRt.offsetMin = new Vector2(32f, 0f);
+                allyTxtRt.offsetMax = Vector2.zero;
+                _allyCountText = Kit.LabelIn(allyTxtRt, null, 18f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleLeft, wrap: false, minSize: 12);
+
+                RectTransform vsRt = UiKit.Rect("Swords", troopsRt);
+                vsRt.anchorMin = vsRt.anchorMax = new Vector2(0.5f, 0.5f);
+                vsRt.pivot = new Vector2(0.5f, 0.5f);
+                vsRt.sizeDelta = new Vector2(18f, 18f);
+                var vsImg = vsRt.gameObject.AddComponent<Image>();
+                vsImg.sprite = PaintedUi.Sprite("ic_swords");
+                vsImg.preserveAspect = true;
+                vsImg.raycastTarget = false;
+
+                RectTransform enemyTxtRt = UiKit.Rect("EnemyCount", troopsRt);
+                enemyTxtRt.anchorMin = new Vector2(0.58f, 0f);
+                enemyTxtRt.anchorMax = new Vector2(1f, 1f);
+                enemyTxtRt.offsetMin = Vector2.zero;
+                enemyTxtRt.offsetMax = new Vector2(-32f, 0f);
+                _enemyCountText = Kit.LabelIn(enemyTxtRt, null, 18f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleRight, wrap: false, minSize: 12);
+
+                RectTransform enemyDot = UiKit.Rect("EnemyDot", troopsRt);
+                enemyDot.anchorMin = enemyDot.anchorMax = new Vector2(1f, 0.5f);
+                enemyDot.pivot = new Vector2(1f, 0.5f);
+                enemyDot.sizeDelta = new Vector2(12f, 12f);
+                enemyDot.anchoredPosition = new Vector2(-14f, 0f);
+                var enemyDotImg = enemyDot.gameObject.AddComponent<Image>();
+                enemyDotImg.color = PaintedUi.HpEnemy;
+                enemyDotImg.raycastTarget = false;
+                _troopsRow.SetActive(false);
+
+                // Siege progress bar(s) inside the tray so the fort and gate stay visible.
+                RectTransform sealRowRt = UiKit.Rect("SiegeSealRow", infoCol);
+                sealRowRt.anchorMin = new Vector2(0f, 0.02f);
+                sealRowRt.anchorMax = new Vector2(1f, 0.30f);
+                sealRowRt.offsetMin = Vector2.zero;
+                sealRowRt.offsetMax = Vector2.zero;
+                _traySealRow = sealRowRt.gameObject;
+                _traySeals[0] = BuildTraySealBar("SiegeBar_0", sealRowRt);
+                _traySeals[1] = BuildTraySealBar("SiegeBar_1", sealRowRt);
+                _traySeals[1].Root.gameObject.SetActive(false);
+                _traySealRow.SetActive(false);
+
+                // Right: large green speed button (>= 44x44).
+                SpeedButton = MakePaintedButton(_trayGroup, "btn_speed", "btn_green", "btn_green_pressed", 92f, 92f, OnSpeedPressed);
+                var speedRt = (RectTransform)SpeedButton.transform;
+                speedRt.anchorMin = new Vector2(1f, 0.5f);
+                speedRt.anchorMax = new Vector2(1f, 0.5f);
+                speedRt.pivot = new Vector2(1f, 0.5f);
+                speedRt.anchoredPosition = Vector2.zero;
+                speedRt.sizeDelta = new Vector2(92f, 92f);
+
+                RectTransform iconRtPainted = UiKit.Rect("SpeedIcon", SpeedButton.Content);
+                iconRtPainted.anchorMin = new Vector2(0.24f, 0.44f);
+                iconRtPainted.anchorMax = new Vector2(0.76f, 0.86f);
+                iconRtPainted.offsetMin = iconRtPainted.offsetMax = Vector2.zero;
+                _speedIcon = iconRtPainted.gameObject.AddComponent<Image>();
+                _speedIcon.preserveAspect = true;
+                _speedIcon.raycastTarget = false;
+
+                RectTransform speedTxtRt = UiKit.Rect("SpeedText", SpeedButton.Content);
+                speedTxtRt.anchorMin = new Vector2(0.10f, 0.12f);
+                speedTxtRt.anchorMax = new Vector2(0.90f, 0.44f);
+                speedTxtRt.offsetMin = speedTxtRt.offsetMax = Vector2.zero;
+                _speedText = Kit.LabelIn(speedTxtRt, null, 18f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 12);
+                UpdateSpeedVisual();
+
+                // Unused legacy objects kept null-safe/hidden.
+                _fieldBanner = UiKit.Rect("FieldBanner", _topBlock);
+                _bannerFade = _fieldBanner.gameObject.AddComponent<CanvasGroup>();
+                _fieldBanner.gameObject.SetActive(false);
+
+                _sealLayer = UiKit.Rect("SealLayer", Root);
+                UiKit.Stretch(_sealLayer);
+                _sealLayer.gameObject.SetActive(false);
+
+                ApplySafeAreaOffsets();
+                return;
+            }
 
             _topBlock = Kit.Block("Top", Root, UiEdge.Top);
 
@@ -91,6 +288,145 @@ namespace IMS.View
             _rings[0] = BuildSealRing("SealRing_0", _sealLayer, SingleRingSize);
             _rings[1] = BuildSealRing("SealRing_1", _sealLayer, TwinRingSize);
             _rings[1].Root.gameObject.SetActive(false);
+        }
+
+        public void SetSafeAreaInsets(float left, float right, float top, float bottom)
+        {
+            if (!_painted) return;
+            _safeLeft = left;
+            _safeRight = right;
+            _safeTop = top;
+            _safeBottom = bottom;
+            ApplySafeAreaOffsets();
+        }
+
+        private void ApplySafeAreaOffsets()
+        {
+            if (!_painted) return;
+            _trayRect.offsetMin = new Vector2(-_safeLeft, -_safeBottom);
+            _trayRect.offsetMax = new Vector2(_safeRight, PaintedField.TrayLogicalHeight - _safeBottom);
+            _trayContent.offsetMin = new Vector2(_safeLeft, _safeBottom);
+            _trayContent.offsetMax = new Vector2(-_safeRight, 0f);
+            float padBot = _safeBottom >= 8f ? 4f : 10f;
+            _trayGroup.offsetMin = new Vector2(-172f, padBot);
+            _trayGroup.offsetMax = new Vector2(172f, -12f);
+
+            _topBar.offsetMin = new Vector2(-_safeLeft, -60f + _safeTop);
+            _topBar.offsetMax = new Vector2(_safeRight, _safeTop);
+            _topBlock.offsetMin = new Vector2(_safeLeft, 0f);
+            _topBlock.offsetMax = new Vector2(-_safeRight, -_safeTop);
+        }
+
+        public void SetTroopCounts(int allyAlive, int enemyAlive)
+        {
+            if (!_painted || _troopsRow == null) return;
+            if (!_troopsRow.activeSelf) _troopsRow.SetActive(true);
+            if (_lastAllyAlive != allyAlive || _lastLang != Kit.Loc.Current)
+            {
+                _lastAllyAlive = allyAlive;
+                _allyCountText.text = Kit.Loc.FormatNumber(allyAlive);
+            }
+            if (_lastEnemyAlive != enemyAlive || _lastLang != Kit.Loc.Current)
+            {
+                _lastEnemyAlive = enemyAlive;
+                _enemyCountText.text = Kit.Loc.FormatNumber(enemyAlive);
+            }
+            _lastLang = Kit.Loc.Current;
+        }
+
+        private UiButton MakePaintedButton(RectTransform parent, string name, string restSprite, string pressedSprite, float w, float h, Action onPress)
+        {
+            RectTransform rt = UiKit.Rect(name, parent);
+            rt.sizeDelta = new Vector2(w, h);
+            var ui = rt.gameObject.AddComponent<UiButton>();
+            RectTransform art = UiKit.Rect("Art", rt);
+            UiKit.Stretch(art);
+            var artImg = art.gameObject.AddComponent<Image>();
+            Sprite rest = PaintedUi.Sprite(restSprite);
+            artImg.sprite = rest;
+            artImg.type = (rest != null && rest.border.sqrMagnitude > 0.01f) ? Image.Type.Sliced : Image.Type.Simple;
+            artImg.raycastTarget = true;
+            ui.Art = artImg;
+            ui.Rest = rest;
+            if (!string.IsNullOrEmpty(pressedSprite))
+            {
+                ui.Pressed = PaintedUi.Sprite(pressedSprite);
+            }
+            ui.Content = UiKit.Rect("Content", rt);
+            UiKit.Stretch(ui.Content);
+            var btn = rt.gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.targetGraphic = artImg;
+            btn.onClick.AddListener(() =>
+            {
+                AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
+                onPress?.Invoke();
+            });
+            ui.Button = btn;
+            return ui;
+        }
+
+        private SealRing BuildTraySealBar(string name, RectTransform parent)
+        {
+            RectTransform rt = UiKit.Rect(name, parent);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            RectTransform art = UiKit.Rect("BarArt", rt);
+            UiKit.Stretch(art);
+
+            var bg = art.gameObject.AddComponent<Image>();
+            PaintedUi.ApplySliced(bg, "pill_dark");
+            bg.raycastTarget = false;
+
+            RectTransform iconRt = UiKit.Rect("Likes", art);
+            iconRt.anchorMin = new Vector2(0f, 0.5f);
+            iconRt.anchorMax = new Vector2(0f, 0.5f);
+            iconRt.pivot = new Vector2(0f, 0.5f);
+            iconRt.sizeDelta = new Vector2(20f, 20f);
+            iconRt.anchoredPosition = new Vector2(7f, 0f);
+            var likesImg = iconRt.gameObject.AddComponent<Image>();
+            likesImg.preserveAspect = true;
+            likesImg.raycastTarget = false;
+
+            RectTransform trackRt = UiKit.Rect("Track", art);
+            trackRt.anchorMin = new Vector2(0f, 0.24f);
+            trackRt.anchorMax = new Vector2(1f, 0.76f);
+            trackRt.offsetMin = new Vector2(31f, 0f);
+            trackRt.offsetMax = new Vector2(-8f, 0f);
+            var trackImg = trackRt.gameObject.AddComponent<Image>();
+            trackImg.color = new Color32(0x1E, 0x1A, 0x16, 0xFF);
+            trackImg.raycastTarget = false;
+
+            RectTransform goldRt = UiKit.Rect("Gold", trackRt);
+            UiKit.Stretch(goldRt);
+            var goldImg = goldRt.gameObject.AddComponent<Image>();
+            goldImg.sprite = BuildWhiteSprite();
+            goldImg.color = PaintedUi.GoldStar;
+            goldImg.type = Image.Type.Filled;
+            goldImg.fillMethod = Image.FillMethod.Horizontal;
+            goldImg.fillOrigin = (int)Image.OriginHorizontal.Left;
+            goldImg.fillAmount = 0f;
+            goldImg.raycastTarget = false;
+
+            RectTransform plaqueRt = UiKit.Rect("Plaque", trackRt);
+            UiKit.Stretch(plaqueRt);
+            Text count = Kit.LabelIn(plaqueRt, null, 12f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
+            var rim = count.gameObject.AddComponent<Outline>(); // readable on gold and on the dark track
+            rim.effectColor = new Color32(0x2A, 0x20, 0x16, 0xFF);
+            rim.effectDistance = new Vector2(1f, -1f);
+
+            return new SealRing
+            {
+                Root = rt,
+                RingArt = art,
+                Gold = goldImg,
+                LikesIcon = likesImg,
+                Count = count,
+                Plaque = plaqueRt
+            };
         }
 
         private SealRing BuildSealRing(string name, RectTransform parent, float size)
@@ -152,8 +488,29 @@ namespace IMS.View
             UpdateSpeedVisual();
         }
 
+        private static Sprite _whiteSprite;
+
         public void PlaceSeal(Camera cam, Vector3 world, Vector3? secondWorld)
         {
+            if (_painted)
+            {
+                bool isTwinPainted = secondWorld.HasValue;
+                if (isTwinPainted)
+                {
+                    _traySeals[0].Root.anchorMin = new Vector2(0f, 0f);
+                    _traySeals[0].Root.anchorMax = new Vector2(0.49f, 1f);
+                    _traySeals[1].Root.anchorMin = new Vector2(0.51f, 0f);
+                    _traySeals[1].Root.anchorMax = new Vector2(1f, 1f);
+                    if (!_traySeals[1].Root.gameObject.activeSelf) _traySeals[1].Root.gameObject.SetActive(true);
+                }
+                else
+                {
+                    _traySeals[0].Root.anchorMin = new Vector2(0f, 0f);
+                    _traySeals[0].Root.anchorMax = new Vector2(1f, 1f);
+                    if (_traySeals[1].Root.gameObject.activeSelf) _traySeals[1].Root.gameObject.SetActive(false);
+                }
+                return;
+            }
             if (cam == null) return;
 
             bool isTwin = secondWorld.HasValue;
@@ -178,8 +535,15 @@ namespace IMS.View
 
         public void SetSeal(int index, int progress, int goal, Faction? likes)
         {
-            SealRing ring = _rings[index];
-            ring.LikesIcon.sprite = UiKit.Sprite(likes.HasValue ? GetFactionPart(likes.Value) : "fort_gate");
+            SealRing ring = _painted ? _traySeals[index] : _rings[index];
+            if (_painted)
+            {
+                ring.LikesIcon.sprite = PaintedUi.Sprite(likes.HasValue ? PaintedUi.FactionIconName(likes.Value) : "ic_swords");
+            }
+            else
+            {
+                ring.LikesIcon.sprite = UiKit.Sprite(likes.HasValue ? GetFactionPart(likes.Value) : "fort_gate");
+            }
             if (ring.Progress == progress && ring.Goal == goal) return;
             ring.Plaque.gameObject.SetActive(goal > 0);
             ring.Progress = progress;
@@ -190,6 +554,9 @@ namespace IMS.View
 
         public void SetSealVisible(bool visible, bool pop = false)
         {
+            GameObject layer = _painted ? _traySealRow : _sealLayer.gameObject;
+            SealRing[] list = _painted ? _traySeals : _rings;
+
             if (visible)
             {
                 _sealHidden = false;
@@ -197,15 +564,15 @@ namespace IMS.View
                 _sealPopTimer = 0f;
                 for (int r = 0; r < 2; r++)
                 {
-                    if (_rings[r].PunchTimer <= 0f)
+                    if (list[r].PunchTimer <= 0f)
                     {
-                        _rings[r].RingArt.localScale = Vector3.one;
+                        list[r].RingArt.localScale = Vector3.one;
                     }
                 }
                 GameSession session = Host.Session;
-                if (session != null && session.State == GameState.Siege && !_sealLayer.gameObject.activeSelf)
+                if (session != null && session.State == GameState.Siege && !layer.activeSelf)
                 {
-                    _sealLayer.gameObject.SetActive(true);
+                    layer.SetActive(true);
                 }
                 return;
             }
@@ -214,7 +581,7 @@ namespace IMS.View
                 return;
             }
             _sealHidden = true;
-            if (pop && !Host.ReducedMotion && _sealLayer.gameObject.activeSelf)
+            if (pop && !Host.ReducedMotion && layer.activeSelf)
             {
                 _sealPopping = true;
                 _sealPopTimer = SealPopHideDuration;
@@ -222,7 +589,7 @@ namespace IMS.View
             else
             {
                 _sealPopping = false;
-                _sealLayer.gameObject.SetActive(false);
+                layer.SetActive(false);
             }
         }
 
@@ -233,7 +600,7 @@ namespace IMS.View
                 return;
             }
             int i = Mathf.Clamp(index, 0, 1);
-            _rings[i].PunchTimer = SealPunchDuration;
+            (_painted ? _traySeals[i] : _rings[i]).PunchTimer = SealPunchDuration;
         }
 
         public override void Refresh(string arg = null)
@@ -242,6 +609,35 @@ namespace IMS.View
             GameState state = session != null ? session.State : GameState.Map;
             bool isField = state == GameState.Field;
             bool isSiege = state == GameState.Siege;
+
+            if (_painted)
+            {
+                NodeDef node = session != null ? session.CurrentNode : null;
+                if (node != null && (_lastLevel != node.Level || _lastLang != Kit.Loc.Current))
+                {
+                    _lastLevel = node.Level;
+                    _lastLang = Kit.Loc.Current;
+                    _levelText.text = Kit.Loc.T("fort.level", Kit.Loc.FormatNumber(node.Level));
+                }
+                if (_phaseTitle != null)
+                {
+                    Kit.SetKey(_phaseTitle, isSiege ? "battle.siege" : "battle.field");
+                }
+                _sealHidden = false;
+                _sealPopping = false;
+                _sealPopTimer = 0f;
+                for (int r = 0; r < 2; r++)
+                {
+                    _traySeals[r].PunchTimer = 0f;
+                    _traySeals[r].RingArt.localScale = Vector3.one;
+                }
+                _traySealRow.SetActive(isSiege);
+                if (isSiege && node != null && node.Fort != FortRule.TWIN)
+                {
+                    _traySeals[1].Root.gameObject.SetActive(false);
+                }
+                return;
+            }
 
             if (isField && _fieldResult != session.LastBattleResult)
             {
@@ -268,6 +664,12 @@ namespace IMS.View
 
         public override void Tick(float dt)
         {
+            if (_painted)
+            {
+                if (!_traySealRow.activeSelf) return;
+                TickSealList(_traySeals, _traySealRow, dt);
+                return;
+            }
             if (_fieldBanner.gameObject.activeInHierarchy && _bannerFade.alpha > 0f)
             {
                 _fieldTime += dt;
@@ -275,7 +677,11 @@ namespace IMS.View
                     _bannerFade.alpha = Host.ReducedMotion ? 0f : Mathf.Clamp01((1.2f - _fieldTime) / 0.2f);
             }
             if (!_sealLayer.gameObject.activeSelf) return;
+            TickSealList(_rings, _sealLayer.gameObject, dt);
+        }
 
+        private void TickSealList(SealRing[] list, GameObject layer, float dt)
+        {
             if (_sealPopping)
             {
                 _sealPopTimer -= dt;
@@ -283,25 +689,25 @@ namespace IMS.View
                 float s = t < 0.35f ? Mathf.Lerp(1f, 1.24f, t / 0.35f) : Mathf.Lerp(1.24f, 0f, (t - 0.35f) / 0.65f);
                 for (int r = 0; r < 2; r++)
                 {
-                    _rings[r].RingArt.localScale = new Vector3(s, s, 1f);
+                    list[r].RingArt.localScale = _painted ? new Vector3(1f, s, 1f) : new Vector3(s, s, 1f); // a wide bar must not grow past the tray
                 }
                 if (_sealPopTimer <= 0f)
                 {
                     _sealPopping = false;
-                    _sealLayer.gameObject.SetActive(false);
+                    layer.SetActive(false);
                 }
                 return;
             }
 
             for (int r = 0; r < 2; r++)
             {
-                SealRing ring = _rings[r];
+                SealRing ring = list[r];
                 if (!ring.Root.gameObject.activeSelf) continue;
                 if (ring.PunchTimer > 0f)
                 {
                     ring.PunchTimer = Mathf.Max(0f, ring.PunchTimer - dt);
                     float s = Host.ReducedMotion ? 1f : Mathf.Lerp(1f, 1.12f, ring.PunchTimer / SealPunchDuration);
-                    ring.RingArt.localScale = new Vector3(s, s, 1f);
+                    ring.RingArt.localScale = _painted ? new Vector3(1f, s, 1f) : new Vector3(s, s, 1f); // a wide bar must not grow past the tray
                 }
             }
         }
@@ -316,6 +722,20 @@ namespace IMS.View
         {
             // Show the speed the next tap selects.
             _speedText.text = _speed == 2 ? "x1" : "x2";
+            if (_painted && _speedIcon != null)
+            {
+                _speedIcon.sprite = PaintedUi.Sprite(_speed == 2 ? "ic_speed1" : "ic_speed2");
+            }
+        }
+
+        private static Sprite BuildWhiteSprite()
+        {
+            if (_whiteSprite != null) return _whiteSprite;
+            var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            tex.SetPixel(0, 0, Color.white);
+            tex.Apply(false, true);
+            _whiteSprite = Sprite.Create(tex, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 100f);
+            return _whiteSprite;
         }
 
         private static void SetRingSize(SealRing ring, float size)

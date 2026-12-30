@@ -128,8 +128,12 @@ namespace IMS.View
             entry.WorldPos = worldPos;
             entry.Root.SetActive(true);
             entry.Rect.sizeDelta = new Vector2(width, height);
-            entry.Background.color = darkStyle ? GreyPalette.LabelBgEnemy : GreyPalette.LabelBg;
-            entry.Label.color = darkStyle ? GreyPalette.TextLight : GreyPalette.TextDark;
+            entry.Background.color = PaintedLook.Enabled
+                ? (darkStyle ? new Color(1f, 0.90f, 0.88f, 1f) : Color.white)
+                : (darkStyle ? GreyPalette.LabelBgEnemy : GreyPalette.LabelBg);
+            entry.Label.color = PaintedLook.Enabled
+                ? (Color)PaintedUi.InkLight
+                : (darkStyle ? GreyPalette.TextLight : GreyPalette.TextDark);
             entry.Label.text = text;
             PositionAtWorld(cam, entry.Rect, worldPos);
         }
@@ -618,11 +622,25 @@ namespace IMS.View
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(76f, 28f);
 
-            Text txt = GreyUiFactory.CreateText("Txt", rt, string.Empty, 8, TextAnchor.MiddleCenter, GreyPalette.TextDark, FontStyle.Bold);
+            int fontSize = PaintedLook.Enabled ? 11 : 8;
+            if (PaintedLook.Enabled)
+            {
+                PaintedUi.ApplySliced(bg, "pill_dark");
+                bg.color = Color.white;
+            }
+
+            Text txt = GreyUiFactory.CreateText("Txt", rt, string.Empty, fontSize, TextAnchor.MiddleCenter,
+                PaintedLook.Enabled ? (Color)PaintedUi.InkLight : GreyPalette.TextDark, FontStyle.Bold);
+            if (PaintedLook.Enabled)
+            {
+                txt.resizeTextForBestFit = true;
+                txt.resizeTextMinSize = 9;
+                txt.resizeTextMaxSize = 11;
+            }
             txt.rectTransform.anchorMin = Vector2.zero;
             txt.rectTransform.anchorMax = Vector2.one;
-            txt.rectTransform.offsetMin = new Vector2(2f, 1f);
-            txt.rectTransform.offsetMax = new Vector2(-2f, -1f);
+            txt.rectTransform.offsetMin = new Vector2(PaintedLook.Enabled ? 6f : 2f, 2f);
+            txt.rectTransform.offsetMax = new Vector2(PaintedLook.Enabled ? -6f : -2f, -2f);
 
             return new WorldLabelEntry
             {

@@ -24,6 +24,17 @@ namespace IMS.View
             public RectTransform ShieldFill;
             public Image Badge;
             public Text Rank;
+            // Painted mode fields
+            public RectTransform StarPill;
+            public Image[] Stars;
+            public GameObject HpBarGroup;
+            public RectTransform HpBarRect;
+            public Image HpFrame;
+            public GameObject AllyCue;
+            public GameObject EnemyCue;
+            public float ScreenY;
+            public bool LastIsEnemy;
+            public bool HasEnemyState;
             public int Tier;
             public Vector3 WorldPos;
             public bool Active;
@@ -33,21 +44,70 @@ namespace IMS.View
         private const float BarH = 10.4f;
         private const float TrackInsetX = 3f;
         private const float TrackInsetY = 2f;
+        private const int MaxStars = 5;
+        private const float StarSize = 9.5f;
+        private const float StarGap = 1.5f;
+        private const float PillHeight = 13.5f;
+        private const float PaintedBarHeight = 5.5f;
 
         private static readonly Color32 ShieldColor = new Color32(0xAE, 0xE6, 0xFF, 0xFF);
         private static readonly Color32 ShieldTrackColor = new Color32(0x1E, 0x16, 0x10, 0xC8);
+        private static readonly Color32 EnemyFrameDark = new Color32(0x21, 0x19, 0x14, 0xFF);
         private static readonly Color Silver = new Color32(203, 227, 255, 255);
 
+        private readonly bool _painted;
         private readonly RectTransform _container;
         private readonly List<BarEntry> _entries = new List<BarEntry>();
+        private readonly List<BarEntry> _sortScratch = new List<BarEntry>(24);
         private int _used;
         private bool _draft;
 
         public RectTransform Container { get { return _container; } }
         public int PoolSize { get { return _entries.Count; } }
+        public int ActiveCount { get { return _used; } }
+
+        public int GetActiveStarCount(int index)
+        {
+            if (index < 0 || index >= _used || index >= _entries.Count) return 0;
+            BarEntry e = _entries[index];
+            if (e.Stars == null) return 0;
+            int count = 0;
+            for (int i = 0; i < e.Stars.Length; i++)
+            {
+                if (e.Stars[i] != null && e.Stars[i].gameObject.activeSelf) count++;
+            }
+            return count;
+        }
+
+        public bool IsActiveHpBarVisible(int index)
+        {
+            if (index < 0 || index >= _used || index >= _entries.Count) return false;
+            BarEntry e = _entries[index];
+            if (e.HpBarGroup != null) return e.HpBarGroup.activeSelf;
+            return e.Root.activeSelf;
+        }
+
+        public RectTransform GetActiveEntryRect(int index)
+        {
+            if (index < 0 || index >= _used || index >= _entries.Count) return null;
+            return _entries[index].Rect;
+        }
+
+        public RectTransform GetActiveHpBarRect(int index)
+        {
+            if (index < 0 || index >= _used || index >= _entries.Count) return null;
+            return _entries[index].HpBarRect;
+        }
+
+        public int GetActiveTier(int index)
+        {
+            if (index < 0 || index >= _used || index >= _entries.Count) return 0;
+            return _entries[index].Tier;
+        }
 
         public UnitBars(Transform parent)
         {
+            _painted = PaintedLook.Enabled;
             _container = UiKit.Rect("UnitBars", parent);
             UiKit.Stretch(_container);
         }
@@ -66,7 +126,8 @@ namespace IMS.View
             int hp,
             int maxHp,
             int shield,
-            bool isEnemy)
+            bool isEnemy,
+            float tileLogicalWidth = 44f)
         {
             if (cam == null) return;
 
@@ -77,7 +138,7 @@ namespace IMS.View
             }
             else
             {
-                entry = CreateEntry(_entries.Count);
+                entry = _painted ? CreatePaintedEntry(_entries.Count) : CreateEntry(_entries.Count);
                 _entries.Add(entry);
             }
             _used++;
@@ -87,6 +148,12 @@ namespace IMS.View
             if (!entry.Root.activeSelf)
             {
                 entry.Root.SetActive(true);
+            }
+
+            if (_painted)
+            {
+                PlacePaintedEntry(cam, entry, labelWorldPos, tier, hp, maxHp, shield, isEnemy, tileLogicalWidth);
+                return;
             }
 
             GameObject disc = entry.FactionIcon.transform.parent.gameObject;
@@ -134,6 +201,119 @@ namespace IMS.View
             PositionAtWorld(cam, entry.Rect, labelWorldPos, _used - 1);
         }
 
+        private void PlacePaintedEntry(
+            Camera cam,
+            BarEntry entry,
+            Vector3 footWorldPos,
+            int tier,
+            int hp,
+            int maxHp,
+            int shield,
+            bool isEnemy,
+            float tileLogicalWidth)
+        {
+            int clampedTier = Mathf.Clamp(tier, 1, MaxStars);
+            if (entry.Tier != clampedTier)
+            {
+                entry.Tier = clampedTier;
+                float starsTotalW = clampedTier * StarSize + (clampedTier - 1) * StarGap;
+                float pillW = Mathf.Max(20f, starsTotalW + 8f);
+                entry.StarPill.sizeDelta = new Vector2(pillW, PillHeight);
+                float startX = -starsTotalW * 0.5f + StarSize * 0.5f;
+                for (int i = 0; i < MaxStars; i++)
+                {
+                    bool on = i < clampedTier;
+                    if (entry.Stars[i].gameObject.activeSelf != on) entry.Stars[i].gameObject.SetActive(on);
+                    if (on)
+                    {
+                        entry.Stars[i].rectTransform.anchoredPosition = new Vector2(startX + i * (StarSize + StarGap), 0f);
+                    }
+                }
+            }
+
+            // In draft, hide full health bars so only the star pill sits on the troop base.
+            bool showHp = !_draft || hp < maxHp || shield > 0;
+            if (entry.HpBarGroup.activeSelf != showHp)
+            {
+                entry.HpBarGroup.SetActive(showHp);
+            }
+
+            if (showHp)
+            {
+                float barW = Mathf.Clamp(tileLogicalWidth * 0.60f, 24f, 64f);
+                entry.HpBarRect.sizeDelta = new Vector2(barW, PaintedBarHeight);
+
+                float safeMax = Mathf.Max(1, maxHp);
+                float hpRatio = hp <= 0 ? 0f : Mathf.Clamp(hp / safeMax, 0.04f, 1f);
+                entry.HpFillImage.color = isEnemy ? PaintedUi.HpEnemy : PaintedUi.HpAlly;
+                entry.HpFill.anchorMin = Vector2.zero;
+                entry.HpFill.anchorMax = new Vector2(hpRatio, 1f);
+                entry.HpFill.offsetMin = Vector2.zero;
+                entry.HpFill.offsetMax = Vector2.zero;
+
+                // Non-colour side cue: ivory border + left diamond for ours, dark border + right notch for enemies.
+                if (!entry.HasEnemyState || entry.LastIsEnemy != isEnemy)
+                {
+                    entry.HasEnemyState = true;
+                    entry.LastIsEnemy = isEnemy;
+                    entry.HpFrame.color = isEnemy ? EnemyFrameDark : Ink.Linen;
+                    entry.AllyCue.SetActive(!isEnemy);
+                    entry.EnemyCue.SetActive(isEnemy);
+                }
+
+                if (shield > 0)
+                {
+                    float sRatio = Mathf.Clamp01(shield / safeMax);
+                    if (!entry.ShieldGroup.activeSelf) entry.ShieldGroup.SetActive(true);
+                    entry.ShieldFill.anchorMin = Vector2.zero;
+                    entry.ShieldFill.anchorMax = new Vector2(sRatio, 1f);
+                    entry.ShieldFill.offsetMin = Vector2.zero;
+                    entry.ShieldFill.offsetMax = Vector2.zero;
+                }
+                else if (entry.ShieldGroup.activeSelf)
+                {
+                    entry.ShieldGroup.SetActive(false);
+                }
+            }
+
+            Vector3 screenPos = cam.WorldToScreenPoint(footWorldPos);
+            Vector2 localPos;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screenPos, cam, out localPos);
+            entry.ScreenY = localPos.y;
+            entry.Rect.localPosition = localPos;
+        }
+
+        /// <summary>Sorts active painted unit labels so lower rows draw above upper rows (zero allocation).</summary>
+        public void SortPaintedByDepth()
+        {
+            if (!_painted || _used <= 1) return;
+            _sortScratch.Clear();
+            for (int i = 0; i < _used && i < _entries.Count; i++)
+            {
+                _sortScratch.Add(_entries[i]);
+            }
+            // Insertion sort descending by ScreenY (upper rows first, lower rows last / in front).
+            for (int i = 1; i < _sortScratch.Count; i++)
+            {
+                BarEntry key = _sortScratch[i];
+                int j = i - 1;
+                while (j >= 0 && _sortScratch[j].ScreenY < key.ScreenY)
+                {
+                    _sortScratch[j + 1] = _sortScratch[j];
+                    j--;
+                }
+                _sortScratch[j + 1] = key;
+            }
+            for (int i = 0; i < _sortScratch.Count; i++)
+            {
+                RectTransform rt = _sortScratch[i].Rect;
+                if (rt.GetSiblingIndex() != i)
+                {
+                    rt.SetSiblingIndex(i);
+                }
+            }
+        }
+
         public void EndFrame()
         {
             for (int i = _used; i < _entries.Count; i++)
@@ -143,6 +323,10 @@ namespace IMS.View
                     _entries[i].Active = false;
                     _entries[i].Root.SetActive(false);
                 }
+            }
+            if (_painted)
+            {
+                SortPaintedByDepth();
             }
         }
 
@@ -159,9 +343,143 @@ namespace IMS.View
             {
                 if (_entries[i].Active)
                 {
-                    PositionAtWorld(cam, _entries[i].Rect, _entries[i].WorldPos, i);
+                    if (_painted)
+                    {
+                        Vector3 screenPos = cam.WorldToScreenPoint(_entries[i].WorldPos);
+                        Vector2 localPos;
+                        RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screenPos, cam, out localPos);
+                        _entries[i].ScreenY = localPos.y;
+                        _entries[i].Rect.localPosition = localPos;
+                    }
+                    else
+                    {
+                        PositionAtWorld(cam, _entries[i].Rect, _entries[i].WorldPos, i);
+                    }
                 }
             }
+            if (_painted) SortPaintedByDepth();
+        }
+
+        private BarEntry CreatePaintedEntry(int index)
+        {
+            RectTransform root = UiKit.Rect("UnitBar_" + index, _container);
+            root.anchorMin = new Vector2(0.5f, 0.5f);
+            root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = new Vector2(28f, PillHeight);
+
+            // Dark star pill at the foot of the troop on its base.
+            RectTransform pillRt = UiKit.Rect("StarPill", root);
+            pillRt.anchorMin = new Vector2(0.5f, 0.5f);
+            pillRt.anchorMax = new Vector2(0.5f, 0.5f);
+            pillRt.pivot = new Vector2(0.5f, 0.5f);
+            pillRt.sizeDelta = new Vector2(24f, PillHeight);
+            pillRt.anchoredPosition = Vector2.zero;
+            var pillImg = pillRt.gameObject.AddComponent<Image>();
+            PaintedUi.ApplySliced(pillImg, "pill_dark");
+            pillImg.raycastTarget = false;
+
+            Sprite starSprite = PaintedUi.Sprite("ic_star");
+            var stars = new Image[MaxStars];
+            for (int i = 0; i < MaxStars; i++)
+            {
+                RectTransform sRt = UiKit.Rect("Star_" + i, pillRt);
+                sRt.anchorMin = new Vector2(0.5f, 0.5f);
+                sRt.anchorMax = new Vector2(0.5f, 0.5f);
+                sRt.pivot = new Vector2(0.5f, 0.5f);
+                sRt.sizeDelta = new Vector2(StarSize, StarSize);
+                var sImg = sRt.gameObject.AddComponent<Image>();
+                sImg.sprite = starSprite;
+                sImg.preserveAspect = true;
+                sImg.raycastTarget = false;
+                sRt.gameObject.SetActive(false);
+                stars[i] = sImg;
+            }
+
+            // Slim health bar directly above the star pill's top edge (hidden in draft when full).
+            RectTransform hpBarRt = UiKit.Rect("HpBar", pillRt);
+            hpBarRt.anchorMin = new Vector2(0.5f, 1f);
+            hpBarRt.anchorMax = new Vector2(0.5f, 1f);
+            hpBarRt.pivot = new Vector2(0.5f, 0f);
+            hpBarRt.sizeDelta = new Vector2(30f, PaintedBarHeight);
+            hpBarRt.anchoredPosition = new Vector2(0f, 1.5f);
+
+            RectTransform frameRt = UiKit.Rect("Frame", hpBarRt);
+            UiKit.Stretch(frameRt);
+            var frameImg = frameRt.gameObject.AddComponent<Image>();
+            frameImg.color = Ink.Linen;
+            frameImg.raycastTarget = false;
+
+            RectTransform track = UiKit.Rect("Track", hpBarRt);
+            UiKit.Stretch(track);
+            track.offsetMin = new Vector2(1f, 1f);
+            track.offsetMax = new Vector2(-1f, -1f);
+            var bg = track.gameObject.AddComponent<Image>();
+            bg.color = new Color32(24, 18, 14, 255);
+            bg.raycastTarget = false;
+
+            RectTransform hpFill = UiKit.Rect("HpFill", track);
+            var hpImg = hpFill.gameObject.AddComponent<Image>();
+            hpImg.color = PaintedUi.HpAlly;
+            hpImg.raycastTarget = false;
+
+            // Non-colour cues: small ivory diamond on left for allies, dark notch on right for enemies.
+            RectTransform allyCue = UiKit.Rect("AllyCue", hpBarRt);
+            allyCue.anchorMin = allyCue.anchorMax = new Vector2(0f, 0.5f);
+            allyCue.pivot = new Vector2(0.5f, 0.5f);
+            allyCue.sizeDelta = new Vector2(4.5f, 4.5f);
+            allyCue.anchoredPosition = new Vector2(-1.2f, 0f);
+            allyCue.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var allyCueImg = allyCue.gameObject.AddComponent<Image>();
+            allyCueImg.color = Ink.Linen;
+            allyCueImg.raycastTarget = false;
+
+            RectTransform enemyCue = UiKit.Rect("EnemyCue", hpBarRt);
+            enemyCue.anchorMin = enemyCue.anchorMax = new Vector2(1f, 0.5f);
+            enemyCue.pivot = new Vector2(0.5f, 0.5f);
+            enemyCue.sizeDelta = new Vector2(4.5f, 5.5f);
+            enemyCue.anchoredPosition = new Vector2(1.2f, 0f);
+            var enemyCueImg = enemyCue.gameObject.AddComponent<Image>();
+            enemyCueImg.color = EnemyFrameDark;
+            enemyCueImg.raycastTarget = false;
+            enemyCue.gameObject.SetActive(false);
+
+            // Shield strip directly above the HP bar.
+            RectTransform shdGroup = UiKit.Rect("ShieldStrip", hpBarRt);
+            shdGroup.anchorMin = new Vector2(0f, 1f);
+            shdGroup.anchorMax = new Vector2(1f, 1f);
+            shdGroup.pivot = new Vector2(0.5f, 0f);
+            shdGroup.offsetMin = new Vector2(1f, 0.8f);
+            shdGroup.offsetMax = new Vector2(-1f, 3.2f);
+            var shdTrack = shdGroup.gameObject.AddComponent<Image>();
+            shdTrack.color = ShieldTrackColor;
+            shdTrack.raycastTarget = false;
+
+            RectTransform shdFill = UiKit.Rect("ShieldFill", shdGroup);
+            var shdFillImg = shdFill.gameObject.AddComponent<Image>();
+            shdFillImg.color = ShieldColor;
+            shdFillImg.raycastTarget = false;
+            shdGroup.gameObject.SetActive(false);
+
+            return new BarEntry
+            {
+                Root = root.gameObject,
+                Rect = root,
+                StarPill = pillRt,
+                Stars = stars,
+                HpBarGroup = hpBarRt.gameObject,
+                HpBarRect = hpBarRt,
+                HpFrame = frameImg,
+                AllyCue = allyCue.gameObject,
+                EnemyCue = enemyCue.gameObject,
+                Track = track,
+                HpFill = hpFill,
+                HpFillImage = hpImg,
+                ShieldGroup = shdGroup.gameObject,
+                ShieldFill = shdFill,
+                Tier = -1,
+                Active = false
+            };
         }
 
         private void PositionAtWorld(Camera cam, RectTransform rt, Vector3 worldPos, int index)

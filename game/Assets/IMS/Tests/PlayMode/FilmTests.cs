@@ -147,7 +147,7 @@ namespace IMS.Tests.PlayMode
         {
             Vector2 at;
             float until = Time.time + 3f;
-            while (!FindVisible("btn_main_rest", out at))
+            while (!FindMainPlate(out at))
             {
                 Assert.Less(Time.time, until, "No painted plate to press.");
                 yield return null;
