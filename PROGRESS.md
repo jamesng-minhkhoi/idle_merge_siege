@@ -3,8 +3,6 @@ Updated 2026-12-30. Resume from here.
 
 ## Now
 All three maturity rounds are used. Final independent score: 5.5 of 10 in art, setting, effects, HUD and menus (target 8). Open rows stay "left for an update"; release work goes on (D-SHIP-FIRST, D36).
-- Codex T42: new app icon (independent look put the old one last of eight, 2 of 10, `qa/evidence/icon/look_1.md`). Then a second independent look, evidence, Setup, website and store copies.
-- Codex T43: checker errors that need no person.
 
 ## Done
 - Local git repo, handoff imported unchanged in the first commit. Nothing is pushed.
@@ -31,8 +29,11 @@ All three maturity rounds are used. Final independent score: 5.5 of 10 in art, s
 - Android APK 61 MB, all large pictures compressed, no INTERNET permission. iPhone simulator build starts, saves and loads again (`qa/evidence/release/ios_simulator_first_start.png`). Neither has run on a real phone.
 - Store pictures in 15 languages, two trailers: `release_out/` (not in git), made by `StoreCaptures.Run`, `build_store_art.py`, `build_trailer.py --parts 4.9-13.5,24.5-42`. Forms, review notes, STORE_PLAN and decisions to D36 updated.
 
+- New icon, third of eight in an independent look (`qa/evidence/icon/look_2.md`). Film on the website. Trial Google Play file builds, 61 MB, placeholder ID, not for upload.
+- Final version: EditMode 56, PlayMode 43, film test, DomainTests 51 pass. Checker: content 24, release 209 errors open (`qa/evidence/release/`).
+
 ## Next
-1. Icon into the build. 2. Full tests again. 3. Android bundle (needs about 6 GB free, see Disk) and signed builds, which need the real ID and accounts. 4. Gate GR, checker output, the human-only list.
+Needs `OWNER_STEPS.md`. Then: set ID, publisher and links (`site/settings.json`, `UiLinks`), signed builds, store records, TestFlight and Play test, phone checks, gate GR, submission, release.
 
 ## Waiting (human only, collected for one list at the end)
 - The SETUP line of the goal arrived empty (`[..]`): Apple team, Play account, publisher name, support email, bundle ID, browser profile, test phones.
