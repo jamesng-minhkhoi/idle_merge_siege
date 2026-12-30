@@ -209,6 +209,11 @@ namespace IMS.EditorTools
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.doclapsoftware.idlemergesiege");
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.doclapsoftware.idlemergesiege");
 
+            PlayerSettings.bundleVersion = "1.0";
+            PlayerSettings.iOS.appleDeveloperTeamID = "AL9W4G34UW";
+            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
+            if (PlayerSettings.iOS.buildNumber == "0") PlayerSettings.iOS.buildNumber = "1";
+
             // Portrait only
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.allowedAutorotateToPortrait = true;

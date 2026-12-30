@@ -7,8 +7,8 @@ namespace IMS.View
     /// <summary>External links shown on Settings when non-empty.</summary>
     public static class UiLinks
     {
-        public const string PrivacyUrl = "";
-        public const string SupportUrl = "";
+        public const string PrivacyUrl = "https://idle-merge-siege.pages.dev/privacy/";
+        public const string SupportUrl = "https://idle-merge-siege.pages.dev/support/";
     }
 
     /// <summary>

@@ -19,7 +19,30 @@ namespace IMS.EditorTools
         public static void AndroidBundle()
         {
             EditorUserBuildSettings.buildAppBundle = true;
+            if (!UseUploadKey())
+            {
+                EditorApplication.Exit(4);
+                return;
+            }
             Build(BuildTarget.Android);
+        }
+
+        /// <summary>Store bundles are signed with the upload key. Its path and password come from the environment and are never saved.</summary>
+        private static bool UseUploadKey()
+        {
+            string key = Environment.GetEnvironmentVariable("IMS_KEYSTORE");
+            string password = Environment.GetEnvironmentVariable("IMS_KEYSTORE_PASSWORD");
+            if (string.IsNullOrEmpty(key) || !File.Exists(key) || string.IsNullOrEmpty(password))
+            {
+                Debug.LogError("[Builds] not signed: IMS_KEYSTORE or IMS_KEYSTORE_PASSWORD is missing.");
+                return false;
+            }
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = key;
+            PlayerSettings.Android.keystorePass = password;
+            PlayerSettings.Android.keyaliasName = "upload";
+            PlayerSettings.Android.keyaliasPass = password;
+            return true;
         }
 
         public static void IosSimulator()
