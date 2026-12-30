@@ -101,7 +101,7 @@ Shader "IMS/ToyLit"
                 half shadow = (half)(mainLight.shadowAttenuation * mainLight.distanceAttenuation);
                 half lit = wrap * lerp(0.35h, 1.0h, shadow);
 
-                half3 lightTint = lerp(_CoolShadow.rgb, _WarmLight.rgb * (half3)mainLight.color, lit);
+                half3 lightTint = lerp(_CoolShadow.rgb * half3(0.94h, 0.98h, 1.04h), _WarmLight.rgb * 1.07h * (half3)mainLight.color, lit);
                 half3 albedo = saturate(input.color.rgb * _Tint.rgb * _Land.rgb);
                 albedo = lerp(albedo, _TopColor.rgb, smoothstep(_TopFrom, _TopFrom + 0.25h, normalWS.y) * _TopColor.a);
                 half3 col = albedo * lightTint;

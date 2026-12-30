@@ -87,6 +87,9 @@ namespace IMS.View
         private int _rightProgress;
         private int _rightGoal;
         private float _timer;
+        private const float MarchSeconds = 0.8f;
+        private float _marchTime;
+        public bool Marching { get; private set; }
         private int _speed = 1;
         private bool _active;
         private bool _waitingForPhaseEnd;
@@ -129,6 +132,7 @@ namespace IMS.View
 
         public void Stop()
         {
+            Marching = false;
             _active = false;
             _waitingForPhaseEnd = false;
             _victoryPlaying = false;
@@ -142,6 +146,7 @@ namespace IMS.View
 
         public void BeginFromSession(GameSession session)
         {
+            Marching = false;
             _board.ClearLines();
             _labels.ClearFloaters();
             _units.Clear();
@@ -201,7 +206,10 @@ namespace IMS.View
                 ApplyEventsSilently(result.Events, BattlePhase.Siege, _currentBeat);
                 _board.SetFortPreferredFaction(GetCurrentPreferredFaction(node));
                 SyncBoardVisuals(instant: true);
-                MarchSurvivorsToGate(instant: _currentBeat > 0);
+                PlaceSurvivors(MarchSeconds);
+                SyncDamage();
+                // The march leads straight into the first blow; a resumed siege first gives the player a moment to look.
+                _wait = _currentBeat > 0 ? PhaseIntroSeconds : 0f;
                 _active = true;
                 if (_currentBeat >= _maxBeat)
                 {
@@ -224,6 +232,14 @@ namespace IMS.View
             if (_active) _board.BattleRate = paused ? 0f : _speed;
             if (!_active || paused || session == null || session.LastBattleResult == null)
             {
+                return;
+            }
+
+            if (Marching)
+            {
+                _marchTime = reducedMotion ? MarchSeconds : _marchTime + dt * _speed;
+                PlaceSurvivors(_marchTime);
+                if (_marchTime >= MarchSeconds) FinishField(session, onProgressSaved, onPhaseChanged);
                 return;
             }
 
@@ -265,8 +281,9 @@ namespace IMS.View
                     StartLossMoment(reducedMotion);
                     return;
                 }
+                var previousPhase = _phase;
                 Step(session, reducedMotion, onProgressSaved, onPhaseChanged, spread: true);
-                if (!_active)
+                if (!_active || Marching || _phase != previousPhase)
                 {
                     return;
                 }
@@ -382,10 +399,15 @@ namespace IMS.View
             {
                 if (_waitingForPhaseEnd || _currentTick >= _maxTick)
                 {
-                    _active = false;
-                    session.AdvanceFromField();
-                    onProgressSaved?.Invoke();
-                    onPhaseChanged?.Invoke();
+                    if (spread && !reducedMotion && result.FieldWon)
+                    {
+                        Marching = true;
+                        _marchTime = 0f;
+                        PlaceSurvivors(0f);
+                        return;
+                    }
+                    if (result.FieldWon) PlaceSurvivors(MarchSeconds);
+                    FinishField(session, onProgressSaved, onPhaseChanged);
                     return;
                 }
 
@@ -458,6 +480,7 @@ namespace IMS.View
 
         public void ShowResultScene(GameSession session)
         {
+            Marching = false;
             _active = false;
             _waitingForPhaseEnd = false;
             _victoryPlaying = false;
@@ -492,7 +515,7 @@ namespace IMS.View
 
             ApplyEventsSilently(result.Events, BattlePhase.Field, int.MaxValue);
             bool won = result.Stars >= 2;
-            if (won)
+            if (result.FieldWon)
             {
                 ApplyEventsSilently(result.Events, BattlePhase.Siege, int.MaxValue);
             }
@@ -525,6 +548,7 @@ namespace IMS.View
             {
                 // Loss: gate closed, remaining enemies standing, no player troops lying or standing there.
                 _board.SetFortClosedForLoss();
+                SyncDamage();
                 for (int i = 0; i < _unitOrder.Count; i++)
                 {
                     VisualCombatantState u = _units[_unitOrder[i]];
@@ -797,7 +821,21 @@ namespace IMS.View
             }
         }
 
-        private void MarchSurvivorsToGate(bool instant)
+        private void FinishField(GameSession session, Action saved, Action changed)
+        {
+            Marching = false;
+            _active = false;
+            session.AdvanceFromField();
+            saved?.Invoke();
+            changed?.Invoke();
+        }
+
+        private void SyncDamage()
+        {
+            _board.SetGateProgress(_rightGoal > 0 ? _leftProgress : _siegeProgress, _leftGoal, _rightProgress, _rightGoal);
+        }
+
+        private void PlaceSurvivors(float elapsed)
         {
             _survivorOrder.Clear();
             for (int i = 0; i < _unitOrder.Count; i++)
@@ -810,8 +848,20 @@ namespace IMS.View
             }
             for (int i = 0; i < _survivorOrder.Count; i++)
             {
-                Vector3 pos = _board.GetSiegeStandPosition(i, _survivorOrder.Count);
-                _board.SetUnitTargetPosition(_survivorOrder[i], pos, instant);
+                var unit = _units[_survivorOrder[i]];
+                Vector3 start = GetSlotPosition(unit.Side, unit.Slot);
+                Vector3 end = _board.GetSiegeStandPosition(i, _survivorOrder.Count);
+                float stagger = _survivorOrder.Count == 1 ? 0f : 0.14f;
+                float delay = stagger * i / Mathf.Max(1, _survivorOrder.Count - 1);
+                float t = Mathf.Clamp01((elapsed - delay) / (MarchSeconds - stagger));
+                float lane = end.x * 0.32f;
+                Vector3 near = new Vector3(lane, 0f, -1f);
+                Vector3 far = new Vector3(lane, 0f, 1f);
+                Vector3 pos = t < 0.32f ? Vector3.Lerp(start, near, t / 0.32f)
+                    : t < 0.68f ? Vector3.Lerp(near, far, (t - 0.32f) / 0.36f)
+                    : Vector3.Lerp(far, end, (t - 0.68f) / 0.32f);
+                pos.y = 0.14f * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 5f)) + 0.11f * Mathf.Clamp01(1f - Mathf.Abs(pos.z) / 0.7f);
+                _board.SetUnitTargetPosition(unit.Id, elapsed >= MarchSeconds ? end : pos, true);
             }
         }
 
@@ -828,9 +878,7 @@ namespace IMS.View
         private static ProjectileKind GetProjectileKindForUnit(UnitDef unit)
         {
             if (unit == null) return ProjectileKind.OrbEmber;
-            if (string.Equals(unit.Id, "G02", StringComparison.Ordinal)) return ProjectileKind.Arrow;
             if (unit.Faction == Faction.Frost) return ProjectileKind.OrbFrost;
-            if (string.Equals(unit.Id, "E04", StringComparison.Ordinal)) return ProjectileKind.OrbGold;
             if (unit.Faction == Faction.Grove) return ProjectileKind.Arrow;
             return ProjectileKind.OrbEmber;
         }
@@ -862,6 +910,7 @@ namespace IMS.View
             if (ev.Type == BattleEventType.Contribution)
             {
                 ApplyEventState(ev);
+                SyncDamage();
                 _board.TriggerSiegeContribution(ev.TargetId, reducedMotion);
                 _lastSealIndex = ev.TargetId;
                 _sealPunchCount++;
@@ -922,6 +971,7 @@ namespace IMS.View
                 return;
             }
             ApplyEventState(ev);
+            if (ev.Phase == BattlePhase.Siege) SyncDamage();
             switch (ev.Type)
             {
                 case BattleEventType.Step:

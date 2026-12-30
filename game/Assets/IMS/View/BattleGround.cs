@@ -193,7 +193,7 @@ namespace IMS.View
             }
             Foliage.SetColor("_Tint", r.Foliage);
             Foliage.SetColor("_TopColor", r.Top);
-            Tiles.SetColor("_Land", r.Tile);
+            Tiles.SetColor("_Land", Color.Lerp(r.Tile, Color.gray, 0.18f));
             ClosedTiles.SetColor("_Land", r.Closed);
             ClosedTiles.SetColor("_TopColor", new Color(r.Top.r, r.Top.g, r.Top.b, r.Top.a * 0.6f));
             Stone.SetColor("_Tint", r.Stone);

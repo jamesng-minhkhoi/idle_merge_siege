@@ -47,6 +47,99 @@ namespace IMS.Tests.PlayMode
             _playback.BeginFromSession(_session);
         }
 
+        [TestCase(1)]
+        [TestCase(2)]
+        public void MarchCrossesBridgeBeforeSiege(int speed)
+        {
+            Start(30, Faction.Frost);
+            _playback.SetSpeed(speed);
+            _session.SetFieldTick(_playback.MaxTick);
+            _playback.BeginFromSession(_session);
+            var crossed = new HashSet<int>();
+            int impacts = 0;
+            bool arrived = false;
+            _playback.ImpactPlayed += ev =>
+            {
+                if (ev.Phase != BattlePhase.Siege) return;
+                Assert.IsTrue(arrived);
+                impacts++;
+            };
+            const float dt = 0.01f;
+            for (int i = 0; i < 100 && !_playback.Marching; i++)
+                _playback.Tick(dt, _session, false, false, null, null);
+            Assert.IsTrue(_playback.Marching);
+            int frames = 0;
+            for (; frames < 100 && _playback.Marching; frames++)
+            {
+                Assert.AreEqual(GameState.Field, _session.State);
+                Assert.Zero(_playback.SealPunchCount);
+                foreach (var unit in _playback.Units.Values)
+                {
+                    if (!unit.Alive || unit.Side != TeamSide.Player) continue;
+                    Assert.IsTrue(_board.TryGetUnitVisual(unit.Id, out var visual));
+                    var pos = visual.Root.transform.position;
+                    if (Mathf.Abs(pos.z) > 0.6f) continue;
+                    Assert.Less(Mathf.Abs(pos.x), 0.82f);
+                    crossed.Add(unit.Id);
+                }
+                _playback.Tick(dt, _session, false, false, null, null);
+                _board.TickAnimations(dt, false);
+            }
+            Assert.That(frames * dt * speed, Is.InRange(0.7f, 0.9f));
+            Assert.AreEqual(GameState.Siege, _session.State);
+            Assert.AreEqual(_session.LastBattleResult.LivingPlayers, crossed.Count);
+            foreach (int id in crossed)
+            {
+                Assert.IsTrue(_board.TryGetUnitVisual(id, out var visual));
+                Assert.Greater(visual.Root.transform.position.z, 1f);
+            }
+            arrived = true;
+            _playback.BeginFromSession(_session);
+            for (int i = 0; i < 200 && impacts == 0; i++)
+                _playback.Tick(dt, _session, false, false, null, null);
+            Assert.Greater(impacts, 0);
+        }
+
+        [Test]
+        public void ResumeRestoresDamageWithoutReplayingImpacts()
+        {
+            Start(30, Faction.Frost);
+            Assert.IsTrue(_session.AdvanceFromField().Success);
+            int beat = _session.LastBattleResult.SiegeBeats - 1;
+            Assert.Greater(beat, 0);
+            Assert.IsTrue(_session.SetSiegeBeat(beat).Success);
+            _playback.BeginFromSession(_session);
+            Assert.Zero(_playback.SealPunchCount);
+            bool twin = _playback.RightGoal > 0;
+            int left = twin ? _playback.LeftProgress : _playback.SiegeProgress;
+            int right = twin ? _playback.RightProgress : left;
+            Assert.Greater(left + right, 0);
+            Assert.AreEqual(Mathf.Min(2, 3 * left / _playback.LeftGoal), _board.GateStage(0));
+            Assert.AreEqual(Mathf.Min(2, 3 * right / (twin ? _playback.RightGoal : _playback.LeftGoal)), _board.GateStage(1));
+        }
+
+        [Test]
+        public void DamageReversesAtBothThresholdsAndSplitsBySpire()
+        {
+            Start(1, Faction.Ember);
+            _board.SetFort(FortRule.LIVING);
+            for (int i = 0; i <= 12; i++)
+            {
+                int progress = 6 - Mathf.Abs(6 - i);
+                _board.SetGateProgress(progress, 6);
+                int expected = Mathf.Min(2, progress / 2);
+                Assert.AreEqual(expected, _board.GateStage(0));
+                Assert.AreEqual(expected, _board.GateStage(1));
+            }
+            _board.SetFort(FortRule.TWIN);
+            _board.SetGateProgress(4, 6, 2, 7);
+            Assert.AreEqual(2, _board.GateStage(0));
+            Assert.Zero(_board.GateStage(1));
+            _board.SetGateProgress(4, 6, 3, 7);
+            Assert.AreEqual(2, _board.GateStage(0));
+            Assert.AreEqual(1, _board.GateStage(1));
+        }
+
         [TestCase(1, Faction.Ember)]
         [TestCase(10, Faction.Grove)]
         [TestCase(20, Faction.Ember)]

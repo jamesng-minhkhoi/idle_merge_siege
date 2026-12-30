@@ -84,5 +84,27 @@
       "coin": 1200
     }
   ],
+  "ads": {
+    "optional": true,
+    "first_seen_at_level": 16,
+    "cap_per_day": 3,
+    "reward_coin": 25,
+    "no_fill": 0,
+    "power": false
+  },
+  "paid_proposals": [
+    {
+      "sku": "ims.cosmetic.starter",
+      "usd_candidate": 1.99,
+      "grant": "skin/banner only",
+      "repeat": false
+    },
+    {
+      "sku": "ims.cosmetic.fort",
+      "usd_candidate": 2.99,
+      "grant": "fort cosmetic only",
+      "repeat": false
+    }
+  ],
   "note": "All progression grants are free on 2-star clear; cosmetics only spend, no real price authorized, optional ad no force and no paid reroll."
 }

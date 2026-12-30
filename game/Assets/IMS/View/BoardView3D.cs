@@ -657,9 +657,17 @@ namespace IMS.View
             }
             else
             {
+                if (_fortVisual.Rule != rule)
+                {
+                    // Destroy is deferred until end of frame when the factory swaps models.
+                    Array.Clear(_cracks, 0, 2);
+                    Array.Clear(_broken, 0, 2);
+                }
                 _fortFactory.Configure(_fortVisual, rule);
                 _fortVisual.Root.transform.position = GetFortPosition();
             }
+            _gateShake = 0f;
+            SetGateProgress(0, 1);
             ApplyFortLook();
             EnsureCapturedFlags(_fortVisual);
             SetCapturedFlagVisible(_fortVisual, false);
@@ -706,6 +714,94 @@ namespace IMS.View
             }
         }
 
+        private readonly GameObject[] _cracks = new GameObject[2];
+        private readonly GameObject[] _broken = new GameObject[2];
+        private float _gateShake, _smokeDelay;
+
+        public int GateStage(int side) => _broken[side].activeSelf ? 2 : _cracks[side].activeSelf ? 1 : 0;
+
+        private void BuildDamage(int side)
+        {
+            float sign = side == 0 ? -1f : 1f;
+            var cracked = _cracks[side] = new GameObject("Cracked");
+            var broken = _broken[side] = new GameObject("Broken");
+            cracked.transform.SetParent(_fortVisual.Root.transform, false);
+            broken.transform.SetParent(_fortVisual.Root.transform, false);
+            var block = new MaterialPropertyBlock();
+            void Piece(GameObject group, float x, float y, float width, float height, float tilt, Color color, float depth = 0f)
+            {
+                var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                UnityEngine.Object.Destroy(piece.GetComponent<Collider>());
+                piece.transform.SetParent(group.transform, false);
+                piece.transform.localPosition = new Vector3(sign * x, y, depth != 0f ? depth : group == cracked ? -0.34f : -0.21f);
+                piece.transform.localRotation = Quaternion.Euler(0f, 0f, sign * tilt);
+                piece.transform.localScale = new Vector3(width, height, 0.08f);
+                var renderer = piece.GetComponent<Renderer>();
+                renderer.sharedMaterial = GreyMaterialFactory.GetUnlit(0.12f);
+                block.SetColor("_BaseColor", color);
+                block.SetColor("_Color", color);
+                renderer.SetPropertyBlock(block);
+            }
+            if (_fortVisual.Rule == FortRule.TWIN)
+            {
+                foreach (var group in new[] { cracked, broken })
+                {
+                    float width = group == cracked ? 0.07f : 0.14f;
+                    Piece(group, 1.73f, 1.56f, width, 0.48f, -32f, Color.black, -0.61f);
+                    Piece(group, 1.76f, 1.17f, width, 0.48f, 26f, Color.black, -0.61f);
+                }
+            }
+            Color wood = new Color(0.57f, 0.31f, 0.15f);
+            Piece(cracked, 0.54f, 0.71f, 0.17f, 1.28f, -12f, wood);
+            Piece(cracked, 0.25f, 1.32f, 0.075f, 0.57f, -32f, Color.black);
+            Piece(cracked, 0.29f, 0.94f, 0.075f, 0.38f, 35f, Color.black);
+            Piece(cracked, 0.27f, 0.60f, 0.075f, 0.52f, -21f, Color.black);
+            Piece(broken, 0.63f, 0.67f, 0.21f, 1.31f, 6f, wood);
+            Piece(broken, 0.37f, 0.33f, 0.22f, 0.65f, -14f, wood * 0.8f);
+            Piece(broken, 0.15f, 0.47f, 0.18f, 0.91f, 10f, wood);
+            Piece(broken, 0.22f, 1.51f, 0.34f, 0.42f, -19f, wood * 0.8f);
+        }
+
+        public void SetGateProgress(int progress, int goal, int right = 0, int rightGoal = 0)
+        {
+            if (_fortVisual == null || !_fortVisual.UsesModel) return;
+            for (int side = 0; side < 2; side++)
+            {
+                if (_cracks[side] == null) BuildDamage(side);
+                bool split = side == 1 && rightGoal > 0;
+                int stage = Mathf.Min(2, 3 * (split ? right : progress) / Mathf.Max(1, split ? rightGoal : goal));
+                _cracks[side].SetActive(stage == 1);
+                _broken[side].SetActive(stage == 2);
+                var door = side == 0 ? _fortVisual.DoorLeft : _fortVisual.DoorRight;
+                if (door != null) door.gameObject.SetActive(stage < 2);
+            }
+        }
+
+        private void TickGateDamage(float dt, bool reducedMotion)
+        {
+            if (_gateShake > 0f)
+            {
+                _gateShake = reducedMotion ? 0f : Mathf.Max(0f, _gateShake - dt);
+                _fortVisual.Root.transform.position = GetFortPosition() + Vector3.right * (0.56f * _gateShake * Mathf.Sin(85f * _gateShake));
+            }
+            if (reducedMotion || _fortVisual.DoorsOpening || !_fortVisual.Root.activeSelf) return;
+            _smokeDelay -= dt;
+            if (_smokeDelay > 0f) return;
+            _smokeDelay = 0.48f;
+            for (int i = 0; i < 2; i++)
+            {
+                if (GateStage(i) != 2) continue;
+                _fx.Emit(new FxParticle {
+                    Position = _fortVisual.Rule == FortRule.TWIN
+                        ? GetFortSpirePosition(i) + Vector3.down * 0.95f
+                        : GetFortPosition() + new Vector3(i == 0 ? -0.36f : 0.36f, 1f, -0.46f),
+                    Velocity = new Vector3(0.18f, 1.2f, 0f), Cell = FxLayer.CellPuff,
+                    StartSize = 0.38f, EndSize = 0.84f, Life = 0.82f,
+                    StartColor = new Color(0.24f, 0.22f, 0.26f, 0.6f), EndColor = Color.clear
+                });
+            }
+        }
+
         public void TriggerSiegeContribution(int sealIndex, bool reducedMotion)
         {
             if (_fortVisual == null || !_fortVisual.UsesModel)
@@ -731,7 +827,15 @@ namespace IMS.View
                 return;
             }
 
-            // 5 red wax shards fall off the seal with a small shake.
+            _gateShake = 0.14f;
+            for (int i = -1; i <= 1; i++)
+                _fx.Emit(new FxParticle {
+                    Position = GetFortPosition() + new Vector3(_fortVisual.Rule == FortRule.TWIN ? (sealIndex == 0 ? -0.4f : 0.4f) : 0f, 1.1f, -0.5f),
+                    Velocity = new Vector3(i * 1.8f, 1.6f, -1.3f), Gravity = 11f, Spin = 380f,
+                    Cell = FxLayer.CellPlank, Aspect = 0.38f, StartSize = 0.42f, EndSize = 0.18f,
+                    StartColor = new Color(0.85f, 0.52f, 0.28f), EndColor = Color.clear, Life = 0.56f
+                });
+
             EmitGlow(hitPos, 1.5f, 0.4f, 0.16f, EmberHot, 0f, 0.9f);
             for (int i = 0; i < 5; i++)
             {
@@ -1038,8 +1142,17 @@ namespace IMS.View
             if (_capturedFlagR != null) _capturedFlagR.SetActive(showCaptured && fv != null && fv.FlagR != null);
         }
 
+        private readonly HashSet<int> _previousSquads = new HashSet<int>();
+        private readonly Dictionary<int, float> _drops = new Dictionary<int, float>(10);
+
         public void ClearUnits()
         {
+            // Draft refresh rebuilds the entire board even for a single purchase.
+            _previousSquads.Clear();
+            if (_battleViewTarget == 0f)
+                foreach (var unit in _activeUnits)
+                    _previousSquads.Add(unit.VisualId);
+            _drops.Clear();
             for (int i = 0; i < _activeUnits.Count; i++)
             {
                 _fx.ClearIce(_activeUnits[i].Root.transform);
@@ -1095,6 +1208,12 @@ namespace IMS.View
             }
             _unitTargetPos[id] = worldPos;
             _unitDead[id] = dead;
+            if (side == TeamSide.Player && !dead && !_lastReducedMotion && _battleViewTarget == 0f &&
+                _previousSquads.Count > 0 && !_previousSquads.Contains(id) && v.ModelRoot != null)
+            {
+                _drops[id] = 0.18f;
+                v.ModelRoot.localPosition = Vector3.up * 0.92f;
+            }
             return v;
         }
 
@@ -1271,10 +1390,10 @@ namespace IMS.View
                     Spin = 180f,
                     StartSize = 1.5f * force,
                     EndSize = 1.6f * force,
-                    StartColor = elemHot,
-                    EndColor = new Color(elemHot.r, elemHot.g, elemHot.b, 0f),
+                    StartColor = elemMain,
+                    EndColor = new Color(elemMain.r, elemMain.g, elemMain.b, 0f),
                     Cell = faction == Faction.Frost ? FxLayer.CellRing : FxLayer.CellBurstStar,
-                    Additive = 1f,
+                    Additive = 0.18f,
                     Life = 0.12f
                 });
 
@@ -1320,19 +1439,21 @@ namespace IMS.View
             Vector3 dir = targetPos - attackerPos;
             float dx = Vector3.Dot(dir, _camera.transform.right);
             float dy = Vector3.Dot(dir, _camera.transform.up);
-            float angleDeg = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
+            float angleDeg = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg - 45f;
+            EmitGlow(targetPos + Vector3.up * 0.72f, 1.65f, 1.1f, 0.05f, Color.white, 0f, 1f);
 
             _fx.Emit(new FxParticle
             {
                 Position = targetPos + Vector3.up * 0.72f,
                 Angle = angleDeg,
                 Spin = 40f,
-                StartSize = 1.3f,
-                EndSize = 1.55f,
+                StartSize = 1.75f,
+                EndSize = 2.05f,
                 StartColor = elemHot,
                 EndColor = new Color(elemMain.r, elemMain.g, elemMain.b, 0f),
                 Cell = FxLayer.CellSlash,
-                Additive = 1f,
+                Additive = 0.35f,
+                Curve = FxCurve.HoldFade,
                 Life = 0.16f
             });
         }
@@ -1710,7 +1831,7 @@ namespace IMS.View
             slot.Root.transform.rotation = Quaternion.LookRotation(slot.End - slot.Start);
             slot.TrailIndex = _fx.Emit(new FxParticle
             {
-                Cell = FxLayer.CellStreak, Aspect = 0.16f, ManualFollow = true, Additive = 0.75f
+                Cell = FxLayer.CellStreak, Aspect = 0.78f, ManualFollow = true, Additive = 0.16f
             });
             slot.Active = true;
             slot.Root.transform.position = slot.Start;
@@ -1749,7 +1870,7 @@ namespace IMS.View
                     StartColor = shapeCol,
                     EndColor = shapeCol,
                     Cell = shapeCell,
-                    Additive = 0.8f,
+                    Additive = 0.24f,
                     Spin = kind == ProjectileKind.OrbFrost ? 240f : 320f,
                     ManualFollow = true,
                     Life = 999f
@@ -1859,6 +1980,7 @@ namespace IMS.View
         public void TickAnimations(float dt, bool reducedMotion)
         {
             _lastReducedMotion = reducedMotion;
+            if (reducedMotion) _drops.Clear();
             if (BattleRate == 0f) return;
             if (_victoryActive)
             {
@@ -2002,6 +2124,22 @@ namespace IMS.View
             Quaternion tiltRot = Quaternion.identity;
             float armSwing = 0f;
 
+            if (_drops.TryGetValue(v.VisualId, out float remaining))
+            {
+                remaining -= dt;
+                if (remaining <= 0f)
+                {
+                    _drops.Remove(v.VisualId);
+                    TriggerDropSquash(v.VisualId, false);
+                }
+                else
+                {
+                    _drops[v.VisualId] = remaining;
+                    float t = 1f - remaining / 0.18f;
+                    localOffset.y = 0.92f * (1f - t * t);
+                }
+            }
+
             // Drop squash (120 ms)
             if (v.SquashTimer > 0f)
             {
@@ -2132,6 +2270,7 @@ namespace IMS.View
                 ? new Color(1.0f + hitTint, 1.0f - hitTint * 0.5f, 1.0f - hitTint, 1f)
                 : Color.white;
             bool player = v.Side == TeamSide.Player;
+            if (v.UnitDef != null && v.UnitDef.Faction == Faction.Grove) bodyTint.g *= 1.09f;
             if (player && _champion) bodyTint *= new Color(0.70f, 1.18f, 1.23f);
             ToyMaterialLibrary.ApplyBlockToMany(v.AllRenderers, bodyTint, 0f, grey);
             if (player && _champion) ApplyChampionArmour(v.BodyRenderer);
@@ -2205,6 +2344,7 @@ namespace IMS.View
                 return;
             }
 
+            TickGateDamage(dt, reducedMotion);
             // Gentle flag sway when not reduced motion.
             if (!reducedMotion)
             {
@@ -2303,17 +2443,25 @@ namespace IMS.View
             }
         }
 
-        private static void ApplyFortDoors(FortVisual fv, float openAmount)
+        private void ApplyFortDoors(FortVisual fv, float openAmount)
         {
+            if (openAmount >= 1f)
+            {
+                for (int side = 0; side < 2; side++)
+                {
+                    _cracks[side].SetActive(false);
+                    _broken[side].SetActive(false);
+                }
+            }
             float eased = openAmount * openAmount * (3f - 2f * openAmount);
             if (fv.DoorLeft != null)
             {
-                fv.DoorLeft.gameObject.SetActive(openAmount < 1f);
+                fv.DoorLeft.gameObject.SetActive(openAmount < 1f && !_broken[0].activeSelf);
                 fv.DoorLeft.localRotation = fv.DoorLeftRestRot * Quaternion.Euler(0f, 78f * eased, 0f);
             }
             if (fv.DoorRight != null)
             {
-                fv.DoorRight.gameObject.SetActive(openAmount < 1f);
+                fv.DoorRight.gameObject.SetActive(openAmount < 1f && !_broken[1].activeSelf);
                 fv.DoorRight.localRotation = fv.DoorRightRestRot * Quaternion.Euler(0f, -78f * eased, 0f);
             }
         }
@@ -2348,12 +2496,15 @@ namespace IMS.View
                 _fx.UpdateFollowed(p.CoreFxIndex, pos, 1.92f, core, 0f, true);
                 _fx.UpdateFollowed(p.ShapeFxIndex, pos, 1.32f, shape, p.Elapsed * 320f, true);
             }
-            Vector3 tail = -p.Root.transform.forward;
-            float length = 2.5f * (arrow ? p.Filter.sharedMesh.bounds.size.z * 2f : 1.32f);
-            float angle = Mathf.Atan2(Vector3.Dot(tail, _camera.transform.right),
-                -Vector3.Dot(tail, _camera.transform.up)) * Mathf.Rad2Deg;
-            _fx.UpdateFollowed(p.TrailIndex, pos + tail * (length * 0.5f), length,
-                arrow ? GroveHot : shape, angle, true);
+            // Atlas tip is +Y. Offset in the billboard plane so depth never pushes the tip ahead.
+            Vector3 forward = p.Root.transform.forward;
+            float x = Vector3.Dot(forward, _camera.transform.right);
+            float y = Vector3.Dot(forward, _camera.transform.up);
+            float angle = Mathf.Atan2(-x, y) * Mathf.Rad2Deg;
+            Vector3 heading = (_camera.transform.right * x + _camera.transform.up * y).normalized;
+            float length = Mathf.Min(1.48f, Mathf.Abs(Vector3.Dot(pos - p.Start, heading)));
+            _fx.UpdateFollowed(p.TrailIndex, pos - heading * (length * 0.5f), length,
+                arrow ? GroveMain : shape, angle, true);
             if (t < 1f) return false;
             ReleaseProjectileFx(p);
             p.Active = false;
