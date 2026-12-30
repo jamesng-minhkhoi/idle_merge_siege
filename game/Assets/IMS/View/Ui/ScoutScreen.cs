@@ -14,6 +14,7 @@ namespace IMS.View
         private sealed class EnemySlotView
         {
             public GameObject Root;
+            public RectTransform SlotRect;
             public Image UnitArt;
             public Image FactionIcon;
         }
@@ -25,16 +26,22 @@ namespace IMS.View
             public RectTransform HolderBox;
             public RectTransform BannerBox;
             public Image BannerArt;
+            public Image FactionIcon;
+            public Text FactionLabel;
             public RectTransform CheckBadge;
             public UiButton LockedTag;
             public GameObject Lock;
+            public Text LockedText;
             public UiButton Hit;
             public float PopTimer;
             public bool WasChosen;
         }
 
         private static readonly float[] Centers = { 74f, 180f, 286f };
+        private readonly bool _painted;
         private readonly RectTransform _report;
+        private readonly RectTransform _scoutCard;
+        private readonly RectTransform _enemyGridBg;
         private readonly Image _fortArt;
         private readonly Image _sealCircle;
         private readonly Text _titleText;
@@ -43,6 +50,7 @@ namespace IMS.View
         private readonly Text _weakFactionText;
         private readonly Text _weakChangesText;
         private readonly Text _ruleText;
+        private readonly List<EnemySpawnDef> _enemyOrderScratch = new List<EnemySpawnDef>(8);
 
         private readonly EnemySlotView[] _enemySlots = new EnemySlotView[8];
         private readonly PackView[] _packs = new PackView[3];
@@ -56,9 +64,89 @@ namespace IMS.View
 
         public ScoutScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            Root = Kit.Screen("ScoutScreen", parent, "scene_table", new Color32(0x53, 0x3A, 0x26, 0xFF));
+            _painted = PaintedLook.Enabled;
+            Root = Kit.Screen("ScoutScreen", parent, _painted ? "fort_header" : "scene_table", new Color32(0x53, 0x3A, 0x26, 0xFF));
 
             RectTransform top = Kit.Block("Top", Root, UiEdge.Top);
+            if (_painted)
+            {
+                BackButton = Kit.PartButton(top, "btn_back", 12f, 10f, 44f, 44f, OnBackPressed, Shade.Hud, SfxCue.S09_Press);
+                SettingsButton = Kit.PaintedButton(top, "btn_settings", "btn_settings", null, 304f, 10f, 44f, 44f, () => Host.Open(UiPage.Settings));
+
+                _report = Kit.Block("Report", Root, UiEdge.Top);
+                top = _report;
+
+                // Soft warm glow behind the fort picture on top.
+                Image fortGlow = Kit.PaintedImg(top, "FortGlow", "map_stop_glow", 108f, 4f, 144f, 144f, preserveAspect: true);
+                fortGlow.color = Color.clear;
+
+                // Fort miniature prominently on top.
+                _fortArt = Kit.Img(top, "fort_gate", 104f, 16f, 152f, 128f, Shade.None, true);
+                _fortArt.enabled = false; // the painted fort behind the page is the picture
+                _sealCircle = Kit.PaintedImg(top, "SealCircle", "pill_gold", 104f, 16f, 152f, 128f, preserveAspect: true);
+                _sealCircle.color = Color.clear;
+                _sealCircle.transform.SetSiblingIndex(_fortArt.transform.parent.GetSiblingIndex());
+
+                // Tight paper card directly under the fort, sized to content in Refresh().
+                Image cardImg = Kit.PaintedImg(top, "ScoutCard", "card", 14f, 156f, 332f, 290f);
+                _scoutCard = (RectTransform)cardImg.transform.parent;
+
+                // Red plate with the existing fort title.
+                Kit.PaintedImg(top, "TitlePlate", "btn_red", 56f, 134f, 248f, 42f);
+                _titleText = Kit.Label(top, null, 72f, 136f, 216f, 38f, 19.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+
+                // Enemy group subtle backing (resized to 1 or 2 rows in Refresh()).
+                _enemyGridBg = Kit.Box("EnemyGridBg", top, 24f, 186f, 312f, 168f);
+                BuildPaintedEnemySlots(top);
+
+                // Weakness row (RUNE / CRYSTAL) and rule sentence (other forts).
+                _weakRow = Kit.Box("WeaknessRow", top, 28f, 362f, 304f, 30f).gameObject;
+                var hlgPainted = _weakRow.AddComponent<HorizontalLayoutGroup>();
+                hlgPainted.childAlignment = TextAnchor.MiddleCenter;
+                hlgPainted.spacing = 7f;
+                hlgPainted.childControlWidth = true;
+                hlgPainted.childControlHeight = true;
+                hlgPainted.childForceExpandWidth = false;
+                hlgPainted.childForceExpandHeight = false;
+
+                Text weakLabelP = Kit.Label((RectTransform)_weakRow.transform, "scout.likes", 0f, 0f, 80f, 28f, 14.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false);
+                weakLabelP.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+
+                RectTransform iconHolderP = UiKit.Rect("WeakIcon", _weakRow.transform);
+                var ileP = iconHolderP.gameObject.AddComponent<LayoutElement>();
+                ileP.preferredWidth = 22f;
+                ileP.preferredHeight = 22f;
+                _weakIcon = iconHolderP.gameObject.AddComponent<Image>();
+                _weakIcon.preserveAspect = true;
+                _weakIcon.raycastTarget = false;
+
+                _weakFactionText = Kit.Label((RectTransform)_weakRow.transform, null, 0f, 0f, 70f, 28f, 15.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false);
+                _weakFactionText.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+
+                _weakChangesText = Kit.Label(top, "scout.changes", 28f, 394f, 304f, 32f, 12.5f, false, PaintedUi.Tray, TextAnchor.MiddleCenter, true);
+                _ruleText = Kit.Label(top, null, 28f, 362f, 304f, 52f, 13.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
+
+                // Full-width bottom tray for faction-coloured pack buttons + main Go button.
+                RectTransform trayBg = UiKit.Rect("BottomPanel", Root);
+                trayBg.anchorMin = new Vector2(0f, 0f);
+                trayBg.anchorMax = new Vector2(1f, 0f);
+                trayBg.pivot = new Vector2(0.5f, 0f);
+                trayBg.sizeDelta = new Vector2(0f, 182f);
+                trayBg.anchoredPosition = Vector2.zero;
+                var trayImg = trayBg.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+
+                RectTransform botP = Kit.Block("Bottom", Root, UiEdge.Bottom);
+                for (int i = 0; i < 3; i++)
+                {
+                    _packs[i] = BuildPaintedPackView(botP, AllPacks[i], Centers[i]);
+                }
+
+                MarchButton = Kit.Main(botP, "scout.go", 60f, 708f, 240f, 56f, OnMarchPressed);
+                return;
+            }
+
             BackButton = Kit.PartButton(top, "btn_back", 16f, 16f, 48f, 48f, OnBackPressed, Shade.Hud, SfxCue.S09_Press);
             SettingsButton = Kit.Tag(top, "settings.title", 212f, 12f, 132f, 40f, () => Host.Open(UiPage.Settings), 13f);
 
@@ -114,6 +202,101 @@ namespace IMS.View
             }
 
             MarchButton = Kit.Main(bot, "scout.go", 60f, 648f, 240f, 68f, OnMarchPressed);
+        }
+
+        private void BuildPaintedEnemySlots(RectTransform top)
+        {
+            for (int slot = 0; slot < 8; slot++)
+            {
+                const float cellW = 70f;
+                const float cellH = 78f;
+
+                RectTransform slotRt = Kit.Box("Enemy_" + slot, top, 0f, 0f, cellW, cellH);
+
+                // Each enemy sits on its own light rounded square.
+                Kit.PaintedImg(slotRt, "SquareBg", "plate_scout", 0f, 0f, cellW, cellH);
+
+                RectTransform rt = Kit.Box("EnemySlot_" + slot, slotRt, 3f, 2f, cellW - 6f, cellH - 6f);
+                var unitArt = rt.gameObject.AddComponent<Image>();
+                unitArt.preserveAspect = true;
+                unitArt.raycastTarget = false;
+
+                RectTransform disc = Kit.Box("Disc", slotRt, 3f, cellH - 22f, 19f, 19f);
+                var discBg = disc.gameObject.AddComponent<Image>();
+                discBg.sprite = PaintedUi.Sprite("pill_dark");
+                discBg.raycastTarget = false;
+                Image fIcon = Kit.PaintedImg(disc, "FIcon", "ic_ember", 3f, 3f, 13f, 13f, preserveAspect: true);
+
+                slotRt.gameObject.SetActive(false);
+                _enemySlots[slot] = new EnemySlotView
+                {
+                    Root = slotRt.gameObject,
+                    SlotRect = slotRt,
+                    UnitArt = unitArt,
+                    FactionIcon = fIcon
+                };
+            }
+        }
+
+        private PackView BuildPaintedPackView(RectTransform bot, Faction faction, float cx)
+        {
+            RectTransform group = UiKit.Rect("Pack_" + faction, bot);
+            UiKit.Stretch(group);
+
+            const float cw = 98f;
+            const float ch = 84f;
+            float left = cx - cw * 0.5f;
+            const float topY = 612f;
+
+            // Dummy holder reference kept non-null for shared refresh logic.
+            RectTransform holderBox = Kit.Box("Holder_" + faction, group, left, topY, 1f, 1f);
+            holderBox.gameObject.SetActive(false);
+
+            RectTransform bannerBox = Kit.Box("PackCard_" + faction, group, left, topY, cw, ch);
+            var bannerArt = bannerBox.gameObject.AddComponent<Image>();
+            PaintedUi.ApplySliced(bannerArt, FactionPackSprite(faction, chosen: false));
+            bannerArt.raycastTarget = false;
+
+            Image fIcon = Kit.PaintedImg(bannerBox, "FactionIcon", PaintedUi.FactionIconName(faction), 31f, 9f, 36f, 36f, preserveAspect: true);
+            Text fLbl = Kit.Label(bannerBox, "faction." + faction, 6f, 47f, cw - 12f, 28f, 14f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+
+            RectTransform checkBadge = Kit.Box("CheckBadge", bannerBox, cw - 24f, -6f, 24f, 24f);
+            var cbBg = checkBadge.gameObject.AddComponent<Image>();
+            cbBg.sprite = PaintedUi.Sprite("pill_gold");
+            cbBg.raycastTarget = false;
+            Kit.PaintedImg(checkBadge, "Check", "ic_check", 5f, 5f, 14f, 14f, preserveAspect: true);
+            checkBadge.gameObject.SetActive(false);
+
+            // Dummy lockedTag kept non-null; locked text renders cleanly inside the grey card below the padlock.
+            UiButton lockedTag = Kit.Tag(group, null, left + 2f, topY + 62f, cw - 4f, 32f, null, 11f);
+            lockedTag.Interactable = false;
+            lockedTag.gameObject.SetActive(false);
+
+            Image padlock = Kit.PaintedImg(bannerBox, "Lock", "ic_lock", 35f, 11f, 28f, 28f, preserveAspect: true);
+            Text lockedText = Kit.Label(bannerBox, null, 6f, 43f, cw - 12f, 34f, 11.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+            lockedText.gameObject.SetActive(false);
+
+            Faction captured = faction;
+            UiButton hit = Kit.PartButton(group, PennantPart(faction), left, topY, cw, ch, () => OnPackTapped(captured), Shade.None, SfxCue.S13_Strap);
+            hit.Art.sprite = null;
+            hit.Art.color = new Color(0f, 0f, 0f, 0f);
+            hit.Art = null;
+
+            return new PackView
+            {
+                Faction = faction,
+                Group = group,
+                HolderBox = holderBox,
+                BannerBox = bannerBox,
+                BannerArt = bannerArt,
+                FactionIcon = fIcon,
+                FactionLabel = fLbl,
+                CheckBadge = checkBadge,
+                LockedTag = lockedTag,
+                Lock = padlock.transform.parent.gameObject,
+                LockedText = lockedText,
+                Hit = hit
+            };
         }
 
         private void BuildEnemySlots(RectTransform top)
@@ -201,12 +384,18 @@ namespace IMS.View
 
         public override void Refresh(string arg = null)
         {
-            float fit = Mathf.Clamp((Root.rect.height - 260f) / 488f, 0.77f, 1f);
+            float fit = _painted
+                ? Mathf.Clamp((Root.rect.height - 270f) / 436f, 0.78f, 1f)
+                : Mathf.Clamp((Root.rect.height - 260f) / 488f, 0.77f, 1f);
             _report.localScale = new Vector3(Mathf.Sqrt(fit), fit, 1f);
             GameSession session = Host.Session;
             if (session == null || session.CurrentNode == null) return;
 
             NodeDef node = session.CurrentNode;
+            if (_painted)
+            {
+                UiKit.SetScreenFieldLevel(Root, node.Level);
+            }
             _titleText.text = Kit.Loc.T("fort.level", Kit.Loc.FormatNumber(node.Level));
 
             Kit.SetPart(_fortArt, MapScreen.FortPartName(node.Fort));
@@ -217,22 +406,86 @@ namespace IMS.View
             {
                 _enemySlots[i].Root.SetActive(false);
             }
-            for (int i = 0; i < node.Enemies.Count; i++)
+            if (_painted)
             {
-                EnemySpawnDef e = node.Enemies[i];
-                if (e.Slot < 0 || e.Slot >= 8) continue;
-                UnitDef u = session.Catalog.GetUnit(e.UnitId);
-                EnemySlotView sv = _enemySlots[e.Slot];
-                Kit.SetPart(sv.UnitArt, "unit_" + e.UnitId);
-                sv.FactionIcon.sprite = UiKit.Sprite(FactionIconPart(u != null ? u.Faction : Faction.Ember));
-                sv.Root.SetActive(true);
+                // Pack active enemies tightly in centred rows of 4, larger, each on a light square.
+                _enemyOrderScratch.Clear();
+                for (int i = 0; i < node.Enemies.Count; i++)
+                {
+                    EnemySpawnDef spawn = node.Enemies[i];
+                    if (spawn.Slot >= 0 && spawn.Slot < 8) _enemyOrderScratch.Add(spawn);
+                }
+                _enemyOrderScratch.Sort((a, b) =>
+                {
+                    int ra = BoardGeometry.RowOf(a.Slot);
+                    int rb = BoardGeometry.RowOf(b.Slot);
+                    if (ra != rb) return rb.CompareTo(ra); // rear row first (top)
+                    return BoardGeometry.ColOf(a.Slot).CompareTo(BoardGeometry.ColOf(b.Slot));
+                });
+
+                int count = _enemyOrderScratch.Count;
+                int numRows = count > 4 ? 2 : 1;
+                const float cellW = 70f;
+                const float cellH = 78f;
+                const float gapX = 6f;
+                const float gapY = 8f;
+                const float gridTop = 190f;
+
+                for (int idx = 0; idx < count; idx++)
+                {
+                    EnemySpawnDef es = _enemyOrderScratch[idx];
+                    int rIdx = idx / 4;
+                    int cIdx = idx % 4;
+                    int inThisRow = (rIdx == 0) ? Mathf.Min(4, count) : (count - 4);
+                    float rowW = inThisRow * cellW + Mathf.Max(0, inThisRow - 1) * gapX;
+                    float rowStartX = 180f - rowW * 0.5f;
+                    float sx = rowStartX + cIdx * (cellW + gapX);
+                    float sy = gridTop + rIdx * (cellH + gapY);
+
+                    UnitDef eu = session.Catalog.GetUnit(es.UnitId);
+                    EnemySlotView esv = _enemySlots[es.Slot];
+                    Faction ef = eu != null ? eu.Faction : Faction.Ember;
+                    esv.UnitArt.sprite = PaintedUi.UnitPortraitSprite(es.UnitId);
+                    esv.UnitArt.enabled = esv.UnitArt.sprite != null;
+                    esv.FactionIcon.sprite = PaintedUi.Sprite(PaintedUi.FactionIconName(ef));
+                    UiKit.Place(esv.SlotRect, sx, sy, cellW, cellH);
+                    esv.Root.SetActive(true);
+                }
+
+                float gridBottom = gridTop + numRows * cellH + Mathf.Max(0, numRows - 1) * gapY;
+                float infoY = gridBottom + 12f;
+                bool hasWeakRow = node.Fort == FortRule.RUNE || node.Fort == FortRule.CRYSTAL;
+                float extraInfoH = node.Fort == FortRule.CRYSTAL ? 62f : (hasWeakRow ? 34f : 44f);
+                UiKit.Place((RectTransform)_weakRow.transform, 28f, infoY, 304f, 30f);
+                UiKit.Place(_weakChangesText.rectTransform, 28f, infoY + 30f, 304f, 30f);
+                UiKit.Place(_ruleText.rectTransform, 28f, infoY, 304f, 44f);
+                if (_enemyGridBg != null) UiKit.Place(_enemyGridBg, 24f, gridTop, 312f, gridBottom - gridTop);
+                if (_scoutCard != null)
+                {
+                    float cardH = (infoY + extraInfoH + 14f) - 156f;
+                    UiKit.Place(_scoutCard, 14f, 156f, 332f, cardH);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < node.Enemies.Count; i++)
+                {
+                    EnemySpawnDef e = node.Enemies[i];
+                    if (e.Slot < 0 || e.Slot >= 8) continue;
+                    UnitDef u = session.Catalog.GetUnit(e.UnitId);
+                    EnemySlotView sv = _enemySlots[e.Slot];
+                    Faction ef = u != null ? u.Faction : Faction.Ember;
+                    Kit.SetPart(sv.UnitArt, "unit_" + e.UnitId);
+                    sv.FactionIcon.sprite = UiKit.Sprite(FactionIconPart(ef));
+                    sv.Root.SetActive(true);
+                }
             }
 
             // Weakness line (RUNE / CRYSTAL) vs rule sentence (other forts).
             if (node.Fort == FortRule.RUNE)
             {
                 Faction pref = SeedDeriver.GetRunePreferredFaction(node.Seed);
-                _weakIcon.sprite = UiKit.Sprite(FactionIconPart(pref));
+                _weakIcon.sprite = _painted ? PaintedUi.Sprite(PaintedUi.FactionIconName(pref)) : UiKit.Sprite(FactionIconPart(pref));
                 _weakFactionText.text = Kit.Loc.T("faction." + pref);
                 _weakRow.SetActive(true);
                 _weakChangesText.gameObject.SetActive(false);
@@ -241,7 +494,7 @@ namespace IMS.View
             else if (node.Fort == FortRule.CRYSTAL)
             {
                 Faction pref = SeedDeriver.GetCrystalPreferredFaction(node.Seed, 1);
-                _weakIcon.sprite = UiKit.Sprite(FactionIconPart(pref));
+                _weakIcon.sprite = _painted ? PaintedUi.Sprite(PaintedUi.FactionIconName(pref)) : UiKit.Sprite(FactionIconPart(pref));
                 _weakFactionText.text = Kit.Loc.T("faction." + pref);
                 _weakRow.SetActive(true);
                 _weakChangesText.gameObject.SetActive(true);
@@ -255,7 +508,7 @@ namespace IMS.View
                 _ruleText.gameObject.SetActive(true);
             }
 
-            // Pennants = packs.
+            // Packs (cards in painted mode, cloth pennants in legacy mode).
             for (int i = 0; i < 3; i++)
             {
                 PackView pv = _packs[i];
@@ -263,26 +516,47 @@ namespace IMS.View
                 bool unlocked = UnlockRules.IsPackUnlocked(pv.Faction, node.Level);
                 bool chosen = unlocked && ContainsFaction(session.SelectedPacks, pv.Faction);
 
-                pv.HolderBox.gameObject.SetActive(chosen);
+                pv.HolderBox.gameObject.SetActive(!_painted && chosen);
                 pv.CheckBadge.gameObject.SetActive(chosen);
                 pv.LockedTag.gameObject.SetActive(!unlocked);
                 pv.Hit.Interactable = unlocked;
                 pv.Lock.SetActive(!unlocked);
-                pv.BannerArt.color = unlocked ? Color.white : new Color(0.68f, 0.68f, 0.68f, 0.86f);
 
-                if (!unlocked)
+                if (_painted)
                 {
-                    UiKit.Place(pv.BannerBox, cx - 42f, 493f, 84f, 104f);
-                    int lvl = UnlockRules.GetPackUnlockLevel(pv.Faction);
-                    pv.LockedTag.Label.text = Kit.Loc.T("scout.locked", Kit.Loc.FormatNumber(lvl));
-                }
-                else if (chosen)
-                {
-                    UiKit.Place(pv.BannerBox, cx - 52f, 486f, 104f, 122f);
+                    pv.LockedTag.gameObject.SetActive(false);
+                    string spName = !unlocked ? "pack_locked" : FactionPackSprite(pv.Faction, chosen);
+                    PaintedUi.ApplySliced(pv.BannerArt, spName);
+                    pv.BannerArt.color = Color.white;
+                    if (pv.FactionIcon != null) pv.FactionIcon.transform.parent.gameObject.SetActive(unlocked);
+                    if (pv.FactionLabel != null) pv.FactionLabel.gameObject.SetActive(unlocked);
+                    if (pv.LockedText != null)
+                    {
+                        pv.LockedText.gameObject.SetActive(!unlocked);
+                        if (!unlocked)
+                        {
+                            int lvl = UnlockRules.GetPackUnlockLevel(pv.Faction);
+                            pv.LockedText.text = Kit.Loc.T("scout.locked", Kit.Loc.FormatNumber(lvl));
+                        }
+                    }
                 }
                 else
                 {
-                    UiKit.Place(pv.BannerBox, cx - 44f, 504f, 88f, 110f);
+                    pv.BannerArt.color = unlocked ? Color.white : new Color(0.68f, 0.68f, 0.68f, 0.86f);
+                    if (!unlocked)
+                    {
+                        UiKit.Place(pv.BannerBox, cx - 42f, 493f, 84f, 104f);
+                        int lvl = UnlockRules.GetPackUnlockLevel(pv.Faction);
+                        pv.LockedTag.Label.text = Kit.Loc.T("scout.locked", Kit.Loc.FormatNumber(lvl));
+                    }
+                    else if (chosen)
+                    {
+                        UiKit.Place(pv.BannerBox, cx - 52f, 486f, 104f, 122f);
+                    }
+                    else
+                    {
+                        UiKit.Place(pv.BannerBox, cx - 44f, 504f, 88f, 110f);
+                    }
                 }
 
                 if (chosen && !pv.WasChosen && !Host.ReducedMotion)
@@ -391,6 +665,16 @@ namespace IMS.View
                 if (list[i] == f) return true;
             }
             return false;
+        }
+
+        public static string FactionPackSprite(Faction f, bool chosen)
+        {
+            switch (f)
+            {
+                case Faction.Grove: return chosen ? "pack_grove_chosen" : "pack_grove";
+                case Faction.Frost: return chosen ? "pack_frost_chosen" : "pack_frost";
+                default: return chosen ? "pack_ember_chosen" : "pack_ember";
+            }
         }
 
         public static string PennantPart(Faction f)

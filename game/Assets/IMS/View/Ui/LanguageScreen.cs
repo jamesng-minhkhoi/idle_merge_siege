@@ -18,6 +18,7 @@ namespace IMS.View
             public Text Label;
         }
 
+        private readonly bool _painted;
         private readonly List<TagEntry> _entries = new List<TagEntry>(16);
         private readonly List<UiButton> _allButtons = new List<UiButton>(16);
         private readonly Dictionary<string, UiButton> _buttonsByCode = new Dictionary<string, UiButton>(StringComparer.Ordinal);
@@ -38,8 +39,34 @@ namespace IMS.View
 
         public LanguageScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            Root = Kit.Screen("LanguageScreen", parent, null, new Color32(0x2E, 0x40, 0x42, 0xFF));
-            AddOptionalClothBg(Root);
+            _painted = PaintedLook.Enabled;
+            Root = Kit.Screen("LanguageScreen", parent, _painted ? "fort_header" : null, new Color32(0x2E, 0x40, 0x42, 0xFF));
+            if (!_painted) AddOptionalClothBg(Root);
+
+            if (_painted)
+            {
+                _waxFront = PaintedUi.Sprite("pill_dark");
+                _waxBack = PaintedUi.Sprite("pill_gold");
+
+                RectTransform topP = Kit.Block("Top", Root, UiEdge.Top);
+                BackButton = Kit.PartButton(topP, "btn_back", 12f, 12f, 44f, 44f, () => Host.Back(), Shade.Hud);
+                Kit.PaintedImg(topP, "TitlePill", "pill_dark", 68f, 12f, 224f, 44f);
+                Kit.PaintedImg(topP, "GlobeIcon", "ic_globe", 80f, 22f, 24f, 24f, preserveAspect: true);
+                Kit.Label(topP, "language.title", 110f, 14f, 168f, 40f, 19f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true);
+
+                RectTransform middleP = Kit.Block("Middle", Root, UiEdge.Middle);
+                Kit.PaintedImg(middleP, "LanguageCard", "card", 12f, 108f, 336f, 520f);
+
+                AddTag(middleP, 0, Localization.FollowPhone, "language.phone", null, small: true);
+                IReadOnlyList<LanguageOption> langsP = Localization.Languages;
+                for (int i = 0; i < langsP.Count; i++)
+                {
+                    LanguageOption opt = langsP[i];
+                    bool small = opt.Code == "pt-BR" || opt.Code == "id";
+                    AddTag(middleP, i + 1, opt.Code, null, opt.NativeName, small: small);
+                }
+                return;
+            }
 
             _waxFront = UiKit.Sprite("wax_tag_front");
             _waxBack = UiKit.Sprite("wax_tag_back");
@@ -92,12 +119,14 @@ namespace IMS.View
             int col = index % 2;
             int row = index / 2;
             float tx = col == 0 ? 23f : 185f;
-            float ty = 196f + row * 60f;
+            float ty = (_painted ? 128f : 196f) + row * 60f;
             const float tw = 152f;
             const float th = 50f;
 
             UiButton btn = Kit.PartButton(parent, "wax_tag_front", tx, ty, tw, th, () => OnSelectLanguage(choice), Shade.Soft);
-            Text label = Kit.Label(btn.Content, key, 10f, 10f, tw - 20f, 37f, small ? 11.5f : 12.5f, title: false, colour: Ink.Linen, align: TextAnchor.MiddleCenter, wrap: false);
+            Text label = _painted
+                ? Kit.Label(btn.Content, key, 8f, 4f, tw - 16f, th - 8f, small ? 12f : 13.5f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true)
+                : Kit.Label(btn.Content, key, 10f, 10f, tw - 20f, 37f, small ? 11.5f : 12.5f, title: false, colour: Ink.Linen, align: TextAnchor.MiddleCenter, wrap: false);
 
             if (key == null)
             {
@@ -127,6 +156,11 @@ namespace IMS.View
 
         public override void Refresh(string arg = null)
         {
+            if (_painted)
+            {
+                int lvl = Host.Session != null && Host.Session.CurrentNode != null ? Host.Session.CurrentNode.Level : 1;
+                UiKit.SetScreenFieldLevel(Root, lvl);
+            }
             bool following = Kit.Loc.IsFollowingPhone;
             string currentChoice = Kit.Loc.Choice;
 
@@ -139,10 +173,14 @@ namespace IMS.View
 
                 Sprite sp = chosen ? _waxBack : _waxFront;
                 Sprite sh = chosen ? _waxBackShadow : _waxFrontShadow;
-                Color col = chosen ? Ink.Dark : Ink.Linen;
+                Color col = chosen ? (_painted ? (Color)PaintedUi.InkDark : Ink.Dark) : (_painted ? (Color)PaintedUi.InkLight : Ink.Linen);
 
                 e.Button.Rest = sp;
                 e.Button.Art.sprite = sp;
+                if (_painted && sp != null && sp.border.sqrMagnitude > 0.01f)
+                {
+                    e.Button.Art.type = Image.Type.Sliced;
+                }
                 if (e.Button.Shadow != null)
                 {
                     e.Button.Shadow.sprite = sh;

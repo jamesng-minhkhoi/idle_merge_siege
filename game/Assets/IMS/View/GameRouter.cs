@@ -839,6 +839,10 @@ namespace IMS.View
 
         private static Color32 PickBackdropColor(UiPage topPage)
         {
+            if (PaintedLook.Enabled)
+            {
+                return PaintedUi.FortPageGround;
+            }
             switch (topPage)
             {
                 case UiPage.Settings:

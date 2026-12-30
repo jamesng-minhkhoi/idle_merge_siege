@@ -17,10 +17,14 @@ namespace IMS.View
         private const float StarPopDuration = 0.24f;
         private const int SegmentCount = 8;
 
+        private readonly bool _painted;
         private readonly RectTransform _winTop;
         private readonly RectTransform _winBottom;
+        private readonly RectTransform _winCardRect;
         private readonly RectTransform _lossTop;
         private readonly RectTransform _lossBottom;
+        private readonly GameObject _winTray;
+        private readonly GameObject _lossTray;
 
         private readonly RectTransform[] _starFullRects = new RectTransform[3];
         private readonly Image[] _starEmptyImgs = new Image[3];
@@ -58,7 +62,145 @@ namespace IMS.View
 
         public ResultScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
+            _painted = PaintedLook.Enabled;
             Root = Kit.Screen("ResultScreen", parent, null, Ink.Veil);
+
+            if (_painted)
+            {
+                // ---- WIN (crown + stars + captured fort + green header + gold rays) ----
+                _winTop = Kit.Block("WinTop", Root, UiEdge.Top);
+                _winBottom = Kit.Block("WinBottom", Root, UiEdge.Bottom);
+
+                Image winCardImg = Kit.PaintedImg(_winTop, "WinCard", "card", 22f, 50f, 316f, 376f);
+                _winCardRect = (RectTransform)winCardImg.transform.parent;
+
+                Texture2D atlasP = Resources.Load<Texture2D>("Fx/fx_atlas");
+                Sprite rayP = Cell(atlasP, 8);
+                Sprite sparkP = Cell(atlasP, 3);
+                Sprite paperP = Cell(atlasP, 14);
+                _rays = Kit.Box("Rays", _winTop, 180f, 224f, 0f, 0f);
+                for (int i = 0; i < 12; i++)
+                {
+                    Image beam = Kit.Fill(_rays, -20f, 0f, 40f, 112f, new Color32(255, 202, 72, 130));
+                    beam.sprite = rayP;
+                    beam.rectTransform.pivot = new Vector2(0.5f, 1f);
+                    beam.rectTransform.anchoredPosition = Vector2.zero;
+                    beam.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 30f);
+                }
+                for (int i = 0; i < _paper.Length; i++)
+                {
+                    Color tint = i % 3 == 0 ? (Color)PaintedUi.Green : i % 3 == 1 ? (Color)PaintedUi.Paper : (Color)PaintedUi.GoldStar;
+                    Image piece = Kit.Fill(_winTop, 0f, 0f, 8f, 12f, tint);
+                    piece.sprite = paperP;
+                    _paper[i] = piece.rectTransform;
+                }
+                for (int i = 0; i < _sparks.Length; i++)
+                {
+                    Image flash = Kit.Fill(_winTop, 0f, 0f, 11f, 11f, PaintedUi.InkLight);
+                    flash.sprite = sparkP;
+                    _sparks[i] = flash.rectTransform;
+                }
+
+                // Distinct win emblem: golden crown.
+                Kit.PaintedImg(_winTop, "WinCrown", "ic_crown", 151f, 22f, 58f, 46f, preserveAspect: true);
+
+                // Stars ~25% larger (62 x 62).
+                for (int i = 0; i < 3; i++)
+                {
+                    float sx = 75f + i * 74f;
+                    _starEmptyImgs[i] = Kit.PaintedImg(_winTop, "StarEmpty_" + i, "ic_star_empty", sx, 74f, 62f, 62f, preserveAspect: true);
+                    Image fullImg = Kit.PaintedImg(_winTop, "StarFull_" + i, "ic_star", sx, 74f, 62f, 62f, preserveAspect: true);
+                    _starFullRects[i] = (RectTransform)fullImg.transform.parent;
+                }
+
+                // Fort larger (184 x 160).
+                RectTransform wfRtP = Kit.Box("WinFort", _winTop, 88f, 144f, 184f, 160f);
+                _winFortImg = wfRtP.gameObject.AddComponent<Image>();
+                _winFortImg.preserveAspect = true;
+                _winFortImg.raycastTarget = false;
+                _openDoor = UiKit.Rect("OpenDoor", wfRtP).gameObject.AddComponent<RawImage>();
+                Sprite capGate = UiKit.Sprite("fort_gate_captured");
+                _openDoor.texture = capGate != null ? capGate.texture : null;
+                _openDoor.uvRect = new Rect(251f / 640f, 88f / 560f, 150f / 640f, 166f / 560f);
+                _openDoor.raycastTarget = false;
+                _leftFlag = LinenFlag(wfRtP);
+                _rightFlag = LinenFlag(wfRtP);
+
+                // Words in a green banner pill.
+                Kit.PaintedImg(_winTop, "WinPill", "btn_green", 56f, 314f, 248f, 46f);
+                Kit.PaintedImg(_winTop, "WinCheck", "ic_check", 68f, 326f, 22f, 22f, preserveAspect: true);
+                Kit.Label(_winTop, "result.complete", 94f, 316f, 198f, 42f, 19.5f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true);
+
+                _winCoinsRow = Kit.Box("CoinsRow", _winTop, 96f, 370f, 168f, 38f);
+                Kit.PaintedImg(_winCoinsRow, "CoinsPill", "pill_dark", 0f, 0f, 168f, 38f);
+                Kit.PaintedImg(_winCoinsRow, "CoinIcon", "ic_coin", 26f, 7f, 24f, 24f, preserveAspect: true);
+                _winCoinsText = Kit.Label(_winCoinsRow, null, 58f, 2f, 92f, 34f, 21f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false);
+
+                RectTransform winTray = UiKit.Rect("WinTray", Root);
+                winTray.anchorMin = new Vector2(0f, 0f);
+                winTray.anchorMax = new Vector2(1f, 0f);
+                winTray.pivot = new Vector2(0.5f, 0f);
+                winTray.sizeDelta = new Vector2(0f, 156f);
+                winTray.anchoredPosition = Vector2.zero;
+                var winTrayImg = winTray.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(winTrayImg, "tray");
+                winTrayImg.raycastTarget = true;
+                winTray.SetSiblingIndex(_winBottom.GetSiblingIndex());
+                _winTray = winTray.gameObject;
+
+                NextButton = Kit.Main(_winBottom, "result.next", 60f, 642f, 240f, 56f, OnNextClicked);
+                Kit.PaintedImg(NextButton.Content, "NextArrow", "ic_arrow_right", 14f, 16f, 24f, 24f, preserveAspect: true);
+                NextButton.Label.rectTransform.offsetMin = new Vector2(40f, 6f);
+                AgainButton = Kit.Secondary(_winBottom, "result.again", 24f, 710f, 150f, 48f, OnAgainClicked, 13.5f);
+                MapButton = Kit.Tag(_winBottom, "result.map", 186f, 710f, 150f, 48f, OnMapClicked, 13.5f);
+
+                // ---- LOSS (broken shield + 8-block bar + enemy fort + dark header) ----
+                _lossTop = Kit.Block("LossTop", Root, UiEdge.Top);
+                _lossBottom = Kit.Block("LossBottom", Root, UiEdge.Bottom);
+
+                Kit.PaintedImg(_lossTop, "LossCard", "card", 22f, 66f, 316f, 348f);
+
+                // Distinct loss symbol: broken shield.
+                Kit.PaintedImg(_lossTop, "LossShield", "ic_shield_broken", 148f, 36f, 64f, 64f, preserveAspect: true);
+
+                Kit.PaintedImg(_lossTop, "LossPill", "pill_dark", 48f, 106f, 264f, 44f);
+                Kit.Label(_lossTop, "result.partial", 62f, 108f, 236f, 40f, 22f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true);
+
+                // Fort larger (176 x 150).
+                RectTransform lfRtP = Kit.Box("LossFort", _lossTop, 92f, 160f, 176f, 150f);
+                _lossFortImg = lfRtP.gameObject.AddComponent<Image>();
+                _lossFortImg.preserveAspect = true;
+                _lossFortImg.raycastTarget = false;
+
+                // 8-segment painted progress bar.
+                Kit.PaintedImg(_lossTop, "BarTrack", "pill_dark", 52f, 320f, 256f, 24f);
+                for (int i = 0; i < SegmentCount; i++)
+                {
+                    Image seg = Kit.Fill(_lossTop, 60f + i * 30.5f, 326f, 26f, 12f, PaintedUi.GoldStar);
+                    _lossSegments[i] = seg;
+                }
+
+                Kit.PaintedImg(_lossTop, "PercentPill", "plate_scout", 52f, 354f, 256f, 42f);
+                _lossPercentText = Kit.Label(_lossTop, null, 62f, 356f, 236f, 38f, 15f, title: true, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true);
+
+                RectTransform lossTray = UiKit.Rect("LossTray", Root);
+                lossTray.anchorMin = new Vector2(0f, 0f);
+                lossTray.anchorMax = new Vector2(1f, 0f);
+                lossTray.pivot = new Vector2(0.5f, 0f);
+                lossTray.sizeDelta = new Vector2(0f, 156f);
+                lossTray.anchoredPosition = Vector2.zero;
+                var lossTrayImg = lossTray.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(lossTrayImg, "tray");
+                lossTrayImg.raycastTarget = true;
+                lossTray.SetSiblingIndex(_lossBottom.GetSiblingIndex());
+                _lossTray = lossTray.gameObject;
+
+                RetryButton = Kit.Main(_lossBottom, "result.retry", 60f, 642f, 240f, 56f, OnRetryClicked);
+                Kit.PaintedImg(RetryButton.Content, "RetryIcon", "ic_retry", 14f, 16f, 24f, 24f, preserveAspect: true);
+                RetryButton.Label.rectTransform.offsetMin = new Vector2(40f, 6f);
+                LossMapButton = Kit.Secondary(_lossBottom, "result.map", 96f, 710f, 168f, 48f, OnMapClicked, 14f);
+                return;
+            }
 
             // ---- WIN ----
             _winTop = Kit.Block("WinTop", Root, UiEdge.Top);
@@ -166,6 +308,8 @@ namespace IMS.View
             _winBottom.gameObject.SetActive(won);
             _lossTop.gameObject.SetActive(!won);
             _lossBottom.gameObject.SetActive(!won);
+            if (_winTray != null) _winTray.SetActive(won);
+            if (_lossTray != null) _lossTray.SetActive(!won);
 
             bool isNewResult = !ReferenceEquals(_lastResult, result);
             _lastResult = result;
@@ -178,6 +322,10 @@ namespace IMS.View
                 int coins = session.LastCoinsPaid;
                 bool showCoins = coins > 0;
                 _winCoinsRow.gameObject.SetActive(showCoins);
+                if (_painted && _winCardRect != null)
+                {
+                    UiKit.Place(_winCardRect, 22f, 50f, 316f, showCoins ? 376f : 326f);
+                }
                 if (showCoins && (_coins != coins || _coinLanguage != Kit.Loc.Current))
                 {
                     _coins = coins;
@@ -205,7 +353,15 @@ namespace IMS.View
                 int filledSegs = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(result.Percent / 100f) * SegmentCount), 0, SegmentCount);
                 for (int i = 0; i < SegmentCount; i++)
                 {
-                    _lossSegments[i].gameObject.SetActive(i < filledSegs);
+                    if (_painted)
+                    {
+                        _lossSegments[i].gameObject.SetActive(true);
+                        _lossSegments[i].color = i < filledSegs ? (Color)PaintedUi.GoldStar : new Color(0.22f, 0.24f, 0.22f, 0.7f);
+                    }
+                    else
+                    {
+                        _lossSegments[i].gameObject.SetActive(i < filledSegs);
+                    }
                 }
             }
         }
@@ -252,7 +408,9 @@ namespace IMS.View
                     spark.gameObject.SetActive(lit);
                     if (!lit) continue;
                     float angle = (j * 72f + 18f) * Mathf.Deg2Rad;
-                    spark.anchoredPosition = new Vector2(120f + i * 64f, -131f)
+                    float starCenterX = _painted ? (106f + i * 74f) : (120f + i * 64f);
+                    float starCenterY = _painted ? -105f : -131f;
+                    spark.anchoredPosition = new Vector2(starCenterX, starCenterY)
                         + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (18f + 24f * t);
                     spark.localScale = Vector3.one * (1f - t);
                 }
@@ -351,29 +509,30 @@ namespace IMS.View
             _winFortImg.sprite = UiKit.Sprite(gate ? "fort_gate_captured" : GetFortPart(rule));
             _openDoor.enabled = !gate;
             _rightFlag.gameObject.SetActive(gate || rule == FortRule.TWIN || rule == FortRule.CRYSTAL);
+            float fk = _painted ? (184f / 140.8f) : 1f;
             switch (rule)
             {
                 case FortRule.TWIN:
-                    UiKit.Place(_openDoor.rectTransform, 60f, 84f, 24f, 25f);
-                    UiKit.Place(_leftFlag, 41f, 13f, 16f, 16f);
-                    UiKit.Place(_rightFlag, 96f, 12f, 16f, 16f);
+                    UiKit.Place(_openDoor.rectTransform, 60f * fk, 84f * fk, 24f * fk, 25f * fk);
+                    UiKit.Place(_leftFlag, 41f * fk, 13f * fk, 16f * fk, 16f * fk);
+                    UiKit.Place(_rightFlag, 96f * fk, 12f * fk, 16f * fk, 16f * fk);
                     break;
                 case FortRule.CRYSTAL:
-                    UiKit.Place(_openDoor.rectTransform, 54f, 74f, 34f, 23f);
-                    UiKit.Place(_leftFlag, 23f, 34f, 16f, 16f);
-                    UiKit.Place(_rightFlag, 114f, 28f, 16f, 16f);
+                    UiKit.Place(_openDoor.rectTransform, 54f * fk, 74f * fk, 34f * fk, 23f * fk);
+                    UiKit.Place(_leftFlag, 23f * fk, 34f * fk, 16f * fk, 16f * fk);
+                    UiKit.Place(_rightFlag, 114f * fk, 28f * fk, 16f * fk, 16f * fk);
                     break;
                 case FortRule.RUNE:
-                    UiKit.Place(_openDoor.rectTransform, 59f, 82f, 25f, 26f);
-                    UiKit.Place(_leftFlag, 69f, 15f, 16f, 16f);
+                    UiKit.Place(_openDoor.rectTransform, 59f * fk, 82f * fk, 25f * fk, 26f * fk);
+                    UiKit.Place(_leftFlag, 69f * fk, 15f * fk, 16f * fk, 16f * fk);
                     break;
                 case FortRule.LIVING:
-                    UiKit.Place(_openDoor.rectTransform, 54f, 70f, 34f, 36f);
-                    UiKit.Place(_leftFlag, 70f, 5f, 16f, 16f);
+                    UiKit.Place(_openDoor.rectTransform, 54f * fk, 70f * fk, 34f * fk, 36f * fk);
+                    UiKit.Place(_leftFlag, 70f * fk, 5f * fk, 16f * fk, 16f * fk);
                     break;
                 default:
-                    UiKit.Place(_leftFlag, 31f, 24f, 16f, 16f);
-                    UiKit.Place(_rightFlag, 108f, 19f, 16f, 16f);
+                    UiKit.Place(_leftFlag, 31f * fk, 24f * fk, 16f * fk, 16f * fk);
+                    UiKit.Place(_rightFlag, 108f * fk, 19f * fk, 16f * fk, 16f * fk);
                     break;
             }
         }

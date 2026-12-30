@@ -20,6 +20,7 @@ namespace IMS.View
         private static readonly Vector2 PanTiltedR = new Vector2(0.799f, 0.556f);
         private static readonly float[] CoinOffsetsX = new float[] { 0f, -2f, 1f, -1f, 2f, 0f, -1f };
 
+        private readonly bool _painted;
         private string _lookId = "fort_crystal";
         private bool _settling;
         private float _settleTimer;
@@ -50,7 +51,87 @@ namespace IMS.View
 
         public BuyLookScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            Root = Kit.Screen("BuyLookScreen", parent, null, new Color32(0x6B, 0x55, 0x3A, 0xFF));
+            _painted = PaintedLook.Enabled;
+            Root = Kit.Screen("BuyLookScreen", parent, _painted ? "fort_header" : null, new Color32(0x6B, 0x55, 0x3A, 0xFF));
+
+            if (_painted)
+            {
+                RectTransform topP = Kit.Block("Top", Root, UiEdge.Top);
+                BackButton = Kit.PartButton(topP, "btn_back", 12f, 12f, 44f, 44f, OnBackPressed, Shade.Hud, SfxCue.S09_Press);
+
+                RectTransform ownRtP = Kit.Box("CoinTag", topP, 240f, 14f, 108f, 40f);
+                Kit.PaintedImg(ownRtP, "CoinPill", "pill_dark", 0f, 0f, 108f, 40f);
+                Kit.PaintedImg(ownRtP, "CoinIcon", "ic_coin", 12f, 10f, 20f, 20f, preserveAspect: true);
+                _ownCoinsText = Kit.Label(ownRtP, null, 36f, 2f, 62f, 36f, 17f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+
+                RectTransform midP = Kit.Block("Bg", Root, UiEdge.Middle);
+                _scalesGroup = Kit.Box("Scales", midP, 0f, 0f, UiKit.W, UiKit.H);
+                Kit.PaintedImg(_scalesGroup, "BuyCard", "card", 24f, 152f, 312f, 364f);
+
+                Kit.PaintedImg(_scalesGroup, "PreviewPlate", "plate_scout", 56f, 174f, 248f, 198f);
+                RectTransform laRt = Kit.Box("LookArt", _scalesGroup, 100f, 190f, 160f, 164f);
+                _lookArt = laRt.gameObject.AddComponent<Image>();
+                _lookArt.preserveAspect = true;
+                _lookArt.raycastTarget = false;
+                _lookArtBox = laRt;
+
+                _priceTagBox = Kit.Box("PriceTag", _scalesGroup, 110f, 388f, 140f, 40f);
+                Kit.PaintedImg(_priceTagBox, "PricePill", "pill_dark", 0f, 0f, 140f, 40f);
+                Kit.PaintedImg(_priceTagBox, "PriceCoin", "ic_coin", 18f, 9f, 22f, 22f, preserveAspect: true);
+                _priceTagText = Kit.Label(_priceTagBox, null, 46f, 2f, 80f, 36f, 20f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+
+                _lookTitleText = Kit.Label(_scalesGroup, null, 42f, 438f, 276f, 64f, 21f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
+
+                RectTransform trayBg = UiKit.Rect("BottomPanel", Root);
+                trayBg.anchorMin = new Vector2(0f, 0f);
+                trayBg.anchorMax = new Vector2(1f, 0f);
+                trayBg.pivot = new Vector2(0.5f, 0f);
+                trayBg.sizeDelta = new Vector2(0f, 156f);
+                trayBg.anchoredPosition = Vector2.zero;
+                var trayImg = trayBg.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+
+                RectTransform botP = Kit.Block("Bottom", Root, UiEdge.Bottom);
+                _shortText = Kit.Label(botP, null, 24f, 594f, 312f, 30f, 14.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+                _shortText.gameObject.SetActive(false);
+
+                TradeButton = Kit.Main(botP, null, 60f, 642f, 240f, 56f, OnTradePressed);
+                TradeButton.Label.gameObject.SetActive(false);
+
+                RectTransform rowP = UiKit.Rect("TradeRow", TradeButton.Content);
+                UiKit.Stretch(rowP);
+                rowP.offsetMin = new Vector2(16f, 6f);
+                rowP.offsetMax = new Vector2(-16f, -6f);
+                var hlgP = rowP.gameObject.AddComponent<HorizontalLayoutGroup>();
+                hlgP.childAlignment = TextAnchor.MiddleCenter;
+                hlgP.spacing = 6f;
+                hlgP.childControlWidth = true;
+                hlgP.childControlHeight = true;
+                hlgP.childForceExpandWidth = false;
+                hlgP.childForceExpandHeight = false;
+
+                RectTransform coinHolderP = UiKit.Rect("Coin", rowP);
+                var cleP = coinHolderP.gameObject.AddComponent<LayoutElement>();
+                cleP.preferredWidth = 22f;
+                cleP.preferredHeight = 22f;
+                _btnCoinImg = coinHolderP.gameObject.AddComponent<Image>();
+                _btnCoinImg.sprite = PaintedUi.Sprite("ic_coin");
+                _btnCoinImg.preserveAspect = true;
+                _btnCoinImg.raycastTarget = false;
+
+                _btnPriceText = Kit.Label(rowP, null, 0f, 0f, 52f, 32f, 18.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+                _btnPriceText.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+                _btnDotText = Kit.Label(rowP, null, 0f, 0f, 10f, 32f, 17f, true, new Color(0.97f, 0.94f, 0.87f, 0.72f), TextAnchor.MiddleCenter, false);
+                _btnDotText.text = "\u00B7";
+                _btnDotText.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+                _btnVerbText = Kit.Label(rowP, "buy.trade", 0f, 0f, 100f, 32f, 18.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+                _btnVerbText.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+
+                KeepButton = Kit.Tag(botP, "buy.keep", 60f, 710f, 240f, 48f, OnBackPressed, 14f);
+                return;
+            }
+
             RectTransform bgBlock = Kit.Block("Bg", Root, UiEdge.Middle);
             Kit.Tent(bgBlock);
 
@@ -170,9 +251,17 @@ namespace IMS.View
             _lookTitleText.text = Kit.Loc.T("look." + _lookId);
             _priceTagText.text = Kit.Loc.FormatNumber(cost);
             _btnPriceText.text = Kit.Loc.FormatNumber(cost);
-            Kit.SetPart(_lookArt, BookScreen.LookPartName(_lookId));
-
-            ApplyScalesPose(isShort);
+            if (_painted)
+            {
+                int lvl = session.CurrentNode != null ? session.CurrentNode.Level : 1;
+                UiKit.SetScreenFieldLevel(Root, lvl);
+                BookScreen.ApplyPaintedLookPreview(_lookArt, _lookId);
+            }
+            else
+            {
+                Kit.SetPart(_lookArt, BookScreen.LookPartName(_lookId));
+                ApplyScalesPose(isShort);
+            }
 
             _shortText.gameObject.SetActive(isShort);
             if (isShort)
@@ -182,15 +271,16 @@ namespace IMS.View
 
             bool canTrade = !owned && !isShort && !_settling && def != null;
             TradeButton.Interactable = canTrade;
-            Color txtCol = canTrade ? Ink.Linen : Ink.Dark;
+            Color txtCol = canTrade ? (_painted ? (Color)PaintedUi.InkLight : Ink.Linen) : (_painted ? new Color(0.95f, 0.90f, 0.80f, 0.60f) : Ink.Dark);
             _btnPriceText.color = txtCol;
             _btnVerbText.color = txtCol;
-            _btnDotText.color = canTrade ? new Color(0.97f, 0.94f, 0.87f, 0.72f) : new Color(0.16f, 0.22f, 0.23f, 0.72f);
-            _btnCoinImg.color = new Color(1f, 1f, 1f, canTrade ? 1f : 0.65f);
+            _btnDotText.color = canTrade ? new Color(0.97f, 0.94f, 0.87f, 0.72f) : new Color(0.95f, 0.90f, 0.80f, 0.40f);
+            _btnCoinImg.color = new Color(1f, 1f, 1f, canTrade ? 1f : 0.55f);
         }
 
         private void ApplyScalesPose(bool tilted)
         {
+            if (_painted) return;
             Vector2 lFrac = tilted ? PanTiltedL : PanLevelL;
             Vector2 rFrac = tilted ? PanTiltedR : PanLevelR;
             float leftPanX = ScaleL + lFrac.x * ScaleW;

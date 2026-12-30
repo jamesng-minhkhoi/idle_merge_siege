@@ -18,6 +18,7 @@ namespace IMS.View
     /// </summary>
     public sealed class SettingsScreen : UiScreen
     {
+        private readonly bool _painted;
         private readonly RectTransform _trunk;
         private const float StrapSlideDuration = 0.18f;
         private const int StrapCount = 4;
@@ -43,8 +44,56 @@ namespace IMS.View
 
         public SettingsScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            Root = Kit.Screen("SettingsScreen", parent, null, new Color32(0x2E, 0x40, 0x42, 0xFF));
-            AddOptionalClothBg(Root);
+            _painted = PaintedLook.Enabled;
+            Root = Kit.Screen("SettingsScreen", parent, _painted ? "fort_header" : null, new Color32(0x2E, 0x40, 0x42, 0xFF));
+            if (!_painted) AddOptionalClothBg(Root);
+
+            if (_painted)
+            {
+                RectTransform midP = Kit.Block("Middle", Root, UiEdge.Middle);
+                _trunk = midP;
+                Kit.PaintedImg(midP, "SettingsCard", "card", 16f, 118f, 328f, 360f);
+
+                Kit.PaintedImg(midP, "TitlePill", "pill_dark", 60f, 134f, 240f, 44f);
+                Kit.PaintedImg(midP, "Gear", "ic_settings", 72f, 144f, 24f, 24f, preserveAspect: true);
+                Kit.Label(midP, "settings.title", 102f, 136f, 184f, 40f, 20f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true);
+
+                BuildPaintedStrapRow(midP, 0, "ic_sound", "settings.sound", 198f);
+                BuildPaintedStrapRow(midP, 1, "ic_music", "settings.music", 264f);
+                BuildPaintedStrapRow(midP, 2, "ic_vibration", "settings.vibration", 330f);
+                BuildPaintedStrapRow(midP, 3, "ic_motion", "settings.motion", 396f);
+
+                RectTransform trayBg = UiKit.Rect("BottomPanel", Root);
+                trayBg.anchorMin = new Vector2(0f, 0f);
+                trayBg.anchorMax = new Vector2(1f, 0f);
+                trayBg.pivot = new Vector2(0.5f, 0f);
+                trayBg.sizeDelta = new Vector2(0f, 218f);
+                trayBg.anchoredPosition = Vector2.zero;
+                var trayImg = trayBg.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+
+                RectTransform botP = Kit.Block("Bottom", Root, UiEdge.Bottom);
+                LanguageButton = Kit.Secondary(botP, "settings.language", 60f, 574f, 240f, 46f, () => Host.Open(UiPage.Language), 14.5f);
+                Kit.PaintedImg(LanguageButton.Content, "GlobeIcon", "ic_globe", 12f, 11f, 24f, 24f, preserveAspect: true);
+                LanguageButton.Label.rectTransform.offsetMin = new Vector2(38f, 5f);
+
+                ReplayButton = Kit.Tag(botP, "settings.help", 60f, 626f, 240f, 44f, OnReplayClicked, 13f);
+
+                bool hasPrivacyP = !string.IsNullOrEmpty(UiLinks.PrivacyUrl);
+                bool hasSupportP = !string.IsNullOrEmpty(UiLinks.SupportUrl);
+                float pX = (hasPrivacyP && hasSupportP) ? 16f : 100f;
+                float sX = (hasPrivacyP && hasSupportP) ? 186f : 100f;
+
+                PrivacyButton = Kit.Tag(botP, "settings.privacy", pX, 676f, 158f, 44f, () => OpenLink(UiLinks.PrivacyUrl), 12f);
+                PrivacyButton.gameObject.SetActive(hasPrivacyP);
+
+                SupportButton = Kit.Tag(botP, "settings.support", sX, 676f, 158f, 44f, () => OpenLink(UiLinks.SupportUrl), 12f);
+                SupportButton.gameObject.SetActive(hasSupportP);
+
+                CloseButton = Kit.Main(botP, "settings.close", 72f, 726f, 216f, 46f, () => Host.Back());
+                return;
+            }
 
             RectTransform middle = Kit.Block("Middle", Root, UiEdge.Middle);
             _trunk = middle;
@@ -84,6 +133,19 @@ namespace IMS.View
             ApplyQuietStyle(CloseButton);
         }
 
+        private void BuildPaintedStrapRow(RectTransform parent, int index, string iconPart, string key, float y)
+        {
+            Kit.PaintedImg(parent, "RowBg_" + index, "plate_scout", 30f, y, 300f, 54f);
+            Kit.PaintedImg(parent, "Icon_" + index, iconPart, 42f, y + 11f, 32f, 32f, preserveAspect: true);
+            Kit.Label(parent, key, 80f, y + 7f, 156f, 40f, 15f, title: true, colour: PaintedUi.InkDark, align: TextAnchor.MiddleLeft, wrap: true);
+
+            UiButton toggle = Kit.PaintedButton(parent, "switch_strap_on", "toggle_on", null, 242f, y + 5f, 76f, 44f, () => OnToggleStrap(index), SfxCue.S13_Strap);
+            toggle.Art.preserveAspect = true;
+            toggle.Art.type = Image.Type.Simple;
+            _strapButtons[index] = toggle;
+            _strapArtRects[index] = toggle.Art.rectTransform;
+        }
+
         private void BuildStrapRow(RectTransform parent, int index, string iconPart, string key, float y, bool optionalIcon)
         {
             if (optionalIcon)
@@ -106,7 +168,16 @@ namespace IMS.View
 
         public override void Refresh(string arg = null)
         {
-            _trunk.anchoredPosition = Vector2.up * Mathf.Clamp((688f - Root.rect.height) * 0.5f, 0f, 24f);
+            if (_painted)
+            {
+                int lvl = Host.Session != null && Host.Session.CurrentNode != null ? Host.Session.CurrentNode.Level : 1;
+                UiKit.SetScreenFieldLevel(Root, lvl);
+                _trunk.anchoredPosition = Vector2.up * Mathf.Clamp((720f - Root.rect.height) * 0.5f, 0f, 20f);
+            }
+            else
+            {
+                _trunk.anchoredPosition = Vector2.up * Mathf.Clamp((688f - Root.rect.height) * 0.5f, 0f, 24f);
+            }
             SettingsStore s = Host.Settings;
             if (s == null) return;
 
@@ -189,8 +260,18 @@ namespace IMS.View
         private void ApplyStrapVisual(int index, bool on)
         {
             _strapState[index] = on;
-            const string part = "switch_strap_on";
             UiButton b = _strapButtons[index];
+            if (_painted)
+            {
+                Sprite paintedSp = PaintedUi.Sprite(on ? "toggle_on" : "toggle_off");
+                b.RestTint = Color.white;
+                b.Art.color = Color.white;
+                b.Art.rectTransform.localScale = Vector3.one;
+                b.Rest = paintedSp;
+                b.Art.sprite = paintedSp;
+                return;
+            }
+            const string part = "switch_strap_on";
             Sprite sp = UiKit.Sprite(part);
             b.RestTint = on ? Color.white : new Color32(149, 158, 161, 255);
             b.Art.color = b.RestTint;

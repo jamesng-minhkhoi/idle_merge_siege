@@ -56,6 +56,8 @@ namespace IMS.View
             public UiButton Hit;
         }
 
+        private readonly bool _painted;
+        private readonly RectTransform _trayBg;
         private BookTab _tab = BookTab.Troops;
         private string _selectedUnitId = "E01";
         private string _selectedLookId = "frame_amber";
@@ -111,9 +113,258 @@ namespace IMS.View
 
         public BookScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
-            Root = Kit.Screen("BookScreen", parent, "scene_table", new Color32(0x53, 0x3A, 0x26, 0xFF));
+            _painted = PaintedLook.Enabled;
+            Root = Kit.Screen("BookScreen", parent, _painted ? "fort_header" : "scene_table", new Color32(0x53, 0x3A, 0x26, 0xFF));
 
             RectTransform top = Kit.Block("Top", Root, UiEdge.Top);
+            if (_painted)
+            {
+                BackButton = Kit.PartButton(top, "btn_back", 12f, 12f, 44f, 44f, () => Host.Back(), Shade.Hud, SfxCue.S09_Press);
+
+                RectTransform coinRtP = Kit.Box("CoinTag", top, 240f, 14f, 108f, 40f);
+                _coinTag = coinRtP.gameObject;
+                Kit.PaintedImg(coinRtP, "CoinPill", "pill_dark", 0f, 0f, 108f, 40f);
+                Kit.PaintedImg(coinRtP, "CoinIcon", "ic_coin", 12f, 10f, 20f, 20f, preserveAspect: true);
+                _coinText = Kit.Label(coinRtP, null, 36f, 2f, 62f, 36f, 17f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+
+                // ---- Troops tab ----
+                _troopsGroup = UiKit.Rect("TroopsGroup", top).gameObject;
+                ((RectTransform)_troopsGroup.transform).pivot = new Vector2(0.5f, 1f);
+                UiKit.Stretch((RectTransform)_troopsGroup.transform);
+                RectTransform tgP = (RectTransform)_troopsGroup.transform;
+                Kit.PaintedImg(tgP, "TroopsCard", "card", 12f, 64f, 336f, 560f);
+
+                Kit.PaintedImg(tgP, "DetailPlate", "plate_scout", 24f, 76f, 312f, 94f);
+                _unitNameText = Kit.Label(tgP, null, 34f, 82f, 292f, 28f, 19f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
+
+                RectTransform metaRowP = Kit.Box("UnitMeta", tgP, 34f, 111f, 292f, 22f);
+                var metaHlgP = metaRowP.gameObject.AddComponent<HorizontalLayoutGroup>();
+                metaHlgP.childAlignment = TextAnchor.MiddleCenter;
+                metaHlgP.spacing = 6f;
+                metaHlgP.childControlWidth = true;
+                metaHlgP.childControlHeight = true;
+                metaHlgP.childForceExpandWidth = false;
+                metaHlgP.childForceExpandHeight = false;
+
+                RectTransform fIconHolderP = UiKit.Rect("FIcon", metaRowP);
+                var fleP = fIconHolderP.gameObject.AddComponent<LayoutElement>();
+                fleP.preferredWidth = 18f;
+                fleP.preferredHeight = 18f;
+                _unitFactionIcon = fIconHolderP.gameObject.AddComponent<Image>();
+                _unitFactionIcon.preserveAspect = true;
+                _unitFactionIcon.raycastTarget = false;
+
+                _unitMetaText = Kit.Label(metaRowP, null, 0f, 0f, 200f, 22f, 13.5f, true, PaintedUi.Tray, TextAnchor.MiddleCenter, false);
+                _unitMetaText.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+
+                _unitAbilityText = Kit.Label(tgP, null, 34f, 134f, 292f, 32f, 12.5f, false, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
+
+                float[] colsP = new float[] { 78f, 180f, 282f };
+                float[] rowsP = new float[] { 232f, 338f, 444f, 550f };
+                for (int i = 0; i < 12; i++)
+                {
+                    string uid = RosterIds[i];
+                    float cx = colsP[i % 3];
+                    float cy = rowsP[i / 3];
+
+                    Image slotBg = Kit.PaintedImg(tgP, "SlotBg_" + uid, "card", cx - 45f, cy - 48f, 90f, 96f);
+                    RectTransform rimRt = (RectTransform)slotBg.transform.parent;
+
+                    RectTransform fDisc = Kit.Box("FDisc_" + uid, tgP, cx - 40f, cy - 43f, 20f, 20f);
+                    var fDiscBg = fDisc.gameObject.AddComponent<Image>();
+                    fDiscBg.sprite = PaintedUi.Sprite("pill_dark");
+                    fDiscBg.raycastTarget = false;
+                    Image fIcon = Kit.PaintedImg(fDisc, "FIcon", "ic_ember", 3f, 3f, 14f, 14f, preserveAspect: true);
+
+                    RectTransform uBox = Kit.Box("Portrait_" + uid, tgP, cx - 34f, cy - 41f, 68f, 76f);
+                    var uArt = uBox.gameObject.AddComponent<Image>();
+                    uArt.sprite = PaintedUi.UnitPortraitSprite(uid);
+                    uArt.preserveAspect = true;
+                    uArt.raycastTarget = false;
+
+                    RectTransform badge = Kit.Box("Lock_" + uid, tgP, cx - 32f, cy + 20f, 64f, 22f);
+                    Kit.PaintedImg(badge, "LockPill", "pill_dark", 0f, 0f, 64f, 22f);
+                    Kit.PaintedImg(badge, "LockIcon", "ic_lock", 6f, 4f, 14f, 14f, preserveAspect: true);
+                    Kit.PaintedImg(badge, "FortIcon", "ic_fort", 22f, 4f, 14f, 14f, preserveAspect: true);
+                    Text lvlTxt = Kit.Label(badge, null, 37f, 1f, 24f, 20f, 12f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+                    badge.gameObject.SetActive(false);
+
+                    string captured = uid;
+                    UiButton hit = Kit.PartButton(tgP, "unit_" + uid, cx - 45f, cy - 48f, 90f, 96f, () => { _selectedUnitId = captured; Refresh(); }, Shade.None, SfxCue.S13_Strap);
+                    hit.Art.sprite = null;
+                    hit.Art.color = new Color(0f, 0f, 0f, 0f);
+                    hit.Art = null;
+
+                    _nests[i] = new UnitNestView
+                    {
+                        UnitId = uid,
+                        Rim = rimRt,
+                        FactionIcon = fIcon,
+                        UnitArt = uArt,
+                        UnitBox = uBox,
+                        LockBadge = badge.gameObject,
+                        LockLevelText = lvlTxt,
+                        Hit = hit
+                    };
+                }
+
+                // ---- Looks tab ----
+                _looksGroup = UiKit.Rect("LooksGroup", top).gameObject;
+                UiKit.Stretch((RectTransform)_looksGroup.transform);
+                RectTransform lgP = (RectTransform)_looksGroup.transform;
+                Kit.PaintedImg(lgP, "LooksCard", "card", 12f, 72f, 336f, 424f);
+
+                Kit.PaintedImg(lgP, "LookTitlePill", "pill_dark", 34f, 88f, 292f, 52f);
+                _lookTitleText = Kit.Label(lgP, null, 46f, 92f, 268f, 44f, 19f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+
+                float[] lxsP = new float[] { 104f, 256f, 104f, 256f };
+                float[] lysP = new float[] { 238f, 238f, 396f, 396f };
+                for (int i = 0; i < 4; i++)
+                {
+                    string lid = LookIds[i];
+                    float cx = lxsP[i];
+                    float cy = lysP[i];
+
+                    Image tileBg = Kit.PaintedImg(lgP, "LookSlot_" + lid, "card", cx - 68f, cy - 70f, 136f, 140f);
+                    RectTransform rimRt = (RectTransform)tileBg.transform.parent;
+
+                    RectTransform artBox = Kit.Box("LookArt_" + lid, lgP, cx - 44f, cy - 58f, 88f, 84f);
+                    var art = artBox.gameObject.AddComponent<Image>();
+                    art.preserveAspect = true;
+                    art.raycastTarget = false;
+                    ApplyPaintedLookPreview(art, lid);
+
+                    RectTransform checkBadge = Kit.Box("UsedBadge_" + lid, lgP, cx + 38f, cy - 64f, 24f, 24f);
+                    var cbBg = checkBadge.gameObject.AddComponent<Image>();
+                    cbBg.sprite = PaintedUi.Sprite("pill_gold");
+                    cbBg.raycastTarget = false;
+                    Kit.PaintedImg(checkBadge, "Check", "ic_check", 5f, 5f, 14f, 14f, preserveAspect: true);
+                    checkBadge.gameObject.SetActive(false);
+
+                    // Keep PricePill and UsedPill as siblings BEHIND HorizontalLayoutGroup so layout never squishes them.
+                    RectTransform priceWrap = Kit.Box("Price_" + lid, lgP, cx - 50f, cy + 32f, 100f, 28f);
+                    Kit.PaintedImg(priceWrap, "PricePill", "pill_dark", 0f, 0f, 100f, 28f);
+                    RectTransform priceRow = UiKit.Rect("PriceContent", priceWrap);
+                    UiKit.Stretch(priceRow);
+                    var phlg = priceRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    phlg.childAlignment = TextAnchor.MiddleCenter;
+                    phlg.spacing = 4f;
+                    phlg.childControlWidth = true;
+                    phlg.childControlHeight = true;
+                    phlg.childForceExpandWidth = false;
+                    phlg.childForceExpandHeight = false;
+                    RectTransform ci = UiKit.Rect("Coin", priceRow);
+                    var cile = ci.gameObject.AddComponent<LayoutElement>();
+                    cile.preferredWidth = 16f;
+                    cile.preferredHeight = 16f;
+                    var cimg = ci.gameObject.AddComponent<Image>();
+                    cimg.sprite = PaintedUi.Sprite("ic_coin");
+                    cimg.preserveAspect = true;
+                    cimg.raycastTarget = false;
+                    Text ptxt = Kit.Label(priceRow, null, 0f, 0f, 60f, 22f, 13f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+                    ptxt.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+
+                    RectTransform usedWrap = Kit.Box("Used_" + lid, lgP, cx - 50f, cy + 32f, 100f, 28f);
+                    Kit.PaintedImg(usedWrap, "UsedPill", "btn_green", 0f, 0f, 100f, 28f);
+                    RectTransform usedRow = UiKit.Rect("UsedContent", usedWrap);
+                    UiKit.Stretch(usedRow);
+                    var uhlg = usedRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    uhlg.childAlignment = TextAnchor.MiddleCenter;
+                    uhlg.spacing = 4f;
+                    uhlg.childControlWidth = true;
+                    uhlg.childControlHeight = true;
+                    uhlg.childForceExpandWidth = false;
+                    uhlg.childForceExpandHeight = false;
+                    RectTransform chk = UiKit.Rect("Chk", usedRow);
+                    var chkle = chk.gameObject.AddComponent<LayoutElement>();
+                    chkle.preferredWidth = 14f;
+                    chkle.preferredHeight = 14f;
+                    var chkImg = chk.gameObject.AddComponent<Image>();
+                    chkImg.sprite = PaintedUi.Sprite("ic_check");
+                    chkImg.preserveAspect = true;
+                    chkImg.raycastTarget = false;
+                    Text usedTxt = Kit.Label(usedRow, "book.used", 0f, 0f, 66f, 22f, 12.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+                    usedTxt.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+                    usedWrap.gameObject.SetActive(false);
+
+                    Text ownedTxt = Kit.Label(lgP, "book.use", cx - 50f, cy + 32f, 100f, 28f, 13f, true, PaintedUi.Green, TextAnchor.MiddleCenter, false);
+                    ownedTxt.gameObject.SetActive(false);
+
+                    string captured = lid;
+                    UiButton hit = Kit.PartButton(lgP, LookPartName(lid), cx - 68f, cy - 70f, 136f, 140f, () => { _selectedLookId = captured; Refresh(); }, Shade.None, SfxCue.S13_Strap);
+                    hit.Art.sprite = null;
+                    hit.Art.color = new Color(0f, 0f, 0f, 0f);
+                    hit.Art = null;
+
+                    _looks[i] = new LookTileView
+                    {
+                        LookId = lid,
+                        Rim = rimRt,
+                        Art = art,
+                        CheckBadge = checkBadge,
+                        PriceRow = priceWrap.gameObject,
+                        PriceText = ptxt,
+                        UsedRow = usedWrap.gameObject,
+                        OwnedText = ownedTxt,
+                        Hit = hit
+                    };
+                }
+
+                // Bottom tray sits full-width at screen bottom.
+                _trayBg = UiKit.Rect("BottomPanel", Root);
+                _trayBg.anchorMin = new Vector2(0f, 0f);
+                _trayBg.anchorMax = new Vector2(1f, 0f);
+                _trayBg.pivot = new Vector2(0.5f, 0f);
+                _trayBg.sizeDelta = new Vector2(0f, 142f);
+                _trayBg.anchoredPosition = Vector2.zero;
+                var trayImg = _trayBg.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+
+                RectTransform botP = Kit.Block("Bottom", Root, UiEdge.Bottom);
+                TroopsTabButton = Kit.Tag(botP, "book.squads", 22f, 718f, 152f, 46f, () => { _tab = BookTab.Troops; Refresh(); }, 13.5f);
+                _troopsTabRt = (RectTransform)TroopsTabButton.transform;
+                LooksTabButton = Kit.Tag(botP, "book.looks", 186f, 718f, 152f, 46f, () => { _tab = BookTab.Looks; Refresh(); }, 13.5f);
+                _looksTabRt = (RectTransform)LooksTabButton.transform;
+
+                ActionButton = Kit.Main(botP, null, 60f, 650f, 240f, 56f, OnActionPressed);
+                ActionButton.Label.gameObject.SetActive(false);
+
+                RectTransform priceContentP = UiKit.Rect("PriceRow", ActionButton.Content);
+                UiKit.Stretch(priceContentP);
+                priceContentP.offsetMin = new Vector2(16f, 6f);
+                priceContentP.offsetMax = new Vector2(-16f, -6f);
+                var ahlgP = priceContentP.gameObject.AddComponent<HorizontalLayoutGroup>();
+                ahlgP.childAlignment = TextAnchor.MiddleCenter;
+                ahlgP.spacing = 6f;
+                ahlgP.childControlWidth = true;
+                ahlgP.childControlHeight = true;
+                ahlgP.childForceExpandWidth = false;
+                ahlgP.childForceExpandHeight = false;
+
+                RectTransform acP = UiKit.Rect("Coin", priceContentP);
+                var acleP = acP.gameObject.AddComponent<LayoutElement>();
+                acleP.preferredWidth = 22f;
+                acleP.preferredHeight = 22f;
+                var acImgP = acP.gameObject.AddComponent<Image>();
+                acImgP.sprite = PaintedUi.Sprite("ic_coin");
+                acImgP.preserveAspect = true;
+                acImgP.raycastTarget = false;
+
+                _priceRowValue = Kit.Label(priceContentP, null, 0f, 0f, 52f, 32f, 18.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+                _priceRowValue.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+                Text dotP = Kit.Label(priceContentP, null, 0f, 0f, 10f, 32f, 17f, true, new Color(0.97f, 0.94f, 0.87f, 0.72f), TextAnchor.MiddleCenter, false);
+                dotP.text = "\u00B7";
+                dotP.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+                _priceRowVerb = Kit.Label(priceContentP, "buy.trade", 0f, 0f, 100f, 32f, 18.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+                _priceRowVerb.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
+                _priceRow = priceContentP.gameObject;
+
+                _actionPlainLabel = Kit.Label(ActionButton.Content, null, 18f, 6f, 204f, 44f, 18.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+                _actionPlainLabel.gameObject.SetActive(false);
+                return;
+            }
+
             BackButton = Kit.PartButton(top, "btn_back", 16f, 16f, 48f, 48f, () => Host.Back(), Shade.Hud, SfxCue.S09_Press);
 
             // Coin balance tag top right (shown on Looks tab).
@@ -360,6 +611,32 @@ namespace IMS.View
             _coinTag.SetActive(onLooks);
             _coinText.text = Kit.Loc.FormatNumber(session.Progress.Coins);
 
+            if (_painted)
+            {
+                int lvl = session.CurrentNode != null ? session.CurrentNode.Level : 1;
+                UiKit.SetScreenFieldLevel(Root, lvl);
+                ActionButton.gameObject.SetActive(onLooks);
+                if (_trayBg != null) _trayBg.sizeDelta = new Vector2(0f, onLooks ? 142f : 72f);
+
+                Sprite activeTab = PaintedUi.Sprite("pill_gold");
+                Sprite idleTab = PaintedUi.Sprite("pill_dark");
+                TroopsTabButton.Rest = onLooks ? idleTab : activeTab;
+                TroopsTabButton.Art.sprite = TroopsTabButton.Rest;
+                TroopsTabButton.Art.color = Color.white;
+                TroopsTabButton.LabelRest = onLooks ? (Color)PaintedUi.InkLight : (Color)PaintedUi.InkDark;
+                TroopsTabButton.Label.color = TroopsTabButton.LabelRest;
+
+                LooksTabButton.Rest = onLooks ? activeTab : idleTab;
+                LooksTabButton.Art.sprite = LooksTabButton.Rest;
+                LooksTabButton.Art.color = Color.white;
+                LooksTabButton.LabelRest = onLooks ? (Color)PaintedUi.InkDark : (Color)PaintedUi.InkLight;
+                LooksTabButton.Label.color = LooksTabButton.LabelRest;
+
+                RefreshTroops(session);
+                RefreshLooks(session);
+                return;
+            }
+
             // Tab positions & active nail/underline styling.
             float compact = Mathf.Clamp01((700f - Root.rect.height) / 60f);
             _troopsGroup.transform.localScale = new Vector3(1f, 1f - 0.08f * compact, 1f);
@@ -390,8 +667,17 @@ namespace IMS.View
                 bool owned = unlocked.Contains(nv.UnitId);
                 bool chosen = string.Equals(_selectedUnitId, nv.UnitId, StringComparison.Ordinal);
 
-                nv.Rim.gameObject.SetActive(chosen);
-                nv.FactionIcon.sprite = UiKit.Sprite(ScoutScreen.FactionIconPart(u != null ? u.Faction : Faction.Ember));
+                if (_painted)
+                {
+                    Image slotBg = nv.Rim.GetComponentInChildren<Image>();
+                    if (slotBg != null) PaintedUi.ApplySliced(slotBg, chosen ? "card_chosen" : "card");
+                    nv.FactionIcon.sprite = PaintedUi.Sprite(PaintedUi.FactionIconName(u != null ? u.Faction : Faction.Ember));
+                }
+                else
+                {
+                    nv.Rim.gameObject.SetActive(chosen);
+                    nv.FactionIcon.sprite = UiKit.Sprite(ScoutScreen.FactionIconPart(u != null ? u.Faction : Faction.Ember));
+                }
                 nv.UnitArt.color = owned ? Color.white : SilhouetteTint;
                 Transform sh = nv.UnitBox.Find("Shadow");
                 if (sh != null) sh.gameObject.SetActive(owned);
@@ -407,7 +693,9 @@ namespace IMS.View
             if (sel != null)
             {
                 _unitNameText.text = Kit.Loc.T("unit." + sel.Id);
-                _unitFactionIcon.sprite = UiKit.Sprite(ScoutScreen.FactionIconPart(sel.Faction));
+                _unitFactionIcon.sprite = _painted
+                    ? PaintedUi.Sprite(PaintedUi.FactionIconName(sel.Faction))
+                    : UiKit.Sprite(ScoutScreen.FactionIconPart(sel.Faction));
                 _unitMetaText.text = Kit.Loc.T("faction." + sel.Faction) + " \u00B7 " + Kit.Loc.T("role." + sel.Role);
                 _unitAbilityText.text = Kit.Loc.T("ability." + sel.Id);
             }
@@ -425,7 +713,15 @@ namespace IMS.View
                 bool inUse = session.Progress.IsCosmeticActive(lv.LookId);
                 bool chosen = string.Equals(_selectedLookId, lv.LookId, StringComparison.Ordinal);
 
-                lv.Rim.gameObject.SetActive(chosen);
+                if (_painted)
+                {
+                    Image tileBg = lv.Rim.GetComponentInChildren<Image>();
+                    if (tileBg != null) PaintedUi.ApplySliced(tileBg, chosen ? "card_chosen" : "card");
+                }
+                else
+                {
+                    lv.Rim.gameObject.SetActive(chosen);
+                }
                 lv.CheckBadge.gameObject.SetActive(inUse);
                 lv.UsedRow.SetActive(inUse);
                 lv.OwnedText.gameObject.SetActive(owned && !inUse);
@@ -484,6 +780,31 @@ namespace IMS.View
                 if (list.Contains(unitId)) return lvl;
             }
             return 1;
+        }
+
+        public static void ApplyPaintedLookPreview(Image img, string lookId)
+        {
+            if (img == null) return;
+            switch (lookId)
+            {
+                case "frame_amber":
+                    img.sprite = PaintedUi.Sprite("card_chosen");
+                    break;
+                case "banner_grove":
+                    img.sprite = PaintedUi.Sprite("ic_grove");
+                    break;
+                case "fort_crystal":
+                    img.sprite = UiKit.Sprite("fort_crystal_sanctuary");
+                    break;
+                case "champion_skin":
+                    img.sprite = PaintedUi.UnitPortraitSprite("E01");
+                    break;
+                default:
+                    img.sprite = PaintedUi.Sprite("ic_star");
+                    break;
+            }
+            img.enabled = img.sprite != null;
+            img.preserveAspect = true;
         }
 
         public static string LookPartName(string lookId)

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace IMS.View
 {
@@ -16,7 +17,39 @@ namespace IMS.View
 
         public PauseScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
+            bool painted = PaintedLook.Enabled;
             Root = Kit.Screen("PauseScreen", parent, null, Ink.Veil);
+
+            if (painted)
+            {
+                RectTransform topP = Kit.Block("Top", Root, UiEdge.Top);
+                SettingsButton = Kit.PaintedButton(topP, "btn_settings", "btn_settings", null, 304f, 12f, 44f, 44f, () => Host.Open(UiPage.Settings));
+
+                RectTransform middleP = Kit.Block("Middle", Root, UiEdge.Middle);
+                Kit.PaintedImg(middleP, "PauseCard", "card", 48f, 266f, 264f, 166f);
+                Kit.PaintedImg(middleP, "Hourglass", "ic_hourglass", 148f, 286f, 64f, 64f, preserveAspect: true);
+                Kit.PaintedImg(middleP, "TitlePill", "pill_dark", 72f, 364f, 216f, 48f);
+                Kit.Label(middleP, "pause.title", 84f, 366f, 192f, 44f, 22f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true);
+
+                RectTransform trayBg = UiKit.Rect("BottomPanel", Root);
+                trayBg.anchorMin = new Vector2(0f, 0f);
+                trayBg.anchorMax = new Vector2(1f, 0f);
+                trayBg.pivot = new Vector2(0.5f, 0f);
+                trayBg.sizeDelta = new Vector2(0f, 156f);
+                trayBg.anchoredPosition = Vector2.zero;
+                var trayImg = trayBg.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+
+                RectTransform bottomP = Kit.Block("Bottom", Root, UiEdge.Bottom);
+                ResumeButton = Kit.Main(bottomP, "pause.resume", 60f, 642f, 240f, 56f, () =>
+                {
+                    if (Resume != null) Resume.Invoke();
+                    else Host.Back();
+                });
+                LeaveButton = Kit.Tag(bottomP, "leave.action", 72f, 710f, 216f, 48f, () => Host.Open(UiPage.Leave), 14f);
+                return;
+            }
 
             RectTransform top = Kit.Block("Top", Root, UiEdge.Top);
             SettingsButton = Kit.Tag(top, "settings.title", 198f, 16f, 148f, 44f, () => Host.Open(UiPage.Settings), 13f);

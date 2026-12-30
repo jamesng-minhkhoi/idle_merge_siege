@@ -125,7 +125,7 @@ namespace IMS.View
         private static readonly LandSpec MeadowSpec = new LandSpec
         {
             PictureName = "field_meadow",
-            SkyColor = new Color(0.42f, 0.64f, 0.87f, 1f),
+            SkyColor = new Color(0.341f, 0.616f, 0.918f, 1f),
             GrassColor = new Color(0.48f, 0.59f, 0.22f, 1f),
             SideFoliageColor = new Color(0.21f, 0.33f, 0.14f, 1f),
             ReservePatchColor = new Color(0.56f, 0.45f, 0.28f, 0.46f),
@@ -245,6 +245,11 @@ namespace IMS.View
         private readonly Material _fieldMaterial;
         private readonly GameObject _skyExtGo;
         private readonly Material _skyMaterial;
+        private readonly GameObject _skyBlendGo;
+        private readonly Material _skyBlendMat;
+        private Texture2D _skyGradTex;
+        private readonly Texture2D _skyBlendTex;
+        private Color _skyTopAvg;
         private readonly GameObject _grassExtGo;
         private readonly Material _grassMaterial;
         private readonly GameObject _leftSideGo;
@@ -283,6 +288,15 @@ namespace IMS.View
         private readonly GameObject _preferredGlowGo;
         private readonly MeshRenderer _preferredGlowRend;
         private readonly Material _preferredGlowMat;
+        private readonly GameObject _preferredBannerGo;
+        private readonly MeshRenderer _preferredBannerRend;
+        private readonly GameObject _preferredSideBannerL;
+        private readonly GameObject _preferredSideBannerR;
+        private readonly MeshRenderer _preferredSideBannerLRend;
+        private readonly MeshRenderer _preferredSideBannerRRend;
+        private readonly Material _preferredBannerMat;
+        private Texture2D _groveBannerTex;
+        private Texture2D _frostBannerTex;
         private readonly Material _crackDarkMat;
         private readonly Material _crackWoodMat;
         private readonly Material _bannerIvoryMat;
@@ -343,6 +357,8 @@ namespace IMS.View
 
             _fieldMaterial = NewMat(fieldShader, "IMS_PaintedField_Mat", 1010);
             _skyMaterial = NewMat(fieldShader, "IMS_PaintedSky_Mat", 1005);
+            _skyBlendMat = NewMat(_overlayShader, "IMS_PaintedSkyBlend_Mat", 1012);
+            if (_skyBlendMat.HasProperty(ModeId)) _skyBlendMat.SetFloat(ModeId, 3f);
             _grassMaterial = NewMat(fieldShader, "IMS_PaintedGrass_Mat", 1005);
             _sideMaterial = NewMat(fieldShader, "IMS_PaintedSide_Mat", 1004);
             _sideFadeLeftMat = NewMat(_overlayShader, "IMS_PaintedSideFadeL_Mat", 1011);
@@ -359,9 +375,13 @@ namespace IMS.View
             _leftSideGo = CreateMeshGo("LeftSideExtension", _bgGroup, _unitQuadMesh, _sideMaterial, -996);
             _rightSideGo = CreateMeshGo("RightSideExtension", _bgGroup, _unitQuadMesh, _sideMaterial, -996);
             _fieldQuadGo = CreateMeshGo("FieldPicture", _bgGroup, _unitQuadMesh, _fieldMaterial, -990);
+            _skyBlendGo = CreateMeshGo("SkyBlendStrip", _bgGroup, _unitQuadMesh, _skyBlendMat, -988);
             _leftFadeGo = CreateMeshGo("LeftSideSoftEdge", _bgGroup, _sideFadeMeshLeft, _sideFadeLeftMat, -989);
             _rightFadeGo = CreateMeshGo("RightSideSoftEdge", _bgGroup, _sideFadeMeshRight, _sideFadeRightMat, -989);
 
+            _skyBlendTex = BuildVerticalTopFadeTexture("IMS_SkyTopBlend_Tex");
+            if (_skyBlendMat.HasProperty(MainTexId)) _skyBlendMat.SetTexture(MainTexId, _skyBlendTex);
+            _skyTopAvg = MeadowSpec.SkyColor;
             _sideFadeTexLeft = BuildHorizontalFadeTexture("IMS_SideFadeL_Tex", leftOpaque: true);
             _sideFadeTexRight = BuildHorizontalFadeTexture("IMS_SideFadeR_Tex", leftOpaque: false);
             if (_sideFadeLeftMat.HasProperty(MainTexId)) _sideFadeLeftMat.SetTexture(MainTexId, _sideFadeTexLeft);
@@ -390,6 +410,19 @@ namespace IMS.View
             _preferredGlowGo = CreateMeshGo("PreferredGlow", _fortOverlayGroup, _unitQuadMesh, _preferredGlowMat, -895);
             _preferredGlowRend = _preferredGlowGo.GetComponent<MeshRenderer>();
             _preferredGlowGo.SetActive(false);
+
+            _preferredBannerMat = NewMat(_overlayShader, "IMS_FortPreferredBanner_Mat", 2991);
+            if (_preferredBannerMat.HasProperty(ModeId)) _preferredBannerMat.SetFloat(ModeId, 3f);
+            if (_preferredBannerMat.HasProperty(ColorId)) _preferredBannerMat.SetColor(ColorId, Color.white);
+            _preferredBannerGo = CreateMeshGo("PreferredGateBanner", _fortOverlayGroup, _unitQuadMesh, _preferredBannerMat, -895);
+            _preferredBannerRend = _preferredBannerGo.GetComponent<MeshRenderer>();
+            _preferredBannerGo.SetActive(false);
+            _preferredSideBannerL = CreateMeshGo("PreferredSideBannerL", _fortOverlayGroup, _unitQuadMesh, _preferredBannerMat, -895);
+            _preferredSideBannerLRend = _preferredSideBannerL.GetComponent<MeshRenderer>();
+            _preferredSideBannerL.SetActive(false);
+            _preferredSideBannerR = CreateMeshGo("PreferredSideBannerR", _fortOverlayGroup, _unitQuadMesh, _preferredBannerMat, -895);
+            _preferredSideBannerRRend = _preferredSideBannerR.GetComponent<MeshRenderer>();
+            _preferredSideBannerR.SetActive(false);
 
             _capturedFlagsGroup = new GameObject("CapturedFlags");
             _capturedFlagsGroup.transform.SetParent(_fortOverlayGroup, false);
@@ -431,7 +464,17 @@ namespace IMS.View
             }
 
             _activeSpec = desired;
-            if (_skyMaterial.HasProperty(ColorId)) _skyMaterial.SetColor(ColorId, _activeSpec.SkyColor);
+            _skyTopAvg = SampleTopRowAverage(_loadedTexture, _activeSpec.SkyColor);
+            DestroySafe(_skyGradTex);
+            _skyGradTex = BuildSkyGradientTexture("IMS_SkyGrad_" + idx, _skyTopAvg);
+            if (_skyMaterial.HasProperty(MainTexId))
+            {
+                _skyMaterial.SetTexture(MainTexId, _skyGradTex);
+                _skyMaterial.SetTextureScale(MainTexId, Vector2.one);
+                _skyMaterial.SetTextureOffset(MainTexId, Vector2.zero);
+            }
+            if (_skyMaterial.HasProperty(ColorId)) _skyMaterial.SetColor(ColorId, Color.white);
+            if (_skyBlendMat.HasProperty(ColorId)) _skyBlendMat.SetColor(ColorId, _skyTopAvg);
             if (_grassMaterial.HasProperty(ColorId)) _grassMaterial.SetColor(ColorId, _activeSpec.GrassColor);
             if (_sideMaterial.HasProperty(ColorId)) _sideMaterial.SetColor(ColorId, _activeSpec.SideFoliageColor);
             Color fadeCol = _activeSpec.SideFoliageColor;
@@ -495,22 +538,30 @@ namespace IMS.View
             _fieldQuadGo.transform.rotation = camRot;
             _fieldQuadGo.transform.localScale = new Vector3(_fieldW, _fieldH, 1f);
 
-            // Sky extension above top edge of picture.
+            // Smooth vertical sky gradient above top edge of picture (zero streaks, zero seam).
             float skyExtH = _fieldH * 2f;
-            float skyY = _fieldTopCamY + skyExtH * 0.5f - 0.02f;
+            float skyY = _fieldTopCamY + skyExtH * 0.5f - 0.01f;
             _skyExtGo.transform.position = bgCenter + up * skyY;
             _skyExtGo.transform.rotation = camRot;
             _skyExtGo.transform.localScale = new Vector3(_fieldW * reach, skyExtH, 1f);
 
-            // Continue the picture's own top row, so no line shows where the sky goes on.
-            Texture sky = _fieldMaterial.HasProperty(MainTexId) ? _fieldMaterial.GetTexture(MainTexId) : null;
-            if (sky != null && _skyMaterial.HasProperty(MainTexId))
+            if (_skyMaterial.HasProperty(MainTexId))
             {
-                _skyMaterial.SetTexture(MainTexId, sky);
-                _skyMaterial.SetTextureScale(MainTexId, new Vector2(reach, 0f));
-                _skyMaterial.SetTextureOffset(MainTexId, new Vector2((1f - reach) * 0.5f, 0.998f));
-                if (_skyMaterial.HasProperty(ColorId)) _skyMaterial.SetColor(ColorId, Color.white);
+                _skyMaterial.SetTexture(MainTexId, _skyGradTex != null ? _skyGradTex : Texture2D.whiteTexture);
+                _skyMaterial.SetTextureScale(MainTexId, Vector2.one);
+                _skyMaterial.SetTextureOffset(MainTexId, Vector2.zero);
             }
+            if (_skyMaterial.HasProperty(ColorId))
+            {
+                _skyMaterial.SetColor(ColorId, _skyGradTex != null ? Color.white : _skyTopAvg);
+            }
+
+            // Soft top-row blend strip overlapping the first rows of the picture.
+            float blendH = _fieldH * 0.012f; // thin: the roof tip stays solid
+            _skyBlendGo.transform.position = bgCenter + up * (_fieldTopCamY - blendH * 0.5f + 0.01f);
+            _skyBlendGo.transform.rotation = camRot;
+            _skyBlendGo.transform.localScale = new Vector3(_fieldW + 0.04f, blendH, 1f);
+            if (_skyBlendMat.HasProperty(ColorId)) _skyBlendMat.SetColor(ColorId, _skyTopAvg);
 
             // Grass extension below bottom edge of picture.
             float fieldBottomCamY = _fieldTopCamY - _fieldH;
@@ -766,6 +817,9 @@ namespace IMS.View
                 _capturedVisible = false;
                 _capturedFlagsGroup.SetActive(false);
                 _preferredGlowGo.SetActive(false);
+                _preferredBannerGo.SetActive(false);
+                _preferredSideBannerL.SetActive(false);
+                _preferredSideBannerR.SetActive(false);
                 for (int i = 0; i < 2; i++)
                 {
                     if (_crackGroups[i] != null) _crackGroups[i].SetActive(false);
@@ -804,25 +858,81 @@ namespace IMS.View
             }
         }
 
-        public void SetFortPreferredGlow(Faction? preferred)
+        /// <summary>Recoloured cloth of this land's own picture; places printed by Tools/recolour_banners.py.</summary>
+        private bool _clothFromPicture;
+
+        private void PlacePreferredBanner()
         {
-            if (!_fortVisible || !preferred.HasValue)
+            if (_clothFromPicture)
             {
-                _preferredGlowGo.SetActive(false);
+                PlaceCloth(_preferredBannerGo, new Vector2(0.50195f, 0.16602f), 0.0957f, 0.09505f);
+                PlaceCloth(_preferredSideBannerL, new Vector2(0.34961f, 0.16927f), 0.06836f, 0.06641f);
+                PlaceCloth(_preferredSideBannerR, new Vector2(0.66211f, 0.16927f), 0.06836f, 0.06641f);
                 return;
             }
-            Color glow;
-            switch (preferred.Value)
+            PlaceCloth(_preferredBannerGo, new Vector2(0.500f, 0.168f), 0.082f, 0.082f);
+            PlaceCloth(_preferredSideBannerL, _activeSpec.FlagLeft, 0.056f, 0.068f);
+            PlaceCloth(_preferredSideBannerR, _activeSpec.FlagRight, 0.056f, 0.068f);
+        }
+
+        private void PlaceCloth(GameObject go, Vector2 centre, float w, float h)
+        {
+            go.transform.position = ImageToGroundWorld(centre) + Vector3.up * 0.025f;
+            go.transform.rotation = ViewRotation;
+            go.transform.localScale = new Vector3(_fieldW * w, _fieldH * h, 1f);
+        }
+
+        private void ShowCloth(MeshRenderer rend, Texture2D cloth)
+        {
+            _block.Clear();
+            _block.SetTexture(MainTexId, cloth);
+            _block.SetColor(ColorId, Color.white);
+            rend.SetPropertyBlock(_block);
+            rend.gameObject.SetActive(true);
+        }
+
+        public void SetFortPreferredGlow(Faction? preferred)
+        {
+            // Never tint the wooden door planks; recolour only the banner cloth and emblem.
+            _preferredGlowGo.SetActive(false);
+            if (!_fortVisible || !preferred.HasValue || preferred.Value == Faction.Ember)
             {
-                case Faction.Ember: glow = new Color(1.00f, 0.48f, 0.16f, 0.42f); break;
-                case Faction.Grove: glow = new Color(0.46f, 0.90f, 0.34f, 0.42f); break;
-                default: glow = new Color(0.44f, 0.84f, 1.00f, 0.44f); break;
+                _preferredBannerGo.SetActive(false);
+                _preferredSideBannerL.SetActive(false);
+                _preferredSideBannerR.SetActive(false);
+                return;
             }
-            if (_preferredGlowMat.HasProperty(ColorId))
+            string path = "Painted/Ground/banners_meadow_" + (preferred.Value == Faction.Grove ? "grove" : "frost");
+            Texture2D cloth = _activeSpec == MeadowSpec ? Resources.Load<Texture2D>(path + "_gate") : null;
+            _clothFromPicture = cloth != null;
+            PlacePreferredBanner();
+            if (_clothFromPicture)
             {
-                _preferredGlowMat.SetColor(ColorId, glow);
+                ShowCloth(_preferredBannerRend, cloth);
+                ShowCloth(_preferredSideBannerLRend, Resources.Load<Texture2D>(path + "_left"));
+                ShowCloth(_preferredSideBannerRRend, Resources.Load<Texture2D>(path + "_right"));
+                return;
             }
-            _preferredGlowGo.SetActive(true);
+            Texture2D bannerTex;
+            if (preferred.Value == Faction.Grove)
+            {
+                if (_groveBannerTex == null) _groveBannerTex = BuildFactionBannerTexture(Faction.Grove);
+                bannerTex = _groveBannerTex;
+            }
+            else
+            {
+                if (_frostBannerTex == null) _frostBannerTex = BuildFactionBannerTexture(Faction.Frost);
+                bannerTex = _frostBannerTex;
+            }
+            _block.Clear();
+            _block.SetTexture(MainTexId, bannerTex);
+            _block.SetColor(ColorId, Color.white);
+            _preferredBannerRend.SetPropertyBlock(_block);
+            _preferredSideBannerLRend.SetPropertyBlock(_block);
+            _preferredSideBannerRRend.SetPropertyBlock(_block);
+            _preferredBannerGo.SetActive(true);
+            _preferredSideBannerL.SetActive(true);
+            _preferredSideBannerR.SetActive(true);
         }
 
         public void SetFortShakeOffset(float xOffsetWorld)
@@ -846,12 +956,18 @@ namespace IMS.View
             }
             DestroySafe(_fieldMaterial);
             DestroySafe(_skyMaterial);
+            DestroySafe(_skyBlendMat);
+            DestroySafe(_skyGradTex);
+            DestroySafe(_skyBlendTex);
             DestroySafe(_grassMaterial);
             DestroySafe(_sideMaterial);
             DestroySafe(_sideFadeLeftMat);
             DestroySafe(_sideFadeRightMat);
             DestroySafe(_reservePatchMat);
             DestroySafe(_preferredGlowMat);
+            DestroySafe(_preferredBannerMat);
+            DestroySafe(_groveBannerTex);
+            DestroySafe(_frostBannerTex);
             DestroySafe(_crackDarkMat);
             DestroySafe(_crackWoodMat);
             DestroySafe(_bannerIvoryMat);
@@ -989,11 +1105,10 @@ namespace IMS.View
             AddProjectedBar(_capturedFlagsGroup.transform, _activeSpec.FlagRight, 0.056f, 0.066f, 0f, _bannerIvoryMat, -891);
             AddProjectedBar(_capturedFlagsGroup.transform, _activeSpec.FlagRight, 0.024f, 0.024f, 45f, _bannerGoldMat, -890);
 
-            // Preferred-faction soft glow over the painted gate arch.
-            Vector3 glowPos = ImageToGroundWorld(_activeSpec.GateCenter) + Vector3.up * 0.02f;
-            _preferredGlowGo.transform.position = glowPos;
-            _preferredGlowGo.transform.rotation = ViewRotation;
-            _preferredGlowGo.transform.localScale = new Vector3(_fieldW * 0.28f, _fieldH * 0.16f, 1f);
+            // Faction banner cloth overlays strictly over the painted banner silhouettes (wood stays wood).
+            PlacePreferredBanner();
+
+            _preferredGlowGo.SetActive(false);
 
             SyncGateDamageVisuals();
         }
@@ -1169,6 +1284,183 @@ namespace IMS.View
         private static Mesh BuildAlphaRampQuad(string name, bool leftOpaque)
         {
             return BuildUnitCenteredQuad(name);
+        }
+
+        private static Color SampleTopRowAverage(Texture2D src, Color fallback)
+        {
+            if (src == null) return fallback;
+            if (src.isReadable)
+            {
+                int w = src.width;
+                int topY = src.height - 1;
+                int step = Mathf.Max(1, w / 16);
+                float rSum = 0f;
+                float gSum = 0f;
+                float bSum = 0f;
+                int count = 0;
+                for (int x = 0; x < w; x += step)
+                {
+                    Color c = src.GetPixel(x, topY);
+                    rSum += c.r;
+                    gSum += c.g;
+                    bSum += c.b;
+                    count++;
+                }
+                if (count > 0) return new Color(rSum / count, gSum / count, bSum / count, 1f);
+            }
+            // Pictures in the build cannot be read: the land's own SkyColor is the measured colour of its top edge.
+            return fallback;
+        }
+
+        private static Texture2D BuildSkyGradientTexture(string name, Color topAvg)
+        {
+            const int width = 4;
+            const int height = 128;
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = name,
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            Color deeperBlue = new Color(
+                Mathf.Clamp01(topAvg.r * 0.68f),
+                Mathf.Clamp01(topAvg.g * 0.78f),
+                Mathf.Clamp01(topAvg.b * 0.96f),
+                1f);
+            var px = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float t = (float)y / (height - 1);
+                float eased = t * t * (3f - 2f * t);
+                Color32 c = Color.Lerp(topAvg, deeperBlue, eased);
+                for (int x = 0; x < width; x++)
+                {
+                    px[y * width + x] = c;
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return tex;
+        }
+
+        private static Texture2D BuildVerticalTopFadeTexture(string name)
+        {
+            const int width = 4;
+            const int height = 32;
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = name,
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            var px = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float t = (float)y / (height - 1);
+                float a = t * t * (3f - 2f * t);
+                Color32 c = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                for (int x = 0; x < width; x++)
+                {
+                    px[y * width + x] = c;
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return tex;
+        }
+
+        private static Texture2D BuildFactionBannerTexture(Faction faction)
+        {
+            const int w = 128;
+            const int h = 160;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true)
+            {
+                name = "IMS_Banner_" + faction,
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            Color clothMain = faction == Faction.Grove
+                ? new Color32(0x2F, 0x7A, 0x3E, 0xFF)
+                : new Color32(0x29, 0x6A, 0xA8, 0xFF);
+            Color clothDark = faction == Faction.Grove
+                ? new Color32(0x1F, 0x52, 0x2B, 0xFF)
+                : new Color32(0x1C, 0x46, 0x73, 0xFF);
+            Color goldTrim = new Color32(0xE0, 0xAE, 0x44, 0xFF);
+            Color emblemCol = faction == Faction.Grove
+                ? new Color32(0xB9, 0xF0, 0x7C, 0xFF)
+                : new Color32(0xDC, 0xF4, 0xFF, 0xFF);
+
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1); // 0 bottom, 1 top
+                for (int x = 0; x < w; x++)
+                {
+                    float nx = (float)x / (w - 1);
+                    float cx = (nx - 0.5f) * 2f; // -1..1
+                    float ax = Mathf.Abs(cx);
+
+                    // Pointed pennant tip at bottom (ny < 0.28 tapers from 0.90 to 0).
+                    float maxHalf = ny < 0.28f ? Mathf.Lerp(0.02f, 0.88f, ny / 0.28f) : 0.88f;
+                    float dEdge = Mathf.Max(ax - maxHalf, ny - 0.98f);
+                    float cov = Mathf.Clamp01(-dEdge * 42f + 0.5f);
+                    if (cov <= 0f) continue;
+
+                    float foldShade = 1f - 0.14f * ax * ax - 0.10f * (1f - ny);
+                    Color col = new Color(clothMain.r * foldShade, clothMain.g * foldShade, clothMain.b * foldShade, 1f);
+                    if (dEdge > -0.10f)
+                    {
+                        col = Color.Lerp(clothDark, goldTrim, 0.85f);
+                    }
+                    else if (dEdge > -0.14f)
+                    {
+                        col = clothDark;
+                    }
+
+                    // Emblem centered in upper cloth body (ny around 0.58).
+                    float ex = cx / 0.54f;
+                    float ey = (ny - 0.58f) / 0.26f;
+                    float embCov = 0f;
+                    if (faction == Faction.Grove)
+                    {
+                        float u = (ex + ey) * 0.7071f;
+                        float v = (ex - ey) * 0.7071f;
+                        float dLeaf = Mathf.Sqrt(u * u * 0.72f + v * v * 2.1f) - 0.82f;
+                        embCov = Mathf.Clamp01(-dLeaf * 16f + 0.5f);
+                    }
+                    else
+                    {
+                        float r = Mathf.Sqrt(ex * ex + ey * ey);
+                        float dArms = 10f;
+                        for (int k = 0; k < 3; k++)
+                        {
+                            float ang = k * Mathf.PI / 3f;
+                            float ca = Mathf.Cos(ang);
+                            float sa = Mathf.Sin(ang);
+                            float rx = Mathf.Abs(ex * ca + ey * sa);
+                            float ry = Mathf.Abs(-ex * sa + ey * ca);
+                            float dxB = rx - 0.11f;
+                            float dyB = ry - 0.86f;
+                            float dB = Mathf.Max(dxB, dyB);
+                            dArms = Mathf.Min(dArms, dB);
+                        }
+                        float dSnow = Mathf.Min(dArms, r - 0.26f);
+                        embCov = Mathf.Clamp01(-dSnow * 16f + 0.5f);
+                    }
+                    if (embCov > 0f)
+                    {
+                        col = Color.Lerp(col, emblemCol, embCov);
+                    }
+                    col.a = cov;
+                    px[y * w + x] = col;
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(true, true);
+            return tex;
         }
 
         private static Texture2D BuildHorizontalFadeTexture(string name, bool leftOpaque)

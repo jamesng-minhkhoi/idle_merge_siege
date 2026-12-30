@@ -89,6 +89,14 @@ namespace IMS.Tests.PlayMode
         protected static bool FindMainPlate(out Vector2 at)
         {
             if (FindVisible("btn_main_rest", out at)) return true;
+            if (PaintedLook.Enabled)
+            {
+                // The big red plate: same button object, new picture.
+                foreach (Button b in UnityEngine.Object.FindObjectsByType<Button>(FindObjectsSortMode.None))
+                {
+                    if (b.name == "btn_main_rest" && b.isActiveAndEnabled && b.interactable && CanTouch(b, out at)) return true;
+                }
+            }
             DraftHud hud = Boot.Instance.Router.DraftHud;
             UiButton fight = PaintedLook.Enabled && hud != null ? hud.FightButton : null;
             return fight != null && fight.isActiveAndEnabled && fight.Button.interactable && CanTouch(fight.Button, out at);

@@ -18,8 +18,10 @@ namespace IMS.View
         private const int FortsPerChapter = 20;
 
         private const float StepY = 58f;
+        private const float PaintedStepY = 74f;
         private const float ChapterGapY = 102f;
         private const float BottomPadY = 16f;
+        private const float PaintedBottomPadY = 72f;
         private const float TopPadY = 74f;
         private const float ToastSeconds = 2.5f;
         private const float ShakeSeconds = 0.30f;
@@ -37,16 +39,110 @@ namespace IMS.View
         {
             public RectTransform Root;
             public Button Hit;
+            public Image Glow;
+            public RectTransform GlowBox;
             public Image Art;
             public Text Number;
             public RectTransform ArtBox;
             public Image Flag;
             public RectTransform FlagBox;
+            public GameObject LockBadge;
             public RectTransform StarRow;
             public Image[] Stars;
             public NodeDef Node;
             public float BaseX;
             public float BaseY;
+        }
+
+        [RequireComponent(typeof(CanvasRenderer))]
+        private sealed class MapPathGraphic : MaskableGraphic
+        {
+            private readonly List<Vector2> _controlPts = new List<Vector2>(32);
+            private readonly List<Vector2> _samples = new List<Vector2>(512);
+            private readonly List<Vector2> _normals = new List<Vector2>(512);
+            private const int Subdivisions = 14;
+            private const float BorderWidth = 28f;
+            private const float SandWidth = 20f;
+
+            public void SetStops(List<Vector2> stops)
+            {
+                _controlPts.Clear();
+                if (stops != null)
+                {
+                    for (int i = 0; i < stops.Count; i++) _controlPts.Add(stops[i]);
+                }
+                SetVerticesDirty();
+            }
+
+            protected override void OnPopulateMesh(VertexHelper vh)
+            {
+                vh.Clear();
+                if (_controlPts.Count < 2) return;
+
+                _samples.Clear();
+                _normals.Clear();
+                int n = _controlPts.Count;
+                for (int i = 0; i < n - 1; i++)
+                {
+                    Vector2 p0 = i > 0 ? _controlPts[i - 1] : _controlPts[0];
+                    Vector2 p1 = _controlPts[i];
+                    Vector2 p2 = _controlPts[i + 1];
+                    Vector2 p3 = i + 2 < n ? _controlPts[i + 2] : _controlPts[n - 1];
+
+                    int steps = i == n - 2 ? Subdivisions + 1 : Subdivisions;
+                    for (int s = 0; s < steps; s++)
+                    {
+                        float t = (float)s / Subdivisions;
+                        float t2 = t * t;
+                        float t3 = t2 * t;
+                        Vector2 pt = 0.5f * (
+                            (2f * p1) +
+                            (-p0 + p2) * t +
+                            (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
+                            (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+                        _samples.Add(pt);
+                    }
+                }
+
+                if (_samples.Count < 2) return;
+                for (int i = 0; i < _samples.Count; i++)
+                {
+                    Vector2 prev = _samples[Mathf.Max(0, i - 1)];
+                    Vector2 next = _samples[Mathf.Min(_samples.Count - 1, i + 1)];
+                    Vector2 dir = next - prev;
+                    float len = dir.magnitude;
+                    Vector2 nrm = len > 0.0001f ? new Vector2(-dir.y / len, dir.x / len) : Vector2.right;
+                    _normals.Add(nrm);
+                }
+
+                AddRibbon(vh, BorderWidth * 0.5f, PaintedUi.MapPathEdge);
+                AddRibbon(vh, SandWidth * 0.5f, PaintedUi.MapPathSand);
+            }
+
+            private void AddRibbon(VertexHelper vh, float halfWidth, Color32 col)
+            {
+                int baseIdx = vh.currentVertCount;
+                for (int i = 0; i < _samples.Count; i++)
+                {
+                    Vector2 p = _samples[i];
+                    Vector2 offset = _normals[i] * halfWidth;
+                    UIVertex vL = UIVertex.simpleVert;
+                    vL.position = new Vector3(p.x - offset.x, p.y - offset.y, 0f);
+                    vL.color = col;
+                    vh.AddVert(vL);
+
+                    UIVertex vR = UIVertex.simpleVert;
+                    vR.position = new Vector3(p.x + offset.x, p.y + offset.y, 0f);
+                    vR.color = col;
+                    vh.AddVert(vR);
+                }
+                for (int i = 0; i < _samples.Count - 1; i++)
+                {
+                    int v0 = baseIdx + i * 2;
+                    vh.AddTriangle(v0, v0 + 1, v0 + 3);
+                    vh.AddTriangle(v0, v0 + 3, v0 + 2);
+                }
+            }
         }
 
         private sealed class PathSegmentView
@@ -73,6 +169,13 @@ namespace IMS.View
         private bool _allCaptured;
         private bool _needsCenter = true;
 
+        private readonly bool _painted;
+        private readonly RawImage _mapBgTiled;
+        private readonly MapPathGraphic _mapPath;
+        private readonly List<Vector2> _pathStopsScratch = new List<Vector2>(32);
+        private int _lastPathFirst = -1;
+        private int _lastPathLast = -1;
+        private int _lastMapLand = -1;
         private readonly ScrollRect _scroll;
         private readonly RectTransform _viewport;
         private readonly RectTransform _content;
@@ -135,6 +238,150 @@ namespace IMS.View
 
         public MapScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
+            _painted = PaintedLook.Enabled;
+            if (_painted)
+            {
+                // Calm meadow backdrop (or Resources/Painted/Ground/map_<land>), never the battle board.
+                Root = Kit.Screen("MapScreen", parent, null, PaintedUi.MeadowBg);
+
+                RectTransform mapBgRt = UiKit.Rect("MapBgTiled", Root);
+                UiKit.Stretch(mapBgRt);
+                _mapBgTiled = mapBgRt.gameObject.AddComponent<RawImage>();
+                _mapBgTiled.texture = PaintedUi.MapBackgroundTexture(1);
+                _mapBgTiled.color = Color.white;
+                _mapBgTiled.raycastTarget = false;
+                _lastMapLand = 0;
+
+                // Full-height scrolling meadow map between top bar and bottom tray.
+                RectTransform mapArea = UiKit.Rect("ClothArea", Root);
+                mapArea.anchorMin = new Vector2(0f, 0f);
+                mapArea.anchorMax = new Vector2(1f, 1f);
+                mapArea.offsetMin = new Vector2(0f, 144f);
+                mapArea.offsetMax = new Vector2(0f, -92f);
+
+                _viewport = UiKit.Rect("MapViewport", mapArea);
+                UiKit.Stretch(_viewport);
+                Image hitArea = _viewport.gameObject.AddComponent<Image>();
+                hitArea.color = new Color(0f, 0f, 0f, 0f);
+                hitArea.raycastTarget = true;
+                _viewport.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 28);
+
+                _content = UiKit.Rect("MapContent", _viewport);
+                _content.anchorMin = new Vector2(0.5f, 1f);
+                _content.anchorMax = new Vector2(0.5f, 1f);
+                _content.pivot = new Vector2(0.5f, 1f);
+                _content.sizeDelta = new Vector2(UiKit.W, 600f);
+                _content.anchoredPosition = Vector2.zero;
+
+                // Smooth wide sand winding road drawn strictly underneath the stops.
+                RectTransform pathRt = UiKit.Rect("SmoothMapPath", _content);
+                pathRt.anchorMin = new Vector2(0f, 1f);
+                pathRt.anchorMax = new Vector2(0f, 1f);
+                pathRt.pivot = new Vector2(0f, 1f);
+                pathRt.anchoredPosition = Vector2.zero;
+                pathRt.sizeDelta = new Vector2(UiKit.W, 600f);
+                _mapPath = pathRt.gameObject.AddComponent<MapPathGraphic>();
+                _mapPath.raycastTarget = false;
+
+                _scroll = _viewport.gameObject.AddComponent<ScrollRect>();
+                _scroll.viewport = _viewport;
+                _scroll.content = _content;
+                _scroll.horizontal = false;
+                _scroll.vertical = true;
+                _scroll.movementType = ScrollRect.MovementType.Clamped;
+                _scroll.inertia = true;
+                _scroll.decelerationRate = 0.135f;
+                _scroll.scrollSensitivity = 20f;
+                _scroll.onValueChanged.AddListener(_ => { UpdateMapBgScroll(); UpdateVisibleWindow(); });
+
+                BuildPools();
+                pathRt.SetAsFirstSibling();
+
+                // Locked feedback plate pinned above bottom tray.
+                _toastRoot = Kit.Box("LockedToast", mapArea, 34f, 0f, 292f, 46f);
+                _toastRoot.anchorMin = new Vector2(0.5f, 0f);
+                _toastRoot.anchorMax = new Vector2(0.5f, 0f);
+                _toastRoot.pivot = new Vector2(0.5f, 0f);
+                _toastRoot.sizeDelta = new Vector2(292f, 46f);
+                _toastRoot.anchoredPosition = new Vector2(0f, 10f);
+                Kit.PaintedImg(_toastRoot, "ToastBg", "plate_scout", 0f, 0f, 292f, 46f);
+                _toastText = Kit.Label(_toastRoot, null, 14f, 4f, 264f, 38f, 13.5f, false, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
+                _toastRoot.gameObject.SetActive(false);
+
+                // Top header bar: soft dark shade strip, pills for stars/coins, square gear button, title pill.
+                RectTransform topShade = UiKit.Rect("TopHeaderShade", Root);
+                topShade.anchorMin = new Vector2(0f, 1f);
+                topShade.anchorMax = new Vector2(1f, 1f);
+                topShade.pivot = new Vector2(0.5f, 1f);
+                topShade.sizeDelta = new Vector2(0f, 94f);
+                topShade.anchoredPosition = Vector2.zero;
+                var topShadeImg = topShade.gameObject.AddComponent<Image>();
+                topShadeImg.color = new Color(0.11f, 0.18f, 0.10f, 0.48f);
+                topShadeImg.raycastTarget = false;
+
+                RectTransform topBar = Kit.Block("Top", Root, UiEdge.Top);
+                Kit.PaintedImg(topBar, "StarsPill", "pill_dark", 12f, 12f, 96f, 38f);
+                Kit.PaintedImg(topBar, "StarsIcon", "ic_star", 20f, 20f, 22f, 22f, preserveAspect: true);
+                _starsText = Kit.Label(topBar, null, 45f, 12f, 54f, 38f, 16.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+
+                Kit.PaintedImg(topBar, "CoinsPill", "pill_dark", 116f, 12f, 114f, 38f);
+                Kit.PaintedImg(topBar, "CoinsIcon", "ic_coin", 124f, 20f, 22f, 22f, preserveAspect: true);
+                _coinsText = Kit.Label(topBar, null, 149f, 12f, 72f, 38f, 16.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+
+                SettingsButton = Kit.PaintedButton(topBar, "btn_settings", "btn_settings", null, 304f, 10f, 44f, 44f, () => Host.Open(UiPage.Settings));
+
+                Kit.PaintedImg(topBar, "TitlePill", "pill_dark", 60f, 56f, 240f, 34f);
+                Kit.Label(topBar, "map.title", 74f, 56f, 212f, 34f, 17.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+
+                // Full-width bottom tray.
+                RectTransform trayBg = UiKit.Rect("BottomPanel", Root);
+                trayBg.anchorMin = new Vector2(0f, 0f);
+                trayBg.anchorMax = new Vector2(1f, 0f);
+                trayBg.pivot = new Vector2(0.5f, 0f);
+                trayBg.sizeDelta = new Vector2(0f, 144f);
+                trayBg.anchoredPosition = Vector2.zero;
+                var trayImg = trayBg.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+
+                RectTransform bottomBar = Kit.Block("Bottom", Root, UiEdge.Bottom);
+
+                // Idle coins button (keeps container_purse_1 name for tests; shows coin pile, no purse).
+                _purseGroup = UiKit.Rect("PurseGroup", bottomBar);
+                UiKit.Stretch(_purseGroup);
+                _incomeBadge = Kit.Box("Income", _purseGroup, 12f, 643f, 94f, 20f);
+                Kit.PaintedImg(_incomeBadge, "IncomeBg", "pill_dark", 0f, 0f, 94f, 20f);
+                Kit.PaintedImg(_incomeBadge, "IncomeCoin", "ic_coin", 8f, 2f, 16f, 16f, preserveAspect: true);
+                _incomeText = Kit.Label(_incomeBadge, null, 28f, 0f, 58f, 20f, 12f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
+                _purseButton = Kit.PaintedButton(_purseGroup, "container_purse_1", "pill_dark", "pill_dark_pressed", 12f, 666f, 94f, 50f, () => Host.Open(UiPage.IdleClaim), SfxCue.S12_ClothOpen);
+                _purseArt = Kit.PaintedImg(_purseButton.Content, "CoinsPile", "ic_coins_pile", 27f, 5f, 40f, 40f, preserveAspect: true);
+                _collectButton = Kit.Tag(_purseGroup, "idle.claim", 12f, 722f, 94f, 46f, () => Host.Open(UiPage.IdleClaim), 12.5f);
+
+                // Roster card button (keeps container_mini_case name for tests; uses painted portraits).
+                BookCaseButton = Kit.PaintedButton(bottomBar, "container_mini_case", "card", null, 254f, 664f, 94f, 52f, () => Host.Open(UiPage.Book, "troops"), SfxCue.S12_ClothOpen);
+                for (int i = 0; i < 12; i++)
+                {
+                    float mx = 8f + (i % 6) * 13.5f;
+                    float my = 5f + (i / 6) * 21f;
+                    RectTransform prt = Kit.Box("Mini_" + MiniUnits[i], BookCaseButton.Content, mx, my, 12f, 19f);
+                    var pImg = prt.gameObject.AddComponent<Image>();
+                    pImg.sprite = PaintedUi.UnitPortraitSprite(MiniUnits[i]);
+                    pImg.preserveAspect = true;
+                    pImg.raycastTarget = false;
+                    _miniRoster[i] = pImg;
+                }
+                BookButton = Kit.Tag(bottomBar, "book.title", 254f, 722f, 94f, 46f, () => Host.Open(UiPage.Book, "troops"), 12.5f);
+
+                // Main button (Next) centered in tray.
+                NextButton = Kit.Main(bottomBar, "map.next", 114f, 678f, 132f, 72f, OnNextPressed);
+                _finishedText = Kit.Label(bottomBar, "map.finished", 114f, 678f, 132f, 72f, 14f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+                _finishedText.gameObject.SetActive(false);
+
+                RebuildLayout(Host.Session);
+                UpdateMapBgScroll();
+                return;
+            }
+
             Root = Kit.Screen("MapScreen", parent, "scene_table", new Color32(0x53, 0x3A, 0x26, 0xFF));
 
             // Middle cloth area sits from top down to the walnut tray at bottom (178 dp tall).
@@ -244,6 +491,16 @@ namespace IMS.View
         {
             for (int i = 0; i < MaxTerrainBands; i++)
             {
+                if (_painted)
+                {
+                    RectTransform empty = UiKit.Rect("Terrain_" + i, _content);
+                    var dummy = empty.gameObject.AddComponent<Image>();
+                    dummy.enabled = false;
+                    dummy.raycastTarget = false;
+                    empty.gameObject.SetActive(false);
+                    _terrainPool[i] = dummy;
+                    continue;
+                }
                 Image img = Kit.Img(_content, "bit_map_terrain_" + i, 0f, 0f, UiKit.W, 600f, Shade.None, false);
                 img.enabled = img.sprite != null;
                 img.transform.parent.gameObject.SetActive(false);
@@ -272,9 +529,9 @@ namespace IMS.View
                     drt.anchorMin = new Vector2(0f, 1f);
                     drt.anchorMax = new Vector2(0f, 1f);
                     drt.pivot = new Vector2(0.5f, 0.5f);
-                    drt.sizeDelta = new Vector2(8f, 3.6f);
+                    drt.sizeDelta = new Vector2(_painted ? 10f : 8f, _painted ? 4.5f : 3.6f);
                     var di = drt.gameObject.AddComponent<Image>();
-                    di.color = LockedDashColor;
+                    di.color = _painted ? (Color)PaintedUi.PathLocked : LockedDashColor;
                     di.raycastTarget = false;
                     dashes[d] = di;
                 }
@@ -285,43 +542,98 @@ namespace IMS.View
             for (int i = 0; i < MaxChapterHeadings; i++)
             {
                 RectTransform hrt = Kit.Box("Chapter_" + i, _content, 50f, 0f, 260f, 32f);
-                Kit.Fill(hrt, 0f, 30f, 260f, 1.5f, new Color32(124, 96, 62, 110));
-                Kit.Fill(hrt, 0f, 0f, 260f, 1.5f, new Color32(124, 96, 62, 110));
-                Text lbl = Kit.Label(hrt, null, 8f, 2f, 244f, 28f, 14f, true, Ink.WalnutDark, TextAnchor.MiddleCenter, false);
+                if (_painted)
+                {
+                    Kit.PaintedImg(hrt, "ChapterPill", "pill_dark", 0f, 0f, 260f, 32f);
+                }
+                else
+                {
+                    Kit.Fill(hrt, 0f, 30f, 260f, 1.5f, new Color32(124, 96, 62, 110));
+                    Kit.Fill(hrt, 0f, 0f, 260f, 1.5f, new Color32(124, 96, 62, 110));
+                }
+                Text lbl = Kit.Label(hrt, null, 10f, 2f, 240f, 28f, 14f, true, _painted ? (Color)PaintedUi.InkLight : Ink.WalnutDark, TextAnchor.MiddleCenter, false);
                 hrt.gameObject.SetActive(false);
                 _chapterPool[i] = new ChapterHeadingView { Root = hrt, Label = lbl };
             }
 
             for (int i = 0; i < MaxFortPool; i++)
             {
-                RectTransform rt = Kit.Box("FortSlot_" + i, _content, 0f, 0f, 84f, 88f);
-                Image art = Kit.Img(rt, "fort_gate", 13f, 8f, 58f, 50f, Shade.Soft, true);
-                RectTransform artBox = (RectTransform)art.transform.parent;
+                RectTransform rt = Kit.Box("FortSlot_" + i, _content, 0f, 0f, 84f, 94f);
+                Image glow = null;
+                RectTransform glowBox = null;
+                Image art;
+                RectTransform artBox;
+                Image flag;
+                RectTransform flagBox;
+                GameObject lockBadge = null;
+                Text number;
+                RectTransform starRow;
+                Image[] stars = new Image[3];
 
-                Image flag = Kit.Img(rt, "bit_map_flag", 18f, -20f, 34f, 38f, Shade.None, true);
-                flag.enabled = flag.sprite != null;
-                RectTransform flagBox = (RectTransform)flag.transform.parent;
-                flagBox.gameObject.SetActive(false);
-
-                Image sign = Kit.Img(rt, "title_plaque_linen", 25f, 53f, 34f, 16f, Shade.Soft);
-                Text number = Kit.Label((RectTransform)sign.transform.parent, null, 3f, 0f, 28f, 16f, 11f, true, Ink.Dark, wrap: false);
-                RectTransform starRow = Kit.Box("Stars", rt, 16f, 60f, 52f, 16f);
-                var stars = new Image[3];
-                for (int s = 0; s < 3; s++)
+                if (_painted)
                 {
-                    stars[s] = Kit.Img(starRow, "icon_star_full", s * 18f, 0f, 16f, 16f, Shade.None, true);
+                    // Gold ring glow drawn behind the active "next" stop.
+                    glow = Kit.PaintedImg(rt, "NextGlow", "map_stop_glow", -4f, -2f, 92f, 88f, preserveAspect: true);
+                    glowBox = (RectTransform)glow.transform.parent;
+                    glowBox.gameObject.SetActive(false);
+
+                    // Round bevelled grey stone base with small red flag and crisp number.
+                    art = Kit.PaintedImg(rt, "StoneStop", "map_stop_stone", 16f, 15f, 52f, 52f, preserveAspect: true);
+                    artBox = (RectTransform)art.transform.parent;
+
+                    flag = Kit.PaintedImg(rt, "Flag", "ic_flag", 41f, -6f, 24f, 28f, preserveAspect: true);
+                    flagBox = (RectTransform)flag.transform.parent;
+                    flagBox.gameObject.SetActive(false);
+
+                    number = Kit.Label(artBox, null, 4f, 8f, 44f, 34f, 18f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false);
+
+                    // Padlock badge on locked stops.
+                    RectTransform lRt = Kit.Box("LockBadge", rt, 50f, 52f, 22f, 22f);
+                    Kit.PaintedImg(lRt, "LockPill", "pill_dark", 0f, 0f, 22f, 22f);
+                    Kit.PaintedImg(lRt, "LockIcon", "ic_lock", 4f, 4f, 14f, 14f, preserveAspect: true);
+                    lockBadge = lRt.gameObject;
+                    lockBadge.SetActive(false);
+
+                    // Done stops show stars inside a dark pill directly beneath the stone.
+                    starRow = Kit.Box("Stars", rt, 14f, 68f, 56f, 20f);
+                    Kit.PaintedImg(starRow, "StarsPill", "pill_dark", 0f, 0f, 56f, 20f);
+                    for (int s = 0; s < 3; s++)
+                    {
+                        stars[s] = Kit.PaintedImg(starRow, "Star_" + s, "ic_star", 5f + s * 16f, 3f, 14f, 14f, preserveAspect: true);
+                    }
+                }
+                else
+                {
+                    art = Kit.Img(rt, "fort_gate", 13f, 8f, 58f, 50f, Shade.Soft, true);
+                    artBox = (RectTransform)art.transform.parent;
+
+                    flag = Kit.Img(rt, "bit_map_flag", 18f, -20f, 34f, 38f, Shade.None, true);
+                    flag.enabled = flag.sprite != null;
+                    flagBox = (RectTransform)flag.transform.parent;
+                    flagBox.gameObject.SetActive(false);
+
+                    Image sign = Kit.Img(rt, "title_plaque_linen", 25f, 53f, 34f, 16f, Shade.Soft);
+                    number = Kit.Label((RectTransform)sign.transform.parent, null, 3f, 0f, 28f, 16f, 11f, true, Ink.Dark, wrap: false);
+                    starRow = Kit.Box("Stars", rt, 16f, 60f, 52f, 16f);
+                    for (int s = 0; s < 3; s++)
+                    {
+                        stars[s] = Kit.Img(starRow, "icon_star_full", s * 18f, 0f, 16f, 16f, Shade.None, true);
+                    }
                 }
 
-                Button hit = Kit.Hit(rt, "Hit", 6f, 2f, 72f, 72f, null, SfxCue.S09_Press);
+                Button hit = Kit.Hit(rt, "Hit", 6f, 2f, 72f, 74f, null, SfxCue.S09_Press);
                 var view = new FortNodeView
                 {
                     Root = rt,
                     Hit = hit,
+                    Glow = glow,
+                    GlowBox = glowBox,
                     Art = art,
                     Number = number,
                     ArtBox = artBox,
                     Flag = flag,
                     FlagBox = flagBox,
+                    LockBadge = lockBadge,
                     StarRow = starRow,
                     Stars = stars
                 };
@@ -353,7 +665,8 @@ namespace IMS.View
                 _nodes.Sort((a, b) => a.Level.CompareTo(b.Level));
             }
 
-            float y = TopPadY;
+            float step = _painted ? PaintedStepY : StepY;
+            float y = _painted ? 88f : TopPadY;
             int lastChapter = -1;
             // Assign y top-to-bottom in reverse level order so Level 1 is at bottom and Level 200 at top.
             for (int i = _nodes.Count - 1; i >= 0; i--)
@@ -369,12 +682,18 @@ namespace IMS.View
                     lastChapter = n.Chapter;
                 }
                 _nodeY.Add(y);
-                y += StepY;
+                y += step;
             }
             _nodeY.Reverse();
 
-            _contentHeight = Mathf.Max(500f, y + BottomPadY);
+            _contentHeight = Mathf.Max(520f, y + (_painted ? PaintedBottomPadY : BottomPadY));
             _content.sizeDelta = new Vector2(UiKit.W, _contentHeight);
+            if (_painted && _mapPath != null)
+            {
+                _mapPath.rectTransform.sizeDelta = new Vector2(UiKit.W, _contentHeight);
+                _lastPathFirst = -1;
+                _lastPathLast = -1;
+            }
         }
 
         public override void Show(bool on)
@@ -412,11 +731,26 @@ namespace IMS.View
             {
                 _incomeRate = IdleClaimScreen.Rate(session);
                 UpdateIncome(session);
-                string pursePart = PickPursePart(session);
-                _purseButton.Rest = UiKit.Sprite(pursePart);
-                _purseArt.sprite = _purseButton.Rest;
-                Transform sh = _purseButton.transform.Find("Shadow");
-                if (sh != null) sh.GetComponent<Image>().sprite = UiKit.Sprite(pursePart + "_s");
+                if (!_painted)
+                {
+                    string pursePart = PickPursePart(session);
+                    _purseButton.Rest = UiKit.Sprite(pursePart);
+                    _purseArt.sprite = _purseButton.Rest;
+                    Transform sh = _purseButton.transform.Find("Shadow");
+                    if (sh != null) sh.GetComponent<Image>().sprite = UiKit.Sprite(pursePart + "_s");
+                }
+            }
+
+            if (_painted && _mapBgTiled != null)
+            {
+                NodeDef nextNode = FindNodeById(_nextNodeId);
+                int landIdx = BattleGround.RegionOf(nextNode != null ? nextNode.Level : 1);
+                if (landIdx != _lastMapLand)
+                {
+                    _lastMapLand = landIdx;
+                    _mapBgTiled.texture = PaintedUi.MapBackgroundTexture(nextNode != null ? nextNode.Level : 1);
+                }
+                UpdateMapBgScroll();
             }
 
             // Mini collection roster silhouettes.
@@ -425,7 +759,7 @@ namespace IMS.View
             for (int i = 0; i < MiniUnits.Length; i++)
             {
                 bool has = unlockedUnits.Contains(MiniUnits[i]);
-                _miniRoster[i].color = has ? Color.white : new Color(0.85f, 0.89f, 0.82f, 0.50f);
+                _miniRoster[i].color = has ? Color.white : (_painted ? new Color(0.18f, 0.18f, 0.18f, 0.45f) : new Color(0.85f, 0.89f, 0.82f, 0.50f));
             }
 
             NextButton.gameObject.SetActive(!_allCaptured);
@@ -582,30 +916,79 @@ namespace IMS.View
                     v.Root.anchoredPosition = new Vector2(cx, -cy);
                 }
 
-                string artPart = FortPartName(node.Fort);
-                float fw = isNext ? 76f * 1.35f : 58f;
-                float fh = isNext ? 66f * 1.35f : 50f;
-                UiKit.Place(v.ArtBox, (84f - fw) * 0.5f, 44f - fh * 0.5f, fw, fh);
-                Kit.SetPart(v.Art, artPart);
-                UiKit.Place((RectTransform)v.Number.transform.parent, 25f, isNext ? 68f : 53f, 34f, 16f);
-                v.Art.color = unlocked ? Color.white : LockedFortTint;
-
-                v.FlagBox.gameObject.SetActive(isNext);
-                if (isNext)
+                if (_painted)
                 {
-                    _currentFort = v;
-                    UiKit.Place(v.FlagBox, 18f, -26f, 34f, 38f);
-                }
+                    float sz = isNext ? 62f : 50f;
+                    UiKit.Place(v.ArtBox, (84f - sz) * 0.5f, 40f - sz * 0.5f, sz, sz);
+                    v.Art.sprite = PaintedUi.Sprite(unlocked ? "map_stop_stone" : "map_stop_locked");
+                    v.Art.color = Color.white;
+                    UiKit.Place(v.Number.rectTransform, 4f, 5f, sz - 8f, sz - 12f);
+                    v.Number.color = unlocked ? (Color)PaintedUi.InkDark : new Color32(0x2A, 0x21, 0x19, 0xB8);
 
-                bool showStars = unlocked && !isNext && stars > 0;
-                v.StarRow.gameObject.SetActive(showStars);
-                if (showStars)
-                {
-                    UiKit.Place(v.StarRow, 16f, 69f, 52f, 16f);
-                    for (int s = 0; s < 3; s++)
+                    if (v.GlowBox != null)
                     {
-                        v.Stars[s].sprite = UiKit.Sprite(s < stars ? "icon_star_full" : "bit_star_outline");
-                        v.Stars[s].enabled = v.Stars[s].sprite != null;
+                        v.GlowBox.gameObject.SetActive(isNext);
+                        if (isNext) UiKit.Place(v.GlowBox, -4f, -4f, 92f, 88f);
+                    }
+
+                    if (v.LockBadge != null)
+                    {
+                        v.LockBadge.SetActive(!unlocked);
+                    }
+
+                    v.FlagBox.gameObject.SetActive(unlocked);
+                    if (unlocked)
+                    {
+                        if (isNext)
+                        {
+                            _currentFort = v;
+                            UiKit.Place(v.FlagBox, 44f, -10f, 26f, 30f);
+                        }
+                        else
+                        {
+                            UiKit.Place(v.FlagBox, 44f, 0f, 19f, 22f);
+                        }
+                    }
+
+                    bool showStars = unlocked && !isNext && stars > 0;
+                    v.StarRow.gameObject.SetActive(showStars);
+                    if (showStars)
+                    {
+                        UiKit.Place(v.StarRow, 14f, 68f, 56f, 20f);
+                        for (int s = 0; s < 3; s++)
+                        {
+                            v.Stars[s].sprite = PaintedUi.Sprite(s < stars ? "ic_star" : "ic_star_empty");
+                            v.Stars[s].enabled = true;
+                        }
+                    }
+                }
+                else
+                {
+                    string artPart = FortPartName(node.Fort);
+                    float fw = isNext ? 76f * 1.35f : 58f;
+                    float fh = isNext ? 66f * 1.35f : 50f;
+                    UiKit.Place(v.ArtBox, (84f - fw) * 0.5f, 44f - fh * 0.5f, fw, fh);
+                    Kit.SetPart(v.Art, artPart);
+                    UiKit.Place((RectTransform)v.Number.transform.parent, 25f, isNext ? 68f : 53f, 34f, 16f);
+                    v.Art.color = unlocked ? Color.white : LockedFortTint;
+
+                    v.FlagBox.gameObject.SetActive(isNext);
+                    if (isNext)
+                    {
+                        _currentFort = v;
+                        UiKit.Place(v.FlagBox, 18f, -26f, 34f, 38f);
+                    }
+
+                    bool showStars = unlocked && !isNext && stars > 0;
+                    v.StarRow.gameObject.SetActive(showStars);
+                    if (showStars)
+                    {
+                        UiKit.Place(v.StarRow, 16f, 69f, 52f, 16f);
+                        for (int s = 0; s < 3; s++)
+                        {
+                            v.Stars[s].sprite = UiKit.Sprite(s < stars ? "icon_star_full" : "bit_star_outline");
+                            v.Stars[s].enabled = v.Stars[s].sprite != null;
+                        }
                     }
                 }
 
@@ -617,52 +1000,79 @@ namespace IMS.View
                 _fortPool[i].Root.gameObject.SetActive(false);
             }
 
-            // Place pooled path segments between consecutive visible nodes.
-            int segSlot = 0;
-            for (int i = first; i < last && segSlot < MaxPathSegments; i++, segSlot++)
+            // In painted mode draw one smooth, wide, sand-coloured winding path under the stops.
+            if (_painted)
             {
-                PathSegmentView seg = _pathPool[segSlot];
-                float x0 = PathX[i % PathX.Length];
-                float y0 = _nodeY[i];
-                float x1 = PathX[(i + 1) % PathX.Length];
-                float y1 = _nodeY[i + 1];
-                float direction = Mathf.Sign(x1 - x0);
-                bool fromNext = !_allCaptured && _nodes[i].Id == _nextNodeId;
-                bool toNext = !_allCaptured && _nodes[i + 1].Id == _nextNodeId;
-                x0 += direction * (fromNext ? 46f : 26f);
-                x1 -= direction * (toNext ? 46f : 26f);
-                y0 += fromNext ? 26f : 14f;
-                y1 += toNext ? 26f : 14f;
-                float mx = (x0 + x1) * 0.5f + ((i % 2 == 0) ? 5f : -5f);
-                float my = (y0 + y1) * 0.5f;
-
-                bool red = session.Progress.IsNodeCompleted(_nodes[i].Id);
-                Color col = red ? ActiveDashColor : LockedDashColor;
-                float dashW = red ? 8.5f : 5.5f;
-                float dashH = red ? 3.8f : 2.6f;
-
-                for (int d = 0; d < DashesPerSegment; d++)
+                for (int i = 0; i < MaxPathSegments; i++)
                 {
-                    float t = (d + 0.5f) / DashesPerSegment;
-                    float it = 1f - t;
-                    float px = it * it * x0 + 2f * it * t * mx + t * t * x1;
-                    float py = it * it * y0 + 2f * it * t * my + t * t * y1;
-                    float tx = 2f * it * (mx - x0) + 2f * t * (x1 - mx);
-                    float ty = 2f * it * (my - y0) + 2f * t * (y1 - my);
-                    float angle = Mathf.Atan2(-ty, tx) * Mathf.Rad2Deg;
-
-                    Image di = seg.Dashes[d];
-                    di.color = col;
-                    RectTransform drt = di.rectTransform;
-                    drt.sizeDelta = new Vector2(dashW, dashH);
-                    drt.anchoredPosition = new Vector2(px, -py);
-                    drt.localRotation = Quaternion.Euler(0f, 0f, angle);
+                    if (_pathPool[i].Root.activeSelf) _pathPool[i].Root.SetActive(false);
                 }
-                seg.Root.SetActive(true);
+                if (_mapPath != null)
+                {
+                    int pStart = Mathf.Max(0, first - 1);
+                    int pEnd = Mathf.Min(_nodes.Count - 1, last + 1);
+                    if (pStart != _lastPathFirst || pEnd != _lastPathLast)
+                    {
+                        _lastPathFirst = pStart;
+                        _lastPathLast = pEnd;
+                        _pathStopsScratch.Clear();
+                        for (int i = pStart; i <= pEnd; i++)
+                        {
+                            _pathStopsScratch.Add(new Vector2(PathX[i % PathX.Length], -_nodeY[i]));
+                        }
+                        _mapPath.SetStops(_pathStopsScratch);
+                    }
+                }
             }
-            for (int i = segSlot; i < MaxPathSegments; i++)
+            else
             {
-                _pathPool[i].Root.SetActive(false);
+                // Place pooled path segments between consecutive visible nodes.
+                int segSlot = 0;
+                for (int i = first; i < last && segSlot < MaxPathSegments; i++, segSlot++)
+                {
+                    PathSegmentView seg = _pathPool[segSlot];
+                    float x0 = PathX[i % PathX.Length];
+                    float y0 = _nodeY[i];
+                    float x1 = PathX[(i + 1) % PathX.Length];
+                    float y1 = _nodeY[i + 1];
+                    float direction = Mathf.Sign(x1 - x0);
+                    bool fromNext = !_allCaptured && _nodes[i].Id == _nextNodeId;
+                    bool toNext = !_allCaptured && _nodes[i + 1].Id == _nextNodeId;
+                    x0 += direction * (fromNext ? 46f : 26f);
+                    x1 -= direction * (toNext ? 46f : 26f);
+                    y0 += fromNext ? 26f : 14f;
+                    y1 += toNext ? 26f : 14f;
+                    float mx = (x0 + x1) * 0.5f + ((i % 2 == 0) ? 5f : -5f);
+                    float my = (y0 + y1) * 0.5f;
+
+                    bool red = session.Progress.IsNodeCompleted(_nodes[i].Id);
+                    Color col = red ? ActiveDashColor : LockedDashColor;
+                    float dashW = red ? 8.5f : 5.5f;
+                    float dashH = red ? 3.8f : 2.6f;
+
+                    for (int d = 0; d < DashesPerSegment; d++)
+                    {
+                        float t = (d + 0.5f) / DashesPerSegment;
+                        float it = 1f - t;
+                        float px = it * it * x0 + 2f * it * t * mx + t * t * x1;
+                        float py = it * it * y0 + 2f * it * t * my + t * t * y1;
+                        float tx = 2f * it * (mx - x0) + 2f * t * (x1 - mx);
+                        float ty = 2f * it * (my - y0) + 2f * t * (y1 - my);
+                        float angle = Mathf.Atan2(-ty, tx) * Mathf.Rad2Deg;
+
+                        Image di = seg.Dashes[d];
+                        di.color = col;
+                        RectTransform drt = di.rectTransform;
+                        drt.sizeDelta = new Vector2(dashW, dashH);
+                        drt.anchoredPosition = new Vector2(px, -py);
+                        drt.localRotation = Quaternion.Euler(0f, 0f, angle);
+                    }
+                    seg.Root.SetActive(true);
+                }
+                for (int i = segSlot; i < MaxPathSegments; i++)
+                {
+                    _pathPool[i].Root.SetActive(false);
+                }
             }
 
             // Place pooled chapter headings and terrain bands.
@@ -679,22 +1089,53 @@ namespace IMS.View
                     hv.Root.gameObject.SetActive(true);
                 }
 
-                float by = _chapterBandY[c];
-                float bandH = FortsPerChapter * StepY;
-                if (by + bandH >= minY && by <= maxY && bandSlot < MaxTerrainBands)
+                if (!_painted)
                 {
-                    Image tb = _terrainPool[bandSlot++];
-                    int variant = (_chapterNumbers[c] - 1) % 3;
-                    if (variant < 0) variant += 3;
-                    tb.sprite = UiKit.Sprite("bit_map_terrain_" + variant);
-                    tb.enabled = tb.sprite != null;
-                    RectTransform tbrt = (RectTransform)tb.transform.parent;
-                    UiKit.Place(tbrt, 0f, by, UiKit.W, bandH);
-                    tbrt.gameObject.SetActive(true);
+                    float by = _chapterBandY[c];
+                    float bandH = FortsPerChapter * StepY;
+                    if (by + bandH >= minY && by <= maxY && bandSlot < MaxTerrainBands)
+                    {
+                        Image tb = _terrainPool[bandSlot++];
+                        int variant = (_chapterNumbers[c] - 1) % 3;
+                        if (variant < 0) variant += 3;
+                        tb.sprite = UiKit.Sprite("bit_map_terrain_" + variant);
+                        tb.enabled = tb.sprite != null;
+                        RectTransform tbrt = (RectTransform)tb.transform.parent;
+                        UiKit.Place(tbrt, 0f, by, UiKit.W, bandH);
+                        tbrt.gameObject.SetActive(true);
+                    }
                 }
             }
             for (int i = headSlot; i < MaxChapterHeadings; i++) _chapterPool[i].Root.gameObject.SetActive(false);
-            for (int i = bandSlot; i < MaxTerrainBands; i++) _terrainPool[i].transform.parent.gameObject.SetActive(false);
+            for (int i = bandSlot; i < MaxTerrainBands; i++)
+            {
+                Transform p = _terrainPool[i].transform.parent;
+                if (p != null && p != _content) p.gameObject.SetActive(false);
+                else _terrainPool[i].gameObject.SetActive(false);
+            }
+        }
+
+        private void UpdateMapBgScroll()
+        {
+            if (!_painted || _mapBgTiled == null || _mapBgTiled.texture == null) return;
+            float viewW = Mathf.Max(360f, _mapBgTiled.rectTransform.rect.width);
+            float viewH = Mathf.Max(640f, _mapBgTiled.rectTransform.rect.height);
+            float texAspect = (float)_mapBgTiled.texture.width / Mathf.Max(1, _mapBgTiled.texture.height);
+            float tileH = viewW / Mathf.Max(0.2f, texAspect);
+            float vScale = viewH / Mathf.Max(1f, tileH);
+            float scrollY = _content != null ? _content.anchoredPosition.y : 0f;
+            float vOffset = -scrollY / Mathf.Max(1f, tileH);
+            _mapBgTiled.uvRect = new Rect(0f, vOffset, 1f, vScale);
+        }
+
+        private NodeDef FindNodeById(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            for (int i = 0; i < _nodes.Count; i++)
+            {
+                if (string.Equals(_nodes[i].Id, id, StringComparison.Ordinal)) return _nodes[i];
+            }
+            return null;
         }
 
         private void OnFortTapped(FortNodeView view)

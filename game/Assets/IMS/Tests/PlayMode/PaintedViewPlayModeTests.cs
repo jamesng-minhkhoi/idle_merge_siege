@@ -526,6 +526,884 @@ namespace IMS.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator PaintedScreens_NoOldWoodenPartSpritesActive()
+        {
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            var rt = new RenderTexture(540, 960, 16);
+            board.Camera.targetTexture = rt;
+            try
+            {
+                Transform safeArea = router.Canvas.transform.Find("SafeArea");
+                Assert.IsNotNull(safeArea);
+
+                // Base Map
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertNoOldWoodenSprites(safeArea.Find("MapScreen"), "MapScreen", includeInactive: false);
+
+                // Base Scout
+                OpenLevel3Draft(session);
+                NodeDef level3 = session.CurrentNode;
+                Assert.IsNotNull(level3);
+                session.ReturnToMap();
+                Assert.IsTrue(session.OpenScout(level3.Id).Success);
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertNoOldWoodenSprites(safeArea.Find("ScoutScreen"), "ScoutScreen", includeInactive: false);
+
+                // Result Win & Loss (verify every sprite inside both subtrees)
+                Transform resultRoot = safeArea.Find("ResultScreen");
+                Assert.IsNotNull(resultRoot);
+                AssertNoOldWoodenSprites(resultRoot, "ResultScreen", includeInactive: true);
+
+                // Overlay pages
+                UiPage[] pages = new UiPage[]
+                {
+                    UiPage.Pause,
+                    UiPage.Leave,
+                    UiPage.Settings,
+                    UiPage.Language,
+                    UiPage.HelpOffer,
+                    UiPage.IdleClaim,
+                    UiPage.Unlock,
+                    UiPage.Book,
+                    UiPage.Looks,
+                    UiPage.BuyLook
+                };
+                string[] pageRoots = new string[]
+                {
+                    "PauseScreen",
+                    "LeaveScreen",
+                    "SettingsScreen",
+                    "LanguageScreen",
+                    "HelpOfferScreen",
+                    "IdleClaimScreen",
+                    "UnlockScreen",
+                    "BookScreen",
+                    "BookScreen",
+                    "BuyLookScreen"
+                };
+
+                for (int i = 0; i < pages.Length; i++)
+                {
+                    router.CloseAll();
+                    string arg = pages[i] == UiPage.BuyLook ? "fort_crystal" : pages[i] == UiPage.Looks ? "looks" : pages[i] == UiPage.Book ? "troops" : null;
+                    router.Open(pages[i], arg);
+                    router.ForceRebuildForRender(540, 960);
+                    yield return null;
+                    Transform sr = safeArea.Find(pageRoots[i]);
+                    Assert.IsNotNull(sr, "Missing screen root: " + pageRoots[i]);
+                    AssertNoOldWoodenSprites(sr, pageRoots[i] + "(" + pages[i] + ")", includeInactive: false);
+                }
+
+                // Also verify all newly added PaintedUi fallback sprites load cleanly.
+                string[] extraParts = new string[]
+                {
+                    "pill_dark_pressed", "pill_gold", "btn_back",
+                    "medal_locked", "medal_open", "medal_done",
+                    "toggle_on", "toggle_off", "ic_coins_pile", "ic_check",
+                    "ic_arrow_right", "ic_sound", "ic_music", "ic_vibration",
+                    "ic_motion", "ic_globe", "ic_settings", "ic_hourglass",
+                    "ic_crown", "ic_shield_broken", "ic_fort", "ic_flag", "ic_leave"
+                };
+                for (int i = 0; i < extraParts.Length; i++)
+                {
+                    Assert.IsNotNull(PaintedUi.Sprite(extraParts[i]), "PaintedUi.Sprite returned null for '" + extraParts[i] + "'.");
+                }
+            }
+            finally
+            {
+                board.Camera.targetTexture = null;
+                Object.Destroy(rt);
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedScreens_MainButtonVisibleOnScreen_AndAtLeast44Logical_AtAllAspects()
+        {
+            var sizes = new Vector2Int[]
+            {
+                new Vector2Int(540, 960),  // 9:16
+                new Vector2Int(540, 1260), // 9:21
+                new Vector2Int(768, 1024)  // 3:4
+            };
+
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            try
+            {
+                RectTransform canvasRt = (RectTransform)router.Canvas.transform;
+                Transform safeArea = router.Canvas.transform.Find("SafeArea");
+                Assert.IsNotNull(safeArea);
+
+                for (int s = 0; s < sizes.Length; s++)
+                {
+                    Vector2Int sz = sizes[s];
+                    var rt = new RenderTexture(sz.x, sz.y, 16);
+                    board.Camera.targetTexture = rt;
+                    try
+                    {
+                        board.UpdateCameraFraming((float)sz.x / sz.y);
+
+                        // Map
+                        router.CloseAll();
+                        session.ReturnToMap();
+                        router.RefreshAll();
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertScreenMainButton(safeArea.Find("MapScreen"), "MapScreen", canvasRt, sz);
+
+                        // Scout
+                        OpenLevel3Draft(session);
+                        NodeDef level3 = session.CurrentNode;
+                        session.ReturnToMap();
+                        session.OpenScout(level3.Id);
+                        router.RefreshAll();
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertButtonVisibleOnScreenAndMinSize(router.ScoutStartButton, canvasRt, "ScoutScreen.March", sz);
+
+                        // Result win & loss
+                        Transform resultRoot = safeArea.Find("ResultScreen");
+                        SetResultSubtree(resultRoot, win: true);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertButtonVisibleOnScreenAndMinSize(router.ResultNextButton, canvasRt, "ResultScreen.Win.Next", sz);
+                        SetResultSubtree(resultRoot, win: false);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertButtonVisibleOnScreenAndMinSize(router.ResultRetryButton, canvasRt, "ResultScreen.Loss.Retry", sz);
+                        resultRoot.gameObject.SetActive(false);
+
+                        // Pause
+                        router.Open(UiPage.Pause);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertButtonVisibleOnScreenAndMinSize(router.PauseResumeButton, canvasRt, "PauseScreen.Resume", sz);
+
+                        // Leave
+                        router.Open(UiPage.Leave);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertScreenMainButton(safeArea.Find("LeaveScreen"), "LeaveScreen", canvasRt, sz);
+
+                        // Settings
+                        router.CloseAll();
+                        router.Open(UiPage.Settings);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertButtonVisibleOnScreenAndMinSize(router.SettingsCloseButton, canvasRt, "SettingsScreen.Close", sz);
+
+                        // Language (BackButton is its primary navigation button)
+                        router.Open(UiPage.Language);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertFirstActiveButtonByName(safeArea.Find("LanguageScreen"), "btn_back", "LanguageScreen.Back", canvasRt, sz);
+
+                        // HelpOffer
+                        router.CloseAll();
+                        router.Open(UiPage.HelpOffer);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertButtonVisibleOnScreenAndMinSize(router.HelpOfferShowMeButton, canvasRt, "HelpOfferScreen.ShowMe", sz);
+
+                        // IdleClaim
+                        router.CloseAll();
+                        router.Open(UiPage.IdleClaim);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertScreenMainButton(safeArea.Find("IdleClaimScreen"), "IdleClaimScreen", canvasRt, sz);
+
+                        // Unlock
+                        router.CloseAll();
+                        router.Open(UiPage.Unlock);
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertButtonVisibleOnScreenAndMinSize(router.UnlockWelcomeButton, canvasRt, "UnlockScreen.Welcome", sz);
+
+                        // Book (Looks tab shows main action button)
+                        router.CloseAll();
+                        router.Open(UiPage.Looks, "looks");
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertScreenMainButton(safeArea.Find("BookScreen"), "BookScreen(Looks)", canvasRt, sz);
+
+                        // BuyLook
+                        router.CloseAll();
+                        router.Open(UiPage.BuyLook, "fort_crystal");
+                        router.ForceRebuildForRender(sz.x, sz.y);
+                        yield return null;
+                        AssertScreenMainButton(safeArea.Find("BuyLookScreen"), "BuyLookScreen", canvasRt, sz);
+                    }
+                    finally
+                    {
+                        board.Camera.targetTexture = null;
+                        Object.Destroy(rt);
+                    }
+                }
+            }
+            finally
+            {
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedScreens_TextsNotCut_InDeAndJa()
+        {
+            string[] langs = new string[] { "de", "ja" };
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            var rt = new RenderTexture(540, 960, 16);
+            board.Camera.targetTexture = rt;
+            try
+            {
+                Transform safeArea = router.Canvas.transform.Find("SafeArea");
+                Assert.IsNotNull(safeArea);
+
+                for (int l = 0; l < langs.Length; l++)
+                {
+                    string lang = langs[l];
+                    router.Localization.SetChoice(lang);
+
+                    // Map
+                    router.CloseAll();
+                    session.ReturnToMap();
+                    router.RefreshAll();
+                    router.ForceRebuildForRender(540, 960);
+                    yield return null;
+                    AssertTextsNotCut(safeArea.Find("MapScreen"), "MapScreen", lang);
+
+                    // Scout
+                    OpenLevel3Draft(session);
+                    NodeDef level3 = session.CurrentNode;
+                    session.ReturnToMap();
+                    session.OpenScout(level3.Id);
+                    router.RefreshAll();
+                    router.ForceRebuildForRender(540, 960);
+                    yield return null;
+                    AssertTextsNotCut(safeArea.Find("ScoutScreen"), "ScoutScreen", lang);
+
+                    // Result Win & Loss
+                    Transform resultRoot = safeArea.Find("ResultScreen");
+                    SetResultSubtree(resultRoot, win: true);
+                    router.ForceRebuildForRender(540, 960);
+                    yield return null;
+                    AssertTextsNotCut(resultRoot, "ResultScreen(Win)", lang);
+                    SetResultSubtree(resultRoot, win: false);
+                    router.ForceRebuildForRender(540, 960);
+                    yield return null;
+                    AssertTextsNotCut(resultRoot, "ResultScreen(Loss)", lang);
+                    resultRoot.gameObject.SetActive(false);
+
+                    // Overlay screens
+                    UiPage[] pages = new UiPage[]
+                    {
+                        UiPage.Pause,
+                        UiPage.Leave,
+                        UiPage.Settings,
+                        UiPage.Language,
+                        UiPage.HelpOffer,
+                        UiPage.IdleClaim,
+                        UiPage.Unlock,
+                        UiPage.Book,
+                        UiPage.Looks,
+                        UiPage.BuyLook
+                    };
+                    string[] pageRoots = new string[]
+                    {
+                        "PauseScreen",
+                        "LeaveScreen",
+                        "SettingsScreen",
+                        "LanguageScreen",
+                        "HelpOfferScreen",
+                        "IdleClaimScreen",
+                        "UnlockScreen",
+                        "BookScreen",
+                        "BookScreen",
+                        "BuyLookScreen"
+                    };
+
+                    for (int i = 0; i < pages.Length; i++)
+                    {
+                        router.CloseAll();
+                        string arg = pages[i] == UiPage.BuyLook ? "fort_crystal" : pages[i] == UiPage.Looks ? "looks" : pages[i] == UiPage.Book ? "troops" : null;
+                        router.Open(pages[i], arg);
+                        router.ForceRebuildForRender(540, 960);
+                        yield return null;
+                        AssertTextsNotCut(safeArea.Find(pageRoots[i]), pageRoots[i] + "(" + pages[i] + ")", lang);
+                    }
+                }
+            }
+            finally
+            {
+                board.Camera.targetTexture = null;
+                Object.Destroy(rt);
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        private static readonly string[] ForbiddenLegacySprites = new string[]
+        {
+            "scene_table", "scene_cloth", "scene_tent",
+            "container_map_cloth", "container_field_report", "container_victory_banner",
+            "container_torn_pennant", "container_sand_timer", "container_trunk",
+            "container_seal_rail", "container_marching_order", "container_chalk_slate",
+            "container_mini_case", "container_crate", "container_purse",
+            "container_scales", "container_seal_ring", "container_battle_banner",
+            "container_tray_drawer", "btn_main_rest", "btn_main_pressed", "btn_main_disabled",
+            "btn_tag_linen", "title_plaque_linen", "wax_tag_", "switch_strap_", "tag_nail",
+            "pennant_", "scales_front_chains", "bit_scales_twine", "bit_map_terrain",
+            "bit_map_flag", "bit_leave_diagram", "bit_help_chalk", "bit_scout_board",
+            "bit_scout_seal_circle", "bit_contact_shadow", "bit_unlock_rays", "bit_nest_rim",
+            "bit_check_badge", "bit_faction_disc", "bit_lock_icon", "bit_star_", "bit_motion",
+            "icon_coin", "icon_credit", "icon_star_full", "icon_check", "icon_horn",
+            "icon_lute", "icon_bell", "icon_speech", "icon_fort_node", "icon_faction_",
+            "seal_seg_", "look_frame_amber", "look_banner_grove", "look_champion"
+        };
+
+        private static void AssertNoOldWoodenSprites(Transform root, string screenName, bool includeInactive)
+        {
+            Assert.IsNotNull(root, "Screen root missing: " + screenName);
+            Image[] images = root.GetComponentsInChildren<Image>(includeInactive);
+            for (int i = 0; i < images.Length; i++)
+            {
+                Image img = images[i];
+                if (!img.enabled || img.sprite == null) continue;
+                string sname = img.sprite.name;
+                if (sname.EndsWith("_s", System.StringComparison.Ordinal))
+                {
+                    Assert.Fail(screenName + " uses legacy shadow sprite '" + sname + "' on '" + img.gameObject.name + "'.");
+                }
+                if (sname.StartsWith("unit_", System.StringComparison.Ordinal))
+                {
+                    Assert.Fail(screenName + " uses legacy troop sprite '" + sname + "' on '" + img.gameObject.name + "'.");
+                }
+                for (int f = 0; f < ForbiddenLegacySprites.Length; f++)
+                {
+                    if (sname.StartsWith(ForbiddenLegacySprites[f], System.StringComparison.Ordinal))
+                    {
+                        Assert.Fail(screenName + " uses forbidden legacy sprite '" + sname + "' on '" + img.gameObject.name + "'.");
+                    }
+                }
+            }
+        }
+
+        private static void AssertScreenMainButton(Transform screenRoot, string screenName, RectTransform canvasRt, Vector2Int size)
+        {
+            AssertFirstActiveButtonByName(screenRoot, "btn_main_rest", screenName + ".Main", canvasRt, size);
+        }
+
+        private static void AssertFirstActiveButtonByName(Transform screenRoot, string goName, string label, RectTransform canvasRt, Vector2Int size)
+        {
+            Assert.IsNotNull(screenRoot, "Screen root missing for " + label);
+            Button[] buttons = screenRoot.GetComponentsInChildren<Button>(false);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                if (buttons[i].gameObject.name == goName && buttons[i].gameObject.activeInHierarchy)
+                {
+                    AssertButtonVisibleOnScreenAndMinSize(buttons[i], canvasRt, label, size);
+                    return;
+                }
+            }
+            Assert.Fail("Active button '" + goName + "' not found on " + label + " at " + size);
+        }
+
+        private static void AssertButtonVisibleOnScreenAndMinSize(Button btn, RectTransform canvasRt, string label, Vector2Int size)
+        {
+            Assert.IsNotNull(btn, "Button missing: " + label);
+            Assert.IsTrue(btn.gameObject.activeInHierarchy, label + " must be active at " + size);
+            Rect br = GetLocalBounds((RectTransform)btn.transform, canvasRt);
+            Rect cr = canvasRt.rect;
+            Assert.GreaterOrEqual(br.width, 44f, label + " width must be >= 44 logical at " + size + " (got " + br.width + ")");
+            Assert.GreaterOrEqual(br.height, 44f, label + " height must be >= 44 logical at " + size + " (got " + br.height + ")");
+            Assert.GreaterOrEqual(br.xMin, cr.xMin - 2f, label + " left edge off screen at " + size);
+            Assert.LessOrEqual(br.xMax, cr.xMax + 2f, label + " right edge off screen at " + size);
+            Assert.GreaterOrEqual(br.yMin, cr.yMin - 2f, label + " bottom edge off screen at " + size);
+            Assert.LessOrEqual(br.yMax, cr.yMax + 2f, label + " top edge off screen at " + size);
+        }
+
+        private static void SetResultSubtree(Transform resultRoot, bool win)
+        {
+            resultRoot.gameObject.SetActive(true);
+            Transform wt = resultRoot.Find("WinTop");
+            Transform wb = resultRoot.Find("WinBottom");
+            Transform wtr = resultRoot.Find("WinTray");
+            Transform lt = resultRoot.Find("LossTop");
+            Transform lb = resultRoot.Find("LossBottom");
+            Transform ltr = resultRoot.Find("LossTray");
+            if (wt != null) wt.gameObject.SetActive(win);
+            if (wb != null) wb.gameObject.SetActive(win);
+            if (wtr != null) wtr.gameObject.SetActive(win);
+            if (lt != null) lt.gameObject.SetActive(!win);
+            if (lb != null) lb.gameObject.SetActive(!win);
+            if (ltr != null) ltr.gameObject.SetActive(!win);
+        }
+
+        private static void AssertTextsNotCut(Transform root, string screenName, string lang)
+        {
+            Assert.IsNotNull(root, "Screen root missing: " + screenName);
+            Canvas.ForceUpdateCanvases();
+            Text[] texts = root.GetComponentsInChildren<Text>(false);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                Text t = texts[i];
+                if (!t.enabled || !t.gameObject.activeInHierarchy || string.IsNullOrEmpty(t.text)) continue;
+                string stripped = t.text.Replace("\r", "").Replace("\n", "").Trim();
+                if (stripped.Length <= 1) continue;
+                Rect r = t.rectTransform.rect;
+                if (r.width < 4f || r.height < 4f) continue;
+
+                int visible = t.cachedTextGenerator.characterCountVisible;
+                if (t.cachedTextGenerator.characterCount > 0 && visible < stripped.Length)
+                {
+                    Assert.Fail("[" + lang + "] Text cut on " + screenName + "/" + t.gameObject.name + ": '" + t.text + "' visible=" + visible + "/" + stripped.Length + " box=" + r.size);
+                }
+                if (t.horizontalOverflow == HorizontalWrapMode.Overflow && t.preferredWidth > r.width + 2f)
+                {
+                    Assert.Fail("[" + lang + "] Single-line text overflowed on " + screenName + "/" + t.gameObject.name + ": '" + t.text + "' prefW=" + t.preferredWidth + " boxW=" + r.width);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedScreens_TextAndIconsOnPaper_MeetContrast45()
+        {
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            var rt = new RenderTexture(540, 960, 16);
+            board.Camera.targetTexture = rt;
+            try
+            {
+                RectTransform canvasRt = (RectTransform)router.Canvas.transform;
+                Transform safeArea = router.Canvas.transform.Find("SafeArea");
+                Assert.IsNotNull(safeArea);
+
+                // Base Map
+                router.CloseAll();
+                session.ReturnToMap();
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertContrastOnPaper(safeArea.Find("MapScreen"), "MapScreen", canvasRt);
+
+                // Base Scout
+                OpenLevel3Draft(session);
+                NodeDef level3 = session.CurrentNode;
+                session.ReturnToMap();
+                session.OpenScout(level3.Id);
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertContrastOnPaper(safeArea.Find("ScoutScreen"), "ScoutScreen", canvasRt);
+
+                // Result Win & Loss
+                Transform resultRoot = safeArea.Find("ResultScreen");
+                SetResultSubtree(resultRoot, win: true);
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertContrastOnPaper(resultRoot, "ResultScreen(Win)", canvasRt);
+                SetResultSubtree(resultRoot, win: false);
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertContrastOnPaper(resultRoot, "ResultScreen(Loss)", canvasRt);
+                resultRoot.gameObject.SetActive(false);
+
+                // Overlay screens (including Looks tab & IdleClaim where cream-on-cream bugs occurred)
+                UiPage[] pages = new UiPage[]
+                {
+                    UiPage.Pause,
+                    UiPage.Leave,
+                    UiPage.Settings,
+                    UiPage.Language,
+                    UiPage.HelpOffer,
+                    UiPage.IdleClaim,
+                    UiPage.Unlock,
+                    UiPage.Book,
+                    UiPage.Looks,
+                    UiPage.BuyLook
+                };
+                string[] pageRoots = new string[]
+                {
+                    "PauseScreen",
+                    "LeaveScreen",
+                    "SettingsScreen",
+                    "LanguageScreen",
+                    "HelpOfferScreen",
+                    "IdleClaimScreen",
+                    "UnlockScreen",
+                    "BookScreen",
+                    "BookScreen",
+                    "BuyLookScreen"
+                };
+
+                for (int i = 0; i < pages.Length; i++)
+                {
+                    router.CloseAll();
+                    string arg = pages[i] == UiPage.BuyLook ? "fort_crystal" : pages[i] == UiPage.Looks ? "looks" : pages[i] == UiPage.Book ? "troops" : null;
+                    router.Open(pages[i], arg);
+                    router.ForceRebuildForRender(540, 960);
+                    yield return null;
+                    AssertContrastOnPaper(safeArea.Find(pageRoots[i]), pageRoots[i] + "(" + pages[i] + ")", canvasRt);
+                }
+            }
+            finally
+            {
+                board.Camera.targetTexture = null;
+                Object.Destroy(rt);
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedMap_UsesCalmMeadowSmoothPath_AndFirstStopClearOfTray()
+        {
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            var rt = new RenderTexture(540, 960, 16);
+            board.Camera.targetTexture = rt;
+            try
+            {
+                RectTransform canvasRt = (RectTransform)router.Canvas.transform;
+                router.CloseAll();
+                session.ReturnToMap();
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+
+                Transform mapRoot = router.Canvas.transform.Find("SafeArea/MapScreen");
+                Assert.IsNotNull(mapRoot);
+                Assert.IsNull(mapRoot.Find("Background"), "MapScreen must not show the battle board Background.");
+
+                RawImage mapBg = mapRoot.Find("MapBgTiled")?.GetComponent<RawImage>();
+                Assert.IsNotNull(mapBg, "MapScreen must have MapBgTiled.");
+                Assert.IsTrue(mapBg.gameObject.activeInHierarchy && mapBg.texture != null);
+
+                Transform mapContent = mapRoot.Find("ClothArea/MapViewport/MapContent");
+                Assert.IsNotNull(mapContent);
+                Transform pathTr = mapContent.Find("SmoothMapPath");
+                Assert.IsNotNull(pathTr, "MapScreen must have SmoothMapPath.");
+                Assert.IsTrue(pathTr.gameObject.activeInHierarchy);
+
+                Transform stop0 = mapContent.Find("FortSlot_0");
+                Assert.IsNotNull(stop0);
+                Assert.Less(pathTr.GetSiblingIndex(), stop0.GetSiblingIndex(), "SmoothMapPath must render underneath stops.");
+
+                // Scroll fully to the bottom and confirm Stop 1 clears the bottom tray.
+                ScrollRect sr = mapRoot.Find("ClothArea/MapViewport").GetComponent<ScrollRect>();
+                sr.verticalNormalizedPosition = 0f;
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+
+                RectTransform trayRt = (RectTransform)mapRoot.Find("BottomPanel");
+                Rect trayBounds = GetLocalBounds(trayRt, canvasRt);
+                Rect stopBounds = GetLocalBounds((RectTransform)stop0, canvasRt);
+                Assert.GreaterOrEqual(stopBounds.yMin, trayBounds.yMax - 2f,
+                    "First stop and its stars (" + stopBounds + ") must never lie under the tray (" + trayBounds + ").");
+            }
+            finally
+            {
+                board.Camera.targetTexture = null;
+                Object.Destroy(rt);
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedSettingsButtons_AreSquare44x44GearPlate()
+        {
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            var rt = new RenderTexture(540, 960, 16);
+            board.Camera.targetTexture = rt;
+            try
+            {
+                RectTransform canvasRt = (RectTransform)router.Canvas.transform;
+                Transform safeArea = router.Canvas.transform.Find("SafeArea");
+
+                // Map
+                router.CloseAll();
+                session.ReturnToMap();
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertSquareGearSettingsButton(safeArea.Find("MapScreen"), "MapScreen", canvasRt);
+
+                // Scout
+                OpenLevel3Draft(session);
+                NodeDef level3 = session.CurrentNode;
+                session.ReturnToMap();
+                session.OpenScout(level3.Id);
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertSquareGearSettingsButton(safeArea.Find("ScoutScreen"), "ScoutScreen", canvasRt);
+
+                // Pause
+                router.Open(UiPage.Pause);
+                router.ForceRebuildForRender(540, 960);
+                yield return null;
+                AssertSquareGearSettingsButton(safeArea.Find("PauseScreen"), "PauseScreen", canvasRt);
+            }
+            finally
+            {
+                board.Camera.targetTexture = null;
+                Object.Destroy(rt);
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedField_SkyGradientNoStreaks_AndGateBannerKeepsWood()
+        {
+            var rootGo = new GameObject("PaintedSkyAndGateTest");
+            var board = new BoardView3D(rootGo.transform);
+            try
+            {
+                board.UpdateCameraFraming(9f / 21f);
+                PaintedField pf = board.PaintedField;
+                Assert.IsNotNull(pf);
+
+                Renderer skyRend = pf.SkyExtension.GetComponent<Renderer>();
+                Vector2 skyScale = skyRend.sharedMaterial.GetTextureScale("_MainTex");
+                Assert.Greater(skyScale.y, 0.5f, "Sky extension must use a vertical gradient, never a stretched single row.");
+                Assert.IsNotNull(pf.SkyExtension.transform.parent.Find("SkyBlendStrip"), "SkyBlendStrip must exist for seamless sky blending.");
+
+                pf.SetFortState(FortRule.RUNE, true);
+                pf.SetFortPreferredGlow(Faction.Grove);
+                Transform fortOverlays = pf.FieldQuad.transform.parent.parent.Find("FortOverlays");
+                Assert.IsNotNull(fortOverlays);
+                Transform oldGlow = fortOverlays.Find("PreferredGlow");
+                Assert.IsNotNull(oldGlow);
+                Assert.IsFalse(oldGlow.gameObject.activeSelf, "Wide PreferredGlow oval must stay disabled so wood never turns green.");
+
+                Transform gateBanner = fortOverlays.Find("PreferredGateBanner");
+                Assert.IsNotNull(gateBanner);
+                Assert.IsTrue(gateBanner.gameObject.activeSelf, "Grove fort must colour only the banner cloth.");
+                Assert.LessOrEqual(gateBanner.localScale.x, pf.FieldWorldWidth * 0.10f,
+                    "Gate banner overlay must stay strictly within the cloth banner width so wood stays wood.");
+                yield return null;
+            }
+            finally
+            {
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedStandInIcons_Are256PxWithMipmaps()
+        {
+            string[] icons = new string[] { "ic_hourglass", "ic_coins_pile", "ic_shield_broken", "ic_leave" };
+            for (int i = 0; i < icons.Length; i++)
+            {
+                Sprite sp = PaintedUi.Sprite(icons[i]);
+                Assert.IsNotNull(sp, "Sprite missing: " + icons[i]);
+                if (sp.name.StartsWith("PaintedFallback_", System.StringComparison.Ordinal))
+                {
+                    Assert.AreEqual(256, sp.texture.width, icons[i] + " width must be 256 px.");
+                    Assert.AreEqual(256, sp.texture.height, icons[i] + " height must be 256 px.");
+                    Assert.Greater(sp.texture.mipmapCount, 1, icons[i] + " must have mipmaps enabled.");
+                }
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedFullPages_UseFortHeaderOnly_NoTiles()
+        {
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            var rt = new RenderTexture(540, 960, 16);
+            board.Camera.targetTexture = rt;
+            try
+            {
+                Transform safeArea = router.Canvas.transform.Find("SafeArea");
+                UiPage[] pages = new UiPage[]
+                {
+                    UiPage.Settings,
+                    UiPage.Language,
+                    UiPage.Book,
+                    UiPage.Looks,
+                    UiPage.BuyLook,
+                    UiPage.Unlock,
+                    UiPage.IdleClaim
+                };
+                string[] roots = new string[]
+                {
+                    "SettingsScreen",
+                    "LanguageScreen",
+                    "BookScreen",
+                    "BookScreen",
+                    "BuyLookScreen",
+                    "UnlockScreen",
+                    "IdleClaimScreen"
+                };
+
+                for (int i = 0; i < pages.Length; i++)
+                {
+                    router.CloseAll();
+                    string arg = pages[i] == UiPage.BuyLook ? "fort_crystal" : pages[i] == UiPage.Looks ? "looks" : pages[i] == UiPage.Book ? "troops" : null;
+                    router.Open(pages[i], arg);
+                    router.ForceRebuildForRender(540, 960);
+                    yield return null;
+
+                    Transform sr = safeArea.Find(roots[i]);
+                    Assert.IsNotNull(sr, "Missing screen: " + roots[i]);
+                    Assert.IsNull(sr.Find("Background"), roots[i] + " must not show the full tiled board Background.");
+
+                    Transform hdr = sr.Find("FortHeader");
+                    Assert.IsNotNull(hdr, roots[i] + " must show FortHeader.");
+                    Image hdrImg = hdr.GetComponent<Image>();
+                    Assert.IsNotNull(hdrImg.sprite);
+                    Assert.GreaterOrEqual(hdrImg.sprite.rect.y, hdrImg.sprite.texture.height * 0.70f,
+                        roots[i] + " FortHeader sprite must crop strictly above the battle tiles.");
+                }
+            }
+            finally
+            {
+                board.Camera.targetTexture = null;
+                Object.Destroy(rt);
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        private static void AssertSquareGearSettingsButton(Transform screenRoot, string label, RectTransform canvasRt)
+        {
+            Assert.IsNotNull(screenRoot, "Missing screen: " + label);
+            Transform btnTr = screenRoot.Find("Top/btn_settings");
+            Assert.IsNotNull(btnTr, label + " must have square Top/btn_settings button.");
+            Assert.IsTrue(btnTr.gameObject.activeInHierarchy);
+            Rect r = GetLocalBounds((RectTransform)btnTr, canvasRt);
+            Assert.AreEqual(44f, r.width, 1.5f, label + " settings button width must match pause plate (44).");
+            Assert.AreEqual(44f, r.height, 1.5f, label + " settings button height must match pause plate (44).");
+            Text txt = btnTr.GetComponentInChildren<Text>(false);
+            Assert.IsNull(txt, label + " settings button must show gear icon, not word pill.");
+        }
+
+        private static void AssertContrastOnPaper(Transform screenRoot, string screenName, RectTransform canvasRt)
+        {
+            Assert.IsNotNull(screenRoot, "Missing screen: " + screenName);
+            Canvas.ForceUpdateCanvases();
+
+            var plates = new List<KeyValuePair<Rect, string>>();
+            var graphics = screenRoot.GetComponentsInChildren<Graphic>(false);
+            float paperLum = RelativeLuminance(PaintedUi.Paper);
+
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                Graphic g = graphics[i];
+                if (!g.enabled || !g.gameObject.activeInHierarchy) continue;
+
+                Image img = g as Image;
+                if (img != null && img.sprite != null)
+                {
+                    string spName = img.sprite.name;
+                    if (IsPlateSprite(spName))
+                    {
+                        Rect pRect = GetLocalBounds(img.rectTransform, canvasRt);
+                        if (pRect.width > 4f && pRect.height > 4f)
+                        {
+                            plates.Add(new KeyValuePair<Rect, string>(pRect, spName));
+                        }
+                        continue;
+                    }
+
+                    // Check tinted monochrome arrows/icons drawn over paper.
+                    if (spName.Contains("ic_arrow_right"))
+                    {
+                        Rect iconRect = GetLocalBounds(img.rectTransform, canvasRt);
+                        string underIcon = FindTopmostPlate(plates, iconRect.center);
+                        if (IsPaperPlate(underIcon))
+                        {
+                            float iconLum = RelativeLuminance(img.color);
+                            float iconContrast = ContrastRatio(iconLum, paperLum);
+                            Assert.GreaterOrEqual(iconContrast, 4.5f,
+                                screenName + "/" + img.gameObject.name + " icon on paper (" + underIcon + ") contrast=" + iconContrast.ToString("F2") + " < 4.5.");
+                        }
+                    }
+                    continue;
+                }
+
+                Text txt = g as Text;
+                if (txt != null && !string.IsNullOrEmpty(txt.text) && !string.IsNullOrEmpty(txt.text.Trim()))
+                {
+                    Rect tRect = GetLocalBounds(txt.rectTransform, canvasRt);
+                    if (tRect.width < 4f || tRect.height < 4f) continue;
+                    string under = FindTopmostPlate(plates, tRect.center);
+                    if (IsPaperPlate(under))
+                    {
+                        float textLum = RelativeLuminance(txt.color);
+                        float contrast = ContrastRatio(textLum, paperLum);
+                        Assert.GreaterOrEqual(contrast, 4.5f,
+                            screenName + "/" + txt.gameObject.name + " ('" + txt.text + "') on paper (" + under + ") contrast=" + contrast.ToString("F2") + " < 4.5.");
+                    }
+                }
+            }
+        }
+
+        private static bool IsPlateSprite(string spName)
+        {
+            return spName.Contains("card")
+                || spName.Contains("plate_scout")
+                || spName.Contains("pill_dark")
+                || spName.Contains("pill_gold")
+                || spName.Contains("btn_red")
+                || spName.Contains("btn_green")
+                || spName.Contains("btn_play")
+                || spName.Contains("pack_")
+                || spName.Contains("tray")
+                || spName.Contains("map_stop_stone")
+                || spName.Contains("map_stop_locked");
+        }
+
+        private static bool IsPaperPlate(string spName)
+        {
+            if (string.IsNullOrEmpty(spName)) return false;
+            return spName.Contains("card") || spName.Contains("plate_scout");
+        }
+
+        private static string FindTopmostPlate(List<KeyValuePair<Rect, string>> plates, Vector2 pt)
+        {
+            for (int i = plates.Count - 1; i >= 0; i--)
+            {
+                if (plates[i].Key.Contains(pt)) return plates[i].Value;
+            }
+            return null;
+        }
+
+        private static float RelativeLuminance(Color c)
+        {
+            float r = Linearize(c.r);
+            float g = Linearize(c.g);
+            float b = Linearize(c.b);
+            return 0.2126f * r + 0.7152f * g + 0.0722f * b;
+        }
+
+        private static float Linearize(float ch)
+        {
+            return ch <= 0.03928f ? (ch / 12.92f) : Mathf.Pow((ch + 0.055f) / 1.055f, 2.4f);
+        }
+
+        private static float ContrastRatio(float lumA, float lumB)
+        {
+            float lighter = Mathf.Max(lumA, lumB);
+            float darker = Mathf.Min(lumA, lumB);
+            return (lighter + 0.05f) / (darker + 0.05f);
+        }
+
         private static GameRouter CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session)
         {
             rootGo = new GameObject("PaintedUiRouterTest");

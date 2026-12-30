@@ -140,20 +140,118 @@ namespace IMS.View
             RectTransform rt = Rect(name, parent);
             Stretch(rt);
             var bg = rt.gameObject.AddComponent<Image>();
-            bg.color = colour;
+            bool painted = PaintedLook.Enabled;
+            bg.color = painted
+                ? (!string.IsNullOrEmpty(backgroundPart) ? (Color)PaintedUi.BackdropGreen : new Color(0.07f, 0.12f, 0.07f, Mathf.Max(0.45f, colour.a)))
+                : colour;
             bg.raycastTarget = true;
-            if (!string.IsNullOrEmpty(backgroundPart))
+            if (painted && string.Equals(backgroundPart, "fort_header", StringComparison.Ordinal))
+            {
+                bg.color = PaintedUi.FortPageGround;
+                RectTransform hdr = Rect("FortHeader", rt);
+                hdr.anchorMin = new Vector2(0f, 1f);
+                hdr.anchorMax = new Vector2(1f, 1f);
+                hdr.pivot = new Vector2(0.5f, 1f);
+                hdr.sizeDelta = new Vector2(0f, 140f);
+                hdr.anchoredPosition = Vector2.zero;
+                var hdrImg = hdr.gameObject.AddComponent<Image>();
+                hdrImg.raycastTarget = false;
+                var hdrFit = hdr.gameObject.AddComponent<AspectRatioFitter>();
+                hdrFit.aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight;
+                PaintedUi.ApplyFortHeaderBackdrop(hdrImg, 1);
+
+                RectTransform hdrVeil = Rect("Veil", hdr);
+                Stretch(hdrVeil);
+                var hdrVeilImg = hdrVeil.gameObject.AddComponent<Image>();
+                hdrVeilImg.color = new Color(0.08f, 0.14f, 0.08f, 0.26f);
+                hdrVeilImg.raycastTarget = false;
+
+                RectTransform fadeRt = Rect("FortFade", hdr);
+                fadeRt.anchorMin = new Vector2(0f, 0f);
+                fadeRt.anchorMax = new Vector2(1f, 0f);
+                fadeRt.pivot = new Vector2(0.5f, 0f);
+                fadeRt.sizeDelta = new Vector2(0f, 52f);
+                fadeRt.anchoredPosition = Vector2.zero;
+                var fadeImg = fadeRt.gameObject.AddComponent<Image>();
+                fadeImg.sprite = PaintedUi.Sprite("fort_fade_bottom");
+                fadeImg.raycastTarget = false;
+            }
+            else if (!string.IsNullOrEmpty(backgroundPart))
             {
                 RectTransform b = Rect("Background", rt);
                 b.anchorMin = b.anchorMax = b.pivot = new Vector2(0.5f, 0.5f);
                 var img = b.gameObject.AddComponent<Image>();
-                img.sprite = Sprite(backgroundPart);
+                var fit = b.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                if (painted)
+                {
+                    PaintedUi.ApplyFieldBackdrop(img, 1);
+                    img.raycastTarget = false;
+                    RectTransform veil = Rect("Veil", rt);
+                    Stretch(veil);
+                    var vImg = veil.gameObject.AddComponent<Image>();
+                    vImg.color = PaintedUi.VeilDarkGreen;
+                    vImg.raycastTarget = false;
+                }
+                else
+                {
+                    img.sprite = Sprite(backgroundPart);
+                    img.raycastTarget = false;
+                    fit.aspectRatio = img.sprite != null ? img.sprite.rect.width / img.sprite.rect.height : W / H;
+                }
+            }
+            return rt;
+        }
+
+        /// <summary>Updates a painted full-screen field or fort-header backdrop for the given campaign level.</summary>
+        public static void SetScreenFieldLevel(RectTransform screenRoot, int level)
+        {
+            if (!PaintedLook.Enabled || screenRoot == null) return;
+            Transform hdr = screenRoot.Find("FortHeader");
+            if (hdr != null)
+            {
+                Image hdrImg = hdr.GetComponent<Image>();
+                if (hdrImg != null) PaintedUi.ApplyFortHeaderBackdrop(hdrImg, level);
+                return;
+            }
+            Transform bg = screenRoot.Find("Background");
+            if (bg == null) return;
+            Image img = bg.GetComponent<Image>();
+            if (img != null) PaintedUi.ApplyFieldBackdrop(img, level);
+        }
+
+        /// <summary>Adds a painted field backdrop + soft dark green veil to an existing full-screen root.</summary>
+        public static Image EnsurePaintedFieldBackground(RectTransform screenRoot, int level = 1)
+        {
+            if (!PaintedLook.Enabled || screenRoot == null) return null;
+            Transform existing = screenRoot.Find("Background");
+            Image img;
+            if (existing != null)
+            {
+                img = existing.GetComponent<Image>();
+            }
+            else
+            {
+                RectTransform b = Rect("Background", screenRoot);
+                b.anchorMin = b.anchorMax = b.pivot = new Vector2(0.5f, 0.5f);
+                img = b.gameObject.AddComponent<Image>();
                 img.raycastTarget = false;
                 var fit = b.gameObject.AddComponent<AspectRatioFitter>();
                 fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                fit.aspectRatio = img.sprite != null ? img.sprite.rect.width / img.sprite.rect.height : W / H;
+                b.SetAsFirstSibling();
             }
-            return rt;
+            PaintedUi.ApplyFieldBackdrop(img, level);
+            Transform existingVeil = screenRoot.Find("Veil");
+            if (existingVeil == null)
+            {
+                RectTransform veil = Rect("Veil", screenRoot);
+                Stretch(veil);
+                var vImg = veil.gameObject.AddComponent<Image>();
+                vImg.color = PaintedUi.VeilDarkGreen;
+                vImg.raycastTarget = false;
+                veil.SetSiblingIndex(img.transform.GetSiblingIndex() + 1);
+            }
+            return img;
         }
 
         /// <summary>The 360 x 780 drawing, tied to an edge. On a taller phone the middle opens up, never the corners.</summary>
@@ -185,7 +283,8 @@ namespace IMS.View
         /// <summary>A part at its place. contain keeps its proportions inside the box (CSS object-fit: contain).</summary>
         public Image Img(RectTransform parent, string part, float x, float y, float w, float h, Shade shade = Shade.None, bool contain = false)
         {
-            Sprite s = Sprite(part);
+            bool painted = PaintedLook.Enabled;
+            Sprite s = painted ? (PaintedUi.ResolvePart(part) ?? Sprite(part)) : Sprite(part);
             if (contain && s != null)
             {
                 float k = Mathf.Min(w / s.rect.width, h / s.rect.height);
@@ -193,9 +292,29 @@ namespace IMS.View
                 x += (w - nw) * 0.5f; y += (h - nh) * 0.5f; w = nw; h = nh;
             }
             RectTransform rt = Box(part, parent, x, y, w, h);
-            if (shade != Shade.None) AddShadow(rt, part, w, h, shade);
+            if (!painted && shade != Shade.None) AddShadow(rt, part, w, h, shade);
             var img = Child("Art", rt).gameObject.AddComponent<Image>();
             img.sprite = s;
+            if (painted && s != null && s.border.sqrMagnitude > 0.01f && !contain)
+            {
+                img.type = Image.Type.Sliced;
+            }
+            img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>A painted UI panel/icon/sprite at its place, using PaintedUi directly.</summary>
+        public Image PaintedImg(RectTransform parent, string name, string paintedPart, float x, float y, float w, float h, bool preserveAspect = false)
+        {
+            Sprite s = PaintedUi.Sprite(paintedPart);
+            RectTransform rt = Box(name, parent, x, y, w, h);
+            var img = Child("Art", rt).gameObject.AddComponent<Image>();
+            img.sprite = s;
+            img.preserveAspect = preserveAspect;
+            if (!preserveAspect && s != null && s.border.sqrMagnitude > 0.01f)
+            {
+                img.type = Image.Type.Sliced;
+            }
             img.raycastTarget = false;
             return img;
         }
@@ -203,6 +322,7 @@ namespace IMS.View
         /// <summary>The tent with its table. On a wide screen the same wall goes on to both sides, mirrored so that the edges meet.</summary>
         public void Tent(RectTransform parent)
         {
+            if (PaintedLook.Enabled) return;
             const float x = -18f, y = -78f, w = 396f, h = 858f;
             for (int side = -1; side <= 1; side++)
             {
@@ -214,6 +334,22 @@ namespace IMS.View
         /// <summary>Swaps the picture (and its shadow) of something made by Img.</summary>
         public void SetPart(Image img, string part)
         {
+            if (PaintedLook.Enabled)
+            {
+                Sprite s = PaintedUi.ResolvePart(part) ?? Sprite(part);
+                img.sprite = s;
+                if (s != null && s.border.sqrMagnitude > 0.01f && !img.preserveAspect)
+                {
+                    img.type = Image.Type.Sliced;
+                }
+                else
+                {
+                    img.type = Image.Type.Simple;
+                }
+                Transform psh = img.transform.parent.Find("Shadow");
+                if (psh != null) psh.gameObject.SetActive(false);
+                return;
+            }
             img.sprite = Sprite(part);
             Transform sh = img.transform.parent.Find("Shadow");
             if (sh != null) sh.GetComponent<Image>().sprite = Sprite(part + "_s");
@@ -248,9 +384,25 @@ namespace IMS.View
             return AddText(rt, key, size, title, colour ?? Ink.Dark, align, wrap);
         }
 
-        /// <summary>The loudest thing on a screen: the painted teal plate.</summary>
+        /// <summary>The loudest thing on a screen: the red painted plate (or teal plate when legacy).</summary>
         public UiButton Main(RectTransform parent, string key, float x, float y, float w, float h, Action onPress)
         {
+            if (PaintedLook.Enabled)
+            {
+                bool nearlySquare = Mathf.Abs(w - h) <= Mathf.Min(w, h) * 0.25f;
+                string rest = nearlySquare ? "btn_play" : "btn_red";
+                string pressed = nearlySquare ? "btn_play_pressed" : "btn_red_pressed";
+                UiButton pb = MakePaintedButton(parent, "btn_main_rest", rest, pressed, x, y, w, h, onPress, SfxCue.S09_Press);
+                pb.Disabled = PaintedUi.Sprite("pill_dark");
+                pb.DimWhenDisabled = true;
+                RectTransform pt = Child("Label", pb.Content);
+                pt.offsetMin = new Vector2(10f, 6f);
+                pt.offsetMax = new Vector2(-10f, -6f);
+                pb.Label = AddText(pt, key, 19f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+                pb.Label.resizeTextMinSize = 11;
+                pb.LabelRest = PaintedUi.InkLight;
+                return pb;
+            }
             UiButton b = MakeButton(parent, "btn_main_rest", x, y, w, h, Shade.Hud, onPress, SfxCue.S09_Press);
             b.Pressed = Sprite("btn_main_pressed");
             b.Disabled = Sprite("btn_main_disabled");
@@ -262,9 +414,40 @@ namespace IMS.View
             return b;
         }
 
-        /// <summary>Small linen tag for everything that is not the main action. Its writing sits right of the string hole.</summary>
+        /// <summary>Secondary action button: green painted plate (falls back to Tag in legacy look).</summary>
+        public UiButton Secondary(RectTransform parent, string key, float x, float y, float w, float h, Action onPress, float size = 16f)
+        {
+            if (PaintedLook.Enabled)
+            {
+                UiButton pb = MakePaintedButton(parent, "btn_tag_linen", "btn_green", "btn_green_pressed", x, y, w, h, onPress, SfxCue.S09_Press);
+                pb.Disabled = PaintedUi.Sprite("pill_dark");
+                pb.DimWhenDisabled = true;
+                RectTransform pt = Child("Label", pb.Content);
+                pt.offsetMin = new Vector2(10f, 5f);
+                pt.offsetMax = new Vector2(-10f, -5f);
+                pb.Label = AddText(pt, key, size, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+                pb.Label.resizeTextMinSize = 10;
+                pb.LabelRest = PaintedUi.InkLight;
+                return pb;
+            }
+            return Tag(parent, key, x, y, w, h, onPress, size);
+        }
+
+        /// <summary>Quiet action pill button (dark pill in painted look, linen tag in legacy look).</summary>
         public UiButton Tag(RectTransform parent, string key, float x, float y, float w, float h, Action onPress, float size = 15f)
         {
+            if (PaintedLook.Enabled)
+            {
+                UiButton pb = MakePaintedButton(parent, "btn_tag_linen", "pill_dark", "pill_dark_pressed", x, y, w, h, onPress, SfxCue.S09_Press);
+                pb.DimWhenDisabled = true;
+                RectTransform pt = Child("Label", pb.Content);
+                pt.offsetMin = new Vector2(8f, 4f);
+                pt.offsetMax = new Vector2(-8f, -4f);
+                pb.Label = AddText(pt, key, size, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+                pb.Label.resizeTextMinSize = 10;
+                pb.LabelRest = PaintedUi.InkLight;
+                return pb;
+            }
             UiButton b = MakeButton(parent, "btn_tag_linen", x, y, w, h, Shade.Soft, onPress, SfxCue.S09_Press);
             RectTransform t = Child("Label", b.Content);
             t.offsetMin = new Vector2(w * 0.2713f + 6f, 2f);
@@ -274,10 +457,22 @@ namespace IMS.View
             return b;
         }
 
+        /// <summary>Creates a button directly from a PaintedUi sprite name, preserving a custom GameObject name.</summary>
+        public UiButton PaintedButton(RectTransform parent, string name, string restPart, string pressedPart, float x, float y, float w, float h, Action onPress, SfxCue cue = SfxCue.S09_Press)
+        {
+            return MakePaintedButton(parent, name, restPart, pressedPart, x, y, w, h, onPress, cue);
+        }
+
         /// <summary>Any part as a button (back, pause, purse, nest, pennant ...).</summary>
         public UiButton PartButton(RectTransform parent, string part, float x, float y, float w, float h, Action onPress,
             Shade shade = Shade.Hud, SfxCue cue = SfxCue.S09_Press)
         {
+            if (PaintedLook.Enabled)
+            {
+                string mapped = PaintedUi.MapPartName(part);
+                string pressed = mapped == "pill_dark" ? "pill_dark_pressed" : mapped == "btn_red" ? "btn_red_pressed" : mapped == "btn_green" ? "btn_green_pressed" : null;
+                return MakePaintedButton(parent, part, mapped, pressed, x, y, w, h, onPress, cue, fallbackLegacyPart: mapped == null ? part : null);
+            }
             return MakeButton(parent, part, x, y, w, h, shade, onPress, cue);
         }
 
@@ -345,6 +540,36 @@ namespace IMS.View
             return img;
         }
 
+        private UiButton MakePaintedButton(RectTransform parent, string goName, string restPart, string pressedPart, float x, float y, float w, float h, Action onPress, SfxCue cue, string fallbackLegacyPart = null)
+        {
+            RectTransform rt = Box(goName, parent, x, y, w, h);
+            var ui = rt.gameObject.AddComponent<UiButton>();
+            RectTransform art = Child("Art", rt);
+            ui.Art = art.gameObject.AddComponent<Image>();
+            Sprite rest = !string.IsNullOrEmpty(restPart)
+                ? PaintedUi.Sprite(restPart)
+                : (!string.IsNullOrEmpty(fallbackLegacyPart) ? (PaintedUi.ResolvePart(fallbackLegacyPart) ?? Sprite(fallbackLegacyPart)) : null);
+            ui.Rest = rest;
+            ui.Art.sprite = rest;
+            if (rest != null && rest.border.sqrMagnitude > 0.01f)
+            {
+                ui.Art.type = Image.Type.Sliced;
+            }
+            if (!string.IsNullOrEmpty(pressedPart))
+            {
+                ui.Pressed = PaintedUi.Sprite(pressedPart);
+            }
+            // At least 48 x 48 to press, however small it is drawn.
+            float px = Mathf.Max(0f, (48f - w) * 0.5f), py = Mathf.Max(0f, (48f - h) * 0.5f);
+            ui.Art.raycastPadding = new Vector4(-px, -py, -px, -py);
+            ui.Content = Child("Content", rt);
+            ui.Button = rt.gameObject.AddComponent<Button>();
+            ui.Button.transition = Selectable.Transition.None;
+            ui.Button.targetGraphic = ui.Art;
+            ui.Button.onClick.AddListener(() => { AudioService.Instance?.PlaySfx(cue); onPress?.Invoke(); });
+            return ui;
+        }
+
         private UiButton MakeButton(RectTransform parent, string part, float x, float y, float w, float h, Shade shade, Action onPress, SfxCue cue)
         {
             RectTransform rt = Box(part, parent, x, y, w, h);
@@ -377,7 +602,9 @@ namespace IMS.View
             t.verticalOverflow = VerticalWrapMode.Truncate;
             t.resizeTextForBestFit = true;
             t.resizeTextMaxSize = t.fontSize;
-            t.resizeTextMinSize = Mathf.Max(10, Mathf.RoundToInt(size * 0.7f));
+            t.resizeTextMinSize = PaintedLook.Enabled
+                ? Mathf.Max(9, Mathf.RoundToInt(size * 0.55f))
+                : Mathf.Max(10, Mathf.RoundToInt(size * 0.7f));
             t.lineSpacing = 0.92f;
             t.raycastTarget = false;
             t.supportRichText = false;

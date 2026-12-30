@@ -17,7 +17,34 @@ namespace IMS.View
 
         public LeaveScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
         {
+            bool painted = PaintedLook.Enabled;
             Root = Kit.Screen("LeaveScreen", parent, null, new Color32(26, 32, 32, 148));
+
+            if (painted)
+            {
+                RectTransform midP = Kit.Block("Middle", Root, UiEdge.Middle);
+                Kit.PaintedImg(midP, "LeaveCard", "card", 22f, 228f, 316f, 220f);
+                Kit.PaintedImg(midP, "LeaveIcon", "ic_leave", 148f, 248f, 64f, 64f, preserveAspect: true);
+
+                Kit.PaintedImg(midP, "MsgPlate", "plate_scout", 38f, 324f, 284f, 104f);
+                Kit.Label(midP, "leave.line1", 50f, 334f, 260f, 42f, 16f, title: true, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true);
+                Kit.Label(midP, "leave.line2", 50f, 378f, 260f, 40f, 14f, title: false, colour: PaintedUi.Tray, align: TextAnchor.MiddleCenter, wrap: true);
+
+                RectTransform trayBg = UiKit.Rect("BottomPanel", Root);
+                trayBg.anchorMin = new Vector2(0f, 0f);
+                trayBg.anchorMax = new Vector2(1f, 0f);
+                trayBg.pivot = new Vector2(0.5f, 0f);
+                trayBg.sizeDelta = new Vector2(0f, 156f);
+                trayBg.anchoredPosition = Vector2.zero;
+                var trayImg = trayBg.gameObject.AddComponent<Image>();
+                PaintedUi.ApplySliced(trayImg, "tray");
+                trayImg.raycastTarget = true;
+
+                RectTransform botP = Kit.Block("Bottom", Root, UiEdge.Bottom);
+                StayButton = Kit.Main(botP, "leave.stay", 60f, 642f, 240f, 56f, () => Host.Back());
+                LeaveButton = Kit.Tag(botP, "leave.action", 72f, 710f, 216f, 48f, () => Leave?.Invoke(), 14f);
+                return;
+            }
 
             RectTransform middle = Kit.Block("Middle", Root, UiEdge.Middle);
             Kit.Img(middle, "container_marching_order", 4f, 176f, 352f, 296f, Shade.Pop, contain: false);
