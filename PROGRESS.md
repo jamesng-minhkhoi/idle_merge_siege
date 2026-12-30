@@ -67,3 +67,8 @@ About 4 to 5 GB free on 2026-12-30, under the 15 GB floor. A phone build needs 5
 - Google rating answers: mild fantasy violence against humans and creatures, childlike style, unrealistic, seen from a distance, no blood; everything else no. Internal test holds an unused draft of the same file.
 - Owner still: trader address and phone in both stores; at least 12 testers accept the invite and stay 14 days; back up the Android key and its Keychain password.
 - Next: check both reviews; tonight's paintings; build 3 (build number 3) with new icon and store pictures; other 14 store languages.
+
+## Owner correction, 30 Dec 19:45 (D38)
+- Troops and fort must be real 3D. Public release on hold (both stores) until this is in the game. Apple build 2 stays in review with manual release: do not release it.
+- First: one 3D troop, animated, in the engine beside the approved picture. Then the owner judges it. Tonight's flat troop paintings are reference only.
+- HUD faults seen: stand-in buttons and panel, small cards and text, green side bands, troops overlapping tiles, flat and 3D troops mixed.
