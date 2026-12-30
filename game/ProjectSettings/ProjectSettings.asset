@@ -12,7 +12,7 @@ PlayerSettings:
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
-  companyName: PLACEHOLDER
+  companyName: Khoi Nguyen
   productName: Idle Merge Siege
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
@@ -170,9 +170,9 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.placeholder.idlemergesiege
-    Standalone: com.placeholder.idlemergesiege
-    iPhone: com.placeholder.idlemergesiege
+    Android: com.doclapsoftware.idlemergesiege
+    Standalone: com.doclapsoftware.idlemergesiege
+    iPhone: com.doclapsoftware.idlemergesiege
   buildNumber:
     Standalone: 0
     VisionOS: 0
@@ -248,7 +248,7 @@ PlayerSettings:
   metalCompileShaderBinary: 0
   iOSRenderExtraFrameOnPause: 0
   iosCopyPluginsCodeInsteadOfSymlink: 0
-  appleDeveloperTeamID: 
+  appleDeveloperTeamID: AL9W4G34UW
   iOSManualSigningProvisioningProfileID: 
   tvOSManualSigningProvisioningProfileID: 
   VisionOSManualSigningProvisioningProfileID: 

@@ -204,10 +204,10 @@ namespace IMS.EditorTools
         private static void ApplyPlayerSettings()
         {
             PlayerSettings.productName = "Idle Merge Siege";
-            PlayerSettings.companyName = "PLACEHOLDER";
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.placeholder.idlemergesiege");
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.placeholder.idlemergesiege");
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.placeholder.idlemergesiege");
+            PlayerSettings.companyName = "Khoi Nguyen";
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.doclapsoftware.idlemergesiege");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.doclapsoftware.idlemergesiege");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.doclapsoftware.idlemergesiege");
 
             // Portrait only
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
