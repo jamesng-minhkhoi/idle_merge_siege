@@ -71,7 +71,7 @@ def store(name, key):
 
 
 def home():
-    movie = '<video controls muted playsinline preload="none" src="/media/play.mp4"></video>' if (media/'play.mp4').exists() else ''
+    movie = '<video controls muted playsinline preload="none" poster="/media/play.webp" width="590" height="1280" src="/media/play.mp4"></video>' if (media/'play.mp4').exists() else ''
     scout, fight = [escape(listing['description'].splitlines()[i].lstrip('- ・')) for i in (3, 5)]
     return f'''
 <section class="hero">

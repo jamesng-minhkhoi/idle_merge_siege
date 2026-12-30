@@ -1,4 +1,4 @@
-Stage: content; required files: 57; structural errors: 28
+Stage: content; required files: 57; structural errors: 24
 Store work: 2 done, 12 working, 0 waiting owner, 3 blocked, 3 not started, 1 not applicable
 - Store plan: should be done by --stage content: ACCOUNTS (BLOCKED)
 - Store plan: should be done by --stage content: NAME_AND_IDS (WORKING)
@@ -6,10 +6,6 @@ Store work: 2 done, 12 working, 0 waiting owner, 3 blocked, 3 not started, 1 not
 - Idea gate: no passing evidence for PROMISE
 - Idea gate: no passing evidence for CORE_TEST
 - Idea gate: no passing evidence for APPEAL
-- Unknown evidence NONE in D25
-- Unknown evidence NONE in D26
-- Unknown evidence NONE in D27
-- Fewer than five games studied for decision D27; write COVERAGE_GAP: and why, if fewer exist
 - First slice: the owner's yes needs status PASS, date and own words
 - First slice: evidence must be the video file the owner saw
 - First slice: not passed: FM3

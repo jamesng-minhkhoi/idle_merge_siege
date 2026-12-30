@@ -83,3 +83,5 @@ main{padding:18px 0}
 }
 .stores b{display:block;font-weight:normal}
 .actions [role=status]{display:block;min-height:1.35em}
+
+video{display:block;width:min(340px,78vw);height:auto;aspect-ratio:590/1280;margin:1rem auto;border:8px solid #b07a3c;border-radius:10px;background:#07282b}

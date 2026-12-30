@@ -1,0 +1,26 @@
+Stage: live; required files: 57; structural errors: 23
+Store work: 2 done, 12 working, 0 waiting owner, 3 blocked, 3 not started, 1 not applicable
+- Store plan: should be done by --stage content: ACCOUNTS (BLOCKED)
+- Store plan: should be done by --stage content: NAME_AND_IDS (WORKING)
+- Store plan: should be done by --stage content: MARKET (WORKING)
+- Store plan: should be done by --stage release: STORE_RECORDS (BLOCKED)
+- Store plan: should be done by --stage release: TEST_CHANNELS (BLOCKED)
+- Store plan: should be done by --stage release: WEBSITE (WORKING)
+- Store plan: should be done by --stage release: ICON (WORKING)
+- Store plan: should be done by --stage release: STORE_TEXT (WORKING)
+- Store plan: should be done by --stage release: SCREENSHOTS (WORKING)
+- Store plan: should be done by --stage release: STORE_BANNER (WORKING)
+- Store plan: should be done by --stage release: VIDEO (WORKING)
+- Store plan: should be done by --stage release: SOCIAL_AND_PRESS (WORKING)
+- Store plan: should be done by --stage release: DATA_FORMS (WORKING)
+- Store plan: should be done by --stage release: RATING_FORMS (WORKING)
+- Store plan: should be done by --stage release: REVIEW_NOTES (WORKING)
+- Store plan: should be done by --stage release: STORE_MATCH_CHECK (NOT_STARTED)
+- Store plan: should be done by --stage live: SUBMISSION (NOT_STARTED)
+- Store plan: should be done by --stage live: PAGE_AFTER_RELEASE (NOT_STARTED)
+- No research questions for loop R5
+- Gate lacks passing evidence: G6, with the released build, for ios
+- Gate lacks passing evidence: G6, with the released build, for android
+- Gate lacks passing evidence: G6
+- Live: no measured results
+Structure only. Verify cohort relevance, evidence, quality, real builds and approvals independently.

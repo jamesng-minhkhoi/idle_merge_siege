@@ -1,0 +1,6 @@
+Stage: handoff; required files: 57; structural errors: 3
+Store work: 2 done, 12 working, 0 waiting owner, 3 blocked, 3 not started, 1 not applicable
+- Idea gate: no passing evidence for PROMISE
+- Idea gate: no passing evidence for CORE_TEST
+- Idea gate: no passing evidence for APPEAL
+Structure only. Verify cohort relevance, evidence, quality, real builds and approvals independently.
