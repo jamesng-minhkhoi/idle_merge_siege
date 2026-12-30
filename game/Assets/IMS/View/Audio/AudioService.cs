@@ -309,7 +309,7 @@ namespace IMS.View
                 return;
             }
 
-            float now = Time.unscaledTime;
+            float now = Time.time;
             if (now - rt.LastPlayTime < rt.MinGapSeconds)
             {
                 return;
@@ -411,7 +411,7 @@ namespace IMS.View
             {
                 return;
             }
-            float dt = Time.unscaledDeltaTime;
+            float dt = Time.deltaTime;
 
             if (_fadeTimer < CrossfadeSeconds)
             {

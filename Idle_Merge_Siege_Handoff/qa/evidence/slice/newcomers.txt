@@ -1,0 +1,4 @@
+[Newcomer] clumsy: forts 1 to 10 in 730 s of play, 110 touches, L1=23s L2=43s L3=53s L4=66s L5=67s L6=84s L7=79s L8=102s L9=101s
+[Newcomer] copier: forts 1 to 10 in 664 s of play, 93 touches, L1=23s L2=43s L3=53s L4=66s L5=67s L6=84s L7=79s L8=102s L9=101s L1=14s L2=32s L3=50s L4=65s L5=67s L6=74s L7=74s L8=93s L9=90s
+[Newcomer] helpless: forts 1 to 10 in 328 s of play, 72 touches, L1=23s L2=43s L3=53s L4=66s L5=67s L6=84s L7=79s L8=102s L9=101s L1=14s L2=32s L3=50s L4=65s L5=67s L6=74s L7=74s L8=93s L9=90s L1=28s L2=29s L3=32s L4=33s L5=33s L6=32s L7=32s L8=35s L9=33s
+[Newcomer] random: forts 1 to 10 in 867 s of play, 1131 touches, L1=23s L2=43s L3=53s L4=66s L5=67s L6=84s L7=79s L8=102s L9=101s L1=14s L2=32s L3=50s L4=65s L5=67s L6=74s L7=74s L8=93s L9=90s L1=28s L2=29s L3=32s L4=33s L5=33s L6=32s L7=32s L8=35s L9=33s L1=20s L2=64s L3=214s L4=50s L5=44s L6=83s L7=90s L8=93s L9=47s

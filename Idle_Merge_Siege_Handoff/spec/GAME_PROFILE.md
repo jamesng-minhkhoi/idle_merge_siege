@@ -41,7 +41,7 @@ Examples only. They show that the words stretch; they are not options to choose 
 - **Children are likely players:** no — not specifically targeted to children; classification and actual audience must be rechecked before release
 - **Players make things others can see:** no — no UGC/chat
 - **Costs money to download:** no — free download
-- **Shows adverts:** yes — optional rewarded only after FTUE
+- **Shows adverts:** no — version 1 has none (D-SHIP-FIRST); optional rewarded adverts may come in a later version
 
 Write platforms as `iOS, Android` and languages as codes, the main one first, for example `en, ja, pt-BR`. The default is all 15 languages listed in `release/ASO_LOCALIZATION.md`; fewer needs a LOCKED `owner` decision whose value begins with `LANGUAGES`. Begin each of the six answers with `yes` or `no`; a reason may follow. A yes to accounts makes the deletion page necessary (`release/WEBSITE.md`). Each `yes` to the other five switches on a module: copy its rows from `qa/MODULE_ROWS.csv` into the scorecard (`online`, `children`, `user_content`, `paid_once`, `adverts`, in this order). Leave the others out. Look up the current official rules for children, player content and online play; the rows say what to prove, not what the law is.
 

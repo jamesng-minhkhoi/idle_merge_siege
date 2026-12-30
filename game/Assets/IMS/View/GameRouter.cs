@@ -641,6 +641,7 @@ namespace IMS.View
                         else
                         {
                             _guide.TickIdle(dt);
+                            _draftHud.SetShowMeAvailable(_guide.IsShowMeAvailable(session));
                             UpdateHand(dt, session);
                         }
                     }

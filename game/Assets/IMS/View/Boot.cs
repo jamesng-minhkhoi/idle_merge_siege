@@ -178,7 +178,11 @@ namespace IMS.View
                 return;
             }
 
-            _board.UpdateCameraFraming((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
+            // Normally the phone's screen; the recorder and the scripted players render into a picture of their own.
+            RenderTexture picture = _board.Camera != null ? _board.Camera.targetTexture : null;
+            _board.UpdateCameraFraming(picture != null
+                ? (float)picture.width / picture.height
+                : (float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
 
             Keyboard kb = Keyboard.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame)
@@ -186,7 +190,7 @@ namespace IMS.View
                 _router.HandleBackButton();
             }
 
-            _router.Tick(Time.unscaledDeltaTime);
+            _router.Tick(Time.deltaTime);
         }
 
         private void OnApplicationPause(bool pauseStatus)

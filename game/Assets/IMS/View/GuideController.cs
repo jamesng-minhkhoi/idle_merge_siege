@@ -27,6 +27,9 @@ namespace IMS.View
         public const float IdleDelaySeconds = 6.0f;
         public const int RefusedDropsThreshold = 2;
         public const int LossHelpThreshold = 3;
+        /// <summary>Nia also offers the solution to someone who gets nowhere before the first fight.</summary>
+        public const float StuckHelpSeconds = 20f;
+        public const int StuckHelpRefusals = 4;
 
         public const string KeyL1MergeDone = "ftue.l1.merge";
         public const string KeyL1DeployDone = "ftue.l1.deploy";
@@ -35,6 +38,8 @@ namespace IMS.View
 
         private float _idleSeconds;
         private int _refusedDrops;
+        private int _refusedInDraft;
+        private string _stuckNodeId;
 
         public float IdleSeconds { get { return _idleSeconds; } }
         public int RefusedDrops { get { return _refusedDrops; } }
@@ -53,6 +58,7 @@ namespace IMS.View
         public void RecordRefusedDrop()
         {
             _refusedDrops++;
+            _refusedInDraft++;
         }
 
         public bool ShouldShowGhostHand(GameSession session)
@@ -124,7 +130,17 @@ namespace IMS.View
             {
                 return false;
             }
-            return GetLossCount(session, session.CurrentNode.Id) >= LossHelpThreshold;
+            string id = session.CurrentNode.Id;
+            if (_stuckNodeId != id)
+            {
+                if (_stuckNodeId != null) _refusedInDraft = 0;
+                _stuckNodeId = null;
+                if (_idleSeconds >= StuckHelpSeconds || _refusedInDraft >= StuckHelpRefusals)
+                {
+                    _stuckNodeId = id; // stays until the fort changes, so that the tag never vanishes under the finger
+                }
+            }
+            return _stuckNodeId == id || GetLossCount(session, id) >= LossHelpThreshold;
         }
 
         public void ReplayAllGuides(GameSession session)

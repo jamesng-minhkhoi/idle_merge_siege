@@ -28,10 +28,11 @@ namespace IMS.View
         public bool Active;
     }
 
+    public enum FloaterKind { Hit, Hurt, Good, Guard }
+
     public sealed class FloatingTextEntry
     {
         public GameObject Root;
-        public Image Background;
         public Text Label;
         public RectTransform Rect;
         public Vector3 WorldPos;
@@ -55,6 +56,7 @@ namespace IMS.View
 
         private static readonly Color PlayerHpColor = new Color(0.97f, 0.94f, 0.84f, 1f);
         private static readonly Color EnemyHpColor = new Color(0.86f, 0.36f, 0.28f, 1f);
+        private static readonly Color HurtColor = new Color(1.00f, 0.66f, 0.56f, 1f);
         private static readonly Color ShieldBarColor = new Color(0.68f, 0.90f, 1.00f, 1f);
         private static readonly Color BarTrackColor = new Color(0.11f, 0.10f, 0.10f, 0.92f);
         private static readonly Color PipOnPlayer = new Color(0.98f, 0.90f, 0.56f, 1f);
@@ -220,7 +222,7 @@ namespace IMS.View
             EndFrame();
         }
 
-        public void SpawnFloater(Camera cam, Vector3 worldPos, string text, float duration = 0.70f)
+        public void SpawnFloater(Camera cam, Vector3 worldPos, string text, float duration = 0.70f, FloaterKind kind = FloaterKind.Hit)
         {
             FloatingTextEntry fx = null;
             for (int i = 0; i < _floaters.Count; i++)
@@ -244,17 +246,24 @@ namespace IMS.View
                 }
             }
 
+            // An older number over the same squad makes room.
+            for (int i = 0; i < _floaters.Count; i++)
+            {
+                FloatingTextEntry old = _floaters[i];
+                if (old != fx && old.Active && (old.WorldPos - worldPos).sqrMagnitude < 4f
+                    && Mathf.Abs(old.WorldPos.x - worldPos.x) < 0.3f && Mathf.Abs(old.WorldPos.z - worldPos.z) < 0.3f)
+                {
+                    old.WorldPos += Vector3.up * 0.55f;
+                }
+            }
+
             fx.Active = true;
             fx.WorldPos = worldPos;
             fx.Elapsed = 0f;
             fx.Duration = Mathf.Max(0.15f, duration);
             fx.Label.text = text;
-            Color lc = fx.Label.color;
-            lc.a = 1f;
-            fx.Label.color = lc;
-            Color bc = fx.Background.color;
-            bc.a = GreyPalette.LabelBg.a;
-            fx.Background.color = bc;
+            fx.Label.color = FloaterColor(kind);
+            fx.Rect.localScale = Vector3.one;
             fx.Root.SetActive(true);
             PositionAtWorld(cam, fx.Rect, worldPos);
         }
@@ -278,13 +287,13 @@ namespace IMS.View
                 float t = fx.Elapsed / fx.Duration;
                 float driftY = reducedMotion ? 0f : t * 0.65f;
                 PositionAtWorld(cam, fx.Rect, fx.WorldPos + new Vector3(0f, driftY, 0f));
-                float alpha = reducedMotion ? (1f - t) : (1f - t * t);
+                float alpha = Mathf.Clamp01((1f - t) * 2.5f);
+                // A quick swell on landing, then still while it is read.
+                float swell = reducedMotion ? 1f : 1f + 0.35f * Mathf.Max(0f, 1f - fx.Elapsed / 0.12f);
+                fx.Rect.localScale = new Vector3(swell, swell, 1f);
                 Color c = fx.Label.color;
                 c.a = alpha;
                 fx.Label.color = c;
-                Color bc = fx.Background.color;
-                bc.a = GreyPalette.LabelBg.a * alpha;
-                fx.Background.color = bc;
             }
         }
 
@@ -428,25 +437,38 @@ namespace IMS.View
             };
         }
 
+        private static Color FloaterColor(FloaterKind kind)
+        {
+            switch (kind)
+            {
+                case FloaterKind.Hurt: return HurtColor;
+                case FloaterKind.Good: return Ink.ChalkGold;
+                case FloaterKind.Guard: return ShieldBarColor;
+                default: return Ink.Linen;
+            }
+        }
+
         private FloatingTextEntry CreateFloaterEntry(int index)
         {
-            Image bg = GreyUiFactory.CreateBox("Floater_" + index, _container, GreyPalette.LabelBg, false, false);
-            RectTransform rt = bg.rectTransform;
+            RectTransform rt = GreyUiFactory.CreateRect("Floater_" + index, _container);
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(52f, 18f);
+            rt.sizeDelta = new Vector2(60f, 24f);
 
-            Text txt = GreyUiFactory.CreateText("Txt", rt, string.Empty, 10, TextAnchor.MiddleCenter, GreyPalette.TextDark, FontStyle.Bold);
+            Text txt = GreyUiFactory.CreateText("Txt", rt, string.Empty, 19, TextAnchor.MiddleCenter, Ink.Linen, FontStyle.Bold);
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
             txt.rectTransform.anchorMin = Vector2.zero;
             txt.rectTransform.anchorMax = Vector2.one;
             txt.rectTransform.offsetMin = Vector2.zero;
             txt.rectTransform.offsetMax = Vector2.zero;
+            Outline line = txt.gameObject.AddComponent<Outline>();
+            line.effectColor = Ink.Dark;
+            line.effectDistance = new Vector2(1.4f, -1.4f);
 
             return new FloatingTextEntry
             {
-                Root = bg.gameObject,
-                Background = bg,
+                Root = rt.gameObject,
                 Label = txt,
                 Rect = rt,
                 Active = false

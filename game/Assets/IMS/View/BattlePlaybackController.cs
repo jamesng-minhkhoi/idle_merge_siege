@@ -21,8 +21,19 @@ namespace IMS.View
 
     public sealed class BattlePlaybackController
     {
-        public const float BaseFieldTickSeconds = 0.45f;
-        public const float BaseSiegeBeatSeconds = 0.60f;
+        // Blows of one round play one after another so the eye can follow them; crowded rounds go quicker.
+        public const float PhaseIntroSeconds = 0.75f;
+        public const float BlowSeconds = 0.26f;
+        public const float SealBlowSeconds = 0.32f;
+        public const float LongestRoundSeconds = 1.30f;
+        public const float RoundPauseSeconds = 0.35f;
+        private const float EffectSeconds = 0.42f;
+
+        private readonly List<List<BattleEvent>> _blows = new List<List<BattleEvent>>();
+        private int _nextBlow;
+        private float _blowGap;
+        private float _wait;
+        private bool _victoryAfterBlows;
 
         private readonly BoardView3D _board;
         private readonly WorldLabelsOverlay _labels;
@@ -85,6 +96,7 @@ namespace IMS.View
             _active = false;
             _waitingForPhaseEnd = false;
             _timer = 0f;
+            ClearBlows();
             _board.ClearLines();
             _labels.ClearFloaters();
         }
@@ -118,6 +130,8 @@ namespace IMS.View
             _waitingForPhaseEnd = false;
             _victoryTriggered = false;
             _timer = 0f;
+            _wait = PhaseIntroSeconds;
+            ClearBlows();
 
             _board.SetFort(node.Fort);
             _board.ResetPlayerHighlightsForBattle();
@@ -170,18 +184,63 @@ namespace IMS.View
                 return;
             }
 
-            float interval = (_phase == BattlePhase.Field ? BaseFieldTickSeconds : BaseSiegeBeatSeconds) / Mathf.Max(1, _speed);
-            _timer += dt;
-            if (_timer < interval)
+            _timer += dt * _speed;
+            if (_timer < _wait)
             {
                 return;
             }
-            _timer -= interval;
+            _timer -= _wait;
 
-            StepOne(session, reducedMotion, onProgressSaved, onPhaseChanged);
+            if (_nextBlow >= _blows.Count)
+            {
+                Step(session, reducedMotion, onProgressSaved, onPhaseChanged, spread: true);
+                if (!_active)
+                {
+                    return;
+                }
+                _blowGap = Mathf.Min(_phase == BattlePhase.Field ? BlowSeconds : SealBlowSeconds, LongestRoundSeconds / Mathf.Max(1, _blows.Count));
+            }
+            PlayNextBlow(session, reducedMotion);
+            _wait = _nextBlow < _blows.Count ? _blowGap : _blowGap + RoundPauseSeconds;
         }
 
+        private void ClearBlows()
+        {
+            _blows.Clear();
+            _nextBlow = 0;
+            _victoryAfterBlows = false;
+        }
+
+        private void PlayNextBlow(GameSession session, bool reducedMotion)
+        {
+            if (_nextBlow < _blows.Count)
+            {
+                List<BattleEvent> blow = _blows[_nextBlow++];
+                for (int i = 0; i < blow.Count; i++)
+                {
+                    ApplyEventState(blow[i]);
+                    SpawnEventEffect(blow[i], session.CurrentNode, EffectSeconds / _speed, reducedMotion);
+                }
+            }
+            if (_nextBlow >= _blows.Count && _victoryAfterBlows)
+            {
+                _victoryAfterBlows = false;
+                _board.TriggerSiegeVictory(reducedMotion);
+                AudioService.Instance?.PlaySfx(SfxCue.S06_SealOpen);
+            }
+        }
+
+        /// <summary>Plays one whole round at once (skipping, tests). Tick spreads the same round over time.</summary>
         public void StepOne(GameSession session, bool reducedMotion, Action onProgressSaved, Action onPhaseChanged)
+        {
+            while (_active && session != null && session.CurrentNode != null && (_nextBlow < _blows.Count || _victoryAfterBlows))
+            {
+                PlayNextBlow(session, reducedMotion);
+            }
+            Step(session, reducedMotion, onProgressSaved, onPhaseChanged, spread: false);
+        }
+
+        private void Step(GameSession session, bool reducedMotion, Action onProgressSaved, Action onPhaseChanged, bool spread)
         {
             if (!_active || session == null || session.LastBattleResult == null)
             {
@@ -203,7 +262,7 @@ namespace IMS.View
                 }
 
                 _currentTick++;
-                ApplyTickWithEffects(result.Events, BattlePhase.Field, _currentTick, node, reducedMotion);
+                ApplyTickWithEffects(result.Events, BattlePhase.Field, _currentTick, node, reducedMotion, spread);
                 session.SetFieldTick(_currentTick);
                 onProgressSaved?.Invoke();
                 if (_currentTick >= _maxTick)
@@ -224,7 +283,7 @@ namespace IMS.View
 
                 _currentBeat++;
                 _board.SetFortPreferredFaction(GetCurrentPreferredFaction(node));
-                ApplyTickWithEffects(result.Events, BattlePhase.Siege, _currentBeat, node, reducedMotion);
+                ApplyTickWithEffects(result.Events, BattlePhase.Siege, _currentBeat, node, reducedMotion, spread);
                 session.SetSiegeBeat(_currentBeat);
                 onProgressSaved?.Invoke();
                 if (_currentBeat >= _maxBeat)
@@ -233,8 +292,11 @@ namespace IMS.View
                     if (result.SiegeWon && !_victoryTriggered)
                     {
                         _victoryTriggered = true;
-                        _board.TriggerSiegeVictory(reducedMotion);
-                        AudioService.Instance?.PlaySfx(SfxCue.S06_SealOpen);
+                        _victoryAfterBlows = true;
+                        if (!spread)
+                        {
+                            PlayNextBlow(session, reducedMotion);
+                        }
                     }
                 }
             }
@@ -263,6 +325,7 @@ namespace IMS.View
             _active = false;
             _waitingForPhaseEnd = false;
             _timer = 0f;
+            ClearBlows();
             _board.ClearLines();
             _labels.ClearFloaters();
             _board.ClearUnits();
@@ -409,9 +472,13 @@ namespace IMS.View
             }
         }
 
-        private void ApplyTickWithEffects(IReadOnlyList<BattleEvent> events, BattlePhase phase, int tick, NodeDef node, bool reducedMotion)
+        private void ApplyTickWithEffects(IReadOnlyList<BattleEvent> events, BattlePhase phase, int tick, NodeDef node, bool reducedMotion, bool spread)
         {
-            float lineDuration = (phase == BattlePhase.Field ? BaseFieldTickSeconds : BaseSiegeBeatSeconds) / Mathf.Max(1, _speed) * 0.85f;
+            bool victory = _victoryAfterBlows;
+            ClearBlows();
+            _victoryAfterBlows = victory;
+            var falls = new List<BattleEvent>();
+            List<BattleEvent> blow = null;
             for (int i = 0; i < events.Count; i++)
             {
                 BattleEvent ev = events[i];
@@ -419,9 +486,56 @@ namespace IMS.View
                 {
                     continue;
                 }
+                if (!spread)
+                {
+                    ApplyEventState(ev);
+                    SpawnEventEffect(ev, node, EffectSeconds, reducedMotion);
+                    continue;
+                }
+                // Everyone in a round strikes, also those who fall in it: the fallen drop after the last blow.
+                if (ev.Type == BattleEventType.Death)
+                {
+                    falls.Add(ev);
+                    continue;
+                }
+                if (blow == null || StartsNewBlow(blow[blow.Count - 1], ev))
+                {
+                    blow = new List<BattleEvent>();
+                    _blows.Add(blow);
+                }
+                blow.Add(ev);
+            }
+            if (falls.Count > 0)
+            {
+                _blows.Add(falls);
+            }
+        }
 
-                ApplyEventState(ev);
-                SpawnEventEffect(ev, node, lineDuration, reducedMotion);
+        private static bool StartsNewBlow(BattleEvent last, BattleEvent next)
+        {
+            if (!HasOwnShow(last.Type))
+            {
+                return false;
+            }
+            if (last.Type == BattleEventType.Step && next.Type == BattleEventType.Step)
+            {
+                return false;
+            }
+            return last.SourceId != next.SourceId || last.Type == BattleEventType.Step || last.Type != next.Type && next.Type != BattleEventType.Splash;
+        }
+
+        /// <summary>Armour, chill and round marks belong to the blow beside them.</summary>
+        private static bool HasOwnShow(BattleEventType type)
+        {
+            switch (type)
+            {
+                case BattleEventType.PhaseStart:
+                case BattleEventType.Shield:
+                case BattleEventType.Beat:
+                case BattleEventType.End:
+                    return false;
+                default:
+                    return true;
             }
         }
 
@@ -591,7 +705,7 @@ namespace IMS.View
                     else if (ev.Phase == BattlePhase.Siege)
                     {
                         Vector3 fp = _board.GetFortPosition();
-                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 2.8f, _text.Format(TextKeys.BattleSynergyTag, ev.Amount), lineDuration + 0.3f);
+                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 2.8f, _text.Format(TextKeys.BattleSynergyTag, ev.Amount), lineDuration + 0.45f, FloaterKind.Good);
                         _board.TriggerSiegeContribution(0, reducedMotion);
                     }
                     break;
@@ -613,7 +727,7 @@ namespace IMS.View
                         }
                         _board.TriggerUnitHit(dst.Id, p0, reducedMotion);
                         AudioService.Instance?.PlaySfx(SfxCue.S04_Hit);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleDmgTag, ev.Amount), lineDuration + 0.25f);
+                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleDmgTag, ev.Amount), lineDuration + 0.35f, dst.Side == TeamSide.Player ? FloaterKind.Hurt : FloaterKind.Hit);
                     }
                     break;
 
@@ -622,7 +736,7 @@ namespace IMS.View
                     {
                         Vector3 p1 = GetCombatantCurrentWorldPos(dst);
                         _board.TriggerHealEffect(p1, reducedMotion);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleHealTag, ev.Amount), lineDuration + 0.25f);
+                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleHealTag, ev.Amount), lineDuration + 0.35f, FloaterKind.Good);
                     }
                     break;
 
@@ -631,7 +745,7 @@ namespace IMS.View
                     {
                         Vector3 p1 = GetCombatantCurrentWorldPos(dst);
                         _board.TriggerShieldEffect(p1, reducedMotion);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleShieldTag, ev.Amount), lineDuration + 0.25f);
+                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleShieldTag, ev.Amount), lineDuration + 0.35f, FloaterKind.Guard);
                     }
                     break;
 
@@ -639,7 +753,7 @@ namespace IMS.View
                     if (_units.TryGetValue(ev.SourceId, out src))
                     {
                         Vector3 p = GetCombatantCurrentWorldPos(src);
-                        _labels.SpawnFloater(_board.Camera, p + Vector3.up * 1.45f, _text.Get(TextKeys.BattleSkipTag), lineDuration + 0.25f);
+                        _labels.SpawnFloater(_board.Camera, p + Vector3.up * 1.45f, _text.Get(TextKeys.BattleSkipTag), lineDuration + 0.35f);
                     }
                     break;
 
@@ -659,7 +773,7 @@ namespace IMS.View
                         _board.SpawnProjectile(p0, p1, ProjectileKind.OrbGold, Mathf.Clamp(lineDuration * 0.65f, 0.16f, 0.30f));
                         _board.TriggerSiegeContribution(ev.TargetId, reducedMotion);
                         AudioService.Instance?.PlaySfx(SfxCue.S05_Seal);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 0.55f, _text.Format(TextKeys.BattleHealTag, ev.Amount), lineDuration + 0.25f);
+                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 0.55f, _text.Format(TextKeys.BattleHealTag, ev.Amount), lineDuration + 0.35f, FloaterKind.Good);
                     }
                     break;
 
@@ -668,7 +782,7 @@ namespace IMS.View
                     {
                         Vector3 fp = _board.GetFortPosition();
                         _board.TriggerSiegeRegrowth();
-                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 2.8f, _text.Format(TextKeys.BattleRegrowthTag, ev.Amount), lineDuration + 0.3f);
+                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 2.8f, _text.Format(TextKeys.BattleRegrowthTag, ev.Amount), lineDuration + 0.45f, FloaterKind.Hurt);
                     }
                     break;
             }
