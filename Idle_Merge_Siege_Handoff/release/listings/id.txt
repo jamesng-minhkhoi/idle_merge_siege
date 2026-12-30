@@ -1,18 +1,18 @@
 Seret dua pasukan mainan yang sama, dan keduanya menjadi satu pasukan yang lebih kuat. Atur pasukan kecilmu, lihat siapa lawanmu, lalu rebut bentengnya.
 
 JALANNYA PERTEMPURAN
-- Intai: lihat semua musuh sebelum bertempur dan pilih paketmu.
+- Intai: lihat semua musuh sebelum bertempur dan pilih klanmu.
 - Rekrut dan gabungkan: rekrutmu sedikit, jadi setiap rekrut berarti.
-- Bertempur: pasukanmu mengurus sisanya. Yang masih berdiri memecahkan segel gerbang.
+- Bertempur: pasukanmu mengurus sisanya. Yang masih berdiri memecah segel gerbang.
 
 YANG MENANTIMU
 - 200 benteng dalam 10 bab
-- 12 pasukan dari tiga faksi, masing-masing dengan keahliannya
+- 12 pasukan dari tiga klan, masing-masing dengan keahliannya
 - 5 jenis benteng, masing-masing dengan aturannya
 - Benteng yang direbut mengirim koin saat kamu pergi. Tukar dengan tampilan baru.
 
 ADIL DAN TENANG
 - Tanpa iklan dan tanpa pembelian
 - Tanpa akun dan tanpa internet
-- Kalah tiga kali? Nia menunjukkan jalannya. Gratis.
+- Kalah tiga kali? Nia menunjukkan solusinya. Gratis.
 - 15 bahasa, bisa diganti di pengaturan

@@ -1,18 +1,18 @@
-Kéo hai đội quân đồ chơi giống nhau vào nhau, chúng sẽ thành một đội mạnh hơn. Xếp đội quân nhỏ của bạn, xem ai đang đứng đối diện, rồi chiếm pháo đài.
+Kéo hai lính đồ chơi giống nhau vào nhau, chúng sẽ thành một lính mạnh hơn. Xếp đội quân nhỏ của bạn, xem ai đang đứng đối diện, rồi chiếm pháo đài.
 
 MỘT TRẬN ĐÁNH DIỄN RA THẾ NÀO
-- Do thám: thấy mọi kẻ địch trước trận đánh và chọn gói quân.
-- Tuyển và ghép: bạn chỉ có ít tân binh, nên đội nào cũng quan trọng.
-- Chiến đấu: quân của bạn lo phần còn lại. Đội nào còn đứng vững sẽ phá phong ấn trên cổng.
+- Do thám: thấy mọi kẻ địch trước trận đánh và chọn tộc của bạn.
+- Tuyển và ghép: bạn chỉ chiêu mộ được ít lính, nên lính nào cũng quan trọng.
+- Chiến đấu: quân của bạn lo phần còn lại. Lính nào còn trụ lại sẽ phá phong ấn trên cổng.
 
 ĐIỀU GÌ ĐANG CHỜ BẠN
 - 200 pháo đài trong 10 chương
-- 12 đội quân thuộc ba phe, mỗi đội một tài riêng
+- 12 loại lính thuộc ba tộc, mỗi loại một tài riêng
 - 5 loại pháo đài, mỗi loại một luật riêng
-- Pháo đài đã chiếm gửi xu cho bạn khi bạn vắng mặt. Đổi xu lấy diện mạo mới.
+- Pháo đài đã chiếm gửi xu cho bạn khi bạn vắng mặt. Đổi xu lấy kiểu trang trí mới.
 
-CÔNG BẰNG VÀ YÊN TĨNH
-- Không quảng cáo, không mua hàng
+CÔNG BẰNG VÀ NHẸ NHÀNG
+- Không quảng cáo, không nạp tiền
 - Không cần tài khoản, không cần mạng
 - Thua ba lần? Nia chỉ cho bạn một cách giải. Miễn phí.
 - 15 ngôn ngữ, đổi được trong phần cài đặt

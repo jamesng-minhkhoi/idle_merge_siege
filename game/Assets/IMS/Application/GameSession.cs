@@ -229,6 +229,18 @@ namespace IMS.App
             return SessionResult.Ok(_state);
         }
 
+        /// <summary>Puts the draft of this attempt back to its first state, so that a recorded solution can be shown.</summary>
+        public SessionResult RestartDraft()
+        {
+            if (_state != GameState.Draft || _currentNode == null)
+            {
+                return SessionResult.Fail(_state, "Not in Draft.");
+            }
+            _unlockedSnapshot = UnlockRules.GetUnlockedUnits(_currentNode.Level);
+            _currentDraft = new DraftSession(_catalog, _currentNode, _selectedPacks, _unlockedSnapshot);
+            return SessionResult.Ok(_state);
+        }
+
         public DraftResult BuyOffer(int offerIndex)
         {
             if (_state != GameState.Draft || _currentDraft == null)

@@ -1,7 +1,7 @@
 Trascina due truppe giocattolo uguali una sull’altra e diventeranno una truppa più forte. Schiera il tuo piccolo esercito, guarda chi hai di fronte ed espugna il forte.
 
 COME SI SVOLGE UNA BATTAGLIA
-- Esplora: vedi tutti i nemici prima di combattere e scegli il tuo gruppo.
+- Esplora: vedi tutti i nemici prima di combattere e scegli la tua fazione.
 - Recluta e unisci: le reclute sono poche, quindi ognuna conta.
 - Combatti: al resto pensano le tue truppe. Quelle ancora in piedi spezzano il sigillo della porta.
 
@@ -15,4 +15,4 @@ ONESTO E TRANQUILLO
 - Niente pubblicità e niente acquisti
 - Nessun account e nessun bisogno di internet
 - Hai perso tre volte? Nia ti mostra una soluzione. Non costa nulla.
-- 15 lingue, da cambiare nelle impostazioni
+- 15 lingue, selezionabili nelle impostazioni

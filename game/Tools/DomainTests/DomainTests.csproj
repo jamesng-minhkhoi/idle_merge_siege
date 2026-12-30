@@ -28,6 +28,7 @@
     <None Include="../../../Idle_Merge_Siege_Handoff/content/forts.json" Link="Content/forts.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../Idle_Merge_Siege_Handoff/content/economy.json" Link="Content/economy.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../Assets/Resources/Content/fixed_offers.json" Link="Content/fixed_offers.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Assets/Resources/Content/solutions.txt" Link="Content/solutions.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

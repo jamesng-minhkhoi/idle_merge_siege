@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace IMS.View
+{
+    /// <summary>
+    /// Language rail screen (language): Phone language + 15 supported languages in their own fonts.
+    /// Chosen tag renders gold (wax_tag_back). Tapping sets choice live and stays open.
+    /// </summary>
+    public sealed class LanguageScreen : UiScreen
+    {
+        private sealed class TagEntry
+        {
+            public string Choice;
+            public UiButton Button;
+            public Text Label;
+        }
+
+        private readonly List<TagEntry> _entries = new List<TagEntry>(16);
+        private readonly List<UiButton> _allButtons = new List<UiButton>(16);
+        private readonly Dictionary<string, UiButton> _buttonsByCode = new Dictionary<string, UiButton>(StringComparer.Ordinal);
+        private Sprite _waxFront;
+        private Sprite _waxBack;
+        private Sprite _waxFrontShadow;
+        private Sprite _waxBackShadow;
+
+        public UiButton BackButton { get; private set; }
+        public UiButton PhoneLanguageButton { get; private set; }
+        public IReadOnlyList<UiButton> AllTagButtons { get { return _allButtons; } }
+
+        public UiButton GetLanguageButton(string code)
+        {
+            UiButton b;
+            return !string.IsNullOrEmpty(code) && _buttonsByCode.TryGetValue(code, out b) ? b : null;
+        }
+
+        public LanguageScreen(UiKit kit, IUiHost host, RectTransform parent) : base(kit, host)
+        {
+            Root = Kit.Screen("LanguageScreen", parent, null, new Color32(0x2E, 0x40, 0x42, 0xFF));
+            AddOptionalClothBg(Root);
+
+            _waxFront = UiKit.Sprite("wax_tag_front");
+            _waxBack = UiKit.Sprite("wax_tag_back");
+            _waxFrontShadow = UiKit.Sprite("wax_tag_front_s");
+            _waxBackShadow = UiKit.Sprite("wax_tag_back_s");
+
+            RectTransform top = Kit.Block("Top", Root, UiEdge.Top);
+            BackButton = Kit.PartButton(top, "btn_back", 16f, 16f, 48f, 48f, () => Host.Back(), Shade.Hud);
+
+            RectTransform middle = Kit.Block("Middle", Root, UiEdge.Middle);
+            Kit.Img(middle, "container_seal_rail", 2f, 84f, 356f, 622f, Shade.Pop, contain: false);
+
+            // Title sheet header (60, 132, 240, 46)
+            Sprite speech = Resources.Load<Sprite>("UI/icon_speech");
+            if (speech == null) speech = Resources.Load<Sprite>("UI/bit_speech");
+            if (speech != null)
+            {
+                RectTransform sRt = Kit.Box("SpeechIcon", middle, 96f, 140f, 30f, 30f);
+                var sImg = sRt.gameObject.AddComponent<Image>();
+                sImg.sprite = speech;
+                sImg.preserveAspect = true;
+                sImg.raycastTarget = false;
+                Kit.Label(middle, "language.title", 132f, 132f, 148f, 46f, 21f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleLeft, wrap: false);
+            }
+            else
+            {
+                Kit.Label(middle, "language.title", 60f, 132f, 240f, 46f, 21f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
+            }
+
+            // Index 0: "Phone language" (follows active language font)
+            AddTag(middle, 0, Localization.FollowPhone, "language.phone", null, small: true);
+
+            // Indices 1..15: 15 supported languages, each in its own font
+            IReadOnlyList<LanguageOption> langs = Localization.Languages;
+            for (int i = 0; i < langs.Count; i++)
+            {
+                LanguageOption opt = langs[i];
+                bool small = opt.Code == "pt-BR" || opt.Code == "id";
+                AddTag(middle, i + 1, opt.Code, null, opt.NativeName, small: small);
+            }
+        }
+
+        private void AddTag(RectTransform parent, int index, string choice, string key, string literalText, bool small)
+        {
+            int col = index % 2;
+            int row = index / 2;
+            float tx = col == 0 ? 23f : 185f;
+            float ty = 196f + row * 60f;
+            const float tw = 152f;
+            const float th = 50f;
+
+            UiButton btn = Kit.PartButton(parent, "wax_tag_front", tx, ty, tw, th, () => OnSelectLanguage(choice), Shade.Soft);
+            Text label = Kit.Label(btn.Content, key, 10f, 10f, tw - 20f, 37f, small ? 11.5f : 12.5f, title: false, colour: Ink.Linen, align: TextAnchor.MiddleCenter, wrap: false);
+
+            if (key == null)
+            {
+                label.text = literalText;
+                Kit.UseLanguageFont(label, choice);
+            }
+
+            btn.Label = label;
+            btn.LabelRest = Ink.Linen;
+
+            _entries.Add(new TagEntry
+            {
+                Choice = choice,
+                Button = btn,
+                Label = label
+            });
+            _allButtons.Add(btn);
+            if (index == 0)
+            {
+                PhoneLanguageButton = btn;
+            }
+            else
+            {
+                _buttonsByCode[choice] = btn;
+            }
+        }
+
+        public override void Refresh(string arg = null)
+        {
+            bool following = Kit.Loc.IsFollowingPhone;
+            string currentChoice = Kit.Loc.Choice;
+
+            for (int i = 0; i < _entries.Count; i++)
+            {
+                TagEntry e = _entries[i];
+                bool chosen = i == 0
+                    ? following
+                    : (!following && string.Equals(currentChoice, e.Choice, StringComparison.Ordinal));
+
+                Sprite sp = chosen ? _waxBack : _waxFront;
+                Sprite sh = chosen ? _waxBackShadow : _waxFrontShadow;
+                Color col = chosen ? Ink.Dark : Ink.Linen;
+
+                e.Button.Rest = sp;
+                e.Button.Art.sprite = sp;
+                if (e.Button.Shadow != null)
+                {
+                    e.Button.Shadow.sprite = sh;
+                }
+                e.Button.LabelRest = col;
+                e.Label.color = col;
+            }
+        }
+
+        private void OnSelectLanguage(string choice)
+        {
+            Kit.Loc.SetChoice(choice);
+            Host.Save();
+            Refresh();
+        }
+
+        private static void AddOptionalClothBg(RectTransform root)
+        {
+            Sprite cloth = Resources.Load<Sprite>("UI/scene_cloth");
+            if (cloth == null) return;
+            RectTransform b = UiKit.Rect("Background", root);
+            b.anchorMin = b.anchorMax = b.pivot = new Vector2(0.5f, 0.5f);
+            var img = b.gameObject.AddComponent<Image>();
+            img.sprite = cloth;
+            img.raycastTarget = false;
+            var fit = b.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = cloth.rect.width / cloth.rect.height;
+            b.SetAsFirstSibling();
+        }
+    }
+}

@@ -1,15 +1,15 @@
 Przeciągnij jeden oddział na drugi taki sam, a powstanie silniejszy. Ustaw swoją małą armię, sprawdź, kto stoi naprzeciwko, i zdobądź fort.
 
 JAK WYGLĄDA BITWA
-- Zwiad: widzisz wszystkich wrogów przed walką i wybierasz swój zestaw.
+- Zwiad: widzisz wszystkich wrogów przed walką i wybierasz swój klan.
 - Rekrutacja i łączenie: rekrutów jest niewielu, więc liczy się każdy.
-- Walka: resztą zajmą się twoje oddziały. Te, które przetrwają, łamią pieczęć bramy.
+- Walka: resztą zajmą się twoje oddziały. Te, które przetrwają, kruszą pieczęć bramy.
 
 CO NA CIEBIE CZEKA
 - 200 fortów w 10 rozdziałach
-- 12 oddziałów z trzech frakcji, każdy z własnym talentem
+- 12 oddziałów z trzech klanów, każdy z własnym talentem
 - 5 rodzajów fortów, każdy z własną zasadą
-- Zdobyte forty przysyłają monety, gdy cię nie ma. Wymień je na nowe wyglądy.
+- Zdobyte forty przysyłają monety, gdy cię nie ma. Wymień je na nowy wygląd.
 
 UCZCIWIE I SPOKOJNIE
 - Bez reklam i bez zakupów

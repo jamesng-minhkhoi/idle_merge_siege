@@ -1,0 +1,99 @@
+language,field,current,replacement,reason,severity
+en,promo,5 kinds of fort gates,5 kinds of fort,"The description and the game have 5 kinds of fort; ""fort gates"" says something else",minor
+es,subtitle,Une tropas y toma el fuerte,"Fusiona tropas, toma el fuerte","The game says ""fusiona"" for merging; ""une"" reads as joining or gathering",minor
+es,words,fusionar,soldados,"Frees the slot if the subtitle becomes ""Fusiona""; keep the old word if the subtitle stays",minor
+es,short,"Une tropas de juguete, explora al enemigo","Fusiona tropas de juguete, espía al enemigo","You explore places, not an enemy; also the game says ""fusiona""",unnatural
+es,description,eliges tu grupo,eliges tu bando,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""grupo"" is not a game term",minor
+es,description,Recluta y une,Recluta y fusiona,"The game says ""fusiona"" for merging",minor
+es,description,tres facciones,tres bandos,"The game says ""bando"" for faction",minor
+pt-BR,subtitle,Junte tropas,Combine tropas,"The game says ""combine"" for merging; ""junte"" reads as gathering",minor
+pt-BR,short,Junte tropas,Combine tropas,"The game says ""combine"" for merging",minor
+pt-BR,promo,Tudo o que você ganha vem do jogo.,"Tudo o que você ganha, ganha jogando.","""Comes from the game"" loses the meaning: earned by playing",unnatural
+pt-BR,description,escolha seu grupo,escolha seu clã,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""grupo"" is not a game term",minor
+pt-BR,description,Recrute e junte,Recrute e combine,"The game says ""combine"" for merging",minor
+pt-BR,description,três facções,três clãs,"In Brazil ""facções"" commonly means criminal gangs, and the game says ""clã""",wrong
+pt-BR,description,nas configurações,nos ajustes,"The game screen is called ""Ajustes""",minor
+fr,short,troupes-jouets,troupes de jouets,The hyphenated compound is a calque from English,unnatural
+fr,description,trois factions,trois clans,"The game says ""clan"", and so does this text a few lines above",minor
+fr,description,nouvelles apparences,nouveaux décors,"The game calls looks ""Décors""",minor
+fr,description,à changer dans les réglages,au choix dans les réglages,"""À changer"" reads as ""must be changed""",unnatural
+de,words,heer,festung,"Subtitle says ""Fort"" while the game and all other texts say ""Festung""; the more likely search word is missing. ""heer"" repeats ""armee""",minor
+de,short,Vereine Truppen,Verschmilz Truppen,"The game says ""verschmelzen"" for merging",minor
+de,description,wählst dein Paket,wählst dein Volk,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""Paket"" sounds like a parcel or a purchase bundle",wrong
+de,description,Anwerben und vereinen,Rekrutieren und verschmelzen,"The game uses ""rekrutieren"" and ""verschmelzen""",minor
+de,description,drei Fraktionen,drei Völkern,"The game says ""Volk"" for faction",minor
+it,subtitle,"Unisci truppe, prendi il forte","Unisci truppe, conquista forti","""Prendi il forte"" is a calque of ""take the fort""; the game says ""conquista""",unnatural
+it,short,nemico ed espugna 200 forti. Senza annunci.,"nemico, espugna 200 forti. Senza pubblicità.","""Annunci"" for ads is a calque; the description says ""pubblicità""",minor
+it,description,scegli il tuo gruppo,scegli la tua fazione,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""gruppo"" is not a game term",minor
+it,description,da cambiare nelle impostazioni,selezionabili nelle impostazioni,"""Da cambiare"" reads as ""must be changed""",unnatural
+ru,short,бери 200 фортов,захвати 200 фортов,"Imperfective verb with a counted total is off; the game uses ""захватить""",unnatural
+ru,promo,5 видов крепостей,5 видов фортов,"Two words for the same thing in one sentence; the game says ""форт""",minor
+ru,promo,"Всё, что у тебя есть, выиграно в игре.","Всё можно получить, просто играя.","Reads as ""everything you own was won in the game""; the meaning is earned by playing",unnatural
+ru,description,трёх фракций,трёх кланов,"The game says ""клан"", and so does this text a few lines above",minor
+ru,description,"5 видов крепостей, у каждой своё правило","5 видов фортов, у каждого своё правило","The game says ""форт""; mixed terms for one thing",minor
+pl,short,badaj wroga,sprawdź wroga,"""Badaj"" means research or examine medically; the game says ""sprawdź wroga""",unnatural
+pl,promo,5 rodzajów twierdz,5 rodzajów fortów,"Two words for one thing; the game and the description say ""fort""",minor
+pl,description,wybierasz swój zestaw,wybierasz swój klan,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""zestaw"" is a set or bundle",wrong
+pl,description,łamią pieczęć bramy,kruszą pieczęć bramy,"The game says ""kruszą pieczęć""",minor
+pl,description,trzech frakcji,trzech klanów,"The game says ""klan"" for faction",minor
+pl,description,nowe wyglądy,nowy wygląd,"The plural ""wyglądy"" sounds off; the game uses the singular",minor
+tr,description,- Keşfet:,- Keşif yap:,"""Keşfet"" means discover; scouting an enemy is ""keşif yapmak""",minor
+tr,description,paketini seçersin,klanını seçersin,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""paket"" sounds like a purchase bundle",wrong
+tr,description,Topla ve birleştir: Az sayıda acemi alırsın,Çağır ve birleştir: Az sayıda birlik çağırabilirsin,"""Acemi"" reads as ""clumsy beginner""; the game says ""çağır"" for recruiting",unnatural
+tr,description,Üç gruptan 12 birlik,Üç klandan 12 birlik,"The game says ""klan"" for faction",minor
+id,words,kesatria,ksatria,"Players normally type ""ksatria""",minor
+id,words,teka-teki,puzzle,"""Teka-teki"" suggests riddles; players of this genre type ""puzzle""",unnatural
+id,description,pilih paketmu,pilih klanmu,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""paket"" sounds like a purchase bundle",wrong
+id,description,memecahkan segel,memecah segel,"The game says ""memecah segel""; ""memecahkan"" also means to solve",minor
+id,description,tiga faksi,tiga klan,"The game says ""klan"" for faction",minor
+id,description,menunjukkan jalannya,menunjukkan solusinya,"""Shows the way"" is vague; the source says a solution",minor
+vi,promo,12 đội quân,12 loại lính,"The game calls a unit ""lính""; ""đội quân"" means an army",wrong
+vi,promo,"không mua hàng, không tài khoản","không nạp tiền, không cần tài khoản","""Không mua hàng"" reads as ""no shopping""; players say ""nạp tiền"". ""Không tài khoản"" is clipped",unnatural
+vi,description,"Kéo hai đội quân đồ chơi giống nhau vào nhau, chúng sẽ thành một đội mạnh hơn.","Kéo hai lính đồ chơi giống nhau vào nhau, chúng sẽ thành một lính mạnh hơn.","The game calls a unit ""lính""; ""đội quân"" means an army, and the next sentence uses it for the whole army",wrong
+vi,description,chọn gói quân,chọn tộc của bạn,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""gói"" sounds like a purchase bundle",wrong
+vi,description,"bạn chỉ có ít tân binh, nên đội nào cũng quan trọng","bạn chỉ chiêu mộ được ít lính, nên lính nào cũng quan trọng","Switches from recruits to teams mid-sentence; the game says ""chiêu mộ"" and ""lính""",unnatural
+vi,description,Đội nào còn đứng vững sẽ,Lính nào còn trụ lại sẽ,"The game calls a unit ""lính""; ""đội quân"" means an army",minor
+vi,description,"12 đội quân thuộc ba phe, mỗi đội một tài riêng","12 loại lính thuộc ba tộc, mỗi loại một tài riêng","The game says ""lính"" and ""tộc""",wrong
+vi,description,diện mạo mới,kiểu trang trí mới,"The game calls looks ""Trang trí"" and ""kiểu""",minor
+vi,description,CÔNG BẰNG VÀ YÊN TĨNH,CÔNG BẰNG VÀ NHẸ NHÀNG,"""Yên tĩnh"" describes a silent place, not a game",unnatural
+vi,description,không mua hàng,không nạp tiền,"""Không mua hàng"" reads as ""no shopping""",unnatural
+ja,words,",バトル",,"Repeats ""オートバトル"" and frees space",minor
+ja,short,マージして,合成して,"The game says ""合成""; ""マージ"" stays in the search words",minor
+ja,promo,すべて遊んで手に入ります。,どれも遊ぶだけで手に入ります。,"Literal; does not read as ""you earn it all by playing""",unnatural
+ja,description,・偵察:戦う前に敵がすべて見えます。使うパックを選びます。,・偵察：戦う前に敵がすべて見えます。それから陣営を選びます。,"""パック"" sounds like a purchase or gacha pack, the game says ""陣営""; half-width colon",wrong
+ja,description,・雇ってマージ:雇える数はわずか。,・招集して合成：招集できる数はわずか。,"""雇う"" is hiring for pay; the game says ""招集"" and ""合成""; half-width colon",unnatural
+ja,description,・戦闘:あとは部隊におまかせ。立っている部隊が,・戦闘：あとは部隊におまかせ。最後まで残った部隊が,"""立っている"" only means standing up; the game says ""残った""; half-width colon",unnatural
+ko,promo,"광고도, 구매도, 계정도 없습니다. 모두 플레이로 얻습니다.","광고도, 결제도, 계정도 없습니다. 모든 것은 플레이해서 얻습니다.","Players say ""결제"" for in-app purchases; the last sentence is clipped and stiff",unnatural
+ko,description,팩을 고릅니다,진영을 고릅니다,"The game calls the chosen faction this (scout.pack, tutorial.pack); ""팩"" sounds like a purchase or card pack",wrong
+ko,description,"10개 장, 성채 200곳","10개 챕터, 성채 200곳","""10개 장"" is hard to read; games say ""챕터""",unnatural
+ko,description,구매 없음,결제 없음,"Players say ""결제"" for in-app purchases",unnatural
+zh-Hans,subtitle,",",，,Half-width comma in Chinese running text,wrong
+zh-Hans,short,"合成玩具小队,侦察敌人,攻下200座堡垒。没有广告,可以离线玩。",合成玩具小队，侦察敌人，攻下200座堡垒。没有广告，可以离线玩。,Half-width comma in Chinese running text,wrong
+zh-Hans,promo,"200座堡垒,12种小队,5类堡垒。没有广告,没有内购,不用账号。一切都靠玩来获得。",200座堡垒，12种小队，5类堡垒。没有广告，没有内购，不用账号。所有奖励都靠游玩获得。,Half-width comma in Chinese running text; the last sentence is a stiff literal translation,wrong
+zh-Hans,description,"把两个相同的玩具小队拖到一起,它们就会变成一个更强的小队。排好你的小军队,看清对面是谁,然后攻下堡垒。",把两个相同的玩具小队拖到一起，它们就会变成一个更强的小队。排好你的小军队，看清对面是谁，然后攻下堡垒。,Half-width comma in Chinese running text,wrong
+zh-Hans,description,"- 侦察:开战前就能看到所有敌人,再选择你的小队包。",- 侦察：开战前就能看到所有敌人，再选择你的阵营。,"""小队包"" sounds like a purchase pack, the game says ""阵营""; half-width punctuation",wrong
+zh-Hans,description,"- 招募与合成:招募次数不多,每一个都很重要。",- 招募与合成：招募次数不多，每一次都很重要。,"Measure word does not match ""次数""; half-width punctuation",wrong
+zh-Hans,description,- 战斗:剩下的交给小队。还站着的小队会,- 战斗：剩下的交给小队。幸存的小队会,"""还站着的"" is literal, the game says ""幸存""; half-width colon",unnatural
+zh-Hans,description,"10个章节,200座堡垒",10个章节，200座堡垒,Half-width comma in Chinese running text,wrong
+zh-Hans,description,"三个阵营,12种小队,各有所长",三个阵营，12种小队，各有所长,Half-width comma in Chinese running text,wrong
+zh-Hans,description,"5类堡垒,各有各的规则",5类堡垒，各有各的规则,Half-width comma in Chinese running text,wrong
+zh-Hans,description,"攻下的堡垒会在你离开时送来金币,可以换取新外观",攻下的堡垒会在你离线时送来金币，可以换取新装扮,"The game says ""离线"" and ""装扮""; half-width comma",wrong
+zh-Hans,description,"没有广告,没有内购",没有广告，没有内购,Half-width comma in Chinese running text,wrong
+zh-Hans,description,"不用账号,不用联网",不用账号，不用联网,Half-width comma in Chinese running text,wrong
+zh-Hans,description,"输了三次?妮娅会演示一种解法,完全免费",输了三次？妮娅会演示一种解法，完全免费,Half-width question mark and comma,wrong
+zh-Hans,description,"支持15种语言,可在设置中更换",支持15种语言，可在设置中更换,Half-width comma in Chinese running text,wrong
+zh-Hant,subtitle,"合成玩具小隊,攻下堡壘",合成玩具士兵，攻下堡壘,"The game says ""士兵"" and never ""小隊""; half-width comma",wrong
+zh-Hant,short,"合成玩具小隊,偵察敵人,攻下200座堡壘。沒有廣告,可以離線玩。",合成玩具士兵，偵察敵人，攻下200座堡壘。沒有廣告，可以離線玩。,"The game says ""士兵"" and never ""小隊""; half-width commas",wrong
+zh-Hant,promo,"200座堡壘,12種小隊,5類堡壘。沒有廣告,沒有內購,不用帳號。一切都靠玩來獲得。",200座堡壘，12種士兵，5類堡壘。沒有廣告，沒有內購，不用帳號。所有獎勵都靠遊玩獲得。,"The game says ""士兵"" and never ""小隊""; half-width commas; the last sentence is stiff",wrong
+zh-Hant,description,"把兩個相同的玩具小隊拖到一起,它們就會變成一個更強的小隊。排好你的小軍隊,看清對面是誰,然後攻下堡壘。",把兩名相同的玩具士兵拖曳到一起，就會合成一名更強的士兵。排好你的小軍隊，看清對面是誰，然後攻下堡壘。,"The game says ""士兵"" and never ""小隊""; half-width commas",wrong
+zh-Hant,description,"- 偵察:開戰前就能看到所有敵人,再選擇你的小隊包。",- 偵察：開戰前就能看到所有敵人，再選擇你的陣營。,"""小隊包"" sounds like a purchase pack, the game says ""陣營""; half-width punctuation",wrong
+zh-Hant,description,"- 招募與合成:招募次數不多,每一個都很重要。",- 招募與合成：招募次數不多，每一次都很重要。,"Measure word does not match ""次數""; half-width punctuation",wrong
+zh-Hant,description,- 戰鬥:剩下的交給小隊。還站著的小隊會,- 戰鬥：剩下的交給士兵。倖存的士兵會,"""還站著的"" is literal, the game says ""倖存的士兵""; half-width colon",unnatural
+zh-Hant,description,"10個章節,200座堡壘",10個章節，200座堡壘,Half-width comma in Chinese running text,wrong
+zh-Hant,description,"三個陣營,12種小隊,各有所長",三個陣營，12種士兵，各有所長,"The game says ""士兵"" and never ""小隊""; half-width commas",wrong
+zh-Hant,description,"5類堡壘,各有各的規則",5類堡壘，各有各的規則,Half-width comma in Chinese running text,wrong
+zh-Hant,description,"攻下的堡壘會在你離開時送來金幣,可以換取新外觀",攻下的堡壘會在你離線時送來金幣，可以換取新造型,"The game says ""離線"" and ""造型""; half-width comma",wrong
+zh-Hant,description,"沒有廣告,沒有內購",沒有廣告，沒有內購,Half-width comma in Chinese running text,wrong
+zh-Hant,description,"不用帳號,不用連網",不用帳號，不用連網,Half-width comma in Chinese running text,wrong
+zh-Hant,description,"輸了三次?妮婭會示範一種解法,完全免費",輸了三次？妮亞會示範一種解法，完全免費,"The game spells the name ""妮亞""; half-width question mark and comma",wrong
+zh-Hant,description,"支援15種語言,可在設定中更換",支援15種語言，可在設定中更換,Half-width comma in Chinese running text,wrong
