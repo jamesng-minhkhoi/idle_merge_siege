@@ -19,7 +19,8 @@ namespace IMS.EditorTools
             ti.mipmapEnabled = true;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.filterMode = FilterMode.Trilinear;
-            ti.npotScale = TextureImporterNPOTScale.None;
+            // Powers of two, or Unity leaves the picture uncompressed because of its mipmaps.
+            ti.npotScale = TextureImporterNPOTScale.ToLarger;
             ti.maxTextureSize = 4096;
             foreach (string platform in new[] { "Android", "iPhone" })
             {

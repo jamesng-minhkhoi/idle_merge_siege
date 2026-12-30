@@ -90,7 +90,7 @@ namespace IMS.View
         public float Delay;
     }
 
-    public sealed class BoardView3D
+    public sealed partial class BoardView3D
     {
         public const float CellSpacingX = 1.38f;
         public const float CellSpacingZ = 1.40f;
@@ -289,6 +289,7 @@ namespace IMS.View
 
             BuildGroundAndTiles();
             BuildEnvironmentProps();
+            BuildBanners();
             BuildLinePool(8);
             BuildProjectilePool();
             BuildParticlePool();
@@ -659,6 +660,7 @@ namespace IMS.View
                 _fortFactory.Configure(_fortVisual, rule);
                 _fortVisual.Root.transform.position = GetFortPosition();
             }
+            ApplyFortLook();
             EnsureCapturedFlags(_fortVisual);
             SetCapturedFlagVisible(_fortVisual, false);
             _fortVisual.Root.SetActive(true);
@@ -1079,6 +1081,7 @@ namespace IMS.View
                 _unitsById[id] = v;
             }
 
+            RefreshLook(v);
             v.VisualId = id;
             v.Root.SetActive(!dead);
             v.Root.transform.position = worldPos;
@@ -1662,6 +1665,7 @@ namespace IMS.View
             _lastDragGhostPos = worldPos;
             _hasLastDragGhostPos = true;
 
+            RefreshLook(_dragGhost);
             _dragGhost.Lifted = true;
             _dragGhost.Root.SetActive(true);
             _dragGhost.Root.transform.position = worldPos;
@@ -2127,14 +2131,17 @@ namespace IMS.View
             Color bodyTint = hitTint > 0.001f
                 ? new Color(1.0f + hitTint, 1.0f - hitTint * 0.5f, 1.0f - hitTint, 1f)
                 : Color.white;
+            bool player = v.Side == TeamSide.Player;
+            if (player && _champion) bodyTint *= new Color(0.70f, 1.18f, 1.23f);
             ToyMaterialLibrary.ApplyBlockToMany(v.AllRenderers, bodyTint, 0f, grey);
-            if (v.Tier >= 4 && v.BaseRenderers != null)
+            if (player && _champion) ApplyChampionArmour(v.BodyRenderer);
+            if ((v.Tier >= 4 || (player && _champion)) && v.BaseRenderers != null)
             {
                 ToyMaterialLibrary.ApplyBlockToMany(v.BaseRenderers, v.BaseTierTint, 0f, grey);
             }
             if (v.TeamRingRenderer != null)
             {
-                ToyMaterialLibrary.ApplyBlock(v.TeamRingRenderer, v.BaseTierTint, 0f, grey);
+                ToyMaterialLibrary.ApplyBlock(v.TeamRingRenderer, player && _amber ? new Color(1.3f, 0.61f, 0.09f) : v.BaseTierTint, 0f, grey);
             }
         }
 

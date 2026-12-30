@@ -468,6 +468,7 @@ namespace IMS.View
             {
                 return;
             }
+            _board.ApplyLooks(session.Progress);
 
             GameState state = session.State;
             bool stateChanged = state != _lastVisualState;
@@ -609,6 +610,7 @@ namespace IMS.View
             {
                 return;
             }
+            _board.ApplyLooks(session.Progress);
 
             bool modalOpen = _pageStack.Count > 0;
             bool showBoard = ShouldShowBoard(session.State, TopPage);

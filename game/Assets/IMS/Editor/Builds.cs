@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -34,6 +35,33 @@ namespace IMS.EditorTools
             Build(BuildTarget.iOS);
         }
 
+        /// <summary>Logs the picture formats for the current target without building.</summary>
+        public static void CheckPictures()
+        {
+            EditorApplication.Exit(PicturesAreCompressed() ? 0 : 3);
+        }
+
+        /// <summary>An uncompressed set once made the app 1.1 GB on the phone, so a build stops when pictures are not packed.</summary>
+        private static bool PicturesAreCompressed()
+        {
+            Debug.Log("[Builds] picture override was " + EditorUserBuildSettings.overrideTextureCompression
+                + ", active target " + EditorUserBuildSettings.activeBuildTarget);
+            EditorUserBuildSettings.overrideTextureCompression = OverrideTextureCompression.NoOverride;
+            AssetDatabase.Refresh();
+            int bad = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/UI", "Assets/Resources/Ground" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (picture != null && picture.width * picture.height > UiImport.SmallPixels && !UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(picture.format))
+                {
+                    if (bad++ < 5) Debug.LogError("[Builds] not compressed: " + path + " " + picture.format);
+                }
+            }
+            Debug.Log("[Builds] pictures not compressed: " + bad);
+            return bad == 0;
+        }
+
         private static void Build(BuildTarget target)
         {
             string output = Environment.GetEnvironmentVariable("IMS_BUILD_OUT");
@@ -49,6 +77,11 @@ namespace IMS.EditorTools
                 Directory.CreateDirectory(folder);
             }
             IconSetup.Apply();
+            if (!PicturesAreCompressed())
+            {
+                EditorApplication.Exit(3);
+                return;
+            }
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { "Assets/IMS/Scenes/Boot.unity" },

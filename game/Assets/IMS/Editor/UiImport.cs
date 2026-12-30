@@ -6,6 +6,11 @@ namespace IMS.EditorTools
     /// <summary>Interface pictures in Resources/UI become full-rect sprites, ASTC on phones.</summary>
     public sealed class UiImport : AssetPostprocessor
     {
+        public const int SmallPixels = 160 * 160;
+
+        /// <summary>Raise this when the import rules change, so every machine imports again.</summary>
+        public override uint GetVersion() { return 2; }
+
         private void OnPreprocessTexture()
         {
             if (!assetPath.Replace('\\', '/').StartsWith("Assets/Resources/UI/", System.StringComparison.OrdinalIgnoreCase))
@@ -15,7 +20,11 @@ namespace IMS.EditorTools
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;
-            ti.mipmapEnabled = !assetPath.Contains("scene_table");
+            // Unity leaves a picture with mipmaps uncompressed unless both sides are powers of two, and says so only in the
+            // inspector. Only small signs, which are often drawn below their own size, keep mipmaps.
+            int width, height;
+            ti.GetSourceTextureWidthAndHeight(out width, out height);
+            ti.mipmapEnabled = width * height <= SmallPixels;
             ti.alphaIsTransparency = true;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.filterMode = FilterMode.Trilinear;
