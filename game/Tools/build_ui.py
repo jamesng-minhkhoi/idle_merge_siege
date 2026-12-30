@@ -7,7 +7,7 @@ from PIL import Image, ImageFilter
 
 OUT = pathlib.Path(__file__).resolve().parents[1] / "Assets/Resources/UI"
 PAD = 0.10          # same number as UiKit.ShadowPad
-NO_SHADOW = ("scene_table", "seal_seg_", "scales_front", "health_bar")
+NO_SHADOW = ("scene_table", "seal_seg_", "scales_front", "health_bar", "bit_")
 SKIP = ("outline", "container_mini_case_looks_", "look_preview")
 
 def shadow(im: Image.Image, big: bool) -> Image.Image:
