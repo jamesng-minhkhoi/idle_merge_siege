@@ -2913,7 +2913,7 @@ namespace IMS.View
                     lockedGo.transform.position = new Vector3(pos.x, -0.09f, pos.z);
                     lockedGo.transform.rotation = Quaternion.Euler(0f, turnDeg, 0f);
                     lockedGo.transform.localScale = new Vector3(1.30f, 0.65f, 1.26f);
-                    SetupStaticPropRenderers(lockedGo, castShadow: false);
+                    SetupStaticPropRenderers(lockedGo, castShadow: false, material: _ground.ClosedTiles);
                     lockedGo.SetActive(false);
                     _playerLockedTileGos[c] = lockedGo;
                 }
@@ -3047,7 +3047,7 @@ namespace IMS.View
                 tileGo.transform.position = new Vector3(pos.x, -0.09f, pos.z);
                 tileGo.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
                 tileGo.transform.localScale = new Vector3(1.30f, 0.60f, 1.26f);
-                SetupStaticPropRenderers(tileGo, castShadow: false);
+                SetupStaticPropRenderers(tileGo, castShadow: false, material: _ground.Tiles);
                 borderRenderer = null;
                 tileRoot = tileGo;
                 return tileGo.GetComponentsInChildren<Renderer>(true);

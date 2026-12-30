@@ -19,14 +19,16 @@ namespace IMS.View
             public Color Foliage;
             public Color Top;
             public Color Stone;
+            public Color Tile;
+            public Color Closed;
         }
 
         private static readonly Region[] Regions =
         {
-            new Region { Picture = "ground_meadow", Foliage = Color.white, Top = new Color(1f, 1f, 1f, 0f), Stone = Color.white },
-            new Region { Picture = "ground_autumn", Foliage = new Color(1.70f, 0.82f, 0.42f), Top = new Color(1f, 1f, 1f, 0f), Stone = new Color(1.02f, 0.97f, 0.90f) },
-            new Region { Picture = "ground_snow", Foliage = new Color(0.62f, 0.86f, 0.95f), Top = new Color(0.93f, 0.97f, 1f, 0.85f), Stone = new Color(0.92f, 0.97f, 1.06f) },
-            new Region { Picture = "ground_ember", Foliage = new Color(0.95f, 0.50f, 0.36f), Top = new Color(1f, 1f, 1f, 0f), Stone = new Color(0.90f, 0.80f, 0.78f) },
+            new Region { Picture = "ground_meadow", Foliage = Color.white, Top = new Color(1f, 1f, 1f, 0f), Stone = Color.white, Tile = Color.white, Closed = Color.white },
+            new Region { Picture = "ground_autumn", Foliage = new Color(1.70f, 0.82f, 0.42f), Top = new Color(1f, 1f, 1f, 0f), Stone = new Color(1.02f, 0.97f, 0.90f), Tile = new Color(1.03f, 0.95f, 0.84f), Closed = new Color(1.25f, 0.92f, 0.68f) },
+            new Region { Picture = "ground_snow", Foliage = new Color(0.62f, 0.86f, 0.95f), Top = new Color(0.78f, 0.90f, 1f, 0.85f), Stone = new Color(0.92f, 0.97f, 1.06f), Tile = new Color(0.88f, 0.98f, 1.12f), Closed = new Color(0.8f, 0.9f, 1.5f) },
+            new Region { Picture = "ground_ember", Foliage = new Color(0.95f, 0.50f, 0.36f), Top = new Color(1f, 1f, 1f, 0f), Stone = new Color(0.90f, 0.80f, 0.78f), Tile = new Color(0.84f, 0.74f, 0.72f), Closed = new Color(1.02f, 0.58f, 0.78f) },
         };
 
         private readonly Material _ground;
@@ -35,6 +37,9 @@ namespace IMS.View
 
         public Material Foliage { get; private set; }
         public Material Stone { get; private set; }
+        /// <summary>The cells: the land colours them, and their own highlight tint still works on top.</summary>
+        public Material Tiles { get; private set; }
+        public Material ClosedTiles { get; private set; }
         public int RegionIndex { get { return _region; } }
 
         public static int RegionOf(int level)
@@ -47,6 +52,9 @@ namespace IMS.View
             _ground = new Material(Resources.Load<Shader>("Ground/Ground")) { name = "IMS_Ground" };
             Foliage = new Material(ToyMaterialLibrary.SharedMaterial) { name = "IMS_Foliage" };
             Stone = new Material(ToyMaterialLibrary.SharedMaterial) { name = "IMS_SceneStone" };
+            Tiles = new Material(ToyMaterialLibrary.SharedMaterial) { name = "IMS_Tiles" };
+            ClosedTiles = new Material(ToyMaterialLibrary.SharedMaterial) { name = "IMS_ClosedTiles" };
+            Foliage.SetFloat("_TopFrom", 0.22f);
 
             var mesh = new Mesh { name = "IMS_GroundPlane" };
             mesh.vertices = new[] { new Vector3(X0, Y, Z0), new Vector3(X0, Y, Z1), new Vector3(X1, Y, Z1), new Vector3(X1, Y, Z0) };
@@ -89,6 +97,9 @@ namespace IMS.View
             }
             Foliage.SetColor("_Tint", r.Foliage);
             Foliage.SetColor("_TopColor", r.Top);
+            Tiles.SetColor("_Land", r.Tile);
+            ClosedTiles.SetColor("_Land", r.Closed);
+            ClosedTiles.SetColor("_TopColor", new Color(r.Top.r, r.Top.g, r.Top.b, r.Top.a * 0.6f));
             Stone.SetColor("_Tint", r.Stone);
             Stone.SetColor("_TopColor", new Color(r.Top.r, r.Top.g, r.Top.b, r.Top.a * 0.55f));
         }
