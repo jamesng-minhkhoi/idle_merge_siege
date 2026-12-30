@@ -95,9 +95,9 @@ def plume_lock(name, pts, hs, ws, mat, bone, seg=8, sub=3):
     if len(rows[-1]) > 1: bm.faces.new(rows[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return kit3d._obj(name, bm, mat, bone, angle=70)
-plume_lock('plume1', [(0,-.06,2.04),(0,.04,2.27),(0,.30,2.46),(0,.62,2.37),(0,.90,2.23),(0,1.16,2.40)], (.10,.15,.17,.14,.085,0.0), (.075,.115,.125,.095,.055,0.0), 'plumeb', 'head')
-plume_lock('plume2', [(.02,.04,2.00),(.05,.22,2.17),(.06,.48,2.21),(.05,.76,1.99),(.04,1.03,2.08)], (.085,.125,.13,.09,0.0), (.065,.095,.098,.06,0.0), 'plumeb', 'head')
-plume_lock('plume3', [(-.02,.12,1.98),(-.05,.30,2.07),(-.06,.52,2.03),(-.05,.72,1.82),(-.04,.90,1.88)], (.07,.10,.10,.065,0.0), (.055,.078,.075,.042,0.0), 'plumeb', 'head')
+plume_lock('plume1', [(0,-.05,2.00),(0,.07,2.20),(0,.34,2.34),(0,.68,2.20),(0,.96,2.06),(0,1.22,2.20)], (.10,.15,.17,.14,.085,0.0), (.075,.115,.125,.095,.055,0.0), 'plumeb', 'head')
+plume_lock('plume2', [(.02,.05,1.96),(.05,.25,2.10),(.06,.52,2.10),(.05,.82,1.87),(.04,1.08,1.94)], (.085,.125,.13,.09,0.0), (.065,.095,.098,.06,0.0), 'plumeb', 'head')
+plume_lock('plume3', [(-.02,.13,1.94),(-.05,.33,2.01),(-.06,.56,1.94),(-.05,.77,1.72),(-.04,.95,1.77)], (.07,.10,.10,.065,0.0), (.055,.078,.075,.042,0.0), 'plumeb', 'head')
 # --- body: shorter dark navy tunic & sleeves, slim collar trim, brown belt
 lathe('tunic', [(.22,.50),(.35,.51),(.33,.57),(.29,.66),(.30,.80),(.29,.96)], 'navy', lambda co: {'hips': 1-max(0,min(1,(co.z-.64)/.22)), 'chest': max(0,min(1,(co.z-.64)/.22))}, 20, 1, .86, angle=70, wob=lambda a, z: 1+(.045*sin(6*a+.6) if z < .58 else 0))
 lathe('chest', [(.27,.74),(.34,.83),(.375,.97),(.345,1.10),(.23,1.18)], 'navy', 'chest', 20, 1, .85, angle=60, wob=lambda a, z: 1+.08*max(0, cos(a+pi/2))**8)
@@ -114,14 +114,14 @@ def rsq(hx, hy, c):
 for s, k in ((1,'l'), (-1,'r')):
     X = Matrix.Rotation(radians(90*s),4,'Y'); UA, LA, H = 'upperarm.'+k, 'lowerarm.'+k, 'hand.'+k
     lathe('sleeve', [(.105,.16),(.135,.26),(.128,.44),(.105,.52)], 'navy', UA, 12, at=(0,0,1.107), rot=X, angle=70)
-    # bigger rounded-square pale steel pauldron standing clear of chest with broad near-white top facet
+    # blocky faceted pale steel pauldron standing clear of chest with crisp flat planes
     pv, pf = [], []
-    rp = [(rsq(.245,.250,.065),-.145),(rsq(.268,.272,.072),-.010),(rsq(.238,.242,.075),.135),(rsq(.168,.172,.058),.175)]
+    rp = [(rsq(.252,.252,.042),-.150),(rsq(.278,.268,.044),-.015),(rsq(.242,.236,.042),.120),(rsq(.175,.170,.032),.175)]
     for pts, z in rp: pv += [(s*x, y, z) for x, y in pts]
     for r in range(len(rp)-1):
         a, b = r*8, (r+1)*8; pf += [(a+i, a+(i+1)%8, b+(i+1)%8, b+i) for i in range(8)]
     pf += [tuple(range(7,-1,-1)), tuple(range(24,32))]
-    solid('plate', pv, pf, 'psteel', UA, Matrix.Translation((s*.435,0,1.185)) @ Matrix.Rotation(radians(s*14),4,'Y'), bevel=.018, angle=32)
+    solid('plate', pv, pf, 'psteel', UA, Matrix.Translation((s*.435,0,1.185)) @ Matrix.Rotation(radians(s*14),4,'Y'), bevel=.009, angle=18)
     lathe('fore', [(.10,.44),(.175,.48),(.200,.57),(.175,.67),(.12,.71)], 'capeb', LA, 14, at=(0,0,1.107), rot=X, angle=70)
     lathe('cuff', [(.10,.66),(.15,.675),(.155,.73),(.12,.75)], 'silver', LA, 14, at=(0,0,1.107), rot=X, bevel=.012)
     ball('fist', (s*.825,.0,1.085), (.125,.115,.115), 'silver', H, 14, 9); ball('thumb', (s*.775,-.095,1.11), (.055,.06,.05), 'silver', H, 9, 6); 
@@ -140,7 +140,8 @@ for w, z in st:
 for i in range(len(st)-1):
     a = 4*i; bf += [(a+j, a+(j+1)%4, a+4+(j+1)%4, a+4+j) for j in range(4)]
 solid('blade', bv, bf+[(3,2,1,0)], 'bsteel', 'handslot.r', G, .0, 16)
-knight = join('IceKnight', rig)
+LITE = os.environ.get('IMS_LITE') == '1'
+knight = join('IceKnight', rig, max_tris=4500 if LITE else None, protect=('shade', 'eye', 'glint') if LITE else None)
 # --- round base: flatter grass with NO tufts over feet, thicker stone ring with fewer stones
 lathe('soil', [(.55,-.02),(.58,-.02),(.59,.055),(.55,.075),(.28,.078),(0,.078)], 'grass', None, 24, angle=80, wob=lambda a, z: 1+.015*sin(6*a))
 N = 6; edge = [2*pi*(i+.10*random.uniform(-1,1))/N for i in range(N)]
@@ -153,7 +154,7 @@ for i in range(N):
     for t in range(q):
         for j in range(4): f.append((4*t+j, 4*t+4+j, 4*t+4+(j+1)%4, 4*t+(j+1)%4))
     solid('stone', v, f, 'castle2', None, bevel=.026, angle=25)
-base = join('Base')
+base = join('Base', max_tris=500 if LITE else None)
 tris = lambda o: len(o.data.polygons)
 print('TRIS', tris(knight), tris(base))
 os.makedirs(OUT, exist_ok=True)
@@ -170,11 +171,11 @@ def stance(src, name, step=2):
     f0, f1 = (int(x) for x in A.frame_range); fr = list(range(f0, f1+1, step))
     for f in fr:
         bpy.context.scene.frame_set(f); up(); s = math.sin(2*pi*(f-f0)/(f1-f0))
-        m = P['hips'].matrix.copy(); m.translation.z -= .085; P['hips'].matrix = m; up()
-        for k, sg, fwd in (('l',1,-10),('r',-1,12)):
-            q = Matrix.Rotation(radians(-33*sg),3,'Y') @ Matrix.Rotation(radians(fwd),3,'X'); q = q.to_quaternion()
-            turn('upperleg.'+k, q); turn('foot.'+k, (Matrix.Rotation(radians(18*sg),3,'Z').to_quaternion() @ q.inverted()))
-        turn('chest', Matrix.Rotation(radians(20),3,'X').to_quaternion()); turn('head', Matrix.Rotation(radians(-19),3,'X').to_quaternion())
+        m = P['hips'].matrix.copy(); m.translation.z -= .13; P['hips'].matrix = m; up()
+        for k, sg, fwd in (('l',1,-12),('r',-1,14)):
+            q = Matrix.Rotation(radians(-41*sg),3,'Y') @ Matrix.Rotation(radians(fwd),3,'X'); q = q.to_quaternion()
+            turn('upperleg.'+k, q); turn('foot.'+k, (Matrix.Rotation(radians(20*sg),3,'Z').to_quaternion() @ q.inverted()))
+        turn('chest', Matrix.Rotation(radians(26),3,'X').to_quaternion()); turn('head', Matrix.Rotation(radians(-24),3,'X').to_quaternion())
         aim('upperarm.r', (-.60,-.38,-.70+.02*s)); aim('lowerarm.r', (-.22,-.95,.10+.04*s)); aim('hand.r', (-.22,-.95,.10))
         d = P['handslot.r'].matrix.to_3x3() @ blade; turn('hand.r', d.rotation_difference(Vector((-.70,-.10,.75+.03*s))))
         aim('upperarm.l', (.70,.10,-.70+.02*s)); aim('lowerarm.l', (.22,-.55,-.80)); aim('hand.l', (.10,-.70,-.70))

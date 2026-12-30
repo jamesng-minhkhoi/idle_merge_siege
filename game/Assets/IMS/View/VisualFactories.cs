@@ -29,6 +29,12 @@ namespace IMS.View
         // Model & procedural animation metadata
         public bool UsesModel { get; set; }
         public bool UsesPainted { get; set; }
+        public bool UsesIms3d { get; set; }
+        public Ims3dInstance Ims3dInstance { get; set; }
+        public Ims3dPlayer Ims3dPlayer { get; set; }
+        public Vector3 LastWorldPos { get; set; }
+        public bool HasLastWorldPos { get; set; }
+        public float MoveGraceTimer { get; set; }
         public Renderer PaintedShadowRenderer { get; set; }
         public Texture2D PaintedTexture { get; set; }
         public float PaintedBaseTileWidth { get; set; } = -1f;
@@ -132,15 +138,26 @@ namespace IMS.View
             LastAppliedChilled = false;
             PaintedChilled = false;
             LastAppliedBaseTint = new Color(-1f, -1f, -1f, -1f);
+            HasLastWorldPos = false;
+            MoveGraceTimer = 0f;
 
             if (ModelRoot != null)
             {
                 ModelRoot.localPosition = Vector3.zero;
-                if (!UsesPainted)
+                if (UsesIms3d)
+                {
+                    ModelRoot.localRotation = Quaternion.Euler(0f, ModelUnitFactory.GetIms3dBaseYaw(Side), 0f);
+                }
+                else if (!UsesPainted)
                 {
                     ModelRoot.localRotation = Side == TeamSide.Player ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
                 }
                 ModelRoot.localScale = Vector3.one * BaseScale;
+            }
+            if (UsesIms3d && Ims3dPlayer != null)
+            {
+                Ims3dPlayer.ResetToRest();
+                Ims3dPlayer.Play(Ims3dPlayer.ClipStance, 0f);
             }
             if (BodyPart != null)
             {
@@ -165,6 +182,11 @@ namespace IMS.View
         public Vector3 LabelAnchorOffset { get; set; }
 
         public bool UsesModel { get; set; }
+        public bool UsesIms3d { get; set; }
+        public Ims3dInstance Ims3dInstance { get; set; }
+        public Ims3dPlayer Ims3dPlayer { get; set; }
+        public int Ims3dBreakStage { get; set; }
+        public Vector3[] BreakDustOffsets { get; set; }
         public FortRule Rule { get; set; }
         public Transform ModelRoot { get; set; }
         public Transform DoorLeft { get; set; }
@@ -234,6 +256,11 @@ namespace IMS.View
             RightSealPulseTimer = 0f;
             RegrowthTimer = 0f;
             PreferredFaction = null;
+            if (UsesIms3d && Ims3dPlayer != null)
+            {
+                Ims3dPlayer.ResetToRest();
+                Ims3dBreakStage = 0;
+            }
 
             if (DoorLeft != null) DoorLeft.localRotation = DoorLeftRestRot;
             if (DoorRight != null) DoorRight.localRotation = DoorRightRestRot;

@@ -8,8 +8,37 @@ namespace IMS.View
 {
     public sealed class ModelUnitFactory : IUnitVisualFactory
     {
+        // IMS3D models face -Z in Unity; player troops face enemy (+Z) turned 25 deg so shoulder/face shows from behind.
+        public const float Ims3dPlayerYaw = 155f;
+        public const float Ims3dEnemyYaw = 0f;
+        public const float Ims3dRank1WidthRatio = 0.80f;
+
         private readonly Dictionary<string, GameObject> _prefabCache = new Dictionary<string, GameObject>(StringComparer.Ordinal);
         private readonly GreyUnitVisualFactory _fallback = new GreyUnitVisualFactory();
+
+        public static float GetIms3dBaseYaw(TeamSide side)
+        {
+            return side == TeamSide.Player ? Ims3dPlayerYaw : Ims3dEnemyYaw;
+        }
+
+        public static float ComputeIms3dUnitScale(Ims3dModel model, int tier)
+        {
+            int clampedTier = Mathf.Clamp(tier, 1, 5);
+            float targetWidth = BoardView3D.CellTileWidth * Ims3dRank1WidthRatio;
+            float restWidth = 1f;
+            if (model != null)
+            {
+                float totalWidth = model.RestBounds.size.x;
+                float baseDepth = model.BaseBounds.size.z;
+                restWidth = Mathf.Max(totalWidth, baseDepth);
+                if (restWidth < 0.01f)
+                {
+                    restWidth = 1f;
+                }
+            }
+            float rankMul = RankScale(clampedTier) / RankScale(1);
+            return (targetWidth / restWidth) * rankMul;
+        }
 
         public static string GetModelResourcePath(UnitDef unit)
         {
@@ -72,6 +101,15 @@ namespace IMS.View
 
         public UnitVisual Create(Transform parent, UnitDef unit, int tier, TeamSide side)
         {
+            if (unit != null && !string.IsNullOrEmpty(unit.Id))
+            {
+                Ims3dModel ims3d = Ims3dModel.Load(Ims3dModel.ResourcesFolder + unit.Id);
+                if (ims3d != null)
+                {
+                    return CreateIms3dUnit(parent, unit, tier, side, ims3d);
+                }
+            }
+
             GameObject prefab = LoadPrefab(unit);
             if (prefab == null)
             {
@@ -225,6 +263,50 @@ namespace IMS.View
             return tier <= 1 ? 0.94f : tier == 2 ? 1.06f : tier == 3 ? 1.17f : tier == 4 ? 1.21f : 1.25f;
         }
 
+        private UnitVisual CreateIms3dUnit(Transform parent, UnitDef unit, int tier, TeamSide side, Ims3dModel model)
+        {
+            var root = new GameObject("UnitVisual");
+            root.transform.SetParent(parent, false);
+
+            Ims3dInstance inst = model.CreateInstance(root.transform, "Model");
+            inst.Root.transform.localPosition = Vector3.zero;
+            inst.Root.transform.localRotation = Quaternion.Euler(0f, GetIms3dBaseYaw(side), 0f);
+            inst.Root.transform.localScale = Vector3.one;
+
+            GameObject bodyGo = inst.Root;
+            GameObject baseGo = inst.Root;
+            Renderer bodyRend = inst.Renderers.Length > 0 ? inst.Renderers[0] : null;
+            Renderer baseRend = bodyRend;
+            for (int i = 0; i < model.Meshes.Length && i < inst.Renderers.Length; i++)
+            {
+                if (string.Equals(model.Meshes[i].Name, "Body", StringComparison.Ordinal))
+                {
+                    bodyGo = inst.Renderers[i].gameObject;
+                    bodyRend = inst.Renderers[i];
+                }
+                else if (string.Equals(model.Meshes[i].Name, "Base", StringComparison.Ordinal))
+                {
+                    baseGo = inst.Renderers[i].gameObject;
+                    baseRend = inst.Renderers[i];
+                }
+            }
+
+            var visual = new UnitVisual(root, bodyGo, baseGo, bodyRend, baseRend)
+            {
+                UsesModel = true,
+                UsesIms3d = true,
+                ModelKey = unit.Id,
+                ModelRoot = inst.Root.transform,
+                Ims3dInstance = inst,
+                Ims3dPlayer = inst.Player,
+                AllRenderers = inst.Renderers,
+                BaseRenderers = new Renderer[0]
+            };
+
+            Configure(visual, unit, tier, side);
+            return visual;
+        }
+
         public void Configure(UnitVisual visual, UnitDef unit, int tier, TeamSide side)
         {
             if (visual == null)
@@ -237,6 +319,30 @@ namespace IMS.View
                 visual.UnitDef = unit;
                 visual.Tier = tier;
                 visual.Side = side;
+                return;
+            }
+            if (visual.UsesIms3d)
+            {
+                int imsTier = Mathf.Clamp(tier, 1, 5);
+                visual.UnitDef = unit;
+                visual.Tier = imsTier;
+                visual.Side = side;
+
+                Ims3dModel imsModel = visual.Ims3dInstance != null ? visual.Ims3dInstance.Model : null;
+                float imsScale = ComputeIms3dUnitScale(imsModel, imsTier);
+                visual.BaseScale = imsScale;
+                visual.BaseTierTint = Color.white;
+
+                if (visual.ModelRoot != null)
+                {
+                    visual.ModelRoot.localRotation = Quaternion.Euler(0f, GetIms3dBaseYaw(side), 0f);
+                    visual.ModelRoot.localScale = Vector3.one * imsScale;
+                }
+                float topY = imsModel != null ? (imsModel.RestBounds.max.y * imsScale + 0.14f) : (1.48f * imsScale);
+                visual.LabelAnchorOffset = new Vector3(0f, topY, 0f);
+                visual.FootAnchorOffset = new Vector3(0f, 0.04f, -0.44f * Mathf.Max(0.95f, imsScale));
+                visual.Root.name = unit != null ? ("Unit_" + side + "_" + unit.Id + "_T" + imsTier) : "Unit";
+                visual.ResetTransientAnimations();
                 return;
             }
 
@@ -412,6 +518,19 @@ namespace IMS.View
 
         public FortVisual Create(Transform parent, FortRule rule)
         {
+            if (rule == FortRule.GATE)
+            {
+                Ims3dModel ims3dFort = Ims3dModel.Load(Ims3dModel.ResourcesFolder + "Fort");
+                if (ims3dFort != null)
+                {
+                    var fortRoot = new GameObject("Fort_" + rule.ToString());
+                    fortRoot.transform.SetParent(parent, false);
+                    var imsVisual = new FortVisual(fortRoot, fortRoot, fortRoot, fortRoot);
+                    PopulateIms3dFort(imsVisual, ims3dFort, rule);
+                    return imsVisual;
+                }
+            }
+
             GameObject prefab = LoadPrefab(rule);
             if (prefab == null)
             {
@@ -437,6 +556,11 @@ namespace IMS.View
                 visual.Rule = rule;
                 return;
             }
+            if (visual.Rule == rule && visual.UsesIms3d && visual.Ims3dInstance != null)
+            {
+                visual.ResetSiegeState();
+                return;
+            }
             if (visual.Rule == rule && visual.ModelRoot != null)
             {
                 if (visual.DoorLeft != null) visual.DoorLeft.gameObject.SetActive(true);
@@ -450,6 +574,22 @@ namespace IMS.View
             {
                 UnityEngine.Object.Destroy(visual.Root.transform.GetChild(i).gameObject);
             }
+            visual.UsesIms3d = false;
+            visual.Ims3dInstance = null;
+            visual.Ims3dPlayer = null;
+            visual.Ims3dBreakStage = 0;
+            visual.BreakDustOffsets = null;
+
+            if (rule == FortRule.GATE)
+            {
+                Ims3dModel ims3dFort = Ims3dModel.Load(Ims3dModel.ResourcesFolder + "Fort");
+                if (ims3dFort != null)
+                {
+                    PopulateIms3dFort(visual, ims3dFort, rule);
+                    visual.Root.name = "Fort_" + rule.ToString();
+                    return;
+                }
+            }
 
             GameObject prefab = LoadPrefab(rule);
             if (prefab != null)
@@ -457,6 +597,79 @@ namespace IMS.View
                 PopulateModelFort(visual, prefab, rule);
                 visual.Root.name = "Fort_" + rule.ToString();
             }
+        }
+
+        private void PopulateIms3dFort(FortVisual visual, Ims3dModel model, FortRule rule)
+        {
+            visual.Rule = rule;
+            visual.UsesModel = true;
+            visual.UsesIms3d = true;
+            visual.Ims3dBreakStage = 0;
+
+            // IMS3D models already face -Z (toward the player/camera).
+            Ims3dInstance inst = model.CreateInstance(visual.Root.transform, "Model");
+            inst.Root.transform.localPosition = Vector3.zero;
+            inst.Root.transform.localRotation = Quaternion.identity;
+            inst.Root.transform.localScale = Vector3.one;
+
+            visual.ModelRoot = inst.Root.transform;
+            visual.Ims3dInstance = inst;
+            visual.Ims3dPlayer = inst.Player;
+            visual.DoorLeft = null;
+            visual.DoorRight = null;
+            visual.Seal = null;
+            visual.SealL = null;
+            visual.SealR = null;
+            visual.GemEmber = null;
+            visual.GemGrove = null;
+            visual.GemFrost = null;
+            visual.Core = null;
+            visual.Crystals = null;
+            visual.CrystalRestScales = null;
+            visual.CrystalRestPositions = null;
+            visual.CrystalRenderers = null;
+
+            // Anchor empty flag poles so EnsureCapturedFlags displays the player victory banners on Break3.
+            float flagY = Mathf.Clamp(model.RestBounds.max.y * 0.62f, 1.5f, 2.8f);
+            var flagL = new GameObject("flag");
+            flagL.transform.SetParent(inst.Root.transform, false);
+            flagL.transform.localPosition = new Vector3(-1.35f, flagY, -0.55f);
+            flagL.transform.localRotation = Quaternion.identity;
+            flagL.transform.localScale = Vector3.one;
+
+            var flagR = new GameObject("flag_r");
+            flagR.transform.SetParent(inst.Root.transform, false);
+            flagR.transform.localPosition = new Vector3(1.35f, flagY, -0.55f);
+            flagR.transform.localRotation = Quaternion.identity;
+            flagR.transform.localScale = Vector3.one;
+
+            visual.Flag = flagL.transform;
+            visual.FlagR = flagR.transform;
+            visual.FlagRestRot = Quaternion.identity;
+            visual.FlagRRestRot = Quaternion.identity;
+            visual.FlagRenderers = new Renderer[0];
+            visual.SealRenderers = new Renderer[0];
+            visual.SealLRenderers = new Renderer[0];
+            visual.SealRRenderers = new Renderer[0];
+            visual.CoreRenderers = new Renderer[0];
+            visual.GemEmberRenderers = new Renderer[0];
+            visual.GemGroveRenderers = new Renderer[0];
+            visual.GemFrostRenderers = new Renderer[0];
+
+            var dustOffsets = new Vector3[3]
+            {
+                new Vector3(-0.7f, 2.0f, -0.5f),
+                new Vector3(0.0f, 1.0f, -0.6f),
+                new Vector3(0.0f, 1.8f, -0.3f)
+            };
+            Ims3dMeshData md;
+            if (model.TryGetMesh("Tower", out md) && md.VertexCount > 0) dustOffsets[0] = md.RestBounds.center;
+            if (model.TryGetMesh("Doors", out md) && md.VertexCount > 0) dustOffsets[1] = md.RestBounds.center;
+            if (model.TryGetMesh("Keep", out md) && md.VertexCount > 0) dustOffsets[2] = md.RestBounds.center;
+            visual.BreakDustOffsets = dustOffsets;
+
+            visual.LabelAnchorOffset = new Vector3(0f, Mathf.Max(2.8f, model.RestBounds.max.y + 0.35f), 0f);
+            visual.ResetSiegeState();
         }
 
         private FortVisual BuildModelFort(GameObject root, GameObject prefab, FortRule rule)

@@ -115,8 +115,8 @@ PAINT = {
  'boots':  ('#1f1c26','#3b3743','#57525f','#847d8c','clean'),
  'trim':   ('#a35f14','#e8a233','#ffcf62','#fff0b0','clean'),
  'dark':   ('#120d10','#1d1518','#1d1518','#33272a','clean'),
- 'castle': ('#86694a','#c9aa80','#e8cfa6','#fff0d0','block'),
- 'castle2':('#6d5338','#ab8c66','#cfb38a','#f2dcb6','block'),
+ 'castle': ('#8f7354','#ccb088','#e7d0aa','#f8ebd0','block'),
+ 'castle2':('#816649','#bea079','#dbc19b','#f0dec0','block'),
  'tile':   ('#742412','#a83f22','#c8502f','#f29058','block'),
  'tile2':  ('#631d10','#96351c','#b64324','#e07f4c','block'),
  'wood':   ('#3a2116','#6b432b','#8a5a3a','#b98352','plank'),
@@ -195,8 +195,8 @@ def material(name):
         col = mix(col, S, rng(s2.outputs[0], .55, .9, 0, .55)); col = mix(col, E, rng(s2.outputs[1], .6, .9, 0, .5)); col = mix(col, E, rng(v.outputs[0], .035, .0, 0, .75))
     if kind == 'strand': col = mix(col, S, rng(nz(4, 1, (5, .7, .7)), .52, .60, 0, .45)); col = mix(col, E, rng(nz(5, 1, (5, .6, .6)), .60, .68, 0, .45))
     if kind in ('block', 'plank'):
-        isl = geo.outputs['Random Per Island']; col = mix(col, S, rng(isl, .55, 1., 0, .22)); col = mix(col, H, rng(isl, .4, 0., 0, .25))
-        if kind == 'block': col = mix(col, S, rng(nz(9, 6, dist=.6), .585, .60, 0, .35))
+        isl = geo.outputs['Random Per Island']; col = mix(col, S, rng(isl, .55, 1., 0, .14)); col = mix(col, H, rng(isl, .4, 0., 0, .16))
+        if kind == 'block': col = mix(col, S, rng(nz(9, 6, dist=.6), .585, .60, 0, .22))
         else: col = mix(col, S, rng(nz(5, 4, (9, 9, .5)), .54, .60, 0, .55))
     if kind in ('clean', 'strand', 'block'):   # painted light from the upper left, as in the pictures
         dd = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], dd.inputs[0]); val(dd.inputs[1], Vector((.38, -.56, .74)))
@@ -205,7 +205,7 @@ def material(name):
     ao = nd('ShaderNodeAmbientOcclusion', samples=16); val(ao.inputs['Distance'], .34)
     dark = tuple(a*b for a, b in zip(S[:3], (.42, .36, .48)))+(1,)
     col = mix(dark, col, rng(ao.outputs[1], .10, .92)) if kind not in ('block', 'plank', 'glow') else col
-    bv = nd('ShaderNodeBevel', samples=8); val(bv.inputs[0], .026 if kind != 'plain' else .008)
+    bv = nd('ShaderNodeBevel', samples=8); val(bv.inputs[0], .016 if kind == 'block' else (.026 if kind != 'plain' else .008))
     d = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(bv.outputs[0], d.inputs[0]); L.new(geo.outputs['Normal'], d.inputs[1])
     wear = mul(rng(d.outputs['Value'], .985, .86), rng(nz(9, 3), .34, .55, .35, 1.)); wear = mul(wear, rng(ao.outputs[1], .45, .8)) if kind not in ('block', 'plank') else wear
     col = mix(col, E, mul(wear, .8 if kind in ('metal', 'stone', 'ice') else .45))
@@ -213,18 +213,51 @@ def material(name):
     _mats[name] = m; return m
 
 # ------------------------------------------------------------ join, weights, bake
-def join(name, rig=None):
+def _decimate_to(ob, max_tris, keep_vg=None):
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    def tri_count():
+        ob.data.calc_loop_triangles()
+        return len(ob.data.loop_triangles)
+    has_vg = bool(keep_vg and keep_vg in ob.vertex_groups)
+    for attempt in range(5):
+        n = tri_count()
+        if n <= max_tris:
+            break
+        use_vg = has_vg and attempt < 2
+        m = ob.modifiers.new('dec', 'DECIMATE')
+        m.decimate_type = 'COLLAPSE'
+        m.use_collapse_triangulate = True
+        if use_vg:
+            m.vertex_group = keep_vg
+            m.invert_vertex_group = True
+            m.ratio = max(0.05, min(0.98, (max_tris * 0.96) / n))
+        else:
+            m.ratio = max(0.05, min(0.98, (max_tris * 0.95) / n))
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    if keep_vg and keep_vg in ob.vertex_groups:
+        ob.vertex_groups.remove(ob.vertex_groups[keep_vg])
+    print('DECIMATED', ob.name, tri_count(), '<=', max_tris)
+
+def join(name, rig=None, max_tris=None, protect=None):
     for o, bone in PARTS:
         me = o.data
         for v in me.vertices:
             w = bone(v.co) if callable(bone) else {bone: 1.}
             for b, x in w.items():
                 if b and x > 0: (o.vertex_groups.get(b) or o.vertex_groups.new(name=b)).add([v.index], x, 'REPLACE')
+        if max_tris and protect and o.name.split('.')[0] in protect:
+            vg = o.vertex_groups.get('_ims_keep') or o.vertex_groups.new(name='_ims_keep')
+            vg.add(list(range(len(me.vertices))), 1.0, 'REPLACE')
     bpy.ops.object.select_all(action='DESELECT')
     for o, _ in PARTS: o.select_set(True)
     ob = PARTS[0][0]; bpy.context.view_layer.objects.active = ob; bpy.ops.object.join(); ob.name = name; ob.data.name = name
     PARTS.clear()
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.quads_convert_to_tris()
+    bpy.ops.object.mode_set(mode='OBJECT')
+    if max_tris:
+        _decimate_to(ob, max_tris, '_ims_keep' if protect else None)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=radians(60), island_margin=.004, area_weight=.3); bpy.ops.object.mode_set(mode='OBJECT')
     if rig:
         ob.parent = rig; ob.modifiers.new('rig', 'ARMATURE').object = rig
