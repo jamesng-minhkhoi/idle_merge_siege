@@ -104,7 +104,7 @@
         },
         {
           "slot": 7,
-          "unit": "E02",
+          "unit": "G04",
           "tier": 1
         }
       ],
@@ -1897,7 +1897,7 @@
       "max_tier": 3,
       "enemies": [
         {
-          "slot": 4,
+          "slot": 5,
           "unit": "G03",
           "tier": 2
         },
@@ -13197,7 +13197,7 @@
           "tier": 3
         },
         {
-          "slot": 0,
+          "slot": 4,
           "unit": "F01",
           "tier": 1
         },
@@ -13207,7 +13207,7 @@
           "tier": 3
         },
         {
-          "slot": 4,
+          "slot": 0,
           "unit": "E01",
           "tier": 1
         },

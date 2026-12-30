@@ -116,13 +116,13 @@ namespace IMS.View
             {
                 if (_playerRingMesh == null)
                 {
-                    _playerRingMesh = BuildRingMesh("IMS_PlayerRing", 0.43f, 0.59f, 0.042f, 20, PlayerRingColor);
+                    _playerRingMesh = BuildRingMesh("IMS_PlayerRing", 0.43f, 0.59f, 0.042f, 20, PlayerRingColor, Ink.TeamGreen);
                 }
                 return _playerRingMesh;
             }
             if (_enemyRingMesh == null)
             {
-                _enemyRingMesh = BuildRingMesh("IMS_EnemyRing", 0.43f, 0.59f, 0.042f, 20, EnemyRingColor);
+                _enemyRingMesh = BuildRingMesh("IMS_EnemyRing", 0.43f, 0.59f, 0.042f, 20, EnemyRingColor, Ink.EnemyBar);
             }
             return _enemyRingMesh;
         }
@@ -252,7 +252,7 @@ namespace IMS.View
             }
         }
 
-        private static Mesh BuildRingMesh(string name, float innerR, float outerR, float height, int segments, Color srgbColor)
+        private static Mesh BuildRingMesh(string name, float innerR, float outerR, float height, int segments, Color srgbColor, Color team)
         {
             Color lin = srgbColor; // sRGB: ToyLit converts
             Color topBright = Color.Lerp(srgbColor, Color.white, 0.10f);
@@ -275,7 +275,9 @@ namespace IMS.View
                 verts.Add(new Vector3(c0 * outerR, height, s0 * outerR));
                 verts.Add(new Vector3(c1 * outerR, height, s1 * outerR));
                 verts.Add(new Vector3(c1 * innerR, height, s1 * innerR));
-                cols.Add(lin); cols.Add(topBright); cols.Add(topBright); cols.Add(lin);
+                // A front inlay leaves the outer rank rim and light/dark skirt intact.
+                Color inner = i == 14 || i == 15 ? team : lin;
+                cols.Add(inner); cols.Add(topBright); cols.Add(topBright); cols.Add(inner);
                 tris.Add(b); tris.Add(b + 2); tris.Add(b + 1);
                 tris.Add(b); tris.Add(b + 3); tris.Add(b + 2);
 

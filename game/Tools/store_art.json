@@ -1,5 +1,10 @@
 {
-  "screens": ["merge", "scout", "formation", "siege", "map", "table"],
+  "slots": [
+    {"name":"iphone", "width":1320, "height":2868, "band":430},
+    {"name":"play", "width":1080, "height":1920, "band":288},
+    {"name":"ipad", "width":2064, "height":2752, "band":484}
+  ],
+  "screens": ["merge", "scout", "formation", "siege", "map", "battle"],
   "headlines": {
     "en": ["Merge troops", "Scout the fort first", "Place them well", "Break the gate", "200 forts", "No ads.\nWorks offline."],
     "es": ["Fusiona tropas", "Explora primero el fuerte", "Colócalas bien", "Derriba la puerta", "200 fuertes", "Sin anuncios.\nJuega sin conexión."],

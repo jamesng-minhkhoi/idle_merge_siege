@@ -80,20 +80,30 @@ namespace IMS.View
             GameSession session = Host.Session;
             if (session == null) return;
 
+            bool hitCap;
+            int preview = Preview(session, Rate(session), out hitCap);
+            Kit.SetPart(_purseArt, MapScreen.PickPursePart(session));
+            _fullText.gameObject.SetActive(hitCap);
+            _amountText.text = Kit.Loc.FormatNumber(preview);
+        }
+
+        internal static int Rate(GameSession session)
+        {
             int chapters = session.Progress.GetChaptersCompleted(session.Catalog);
-            int rate = IdleIncome.GetRatePerHour(chapters, session.Catalog.Economy);
+            return IdleIncome.GetRatePerHour(chapters, session.Catalog.Economy);
+        }
+
+        internal static int Preview(GameSession session, int rate, out bool hitCap)
+        {
             long now = session.Clock.UtcNowSeconds;
             bool rolledBack = now < session.Progress.LastKnownUtc;
             long cap = IdleIncome.GetCapSeconds(session.Catalog.Economy);
             long rawElapsed = session.Progress.LastClaimUtc > 0L ? (now - session.Progress.LastClaimUtc) : 0L;
             if (rawElapsed < 0L) rawElapsed = 0L;
-            bool hitCap = !rolledBack && cap > 0L && rawElapsed >= cap;
+            hitCap = !rolledBack && cap > 0L && rawElapsed >= cap;
             long clampedElapsed = hitCap ? cap : rawElapsed;
 
-            int preview = rolledBack ? 0 : (int)(((long)rate * clampedElapsed) / 3600L);
-            Kit.SetPart(_purseArt, MapScreen.PickPursePart(session));
-            _fullText.gameObject.SetActive(hitCap);
-            _amountText.text = Kit.Loc.FormatNumber(preview);
+            return rolledBack ? 0 : (int)(((long)rate * clampedElapsed) / 3600L);
         }
 
         public override void Tick(float dt)

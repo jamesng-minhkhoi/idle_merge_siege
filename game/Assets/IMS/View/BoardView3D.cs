@@ -208,7 +208,8 @@ namespace IMS.View
         private float _lastAspect = -1f;
         private const float BattleViewShift = 1.35f;
         private const float ResultViewShift = 2.6f; // on top of the battle shift: survivors stand below the banner
-        private float _battleView;
+        private Vector3 _glideStart;
+        private float _glide = 1f;
         private float _battleViewTarget;
         private float _animClock;
         private int _aliveParticles;
@@ -302,7 +303,7 @@ namespace IMS.View
         /// <summary>Finishes a running camera glide at once (still pictures, tests).</summary>
         public void SnapCamera()
         {
-            _battleView = _battleViewTarget;
+            _glide = 1f;
             ApplyCamera();
         }
 
@@ -325,21 +326,26 @@ namespace IMS.View
         /// <summary>In battle there is no tray, so the scene glides down and the free room goes above the fort.</summary>
         public void SetBattleView(bool on, bool instant, bool result = false)
         {
-            _battleViewTarget = !on ? 0f : result ? 2f : 1f;
-            if (instant)
+            float target = !on ? 0f : result ? BattleViewShift + ResultViewShift : BattleViewShift;
+            if (target != _battleViewTarget)
             {
-                _battleView = _battleViewTarget;
-                ApplyCamera();
+                // Start at the displayed pose, including any unfinished pan or shake.
+                _glideStart = _camera.transform.position;
+                _shakeOffset = Vector3.zero;
+                _shakeTimer = 0f;
+                _battleViewTarget = target;
+                _glide = 0f;
             }
+            if (instant) SnapCamera();
         }
 
         private void TickCamera(float dt)
         {
-            if (Mathf.Approximately(_battleView, _battleViewTarget))
+            if (_glide >= 1f)
             {
                 return;
             }
-            _battleView = Mathf.MoveTowards(_battleView, _battleViewTarget, dt / 0.45f);
+            _glide = Mathf.MoveTowards(_glide, 1f, dt / 0.45f);
             ApplyCamera();
         }
 
@@ -351,7 +357,8 @@ namespace IMS.View
             Vector3 target = new Vector3(0f, 0f, -0.10f);
             _camera.transform.rotation = rot;
             Vector3 basePos = target - (rot * Vector3.forward) * 26f
-                + (rot * Vector3.up) * (BattleViewShift * Mathf.SmoothStep(0f, 1f, _battleView) + ResultViewShift * Mathf.SmoothStep(0f, 1f, _battleView - 1f));
+                + (rot * Vector3.up) * _battleViewTarget;
+            basePos = Vector3.Lerp(_glideStart, basePos, Mathf.SmoothStep(0f, 1f, _glide));
             // Shake offset is added after framing so framing itself never drifts.
             _camera.transform.position = basePos + _shakeOffset;
             // Fills height between top bar and bottom tray on 9:19.5, 9:16, and 3:4.
@@ -360,7 +367,7 @@ namespace IMS.View
 
         public void TriggerCameraShake(float amplitude, float duration = 0.22f)
         {
-            if (_lastReducedMotion || amplitude <= 0f || duration <= 0f)
+            if ((_glide < 1f && _battleViewTarget == BattleViewShift) || _lastReducedMotion || amplitude <= 0f || duration <= 0f)
             {
                 return;
             }
@@ -918,6 +925,8 @@ namespace IMS.View
             float drop = Mathf.Clamp01(time / 0.34f);
             float bounce = Mathf.Clamp01((time - 0.34f) / 0.23f);
             Vector3 pos = Vector3.Lerp(_emblemStart, GetFortPosition() + new Vector3(0f, 0.12f, -1.45f), drop * drop);
+            // Clear the four-wide front rank before descending to head height.
+            pos.x = Mathf.Lerp(_emblemStart.x, 2.85f, Mathf.SmoothStep(0f, 1f, drop * 3f));
             pos.y += 1.12f * bounce * (1f - bounce);
             _emblem.position = pos;
             _emblem.rotation = Quaternion.AngleAxis(90f * Mathf.Clamp01(time / 0.57f), Vector3.right) * _emblemRotation;

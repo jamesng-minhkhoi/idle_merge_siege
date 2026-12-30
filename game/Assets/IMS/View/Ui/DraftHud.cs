@@ -41,6 +41,8 @@ namespace IMS.View
 
         private readonly RectTransform _topBlock;
         private readonly RectTransform _bottomBlock;
+        private readonly CanvasGroup _drawerGroup;
+        private float _exit;
         private readonly RectTransform _trayRect;
         private readonly Image _drawer;
         private static Sprite _linen;
@@ -74,6 +76,7 @@ namespace IMS.View
 
             _topBlock = Kit.Block("Top", Root, UiEdge.Top);
             _bottomBlock = Kit.Block("Bottom", Root, UiEdge.Bottom);
+            _drawerGroup = _bottomBlock.gameObject.AddComponent<CanvasGroup>();
 
             PauseButton = Kit.PartButton(_topBlock, "btn_pause", 12f, 12f, 44f, 44f, () => Pause?.Invoke(), Shade.Hud);
             ShowMeButton = Kit.Tag(_topBlock, "help.show", 216f, 12f, 132f, 44f, () => ShowMe?.Invoke(), 13f);
@@ -262,6 +265,32 @@ namespace IMS.View
                 FitTip();
                 _tipStrip.gameObject.SetActive(true);
             }
+        }
+
+        public void ShowForState(bool draft, bool field)
+        {
+            if (field && IsOpen && !Host.ReducedMotion)
+            {
+                _topBlock.gameObject.SetActive(false);
+                _drawerGroup.interactable = _drawerGroup.blocksRaycasts = false;
+                return;
+            }
+            Show(draft);
+            if (!draft) return;
+            _exit = 0f;
+            _topBlock.gameObject.SetActive(true);
+            _drawerGroup.interactable = _drawerGroup.blocksRaycasts = true;
+            _drawerGroup.alpha = 1f;
+            _bottomBlock.anchoredPosition = Vector2.zero;
+        }
+
+        public void TickExit(float dt)
+        {
+            if (!IsOpen) return;
+            _exit = Host.ReducedMotion ? 1f : Mathf.Clamp01(_exit + dt / 0.2f);
+            _drawerGroup.alpha = 1f - _exit;
+            _bottomBlock.anchoredPosition = Vector2.down * (180f * _exit * _exit);
+            if (_exit >= 1f) Show(false);
         }
 
         public override void Tick(float dt)

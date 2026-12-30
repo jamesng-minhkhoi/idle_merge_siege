@@ -60,7 +60,7 @@ namespace IMS.View
             BuildStrapRow(middle, 3, "bit_motion", "settings.motion", 396f, true);
 
             RectTransform bottom = Kit.Block("Bottom", Root, UiEdge.Bottom);
-            bottom.anchoredPosition = Vector2.down * 30f;
+            bottom.anchoredPosition = Vector2.down * 6f;
             LanguageButton = Kit.Tag(bottom, "settings.language", 72f, 514f, 216f, 48f, () => Host.Open(UiPage.Language), 15f);
             AddOptionalSpeechIcon(LanguageButton);
 
@@ -189,13 +189,17 @@ namespace IMS.View
         private void ApplyStrapVisual(int index, bool on)
         {
             _strapState[index] = on;
-            string part = on ? "switch_strap_on" : "switch_strap_off";
+            const string part = "switch_strap_on";
             UiButton b = _strapButtons[index];
             Sprite sp = UiKit.Sprite(part);
+            b.RestTint = on ? Color.white : new Color32(149, 158, 161, 255);
+            b.Art.color = b.RestTint;
+            b.Art.rectTransform.localScale = new Vector3(on ? 1f : -1f, 1f, 1f);
             b.Rest = sp;
             b.Art.sprite = sp;
             if (b.Shadow != null)
             {
+                b.Shadow.rectTransform.localScale = b.Art.rectTransform.localScale;
                 b.Shadow.sprite = UiKit.Sprite(part + "_s");
             }
         }

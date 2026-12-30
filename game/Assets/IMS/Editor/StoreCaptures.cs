@@ -14,12 +14,10 @@ namespace IMS.EditorTools
     public static class StoreCaptures
     {
         private const string Active = "IMS.StoreCaptures";
-        private static readonly string[] Screens = { "merge", "scout", "formation", "siege", "map", "table" };
-        private static readonly Vector2Int[] Sizes = {
-            new Vector2Int(1320, 2868), new Vector2Int(1080, 1920), new Vector2Int(2064, 2752)
-        };
+        [Serializable] private class Slot { public int width, height, band; }
+        [Serializable] private class Layout { public Slot[] slots; public string[] screens; }
+        private static Layout _layout;
         private static readonly List<string> Languages = new List<string>();
-        private static readonly Dictionary<string, GameSession> Scenes = new Dictionary<string, GameSession>();
         private static int _index, _wait, _written;
         private static double _deadline;
 
@@ -66,6 +64,7 @@ namespace IMS.EditorTools
                 if (Languages.Count == 0)
                 {
                     Directory.CreateDirectory(output);
+                    _layout = JsonUtility.FromJson<Layout>(File.ReadAllText("Tools/store_art.json"));
                     string filter = Environment.GetEnvironmentVariable("IMS_STORE_LANG");
                     if (string.IsNullOrWhiteSpace(filter))
                         foreach (var language in Localization.Languages) Languages.Add(language.Code);
@@ -74,33 +73,38 @@ namespace IMS.EditorTools
                     if (Languages.Count == 0) throw new ArgumentException("IMS_STORE_LANG");
                 }
 
-                string screen = Screens[_index % Screens.Length];
-                string lang = Languages[_index / Screens.Length];
+                string screen = _layout.screens[_index];
                 if (_wait == 0)
                 {
-                    if (!boot.Localization.SetChoice(lang) || boot.Localization.Current != lang)
-                        throw new ArgumentException(lang);
-                    if (!Scenes.TryGetValue(screen, out GameSession session))
-                        Scenes.Add(screen, session = Prepare(boot.Catalog, screen));
                     boot.Router.Playback.Stop();
-                    if (screen == "siege") session.SetSiegeBeat(0);
-                    boot.ReplaceSessionForTour(session);
+                    boot.ReplaceSessionForTour(Prepare(boot.Catalog, screen));
                     _wait = 2;
                     return;
                 }
                 if (--_wait > 0) return;
 
-                if (screen == "merge") PoseMerge(boot);
-                if (screen == "siege") PoseStrike(boot);
-                foreach (var size in Sizes)
+                // Language changes refresh the HUD synchronously. Keep playback on the same frame.
+                if (screen == "siege")
                 {
-                    string path = Path.Combine(output, $"{screen}_{lang}_{size.x}x{size.y}.png");
-                    Capture(boot, size.x, size.y, path);
-                    _written++;
+                    PoseStrike(boot);
+                    Capture(boot, 1024, 500, Path.Combine(output, "feature.png"), true);
                 }
-                if (screen == "siege") boot.Router.Playback.Stop();
-                if (++_index == Screens.Length * Languages.Count)
-                    Finish(_written == _index * Sizes.Length ? 0 : 1);
+                if (screen == "battle") PoseBattle(boot);
+                foreach (string lang in Languages)
+                {
+                    if (!boot.Localization.SetChoice(lang) || boot.Localization.Current != lang)
+                        throw new ArgumentException(lang);
+                    if (screen == "merge") PoseMerge(boot);
+                    foreach (var slot in _layout.slots)
+                    {
+                        int height = slot.height - slot.band;
+                        string path = Path.Combine(output, $"{screen}_{lang}_{slot.width}x{height}.png");
+                        Capture(boot, slot.width, height, path);
+                        _written++;
+                    }
+                }
+                if (++_index == _layout.screens.Length)
+                    Finish(_written == _index * Languages.Count * _layout.slots.Length ? 0 : 1);
             }
             catch (Exception error)
             {
@@ -119,10 +123,11 @@ namespace IMS.EditorTools
         private static GameSession Prepare(ContentCatalog catalog, string screen)
         {
             int level = screen switch {
-                "merge" => 6, "scout" => 10, "formation" => 61, "table" => 120,
+                "merge" => 6, "scout" => 10, "formation" => 61, "battle" => 120,
                 "siege" => 172, "map" => 200, _ => throw new ArgumentException(screen)
             };
             var session = new GameSession(catalog, new ManualClock(1700000000L));
+            session.TutorialState[GuideController.KeyFirstLaunchDone] = true;
             var book = new SolutionBook(Resources.Load<TextAsset>("Content/solutions").text);
             // Earn the displayed stars, unlocks and purse through the campaign itself.
             for (int i = 1; i <= level; i++)
@@ -132,14 +137,16 @@ namespace IMS.EditorTools
                     return session;
                 if (!session.OpenScout(id).Success) throw new InvalidOperationException(id);
                 if (i == level && screen == "scout") return session;
-                bool fillBoard = i == level && (screen == "formation" || screen == "table");
+                bool fillBoard = i == level && (screen == "formation" || screen == "battle");
                 if (fillBoard && !session.SelectPacks(new[] { Faction.Ember, Faction.Frost }).Success)
                     throw new InvalidOperationException(id);
                 if (!session.EnterDraft().Success) throw new InvalidOperationException(id);
+                if (i == 1) new GuideController().MarkL1Step(session, true, true, true);
                 if (i == level && screen == "merge")
                 {
                     if (session.BuyOffer(1).Success && session.BuyOffer(1).Success &&
-                        session.BuyOffer(2).Success && session.MoveOrMerge(CellRef.Board(5), CellRef.Board(1)).Success)
+                        session.BuyOffer(2).Success && session.MoveOrMerge(CellRef.Board(5), CellRef.Board(1)).Success &&
+                        session.MoveOrMerge(CellRef.Board(1), CellRef.Board(2)).Merged)
                         return session;
                     throw new InvalidOperationException(screen);
                 }
@@ -149,7 +156,21 @@ namespace IMS.EditorTools
                     if (!result.Success) throw new InvalidOperationException(id);
                     if (fillBoard &&
                         session.CurrentDraft.GetDeployedBoardSquads().Count == BoardGeometry.BoardSlotCount)
+                    {
+                        if (screen == "battle")
+                        {
+                            if (!session.StartBattle().Success) throw new InvalidOperationException(id);
+                        }
+                        else
+                        {
+                            // Suggestions still follow legal moves after FTUE. Resolve matching pairs first.
+                            var guide = new GuideController();
+                            while (guide.ComputeSuggestion(session) is GuideSuggestion hint && hint.TipKey == TextKeys.TutorialMerge)
+                                if (!session.MoveOrMerge(hint.FromCell, hint.ToCell).Success)
+                                    throw new InvalidOperationException(id);
+                        }
                         return session;
+                    }
                 }
                 if (fillBoard) throw new InvalidOperationException("Incomplete formation at " + id);
                 if (!session.StartBattle().Success || !session.AdvanceFromField().Success || !session.LastBattleResult.Won)
@@ -163,14 +184,29 @@ namespace IMS.EditorTools
 
         private static void PoseMerge(Boot boot)
         {
-            var draft = boot.Router.Session.CurrentDraft;
-            var from = draft.GetSquadAt(CellRef.Board(1));
-            var to = draft.GetSquadAt(CellRef.Board(2));
-            if (from.UnitId != to.UnitId || from.Tier != to.Tier) throw new InvalidOperationException("Merge pair");
+            var session = boot.Router.Session;
+            var to = session.CurrentDraft.GetSquadAt(CellRef.Board(2));
             var board = boot.Board;
-            Vector3 position = Vector3.Lerp(board.GetPlayerCellPosition(from.Cell), board.GetPlayerCellPosition(to.Cell), 0.30f);
-            board.SetUnitTargetPosition(from.Id, position + Vector3.up * 0.22f, true);
-            board.SetPlayerCellHighlight(to.Cell, CellHighlight.Match);
+            board.TickAnimations(1f, false);
+            board.TriggerMergePop(to.Id, board.GetPlayerCellPosition(CellRef.Board(1)),
+                session.Catalog.GetUnit(to.UnitId), to.Tier, false);
+            for (int i = 0; i < 13; i++) board.TickAnimations(1f / 60f, false);
+        }
+
+        private static void PoseBattle(Boot boot)
+        {
+            var playback = boot.Router.Playback;
+            playback.SetSpeed(1);
+            int flying = 0;
+            for (int frame = 0; frame < 1800 && boot.Router.Session.State == GameState.Field; frame++)
+            {
+                boot.Router.Tick(1f / 60f);
+                int shots = 0;
+                foreach (var unit in playback.Units.Values) shots += playback.PendingShotsAt(unit.Id);
+                flying = shots > 0 ? flying + 1 : 0;
+                if (flying == 7) return;
+            }
+            throw new InvalidOperationException("No field projectile");
         }
 
         private static void PoseStrike(Boot boot)
@@ -192,12 +228,13 @@ namespace IMS.EditorTools
             }
         }
 
-        private static void Capture(Boot boot, int width, int height, string path)
+        private static void Capture(Boot boot, int width, int height, string path, bool feature = false)
         {
             Camera cam = boot.WorldCamera;
             var previous = cam.targetTexture;
             var active = RenderTexture.active;
             float aspect = cam.aspect;
+            bool canvasEnabled = boot.Router.Canvas.enabled;
             var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var pixels = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
@@ -208,6 +245,13 @@ namespace IMS.EditorTools
                 boot.Board.SnapCamera();
                 boot.Router.SetSafeAreaOverride(new Rect(0, 0, 1, 1));
                 boot.ForceUiRebuildForSize(width, height);
+                if (feature)
+                {
+                    // Frame the gate and survivors below the title, without the battle HUD.
+                    boot.Router.Canvas.enabled = false;
+                    cam.orthographicSize = 3.95f;
+                    cam.transform.position = cam.transform.up * 3.4f - cam.transform.forward * 26f;
+                }
                 cam.Render();
                 RenderTexture.active = rt;
                 pixels.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
@@ -218,6 +262,11 @@ namespace IMS.EditorTools
             }
             finally
             {
+                if (feature)
+                {
+                    boot.Router.Canvas.enabled = canvasEnabled;
+                    boot.Board.SnapCamera();
+                }
                 RenderTexture.active = active;
                 cam.targetTexture = previous;
                 cam.aspect = aspect;

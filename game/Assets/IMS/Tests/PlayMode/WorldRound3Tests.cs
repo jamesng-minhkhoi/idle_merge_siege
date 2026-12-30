@@ -44,6 +44,41 @@ namespace IMS.Tests.PlayMode
             }
         }
 
+        [TestCase("L001")]
+        [TestCase("L010")]
+        [TestCase("L024")]
+        [TestCase("L035")]
+        public void Fight_GlidesDownFromDisplayedDraftWithoutReversing(string id)
+        {
+            NodeDef node = _catalog.GetNode(id);
+            _board.SetFort(node.Fort, node.Level);
+            Camera camera = _board.Camera;
+            Vector3 cell = _board.GetPlayerCellPosition(CellRef.Board(1));
+            foreach (float offset in new[] { 0f, 0.28f })
+            foreach (float aspect in new[] { 0.35f, 9f / 19.5f, 9f / 16f, 0.75f, 1.8f })
+            {
+                camera.aspect = aspect;
+                _board.UpdateCameraFraming(aspect);
+                _board.SetBattleView(false, true);
+                // Exercise a displayed pose offset from the nominal draft framing.
+                camera.transform.position += camera.transform.up * offset;
+                float start = camera.WorldToViewportPoint(cell).y;
+                _board.SetBattleView(true, false);
+                Assert.AreEqual(start, camera.WorldToViewportPoint(cell).y, 0.00001f);
+                float previous = start;
+                for (int frame = 0; frame < 32; frame++)
+                {
+                    if (frame == 1) _board.TriggerCameraShake(0.06f);
+                    _board.TickAnimations(1f / 60f, false);
+                    float y = camera.WorldToViewportPoint(cell).y;
+                    Assert.LessOrEqual(y, previous + 0.00001f);
+                    Assert.Less(previous - y, 0.007f);
+                    previous = y;
+                }
+                Assert.Less(previous, start - 0.05f);
+            }
+        }
+
         /// <summary>Crowded bars once restarted their own placement for ever and froze the game.</summary>
         [Test, Timeout(20000)]
         public void CrowdedHealthBars_AlwaysFindAPlace()

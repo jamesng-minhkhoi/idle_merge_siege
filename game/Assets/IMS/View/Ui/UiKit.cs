@@ -20,6 +20,7 @@ namespace IMS.View
         public static readonly Color Bronze = new Color32(0xC4, 0x93, 0x50, 0xFF);
         public static readonly Color Chalk = new Color32(0xF1, 0xEF, 0xE4, 0xFF);
         public static readonly Color ChalkGold = new Color32(0xE9, 0xC4, 0x63, 0xFF);
+        public static readonly Color TeamGreen = new Color32(46, 211, 100, 255);
         public static readonly Color EnemyBar = new Color32(0xC9, 0x4B, 0x3D, 0xFF);
         public static readonly Color PlayerBar = new Color32(0xF7, 0xEE, 0xD9, 0xFF);
         public static readonly Color Veil = new Color32(34, 42, 42, 87);
@@ -34,6 +35,7 @@ namespace IMS.View
         public Text Label;
         public RectTransform Content;
         internal Sprite Rest;
+        internal Color RestTint = Color.white;
         internal Sprite Pressed;
         internal Sprite Disabled;
         internal Color LabelRest;
@@ -62,7 +64,7 @@ namespace IMS.View
             if (Pressed == null)
             {
                 transform.localScale = _down ? new Vector3(0.96f, 0.96f, 1f) : Vector3.one;
-                Art.color = on ? Color.white : new Color(0.74f, 0.70f, 0.66f, 1f);
+                Art.color = on ? RestTint : new Color(0.74f, 0.70f, 0.66f, 1f);
             }
             else if (Content != null)
             {

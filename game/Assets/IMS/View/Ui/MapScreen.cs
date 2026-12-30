@@ -82,6 +82,9 @@ namespace IMS.View
 
         private readonly RectTransform _purseGroup;
         private readonly Image _purseArt;
+        private readonly RectTransform _incomeBadge;
+        private readonly Text _incomeText;
+        private int _incomeRate, _incomeAmount = -1;
         private readonly UiButton _purseButton;
         private readonly UiButton _collectButton;
 
@@ -213,7 +216,10 @@ namespace IMS.View
             UiKit.Stretch(_purseGroup);
             _purseButton = Kit.PartButton(_purseGroup, "container_purse_1", 22f, 618f, 52f, 52f, () => Host.Open(UiPage.IdleClaim), Shade.Hud, SfxCue.S12_ClothOpen);
             _purseArt = _purseButton.Art;
-            Kit.Img(_purseGroup, "icon_coin", 58f, 652f, 16f, 16f, Shade.Soft);
+            _incomeBadge = Kit.Box("Income", _purseGroup, 43f, 650f, 54f, 20f);
+            Kit.Fill(_incomeBadge, 0f, 0f, 54f, 20f, Ink.Dark);
+            Kit.Img(_incomeBadge, "icon_coin", 1f, 2f, 16f, 16f, Shade.Soft);
+            _incomeText = Kit.Label(_incomeBadge, null, 18f, 0f, 35f, 20f, 12f, true, Ink.Linen, TextAnchor.MiddleCenter, false);
             _collectButton = Kit.Tag(_purseGroup, "idle.claim", 12f, 678f, 90f, 34f, () => Host.Open(UiPage.IdleClaim), 13f);
 
             // Collection mini case with 12 miniature slots.
@@ -404,6 +410,8 @@ namespace IMS.View
             _purseGroup.gameObject.SetActive(idleUnlocked);
             if (idleUnlocked)
             {
+                _incomeRate = IdleClaimScreen.Rate(session);
+                UpdateIncome(session);
                 string pursePart = PickPursePart(session);
                 _purseButton.Rest = UiKit.Sprite(pursePart);
                 _purseArt.sprite = _purseButton.Rest;
@@ -432,8 +440,18 @@ namespace IMS.View
             UpdateVisibleWindow();
         }
 
+        private void UpdateIncome(GameSession session)
+        {
+            int amount = IdleClaimScreen.Preview(session, _incomeRate, out _);
+            if (amount == _incomeAmount) return;
+            _incomeAmount = amount;
+            _incomeBadge.gameObject.SetActive(amount > 0);
+            if (amount > 0) _incomeText.text = Kit.Loc.FormatNumber(amount);
+        }
+
         public override void Tick(float dt)
         {
+            if (_purseGroup.gameObject.activeSelf && Host.Session != null) UpdateIncome(Host.Session);
             if (_currentFort != null)
             {
                 _bobTime += dt;

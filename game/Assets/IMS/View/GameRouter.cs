@@ -476,7 +476,6 @@ namespace IMS.View
 
             _mapScreen.Show(state == GameState.Map);
             _scoutScreen.Show(state == GameState.Scout);
-            _draftHud.Show(state == GameState.Draft);
             _battleHud.Show(state == GameState.Field || state == GameState.Siege);
             _resultScreen.Show(state == GameState.Result);
 
@@ -667,6 +666,7 @@ namespace IMS.View
                             _save,
                             RefreshAll);
                     }
+                    _draftHud.TickExit(dt);
                     _battleHud.Tick(dt);
                     UpdateBattleSealRing(session);
                     break;
@@ -789,7 +789,8 @@ namespace IMS.View
 
             // A board card lies on the battlefield, not on the controls of the moment below it.
             GameState below = session != null ? session.State : GameState.Map;
-            _draftHud.Show(below == GameState.Draft && _pageStack.Count == 0);
+            _draftHud.ShowForState(below == GameState.Draft && _pageStack.Count == 0,
+                below == GameState.Field && _pageStack.Count == 0);
             _battleHud.Show((below == GameState.Field || below == GameState.Siege) && _pageStack.Count == 0);
             _resultScreen.Show(below == GameState.Result && _pageStack.Count == 0);
 
@@ -1013,7 +1014,7 @@ namespace IMS.View
                     UnitDef u = session.Catalog.GetUnit(e.UnitId);
                     TierDef t = session.Catalog.GetTier(e.Tier);
                     int hp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : 0;
-                    _unitBars.PlaceUnitBar(cam, v.GetWorldFootPosition(), u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true);
+                    _unitBars.PlaceUnitBar(cam, v.GetWorldLabelPosition(), u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true);
                     if (inspectedId.HasValue && inspectedId.Value == uid)
                     {
                         _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u, e.Tier, hp, hp, 0), darkStyle: true, width: 108f, height: 32f);
@@ -1027,7 +1028,7 @@ namespace IMS.View
                     UnitDef u = session.Catalog.GetUnit(s.UnitId);
                     TierDef t = session.Catalog.GetTier(s.Tier);
                     int maxHp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : s.Hp;
-                    _unitBars.PlaceUnitBar(cam, v.GetWorldFootPosition(), u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false);
+                    _unitBars.PlaceUnitBar(cam, v.GetWorldLabelPosition(), u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false);
                     if (inspectedId.HasValue && inspectedId.Value == s.Id)
                     {
                         _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u, s.Tier, s.Hp, maxHp, 0), darkStyle: false, width: 108f, height: 32f);
@@ -1042,7 +1043,7 @@ namespace IMS.View
                     if (!u.Alive) continue;
                     UnitVisual v;
                     if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
-                    _unitBars.PlaceUnitBar(cam, v.GetWorldFootPosition(), u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy);
+                    _unitBars.PlaceUnitBar(cam, v.GetWorldLabelPosition(), u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy);
                     if (inspectedId.HasValue && inspectedId.Value == u.Id)
                     {
                         _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 108f, height: 32f);

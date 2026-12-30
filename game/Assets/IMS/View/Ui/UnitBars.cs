@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace IMS.View
 {
     /// <summary>
-    /// Pooled world-anchored unit health bars using the war-table health_bar part,
+    /// Pooled world-anchored unit health bars with a light edge on a dark track,
     /// fill colour by side, faction symbol in dark disc, shield strip above, and numbered rank badge.
     /// Same call pattern as WorldLabelsOverlay.BeginFrame / PlaceUnitBar / EndFrame / ReprojectAll.
     /// </summary>
@@ -60,7 +60,7 @@ namespace IMS.View
 
         public void PlaceUnitBar(
             Camera cam,
-            Vector3 footWorldPos,
+            Vector3 labelWorldPos,
             Faction faction,
             int tier,
             int hp,
@@ -83,7 +83,7 @@ namespace IMS.View
             _used++;
 
             entry.Active = true;
-            entry.WorldPos = footWorldPos;
+            entry.WorldPos = labelWorldPos;
             if (!entry.Root.activeSelf)
             {
                 entry.Root.SetActive(true);
@@ -93,18 +93,18 @@ namespace IMS.View
             if (disc.activeSelf != _draft)
             {
                 disc.SetActive(_draft);
-                entry.Rect.sizeDelta = _draft ? new Vector2(BarW, BarH) : new Vector2(30f, 14f / 3f);
+                entry.Rect.sizeDelta = _draft ? new Vector2(BarW, BarH) : new Vector2(30f, 6f);
                 entry.Badge.rectTransform.anchoredPosition = new Vector2(_draft ? -20f : -6f, 0f);
                 entry.Badge.rectTransform.sizeDelta = Vector2.one * (_draft ? 18f : 14f);
                 entry.Rank.fontSize = _draft ? 12 : 10;
-                entry.Track.offsetMin = _draft ? new Vector2(TrackInsetX, TrackInsetY) : new Vector2(2f, 0.8f);
+                entry.Track.offsetMin = _draft ? new Vector2(TrackInsetX, TrackInsetY) : new Vector2(1f, 1f);
                 entry.Track.offsetMax = -entry.Track.offsetMin;
             }
             if (_draft) entry.FactionIcon.sprite = UiKit.Sprite(GetFactionPart(faction));
 
             float safeMax = Mathf.Max(1, maxHp);
             float hpRatio = hp <= 0 ? 0f : Mathf.Clamp(hp / safeMax, 0.04f, 1f);
-            entry.HpFillImage.color = isEnemy ? Ink.EnemyBar : Ink.PlayerBar;
+            entry.HpFillImage.color = isEnemy ? Ink.EnemyBar : Ink.TeamGreen;
             entry.HpFill.anchorMin = Vector2.zero;
             entry.HpFill.anchorMax = new Vector2(hpRatio, 1f);
             entry.HpFill.offsetMin = Vector2.zero;
@@ -131,7 +131,7 @@ namespace IMS.View
                 entry.Badge.color = tier == 1 ? Ink.Bronze : tier == 2 ? Silver : Ink.ChalkGold;
             }
 
-            PositionAtWorld(cam, entry.Rect, footWorldPos, _used - 1);
+            PositionAtWorld(cam, entry.Rect, labelWorldPos, _used - 1);
         }
 
         public void EndFrame()
@@ -169,16 +169,18 @@ namespace IMS.View
             Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
             Vector2 localPos;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screenPos, cam, out localPos);
-            // Foot anchors sit on the front rim of the base.
-            localPos += _draft ? new Vector2(12f, 5f) : new Vector2(6f, -10f);
-            // Stagger crowded ranks below the rim, leaving space for the outline.
-            // The limit is under the 20 px step: a rounded 19.99999 would otherwise restart this loop for ever.
-            for (int i = 0; !_draft && i < index; i++)
+            localPos += new Vector2(_draft ? 12f : 6f, 10f);
+            // Each step clears at least one earlier bar for good.
+            for (int pass = 0; pass < index; pass++)
             {
-                Vector3 other = _entries[i].Rect.localPosition;
-                if (Mathf.Abs(localPos.x - other.x) >= 50f || Mathf.Abs(localPos.y - other.y) >= 19.5f) continue;
-                localPos.y = other.y - 20f;
-                i = -1;
+                float y = localPos.y;
+                for (int i = 0; i < index; i++)
+                {
+                    Vector3 other = _entries[i].Rect.localPosition;
+                    if (Mathf.Abs(localPos.x - other.x) < (_draft ? 70f : 50f) && Mathf.Abs(y - other.y) < 19.5f)
+                        localPos.y = Mathf.Max(localPos.y, other.y + 20f);
+                }
+                if (localPos.y == y) break;
             }
             rt.localPosition = localPos;
         }
@@ -208,11 +210,11 @@ namespace IMS.View
             shdFillImg.raycastTarget = false;
             shdGroup.gameObject.SetActive(false);
 
-            // Modelled health_bar frame (NO shadow sprite)
+            // Light edge with a dark outline for stone and grass
             RectTransform frameRt = UiKit.Rect("Frame", root);
             UiKit.Stretch(frameRt);
             Image frameImg = frameRt.gameObject.AddComponent<Image>();
-            frameImg.sprite = UiKit.Sprite("health_bar");
+            frameImg.color = Ink.Linen;
             frameImg.raycastTarget = false;
             Outline outline = frameRt.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color32(35, 24, 16, 255);
@@ -225,9 +227,12 @@ namespace IMS.View
             track.offsetMin = new Vector2(TrackInsetX, TrackInsetY);
             track.offsetMax = new Vector2(-TrackInsetX, -TrackInsetY);
 
+            Image background = track.gameObject.AddComponent<Image>();
+            background.color = new Color32(30, 22, 16, 255);
+            background.raycastTarget = false;
             RectTransform hpFill = UiKit.Rect("HpFill", track);
             Image hpImg = hpFill.gameObject.AddComponent<Image>();
-            hpImg.color = Ink.PlayerBar;
+            hpImg.color = Ink.TeamGreen;
             hpImg.raycastTarget = false;
 
             RectTransform badge = UiKit.Rect("RankBadge", root);

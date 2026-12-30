@@ -1,16 +1,18 @@
-# T26 capture sheet
+# T36 capture sheet
 
 Use the final-look build after VA1, FX2 and UI2. Record build, scene, seed, device and locale alongside the originals. Use the real localized HUD, with no debug overlays, cursor, device chrome or added art. Confirm the release includes 200 playable forts, is free with no ads or purchases and works offline before using this set. Hold it for a shorter launch campaign.
 
 ## Still images
 
-For **each** screen below, capture all three portrait sizes in **each** language. Save opaque sRGB PNGs together as `<screen>_<lang>_<W>x<H>.png`, for example `merge_pt-BR_1080x1920.png`. That is 18 originals per language, 270 total. Keep the entire frame. Portrait follows the game's upright UI and keeps the full army and HUD visible under the linen strip.
+Run the editor entry point `IMS.EditorTools.StoreCaptures.Run` with `IMS_STORE_OUT` set to a clean capture directory. Leave `IMS_STORE_LANG` unset for all languages or supply a comma list such as `en,pt-BR,ja`. One scene serves every selected language before advancing.
 
-| Slot | Native capture and export |
-| --- | --- |
-| iPhone 6.9 inch | 1320x2868 |
-| Google Play phone | 1080x1920 |
-| iPad 13 inch | 2064x2752 |
+`game/Tools/store_art.json` defines each slot. Capture opaque sRGB PNGs at the full slot width and the slot height minus the linen band. Name them `<screen>_<lang>_<capture width>x<capture height>.png`, for example `merge_pt-BR_1080x1632.png`. The builder pastes each frame unchanged. Expect 18 originals per language and one shared HUD-free `feature.png` (271 files for all languages).
+
+| Slot | Game capture | Final export |
+| --- | --- | --- |
+| iPhone 6.9 inch | 1320x2438 | 1320x2868 |
+| Google Play phone | 1080x1632 | 1080x1920 |
+| iPad 13 inch | 2064x2268 | 2064x2752 |
 
 Unity's ProjectSettings.asset has `targetDevice: 2` (iPhone and iPad). Sizes checked against [Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and [Google Play](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en). Recheck the actual slots before upload.
 
@@ -20,12 +22,14 @@ Use these exact codes, including case and hyphens.
 
 | Screen | Moment to capture |
 | --- | --- |
-| merge | In preparation, drag two identical troops of equal rank together. Catch the join while both are visible. For Play, keep the pair inside the central 1080×1000 pixels (rows 460–1459). This crop also makes the right side of the frameless 1024×500 feature graphic. |
+| merge | Catch the real rank-up pop just after two equal fire mages merge. Only this frame may show the merge hint. |
 | scout | Open a scouted fort with the enemy and its weakness visible, before marching. |
 | formation | Show placed troops in formation with enemies behind them, before combat resolves. |
 | siege | Show the gate still standing, attackers at work and the progress ring almost full. |
 | map | Show the campaign route near fort 200 with the final fort visible. |
-| table | Return to the plain preparation table with the assembled army visible and no open panels or tutorial. |
+| battle | Catch a ranged shot in flight in the ember field with health bars visible. |
+
+For the 1024×500 Play feature, use the same late siege strike with the army below the gate. The builder adds only “Idle Merge Siege” in Title.ttf. Check the title and action inside the central 80% at 300 px wide. Check each portrait headline at 200 px wide.
 
 From the repository root with Python 3, Pillow and fontTools installed, run
 

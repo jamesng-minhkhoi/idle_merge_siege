@@ -95,8 +95,8 @@ namespace IMS.View
 
             for (int i = 0; i < 3; i++)
             {
-                float sx = 97f + i * 64f;
-                Image emptyImg = Kit.Img(_winTop, "bit_star_empty", sx, 108f, 46f, 46f, Shade.None, contain: true);
+                float sx = 93f + i * 64f;
+                Image emptyImg = Kit.Img(_winTop, "bit_star_empty", sx - 5f, 103f, 56f, 56f, Shade.None, contain: true);
                 emptyImg.enabled = emptyImg.sprite != null;
                 _starEmptyImgs[i] = emptyImg;
 

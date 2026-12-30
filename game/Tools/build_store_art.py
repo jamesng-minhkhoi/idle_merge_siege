@@ -5,10 +5,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
 DATA = json.loads(Path(__file__).with_name("store_art.json").read_text(encoding="utf8"))
-SLOTS = {"iphone": (1320, 2868), "play": (1080, 1920), "ipad": (2064, 2752)}
 CJK = {"ja": ("Japanese", "ヒラギノ角ゴシック W6.ttc", 0),
        "ko": ("Korean", "AppleSDGothicNeo.ttc", 6),
        "zh-Hans": ("ChineseSimplified", "STHeiti Medium.ttc", 1),
@@ -41,7 +40,7 @@ def linen(image, area, title, face, scale):
     options = [title]
     if "\n" not in title:
         options += [title[:i]+"\n"+title[i+1:] for i, c in enumerate(title) if c == " "]
-    for size in range(int(scale*.098), int(scale*.052), -2):
+    for size in range(int(scale*.136), int(scale*.075), -2):
         font = ImageFont.truetype(face[0], size, index=face[1])
         style = dict(font=font, align="center", spacing=size//8)
         for line in options:
@@ -50,6 +49,25 @@ def linen(image, area, title, face, scale):
                 draw.multiline_text((x+(w-r-a)//2, y+(h-bottom-b)//2), line, INK, **style)
                 return
     raise ValueError(f"Headline overflows {area}: {title!r}")
+
+
+def original(path, size):
+    with Image.open(path) as source:
+        if source.format != "PNG" or source.size != size or source.convert("RGBA").getchannel("A").getextrema()[0] < 255:
+            raise ValueError(f"Expected opaque {size} PNG: {path}")
+        return source.convert("RGB")
+
+
+def feature(args):
+    banner = original(args.capture_dir / "feature.png", (1024, 500))
+    draw = ImageDraw.Draw(banner)
+    title = "Idle Merge Siege"
+    font = ImageFont.truetype(str(args.font_dir / "Title.ttf"), 104)
+    a, b, r, bottom = draw.textbbox((0, 0), title, font=font, stroke_width=6)
+    if r-a > 818 or bottom-b > 125:
+        raise ValueError("Feature title overflows")
+    draw.text(((1024-r-a)//2, 52-b), title, "#ffedb9", font=font, stroke_width=6, stroke_fill=INK)
+    return banner
 
 
 def build(args, lang, folder):
@@ -64,33 +82,20 @@ def build(args, lang, folder):
         expected[name] = pic.size
         pic.save(folder / name, compress_level=2)
 
-    for row, (slot, (w, h)) in enumerate(SLOTS.items()):
+    for row, spec in enumerate(DATA["slots"]):
+        slot, w, h, band = (spec[k] for k in ("name", "width", "height", "band"))
         for col, (screen, title) in enumerate(zip(DATA["screens"], titles)):
-            path = args.capture_dir / f"{screen}_{lang}_{w}x{h}.png"
-            with Image.open(path) as source:
-                if source.format != "PNG" or source.size != (w, h) or source.convert("RGBA").getchannel("A").getextrema()[0] < 255:
-                    raise ValueError(f"Expected opaque {w}x{h} PNG: {path}")
-                capture = source.convert("RGB")
-            pic = Image.new("RGB", (w, h), INK)
-            band = round(h*.15)
-            left = round(w*band/h/2)
-            draw = ImageDraw.Draw(pic)
-            for side in (0, w-left):
-                draw.rectangle((side, 0, side+left-1, h), "#165f64")
-                for offset in range(4, left, 11):
-                    draw.line((side+offset, 0, side+offset, h), "#12565b", 2)
-            draw.rectangle((left-5, band, w-left+4, h), "#ac733e")
-            pic.paste(ImageOps.contain(capture, (w-2*left, h-band)), (left, band))
+            path = args.capture_dir / f"{screen}_{lang}_{w}x{h-band}.png"
+            capture = original(path, (w, h-band))
+            pic = Image.new("RGB", (w, h))
+            pic.paste(capture, (0, band))
             linen(pic, (0, 0, w, band), title, face, w)
             save(pic, f"{slot}_{col+1:02}_{screen}.png")
             pic.thumbnail((192, 420))
             sheet.paste(pic, (col*200+4, (5, 435, 790)[row]))
-            if slot == "play" and col == 0:
-                banner = Image.new("RGB", (1024, 500), "#12565b")
-                banner.paste(ImageOps.fit(capture, (540, 500)), (484, 0))
-                linen(banner, (0, 118, 484, 264), title, face, 540)
-                save(banner, "feature.png")
-                sheet.paste(banner, (88, 1055))
+    banner = feature(args)
+    save(banner, "feature.png")
+    sheet.paste(banner, (88, 1055))
     save(sheet, "contact.png")
     if len(expected) != 20 or {p.name for p in folder.iterdir()} != set(expected):
         raise ValueError(f"Wrong output count for {lang}")
