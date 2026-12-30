@@ -8,6 +8,13 @@ namespace IMS.Tests.PlayMode
 {
     public sealed class LooksPlayModeTests
     {
+        // These cases check the 3D world, which stays available behind PaintedLook.Enabled = false.
+        [SetUp]
+        public void UseModelWorld() { PaintedLook.Enabled = false; }
+
+        [TearDown]
+        public void RestoreLook() { PaintedLook.Enabled = true; }
+
         private static Color Tint(Renderer renderer)
         {
             var block = new MaterialPropertyBlock();

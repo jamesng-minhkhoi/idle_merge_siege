@@ -28,6 +28,11 @@ namespace IMS.View
 
         // Model & procedural animation metadata
         public bool UsesModel { get; set; }
+        public bool UsesPainted { get; set; }
+        public Renderer PaintedShadowRenderer { get; set; }
+        public Texture2D PaintedTexture { get; set; }
+        public float PaintedBaseTileWidth { get; set; } = -1f;
+        public bool PaintedChilled { get; set; }
         public string ModelKey { get; set; }
         public int VisualId { get; set; }
         public UnitDef UnitDef { get; set; }
@@ -82,6 +87,8 @@ namespace IMS.View
         public float DragTiltZ { get; set; }
         public float LastAppliedFlash { get; set; } = -1f;
         public float LastAppliedGrey { get; set; } = -1f;
+        public float LastAppliedAlpha { get; set; } = -1f;
+        public bool LastAppliedChilled { get; set; }
         public Color LastAppliedBaseTint { get; set; } = new Color(-1f, -1f, -1f, -1f);
 
         public UnitVisual(GameObject root, GameObject body, GameObject basePlate, Renderer bodyRenderer, Renderer baseRenderer)
@@ -121,12 +128,18 @@ namespace IMS.View
             DragTiltZ = 0f;
             LastAppliedFlash = -1f;
             LastAppliedGrey = -1f;
+            LastAppliedAlpha = -1f;
+            LastAppliedChilled = false;
+            PaintedChilled = false;
             LastAppliedBaseTint = new Color(-1f, -1f, -1f, -1f);
 
             if (ModelRoot != null)
             {
                 ModelRoot.localPosition = Vector3.zero;
-                ModelRoot.localRotation = Side == TeamSide.Player ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
+                if (!UsesPainted)
+                {
+                    ModelRoot.localRotation = Side == TeamSide.Player ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
+                }
                 ModelRoot.localScale = Vector3.one * BaseScale;
             }
             if (BodyPart != null)

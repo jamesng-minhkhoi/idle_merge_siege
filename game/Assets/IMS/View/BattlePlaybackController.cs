@@ -954,7 +954,7 @@ namespace IMS.View
                 imp.SourcePos = GetCombatantCurrentWorldPos(src);
                 imp.TargetPos = !siege ? GetCombatantCurrentWorldPos(_units[ev.TargetId]) :
                     node.Fort == FortRule.TWIN ? _board.GetFortSpirePosition(ev.TargetId) :
-                    _board.GetFortPosition() + new Vector3(0f, 2.2f, -0.7f);
+                    _board.GetFortGateCenterPosition();
                 imp.FloaterDuration = lineDuration + 0.35f;
                 bool ranged = siege || src.Unit.Range > 1;
                 if (siege || !ranged) _board.TriggerUnitAttackLunge(src.Id, imp.TargetPos, reducedMotion);
@@ -990,8 +990,8 @@ namespace IMS.View
                     }
                     else if (ev.Phase == BattlePhase.Siege)
                     {
-                        Vector3 fp = _board.GetFortPosition();
-                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 2.8f, _text.Format(TextKeys.BattleSynergyTag, ev.Amount), lineDuration + 0.45f, FloaterKind.Good);
+                        Vector3 fp = _board.GetFortBannerLabelPosition();
+                        _labels.SpawnFloater(_board.Camera, fp, _text.Format(TextKeys.BattleSynergyTag, ev.Amount), lineDuration + 0.45f, FloaterKind.Good);
                         _board.TriggerSiegeContribution(0, reducedMotion);
                         _lastSealIndex = 0;
                         _sealPunchCount++;
@@ -1028,9 +1028,9 @@ namespace IMS.View
                 case BattleEventType.Regrowth:
                     if (ev.Amount > 0)
                     {
-                        Vector3 fp = _board.GetFortPosition();
+                        Vector3 fp = _board.GetFortBannerLabelPosition();
                         _board.TriggerSiegeRegrowth();
-                        _labels.SpawnFloater(_board.Camera, fp + Vector3.up * 2.8f, _text.Format(TextKeys.BattleRegrowthTag, ev.Amount), lineDuration + 0.45f, FloaterKind.Hurt);
+                        _labels.SpawnFloater(_board.Camera, fp, _text.Format(TextKeys.BattleRegrowthTag, ev.Amount), lineDuration + 0.45f, FloaterKind.Hurt);
                     }
                     break;
             }

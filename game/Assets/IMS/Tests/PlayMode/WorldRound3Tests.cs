@@ -15,9 +15,11 @@ namespace IMS.Tests.PlayMode
         private BattlePlaybackController _playback;
         private ContentCatalog _catalog;
 
+        // These cases check the 3D world, which stays available behind PaintedLook.Enabled = false.
         [SetUp]
         public void SetUp()
         {
+            PaintedLook.Enabled = false;
             _host = new GameObject("WorldRound3TestHost");
             _catalog = Boot.LoadCatalogFromResources();
             Assert.IsNotNull(_catalog, "Content catalog must load from Resources.");
@@ -32,6 +34,7 @@ namespace IMS.Tests.PlayMode
         [TearDown]
         public void TearDown()
         {
+            PaintedLook.Enabled = true;
             if (_board != null)
             {
                 _board.Dispose();

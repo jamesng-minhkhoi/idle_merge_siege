@@ -980,7 +980,7 @@ namespace IMS.View
             }
             else
             {
-                Vector3 sealWorld = _board.GetFortPosition() + new Vector3(0f, 2.2f, -0.7f);
+                Vector3 sealWorld = _board.GetFortGateCenterPosition();
                 _battleHud.PlaceSeal(_board.Camera, sealWorld, null);
                 _battleHud.SetSeal(0, _playback?.SiegeProgress ?? 0, _playback?.SiegeGoal ?? 0,
                     _playback?.GetCurrentPreferredFaction(node));

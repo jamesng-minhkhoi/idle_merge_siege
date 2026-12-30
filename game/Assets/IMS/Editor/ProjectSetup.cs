@@ -31,6 +31,7 @@ namespace IMS.EditorTools
         {
             ImportTmpEssentialResources();
             CopyContentJsonFiles();
+            PaintedTextureImporter.ConfigureAll();
             UniversalRenderPipelineAsset pipeline = CreateOrUpdateUrpAssets();
             AssignPipeline(pipeline);
             ApplyPlayerSettings();
@@ -127,6 +128,9 @@ namespace IMS.EditorTools
 
             SetScreenSamples(4);
             EnsureAlwaysIncludedShader("Assets/IMS/Shaders/ToyLit.shader");
+            EnsureAlwaysIncludedShader("Assets/Resources/Painted/PaintedUnit.shader");
+            EnsureAlwaysIncludedShader("Assets/Resources/Painted/PaintedField.shader");
+            EnsureAlwaysIncludedShader("Assets/Resources/Painted/PaintedOverlay.shader");
 
             return pipeline;
         }

@@ -33,7 +33,7 @@ namespace IMS.View
         public void ApplyLooks(ProgressState progress)
         {
             bool grove = progress.IsCosmeticActive("banner_grove");
-            if (_grove.activeSelf != grove)
+            if (_grove != null && _grove.activeSelf != grove)
             {
                 _grove.SetActive(grove);
                 if (_leftBanner != null) _leftBanner.gameObject.SetActive(!grove);
@@ -60,6 +60,12 @@ namespace IMS.View
             if (!unit.UsesModel) return;
             float hit = Mathf.Max(0f, unit.LastAppliedFlash);
             unit.LastAppliedFlash = -1f;
+            if (unit.UsesPainted)
+            {
+                unit.LastAppliedChilled = !unit.PaintedChilled;
+                ApplyUnitShaderState(unit, hit, Mathf.Max(0f, unit.LastAppliedGrey), Mathf.Max(0f, unit.LastAppliedAlpha > 0f ? unit.LastAppliedAlpha : 1f));
+                return;
+            }
             ApplyUnitShaderState(unit, hit, Mathf.Max(0f, unit.LastAppliedGrey));
         }
 
@@ -80,7 +86,7 @@ namespace IMS.View
         private void ApplyFortLook()
         {
             // Only masonry. Gems, seals, doors and captured flags have separate state.
-            if (_fortVisual == null || !_fortVisual.UsesModel) return;
+            if (_painted || _fortVisual == null || !_fortVisual.UsesModel) return;
             Transform body = ModelUnitFactory.FindChildRecursive(_fortVisual.ModelRoot, "fort_body");
             if (body != null && body.TryGetComponent(out Renderer stone))
                 ToyMaterialLibrary.ApplyBlock(stone, _crystal ? new Color(0.48f, 1.18f, 1.65f) : Color.white,

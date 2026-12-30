@@ -142,6 +142,9 @@ namespace IMS.View
             new Vector3(-2.45f, -4.05f, 0.72f), new Vector3(2.42f, -4.00f, 0.75f), new Vector3(-2.35f, -4.95f, 0.60f),
         };
         private BattleGround _ground;
+        private readonly bool _painted;
+        private readonly PaintedField _paintedField;
+        private readonly PaintedUnitFactory _paintedUnitFactory;
         private const float PlayerBaseYaw = 145f; // 35 deg off facing the camera so faces show
         private const float MergeSlideSeconds = 0.12f;
         private const float MergePopSeconds = 0.32f;
@@ -238,6 +241,8 @@ namespace IMS.View
 
         public Camera Camera { get { return _camera; } }
         public FortVisual FortVisual { get { return _fortVisual; } }
+        public PaintedField PaintedField { get { return _paintedField; } }
+        public bool IsPainted { get { return _painted; } }
         public int ActiveUnitCount { get { return _activeUnits.Count; } }
         public int PooledUnitCount
         {
@@ -256,13 +261,23 @@ namespace IMS.View
 
         public BoardView3D(Transform parent, IUnitVisualFactory unitFactory = null, IFortVisualFactory fortFactory = null)
         {
-            _unitFactory = unitFactory ?? new ModelUnitFactory();
+            _painted = PaintedLook.Enabled;
+            if (_painted && unitFactory == null)
+            {
+                _paintedUnitFactory = new PaintedUnitFactory();
+                _unitFactory = _paintedUnitFactory;
+            }
+            else
+            {
+                _unitFactory = unitFactory ?? new ModelUnitFactory();
+                _paintedUnitFactory = _unitFactory as PaintedUnitFactory;
+            }
             _fortFactory = fortFactory ?? new ModelFortFactory();
 
             _root = new GameObject("BoardWorld3D");
             _root.transform.SetParent(parent, false);
 
-            // Orthographic camera pitched at 42 deg so back-row faces remain clearly visible.
+            // Orthographic camera pitched at 50 deg so back-row faces remain clearly visible.
             var camGo = new GameObject("MainCamera");
             camGo.tag = "MainCamera";
             camGo.transform.SetParent(_root.transform, false);
@@ -275,6 +290,15 @@ namespace IMS.View
             _camera.allowHDR = false;
             _camera.allowMSAA = true;
             camGo.AddComponent<AudioListener>();
+
+            _playfieldGroup = new GameObject("Playfield");
+            _playfieldGroup.transform.SetParent(_root.transform, false);
+
+            if (_painted)
+            {
+                _paintedField = new PaintedField(_playfieldGroup.transform, _camera);
+            }
+
             UpdateCameraFraming((float)Mathf.Max(1, Screen.width) / Mathf.Max(1, Screen.height));
 
             // Single warm key light from upper left with soft shadow.
@@ -288,12 +312,18 @@ namespace IMS.View
             _sun.shadows = LightShadows.Soft;
             _sun.shadowStrength = 0.55f;
 
-            _playfieldGroup = new GameObject("Playfield");
-            _playfieldGroup.transform.SetParent(_root.transform, false);
-
-            BuildGroundAndTiles();
-            BuildEnvironmentProps();
-            BuildBanners();
+            if (_painted)
+            {
+                _hasBraziers = true;
+                _brazierPosL = _paintedField.GetBrazierPosition(0);
+                _brazierPosR = _paintedField.GetBrazierPosition(1);
+            }
+            else
+            {
+                BuildGroundAndTiles();
+                BuildEnvironmentProps();
+                BuildBanners();
+            }
             BuildLinePool(8);
             BuildProjectilePool();
             BuildParticlePool();
@@ -329,6 +359,13 @@ namespace IMS.View
         /// <summary>In battle there is no tray, so the scene glides down and the free room goes above the fort.</summary>
         public void SetBattleView(bool on, bool instant, bool result = false)
         {
+            if (_painted)
+            {
+                _battleViewTarget = 0f;
+                _glide = 1f;
+                ApplyCamera();
+                return;
+            }
             float target = !on ? 0f : result ? BattleViewShift + ResultViewShift : BattleViewShift;
             if (target != _battleViewTarget)
             {
@@ -359,6 +396,32 @@ namespace IMS.View
             Quaternion rot = Quaternion.Euler(50f, 0f, 0f);
             Vector3 target = new Vector3(0f, 0f, -0.10f);
             _camera.transform.rotation = rot;
+            if (_painted)
+            {
+                PaintedField.Frame(safeAspect, out float ortho, out float shiftUp);
+                _camera.transform.position = PaintedField.ViewOrigin + (rot * Vector3.up) * shiftUp + _shakeOffset;
+                _camera.orthographicSize = ortho;
+                if (_paintedUnitFactory != null)
+                {
+                    _paintedUnitFactory.SetCameraBasis(rot, _camera.transform.up);
+                }
+                if (_paintedField != null)
+                {
+                    _paintedField.UpdateLayout(_camera, safeAspect);
+                    if (_paintedUnitFactory != null)
+                    {
+                        _paintedUnitFactory.SetTileWorldWidth(_paintedField.GetAverageTileWorldWidth());
+                    }
+                    _brazierPosL = _paintedField.GetBrazierPosition(0);
+                    _brazierPosR = _paintedField.GetBrazierPosition(1);
+                    if (_fortVisual != null)
+                    {
+                        _fortVisual.Root.transform.position = GetFortPosition();
+                    }
+                    RefreshPaintedUnitScales();
+                }
+                return;
+            }
             Vector3 basePos = target - (rot * Vector3.forward) * 26f
                 + (rot * Vector3.up) * _battleViewTarget;
             basePos = Vector3.Lerp(_glideStart, basePos, Mathf.SmoothStep(0f, 1f, _glide));
@@ -366,6 +429,34 @@ namespace IMS.View
             _camera.transform.position = basePos + _shakeOffset;
             // Fills height between top bar and bottom tray on 9:19.5, 9:16, and 3:4.
             _camera.orthographicSize = Mathf.Max(6.85f, 3.20f / safeAspect);
+        }
+
+        private void RefreshPaintedUnitScales()
+        {
+            if (_paintedField == null || _paintedUnitFactory == null)
+            {
+                return;
+            }
+            float avgW = _paintedField.GetAverageTileWorldWidth();
+            for (int i = 0; i < _activeUnits.Count; i++)
+            {
+                UnitVisual v = _activeUnits[i];
+                if (!v.UsesPainted) continue;
+                v.PaintedBaseTileWidth = avgW;
+                float scale = _paintedUnitFactory.ComputeScaleForTier(v.Tier, avgW);
+                v.BaseScale = scale;
+                v.LabelAnchorOffset = _camera.transform.up * (0.98f * scale);
+                if (v.ModelRoot != null)
+                {
+                    v.ModelRoot.localRotation = _camera.transform.rotation;
+                    v.ModelRoot.localScale = Vector3.one * scale;
+                }
+                if (v.BasePart != null)
+                {
+                    v.BasePart.localRotation = _camera.transform.rotation;
+                    v.BasePart.localScale = Vector3.one * scale;
+                }
+            }
         }
 
         public void TriggerCameraShake(float amplitude, float duration = 0.22f)
@@ -408,6 +499,10 @@ namespace IMS.View
 
         public Vector3 GetEnemySlotPosition(int slot)
         {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.GetEnemySlotPosition(slot);
+            }
             int row = BoardGeometry.RowOf(slot);
             int col = BoardGeometry.ColOf(slot);
             float x = (col - 1.5f) * CellSpacingX;
@@ -417,6 +512,10 @@ namespace IMS.View
 
         public Vector3 GetPlayerCellPosition(CellRef cell)
         {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.GetPlayerCellPosition(cell);
+            }
             if (cell.Kind == CellKind.Board)
             {
                 int row = BoardGeometry.RowOf(cell.Index);
@@ -431,11 +530,37 @@ namespace IMS.View
 
         public Vector3 GetFortPosition()
         {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.GetFortPosition();
+            }
             return new Vector3(0f, 0f, FortZ);
+        }
+
+        public Vector3 GetFortGateCenterPosition()
+        {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.GetGateCenterPosition();
+            }
+            return GetFortPosition() + new Vector3(0f, 2.2f, -0.7f);
+        }
+
+        public Vector3 GetFortBannerLabelPosition()
+        {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.GetFortLabelPosition();
+            }
+            return GetFortPosition() + Vector3.up * 2.8f;
         }
 
         public Vector3 GetFortSpirePosition(int sealIndex)
         {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.GetFortSpirePosition(sealIndex);
+            }
             if (sealIndex == 0)
             {
                 return new Vector3(-1.76f, 2.24f, FortZ - 0.66f);
@@ -445,6 +570,10 @@ namespace IMS.View
 
         public Vector3 GetSiegeStandPosition(int survivorIndex, int survivorCount)
         {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.GetSiegeStandPosition(survivorIndex, survivorCount);
+            }
             int count = Mathf.Max(1, survivorCount);
             int row = survivorIndex >= 4 ? 1 : 0;
             int colIdx = survivorIndex >= 4 ? (survivorIndex - 4) : survivorIndex;
@@ -457,6 +586,10 @@ namespace IMS.View
 
         public bool ScreenPointToCell(Vector2 screenPos, out CellRef cell)
         {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.ScreenPointToCell(screenPos, out cell);
+            }
             Ray ray = _camera.ScreenPointToRay(screenPos);
             var ground = new Plane(Vector3.up, Vector3.zero);
             float enter;
@@ -497,6 +630,30 @@ namespace IMS.View
 
         public bool ScreenPointToUnitId(Vector2 screenPos, out int unitId)
         {
+            if (_painted && _camera != null)
+            {
+                float bestScreenDistSq = float.MaxValue;
+                int bestPaintedId = -1;
+                float hitRadius = Mathf.Max(42f, _camera.pixelHeight * 0.055f);
+                float hitRadiusSq = hitRadius * hitRadius;
+                for (int i = 0; i < _activeUnits.Count; i++)
+                {
+                    UnitVisual v = _activeUnits[i];
+                    if (!v.Root.activeSelf || v.Dying) continue;
+                    Vector3 centerWorld = v.Root.transform.position + _camera.transform.up * (v.BaseScale * 0.45f);
+                    Vector3 sp = _camera.WorldToScreenPoint(centerWorld);
+                    float dx = screenPos.x - sp.x;
+                    float dy = screenPos.y - sp.y;
+                    float dSq = dx * dx + dy * dy;
+                    if (dSq < hitRadiusSq && dSq < bestScreenDistSq)
+                    {
+                        bestScreenDistSq = dSq;
+                        bestPaintedId = v.VisualId;
+                    }
+                }
+                unitId = bestPaintedId;
+                return bestPaintedId >= 0;
+            }
             Ray ray = _camera.ScreenPointToRay(screenPos);
             var plane = new Plane(Vector3.up, new Vector3(0f, 0.5f, 0f));
             float enter;
@@ -543,6 +700,11 @@ namespace IMS.View
 
         public void SetPlayerCellHighlight(CellRef cell, CellHighlight highlight)
         {
+            if (_painted && _paintedField != null)
+            {
+                _paintedField.SetPlayerCellHighlight(cell, highlight);
+                return;
+            }
             Renderer[] tiles;
             if (!_playerTileRenderers.TryGetValue(cell, out tiles))
             {
@@ -656,6 +818,30 @@ namespace IMS.View
         public void SetFort(FortRule rule, int level = 0)
         {
             ReleaseVictoryFx();
+            if (_painted && _paintedField != null)
+            {
+                if (level > 0)
+                {
+                    _paintedField.SetLevel(level);
+                }
+                _paintedField.SetFortState(rule, true);
+                if (_fortVisual == null)
+                {
+                    _fortVisual = _fortFactory.Create(_playfieldGroup.transform, rule);
+                }
+                else
+                {
+                    _fortFactory.Configure(_fortVisual, rule);
+                }
+                _fortVisual.Root.transform.position = GetFortPosition();
+                HideFortRenderers(_fortVisual);
+                _gateShake = 0f;
+                _paintedField.SetFortShakeOffset(0f);
+                SetGateProgress(0, 1);
+                SetCapturedFlagVisible(_fortVisual, false);
+                _fortVisual.Root.SetActive(true);
+                return;
+            }
             if (level > 0)
             {
                 _ground.SetLevel(level);
@@ -684,9 +870,23 @@ namespace IMS.View
             _fortVisual.Root.SetActive(true);
         }
 
+        private static void HideFortRenderers(FortVisual fv)
+        {
+            if (fv == null || fv.Root == null) return;
+            Renderer[] rends = fv.Root.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < rends.Length; i++)
+            {
+                rends[i].enabled = false;
+            }
+        }
+
         public void HideFort()
         {
             ReleaseVictoryFx();
+            if (_painted && _paintedField != null)
+            {
+                _paintedField.SetFortState(_fortVisual != null ? _fortVisual.Rule : FortRule.GATE, false);
+            }
             if (_fortVisual != null)
             {
                 _fortVisual.Root.SetActive(false);
@@ -695,6 +895,12 @@ namespace IMS.View
 
         public void SetFortPreferredFaction(Faction? preferred)
         {
+            if (_painted && _paintedField != null)
+            {
+                if (_fortVisual != null) _fortVisual.PreferredFaction = preferred;
+                _paintedField.SetFortPreferredGlow(preferred);
+                return;
+            }
             if (_fortVisual == null || !_fortVisual.UsesModel)
             {
                 return;
@@ -728,7 +934,14 @@ namespace IMS.View
         private readonly GameObject[] _broken = new GameObject[2];
         private float _gateShake, _smokeDelay;
 
-        public int GateStage(int side) => _broken[side].activeSelf ? 2 : _cracks[side].activeSelf ? 1 : 0;
+        public int GateStage(int side)
+        {
+            if (_painted && _paintedField != null)
+            {
+                return _paintedField.GetGateStage(side);
+            }
+            return _broken[side].activeSelf ? 2 : _cracks[side].activeSelf ? 1 : 0;
+        }
 
         private void BuildDamage(int side)
         {
@@ -774,6 +987,16 @@ namespace IMS.View
 
         public void SetGateProgress(int progress, int goal, int right = 0, int rightGoal = 0)
         {
+            if (_painted && _paintedField != null)
+            {
+                for (int side = 0; side < 2; side++)
+                {
+                    bool split = side == 1 && rightGoal > 0;
+                    int stage = Mathf.Min(2, 3 * (split ? right : progress) / Mathf.Max(1, split ? rightGoal : goal));
+                    _paintedField.SetGateDamage(side, stage);
+                }
+                return;
+            }
             if (_fortVisual == null || !_fortVisual.UsesModel) return;
             for (int side = 0; side < 2; side++)
             {
@@ -792,7 +1015,19 @@ namespace IMS.View
             if (_gateShake > 0f)
             {
                 _gateShake = reducedMotion ? 0f : Mathf.Max(0f, _gateShake - dt);
-                _fortVisual.Root.transform.position = GetFortPosition() + Vector3.right * (0.56f * _gateShake * Mathf.Sin(85f * _gateShake));
+                float sx = 0.56f * _gateShake * Mathf.Sin(85f * _gateShake);
+                if (_painted && _paintedField != null)
+                {
+                    _paintedField.SetFortShakeOffset(sx * 0.45f);
+                }
+                else
+                {
+                    _fortVisual.Root.transform.position = GetFortPosition() + Vector3.right * sx;
+                }
+            }
+            else if (_painted && _paintedField != null)
+            {
+                _paintedField.SetFortShakeOffset(0f);
             }
             if (reducedMotion || _fortVisual.DoorsOpening || !_fortVisual.Root.activeSelf) return;
             _smokeDelay -= dt;
@@ -801,10 +1036,21 @@ namespace IMS.View
             for (int i = 0; i < 2; i++)
             {
                 if (GateStage(i) != 2) continue;
-                _fx.Emit(new FxParticle {
-                    Position = _fortVisual.Rule == FortRule.TWIN
+                Vector3 smokePos;
+                if (_painted)
+                {
+                    smokePos = _fortVisual.Rule == FortRule.TWIN
+                        ? GetFortSpirePosition(i)
+                        : GetFortGateCenterPosition() + Vector3.right * (i == 0 ? -0.26f : 0.26f);
+                }
+                else
+                {
+                    smokePos = _fortVisual.Rule == FortRule.TWIN
                         ? GetFortSpirePosition(i) + Vector3.down * 0.95f
-                        : GetFortPosition() + new Vector3(i == 0 ? -0.36f : 0.36f, 1f, -0.46f),
+                        : GetFortPosition() + new Vector3(i == 0 ? -0.36f : 0.36f, 1f, -0.46f);
+                }
+                _fx.Emit(new FxParticle {
+                    Position = smokePos,
                     Velocity = new Vector3(0.18f, 1.2f, 0f), Cell = FxLayer.CellPuff,
                     StartSize = 0.38f, EndSize = 0.84f, Life = 0.82f,
                     StartColor = new Color(0.24f, 0.22f, 0.26f, 0.6f), EndColor = Color.clear
@@ -828,7 +1074,7 @@ namespace IMS.View
             else
             {
                 _fortVisual.SealPulseTimer = 0.26f;
-                hitPos = GetFortPosition() + new Vector3(0f, 2.2f, -0.7f);
+                hitPos = GetFortGateCenterPosition();
             }
 
             if (reducedMotion)
@@ -838,9 +1084,12 @@ namespace IMS.View
             }
 
             _gateShake = 0.14f;
+            Vector3 plankOrigin = _painted
+                ? hitPos
+                : GetFortPosition() + new Vector3(_fortVisual.Rule == FortRule.TWIN ? (sealIndex == 0 ? -0.4f : 0.4f) : 0f, 1.1f, -0.5f);
             for (int i = -1; i <= 1; i++)
                 _fx.Emit(new FxParticle {
-                    Position = GetFortPosition() + new Vector3(_fortVisual.Rule == FortRule.TWIN ? (sealIndex == 0 ? -0.4f : 0.4f) : 0f, 1.1f, -0.5f),
+                    Position = plankOrigin,
                     Velocity = new Vector3(i * 1.8f, 1.6f, -1.3f), Gravity = 11f, Spin = 380f,
                     Cell = FxLayer.CellPlank, Aspect = 0.38f, StartSize = 0.42f, EndSize = 0.18f,
                     StartColor = new Color(0.85f, 0.52f, 0.28f), EndColor = Color.clear, Life = 0.56f
@@ -881,7 +1130,7 @@ namespace IMS.View
                 return;
             }
             _fortVisual.RegrowthTimer = 0.35f;
-            SpawnRisingLeaves(GetFortPosition() + new Vector3(0f, 2.2f, -0.7f), 5, _lastReducedMotion);
+            SpawnRisingLeaves(GetFortGateCenterPosition(), 5, _lastReducedMotion);
         }
 
         public void TriggerSiegeVictory(bool reducedMotion)
@@ -938,14 +1187,15 @@ namespace IMS.View
         private void BreakDoors(bool reducedMotion)
         {
             Color warm = new Color(1f, 0.46f, 0.16f, 0.45f);
+            Vector3 glowPos = _painted ? GetFortGateCenterPosition() : (GetFortPosition() + new Vector3(0f, 0.06f, -0.26f));
             _victoryGlowIndex = _fx.Emit(new FxParticle
             {
-                Position = GetFortPosition() + new Vector3(0f, 0.06f, -0.26f),
-                Flat = true, StartSize = 0.85f, Aspect = 1.7f, StartColor = warm,
+                Position = glowPos,
+                Flat = !_painted, StartSize = 0.85f, Aspect = 1.7f, StartColor = warm,
                 Cell = FxLayer.CellGlow, Additive = 0.7f, Sticky = true
             });
             if (reducedMotion) return;
-            Vector3 archPos = GetFortPosition() + new Vector3(0f, 0.94f, -0.60f);
+            Vector3 archPos = _painted ? GetFortGateCenterPosition() : (GetFortPosition() + new Vector3(0f, 0.94f, -0.60f));
 
             // 10 wooden planks bursting out and bouncing.
             for (int i = 0; i < 10; i++)
@@ -1096,6 +1346,10 @@ namespace IMS.View
 
         private void EnsureCapturedFlags(FortVisual fv)
         {
+            if (_painted)
+            {
+                return;
+            }
             Transform left = fv != null && fv.UsesModel ? fv.Flag : null;
             Transform right = fv != null && fv.UsesModel ? fv.FlagR : null;
             Mesh mesh = ToyMaterialLibrary.GetPlayerBannerMesh(fv != null && fv.Rule == FortRule.GATE);
@@ -1139,6 +1393,11 @@ namespace IMS.View
         private void SetCapturedFlagVisible(FortVisual fv, bool visible)
         {
             _capturedFlagActive = visible;
+            if (_painted && _paintedField != null)
+            {
+                _paintedField.SetCapturedFlagsVisible(visible);
+                return;
+            }
             bool showCaptured = visible && (_capturedFlagL != null || _capturedFlagR != null);
             if (fv != null && fv.FlagRenderers != null)
             {
@@ -1210,7 +1469,29 @@ namespace IMS.View
             v.VisualId = id;
             v.Root.SetActive(!dead);
             v.Root.transform.position = worldPos;
-            if (v.UsesModel && v.ModelRoot != null)
+            if (v.UsesPainted)
+            {
+                if (_paintedField != null && _paintedUnitFactory != null)
+                {
+                    float avgW = _paintedField.GetAverageTileWorldWidth();
+                    v.PaintedBaseTileWidth = avgW;
+                    float scale = _paintedUnitFactory.ComputeScaleForTier(v.Tier, avgW);
+                    v.BaseScale = scale;
+                    v.LabelAnchorOffset = _camera.transform.up * (0.98f * scale);
+                    if (v.BasePart != null)
+                    {
+                        v.BasePart.localRotation = _camera.transform.rotation;
+                        v.BasePart.localScale = Vector3.one * scale;
+                    }
+                    if (v.ModelRoot != null)
+                    {
+                        v.ModelRoot.localRotation = _camera.transform.rotation;
+                        v.ModelRoot.localScale = Vector3.one * scale;
+                    }
+                }
+                UpdatePaintedSortingOrder(v, worldPos.z);
+            }
+            else if (v.UsesModel && v.ModelRoot != null)
             {
                 v.ModelRoot.localRotation = Quaternion.Euler(0f, GetUnitBaseYaw(side), 0f);
             }
@@ -1247,6 +1528,11 @@ namespace IMS.View
         internal void SetChilled(int id, bool chilled)
         {
             if (!_unitsById.TryGetValue(id, out UnitVisual v)) return;
+            if (v.UsesPainted)
+            {
+                v.PaintedChilled = chilled;
+                RefreshLook(v);
+            }
             Transform feet = v.Root.transform;
             _fx.ClearIce(feet);
             if (!chilled) return;
@@ -1586,7 +1872,9 @@ namespace IMS.View
                 slideVis.Root.transform.position = fromPos;
                 if (slideVis.ModelRoot != null)
                 {
-                    slideVis.ModelRoot.localRotation = Quaternion.Euler(0f, PlayerBaseYaw, 0f);
+                    slideVis.ModelRoot.localRotation = slideVis.UsesPainted
+                        ? _camera.transform.rotation
+                        : Quaternion.Euler(0f, PlayerBaseYaw, 0f);
                 }
                 _mergeSlides.Add(new ActiveMergeSlide
                 {
@@ -1804,7 +2092,21 @@ namespace IMS.View
             _dragGhost.Root.transform.position = worldPos;
             if (_dragGhost.ModelRoot != null)
             {
-                _dragGhost.ModelRoot.localRotation = Quaternion.Euler(_dragGhost.DragTiltX, 0f, _dragGhost.DragTiltZ) * Quaternion.Euler(0f, PlayerBaseYaw, 0f);
+                if (_dragGhost.UsesPainted)
+                {
+                    float scale = (_paintedField != null && _paintedUnitFactory != null)
+                        ? _paintedUnitFactory.ComputeScaleForTier(_dragGhost.Tier, _paintedField.GetAverageTileWorldWidth())
+                        : _dragGhost.BaseScale;
+                    _dragGhost.BaseScale = scale;
+                    _dragGhost.ModelRoot.localRotation = Quaternion.AngleAxis(_dragGhost.DragTiltZ, _camera.transform.forward) * _camera.transform.rotation;
+                    _dragGhost.ModelRoot.localScale = Vector3.one * scale;
+                    if (_dragGhost.BodyRenderer != null) _dragGhost.BodyRenderer.sortingOrder = -10;
+                    if (_dragGhost.PaintedShadowRenderer != null) _dragGhost.PaintedShadowRenderer.sortingOrder = -11;
+                }
+                else
+                {
+                    _dragGhost.ModelRoot.localRotation = Quaternion.Euler(_dragGhost.DragTiltX, 0f, _dragGhost.DragTiltZ) * Quaternion.Euler(0f, PlayerBaseYaw, 0f);
+                }
             }
         }
 
@@ -2071,6 +2373,11 @@ namespace IMS.View
 
         private void TickModelUnitAnimation(UnitVisual v, float dt, bool reducedMotion)
         {
+            if (v.UsesPainted)
+            {
+                TickPaintedUnitAnimation(v, dt, reducedMotion);
+                return;
+            }
             Transform mr = v.ModelRoot;
             if (mr == null)
             {
@@ -2267,8 +2574,214 @@ namespace IMS.View
             }
         }
 
-        private void ApplyUnitShaderState(UnitVisual v, float hitTint, float grey)
+        private void TickPaintedUnitAnimation(UnitVisual v, float dt, bool reducedMotion)
         {
+            Transform mr = v.ModelRoot;
+            if (mr == null)
+            {
+                return;
+            }
+
+            Quaternion camRot = _camera.transform.rotation;
+            Vector3 camFwd = _camera.transform.forward;
+            float baseScale = v.BaseScale;
+            UpdatePaintedSortingOrder(v, v.Root.transform.position.z);
+
+            float hitTint = 0f;
+            if (v.FlashTimer > 0f)
+            {
+                v.FlashTimer = Mathf.Max(0f, v.FlashTimer - dt);
+                hitTint = MaxHitTint * (v.FlashTimer / 0.08f);
+            }
+
+            if (v.Dying)
+            {
+                v.DeathTimer -= dt;
+                float prog = 1f - Mathf.Clamp01(v.DeathTimer / DeathSeconds);
+                v.GreyAmount = prog;
+                float alpha = 1f - Mathf.Clamp01((prog - 0.55f) / 0.45f);
+                if (reducedMotion)
+                {
+                    mr.localPosition = Vector3.zero;
+                    mr.localRotation = camRot;
+                    mr.localScale = Vector3.one * baseScale;
+                }
+                else
+                {
+                    float tipDir = v.Side == TeamSide.Player ? 1f : -1f;
+                    float tip = Mathf.SmoothStep(0f, 68f, prog);
+                    float sink = -0.22f * prog * prog;
+                    mr.localPosition = new Vector3(0f, sink, 0f);
+                    mr.localRotation = Quaternion.AngleAxis(tipDir * tip, camFwd) * camRot;
+                    mr.localScale = Vector3.one * (baseScale * (1f - prog * 0.25f));
+                }
+                if (v.BodyPart != null) v.BodyPart.localScale = Vector3.one;
+                if (v.PaintedShadowRenderer != null) v.PaintedShadowRenderer.enabled = false;
+                ApplyUnitShaderState(v, hitTint, v.GreyAmount, alpha);
+                if (v.DeathTimer <= 0f)
+                {
+                    v.Dying = false;
+                    v.Root.SetActive(false);
+                }
+                return;
+            }
+
+            if (v.PaintedShadowRenderer != null) v.PaintedShadowRenderer.enabled = true;
+            ApplyUnitShaderState(v, hitTint, v.GreyAmount, 1f);
+
+            if (reducedMotion)
+            {
+                mr.localPosition = Vector3.zero;
+                mr.localRotation = camRot;
+                mr.localScale = Vector3.one * baseScale;
+                if (v.BodyPart != null) v.BodyPart.localScale = Vector3.one;
+                if (v.BasePart != null)
+                {
+                    v.BasePart.localRotation = camRot;
+                    v.BasePart.localScale = Vector3.one * baseScale;
+                }
+                return;
+            }
+
+            Vector3 localOffset = Vector3.zero;
+            float uniformScale = 1f;
+            float squashX = 1f;
+            float squashY = 1f;
+            float rollDeg = 0f;
+
+            if (_drops.TryGetValue(v.VisualId, out float remaining))
+            {
+                remaining -= dt;
+                if (remaining <= 0f)
+                {
+                    _drops.Remove(v.VisualId);
+                    TriggerDropSquash(v.VisualId, false);
+                }
+                else
+                {
+                    _drops[v.VisualId] = remaining;
+                    float t = 1f - remaining / 0.18f;
+                    localOffset.y = 0.92f * (1f - t * t);
+                }
+            }
+
+            if (v.SquashTimer > 0f)
+            {
+                v.SquashTimer = Mathf.Max(0f, v.SquashTimer - dt);
+                float t = v.SquashTimer / 0.12f;
+                float s = Mathf.Sin(t * Mathf.PI);
+                squashX *= 1f + 0.16f * s;
+                squashY *= 1f - 0.20f * s;
+            }
+
+            float popDelay;
+            if (_unitPopDelay.TryGetValue(v.VisualId, out popDelay) && popDelay > 0f)
+            {
+                popDelay -= dt;
+                if (popDelay <= 0f) _unitPopDelay.Remove(v.VisualId);
+                else
+                {
+                    _unitPopDelay[v.VisualId] = popDelay;
+                    uniformScale *= 0.85f;
+                }
+            }
+            else if (v.PopTimer > 0f)
+            {
+                v.PopTimer = Mathf.Max(0f, v.PopTimer - dt);
+                float u = 1f - (v.PopTimer / MergePopSeconds);
+                if (u < 0.42f)
+                {
+                    float e = u / 0.42f;
+                    uniformScale *= Mathf.Lerp(0.60f, 1.35f, 1f - (1f - e) * (1f - e));
+                }
+                else
+                {
+                    float e = (u - 0.42f) / 0.58f;
+                    uniformScale *= Mathf.Lerp(1.35f, 1.00f, e * e * (3f - 2f * e));
+                }
+            }
+
+            if (v.HopTimer > 0f)
+            {
+                v.HopTimer = Mathf.Max(0f, v.HopTimer - dt);
+                float t = 1f - (v.HopTimer / 0.26f);
+                localOffset.y += Mathf.Sin(t * Mathf.PI) * 0.36f;
+            }
+
+            if (v.LungeTimer > 0f)
+            {
+                v.LungeTimer = Mathf.Max(0f, v.LungeTimer - dt);
+                float t = 1f - (v.LungeTimer / 0.22f);
+                float curve = Mathf.Sin(t * Mathf.PI);
+                localOffset += v.LungeDir * (0.36f * curve);
+                float leanSign = v.LungeDir.x >= 0f ? -1f : 1f;
+                rollDeg += leanSign * 9f * curve;
+            }
+
+            if (v.KnockbackTimer > 0f)
+            {
+                v.KnockbackTimer = Mathf.Max(0f, v.KnockbackTimer - dt);
+                float t = v.KnockbackTimer / 0.16f;
+                localOffset += v.KnockbackDir * (0.22f * Mathf.Sin(t * Mathf.PI));
+                float leanSign = v.KnockbackDir.x >= 0f ? -1f : 1f;
+                rollDeg += leanSign * 8f * t;
+            }
+
+            float phase = v.VisualId * 1.37f;
+            float breath = Mathf.Sin(_animClock * 2.7f + phase);
+
+            mr.localPosition = localOffset;
+            mr.localRotation = Quaternion.AngleAxis(rollDeg, camFwd) * camRot;
+            mr.localScale = Vector3.one * (baseScale * uniformScale);
+
+            if (v.BodyPart != null)
+            {
+                v.BodyPart.localScale = new Vector3(
+                    squashX * (1f - breath * 0.014f),
+                    squashY * (1f + breath * 0.025f),
+                    1f);
+            }
+            if (v.BasePart != null)
+            {
+                v.BasePart.localRotation = camRot;
+                float shadowScale = baseScale * uniformScale * Mathf.Clamp01(1f - localOffset.y * 0.35f);
+                v.BasePart.localScale = Vector3.one * shadowScale;
+            }
+        }
+
+        private static void UpdatePaintedSortingOrder(UnitVisual v, float worldZ)
+        {
+            if (v == null || !v.UsesPainted) return;
+            // Kept strictly negative so units always render below FxLayer and UI Canvas (sortingOrder 100).
+            // Lower on screen => smaller worldZ => higher sortingOrder => drawn in front.
+            int order = -400 + Mathf.Clamp(Mathf.RoundToInt(-worldZ * 40f), -350, 350);
+            if (v.BodyRenderer != null && v.BodyRenderer.sortingOrder != order)
+            {
+                v.BodyRenderer.sortingOrder = order;
+            }
+        }
+
+        private void ApplyUnitShaderState(UnitVisual v, float hitTint, float grey, float alpha = 1f)
+        {
+            if (v.UsesPainted)
+            {
+                if (Mathf.Abs(hitTint - v.LastAppliedFlash) < 0.005f
+                    && Mathf.Abs(grey - v.LastAppliedGrey) < 0.005f
+                    && Mathf.Abs(alpha - v.LastAppliedAlpha) < 0.005f
+                    && v.LastAppliedChilled == v.PaintedChilled)
+                {
+                    return;
+                }
+                v.LastAppliedFlash = hitTint;
+                v.LastAppliedGrey = grey;
+                v.LastAppliedAlpha = alpha;
+                v.LastAppliedChilled = v.PaintedChilled;
+
+                Color tint = v.PaintedChilled ? new Color(0.68f, 0.88f, 1.12f, 1f) : Color.white;
+                float flash = Mathf.Clamp01(hitTint * 2.5f);
+                PaintedUnitFactory.ApplyBlock(v.BodyRenderer, v.PaintedTexture, tint, flash, grey, alpha);
+                return;
+            }
             if (Mathf.Abs(hitTint - v.LastAppliedFlash) < 0.005f
                 && Mathf.Abs(grey - v.LastAppliedGrey) < 0.005f)
             {
@@ -2457,6 +2970,15 @@ namespace IMS.View
 
         private void ApplyFortDoors(FortVisual fv, float openAmount)
         {
+            if (_painted && _paintedField != null)
+            {
+                if (openAmount >= 1f)
+                {
+                    _paintedField.SetGateDamage(0, 0);
+                    _paintedField.SetGateDamage(1, 0);
+                }
+                return;
+            }
             if (openAmount >= 1f)
             {
                 for (int side = 0; side < 2; side++)
@@ -2888,6 +3410,10 @@ namespace IMS.View
 
         public void Dispose()
         {
+            if (_paintedField != null)
+            {
+                _paintedField.Dispose();
+            }
             if (_fx != null)
             {
                 _fx.Dispose();

@@ -17,6 +17,7 @@ namespace IMS.Tests.PlayMode
         [TearDown]
         public void TearDown()
         {
+            PaintedLook.Enabled = true;
             _board?.Dispose();
             Object.DestroyImmediate(_host);
         }
@@ -47,10 +48,13 @@ namespace IMS.Tests.PlayMode
             _playback.BeginFromSession(_session);
         }
 
-        [TestCase(1)]
-        [TestCase(2)]
-        public void MarchCrossesBridgeBeforeSiege(int speed)
+        [TestCase(1, false)]
+        [TestCase(2, false)]
+        [TestCase(1, true)]
+        [TestCase(2, true)]
+        public void MarchCrossesBridgeBeforeSiege(int speed, bool painted)
         {
+            PaintedLook.Enabled = painted;
             Start(30, Faction.Frost);
             _playback.SetSpeed(speed);
             _session.SetFieldTick(_playback.MaxTick);
@@ -91,7 +95,9 @@ namespace IMS.Tests.PlayMode
             foreach (int id in crossed)
             {
                 Assert.IsTrue(_board.TryGetUnitVisual(id, out var visual));
-                Assert.Greater(visual.Root.transform.position.z, 1f);
+                // Past the wall: 1.0 in the 3D world, the painted wall line in the painted one.
+                float wall = painted ? _board.PaintedField.GetMidDividerWorld(0.5f).z : 1f;
+                Assert.Greater(visual.Root.transform.position.z, wall);
             }
             arrived = true;
             _playback.BeginFromSession(_session);

@@ -69,8 +69,10 @@ namespace IMS.Tests.PlayMode
         [UnityTest]
         public IEnumerator FullL1AndL10Run_WithModels_HasNoErrors()
         {
+            bool prevPainted = PaintedLook.Enabled;
+            PaintedLook.Enabled = false;
             ContentCatalog catalog = Boot.LoadCatalogFromResources();
-            Assert.IsNotNull(catalog);
+            Assert.IsNotNull(catalog, "Content catalog must load from Resources/Content.");
 
             var rootGo = new GameObject("WorldRunTest");
             var canvasGo = new GameObject("TestCanvas", typeof(Canvas));
@@ -124,6 +126,7 @@ namespace IMS.Tests.PlayMode
             {
                 board.Dispose();
                 Object.Destroy(rootGo);
+                PaintedLook.Enabled = prevPainted;
             }
         }
 
@@ -165,6 +168,8 @@ namespace IMS.Tests.PlayMode
         [UnityTest]
         public IEnumerator ReducedMotionPath_SkipsHopsShakesAndKnockback()
         {
+            bool prevPainted = PaintedLook.Enabled;
+            PaintedLook.Enabled = false;
             ContentCatalog catalog = Boot.LoadCatalogFromResources();
             Assert.IsNotNull(catalog);
             UnitDef e02 = catalog.GetUnit("E02");
@@ -208,6 +213,7 @@ namespace IMS.Tests.PlayMode
             {
                 board.Dispose();
                 Object.Destroy(rootGo);
+                PaintedLook.Enabled = prevPainted;
             }
         }
 
