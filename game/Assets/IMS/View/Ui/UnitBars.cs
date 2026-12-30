@@ -45,9 +45,9 @@ namespace IMS.View
         private const float TrackInsetX = 3f;
         private const float TrackInsetY = 2f;
         private const int MaxStars = 5;
-        private const float StarSize = 9.5f;
+        private const float StarSize = 12.5f;
         private const float StarGap = 1.5f;
-        private const float PillHeight = 13.5f;
+        private const float PillHeight = 16f;
         private const float PaintedBarHeight = 5.5f;
 
         private static readonly Color32 ShieldColor = new Color32(0xAE, 0xE6, 0xFF, 0xFF);
@@ -217,7 +217,7 @@ namespace IMS.View
             {
                 entry.Tier = clampedTier;
                 float starsTotalW = clampedTier * StarSize + (clampedTier - 1) * StarGap;
-                float pillW = Mathf.Max(20f, starsTotalW + 8f);
+                float pillW = Mathf.Max(34f, starsTotalW + 12f);
                 entry.StarPill.sizeDelta = new Vector2(pillW, PillHeight);
                 float startX = -starsTotalW * 0.5f + StarSize * 0.5f;
                 for (int i = 0; i < MaxStars; i++)

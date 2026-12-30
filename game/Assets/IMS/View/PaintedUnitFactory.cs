@@ -63,9 +63,12 @@ namespace IMS.View
             }
         }
 
+        /// <summary>The stone base is 0.61 of every picture (game/Tools/place_troop.py), so the base covers 0.80 of a tile, as in the approved picture.</summary>
+        public const float PictureToTile = 1.31f;
+
         public float ComputeScaleForTier(int tier, float tileWorldWidthOverride = -1f)
         {
-            float baseW = tileWorldWidthOverride > 0.01f ? (tileWorldWidthOverride * 0.95f) : _unitWidthForRank1;
+            float baseW = tileWorldWidthOverride > 0.01f ? (tileWorldWidthOverride * PictureToTile) : _unitWidthForRank1;
             float r1 = ModelUnitFactory.RankScale(1);
             float rTier = ModelUnitFactory.RankScale(Mathf.Clamp(tier, 1, 5));
             return baseW * (rTier / r1);
@@ -193,7 +196,7 @@ namespace IMS.View
 
             ApplyBlock(visual.BodyRenderer, visual.PaintedTexture, Color.white, 0f, 0f, 1f);
             visual.LabelAnchorOffset = _cameraUp * (0.98f * scale);
-            visual.FootAnchorOffset = new Vector3(0f, 0.04f, -0.30f * scale);
+            visual.FootAnchorOffset = _cameraUp * (0.045f * scale);
             visual.Root.name = unit != null ? ("Unit_" + side + "_" + unit.Id + "_T" + clampedTier) : "Unit";
             visual.ResetTransientAnimations();
             if (visual.ModelRoot != null)

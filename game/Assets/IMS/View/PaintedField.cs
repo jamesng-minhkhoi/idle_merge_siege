@@ -13,7 +13,7 @@ namespace IMS.View
     {
         public const float PictureAspect = 1024f / 1536f; // 2:3 portrait
         public const float TopHudLogicalHeight = 56f;
-        public const float UnitBaseRowT = 0.72f; // lower half of tile, as in approved Concept A
+        public const float UnitBaseRowT = 0.93f; // front edge of the base stands near the front edge of the tile
         private const float BackgroundDepth = 80f;
         private const float OverlayLiftY = 0.015f;
 
@@ -644,7 +644,7 @@ namespace IMS.View
                 return ImageToGroundWorld(q.BaseAnchor(UnitBaseRowT));
             }
             Vector2 center = cell.Index == 0 ? _activeSpec.Reserve0 : _activeSpec.Reserve1;
-            return ImageToGroundWorld(new Vector2(center.x, center.y + _activeSpec.ReserveRadiusY * 0.28f));
+            return ImageToGroundWorld(new Vector2(center.x, center.y + _activeSpec.ReserveRadiusY * 0.70f));
         }
 
         public float GetEnemyTileWorldWidth(int slot)
