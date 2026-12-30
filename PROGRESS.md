@@ -36,6 +36,9 @@ All three maturity rounds are used. Final independent score: 5.5 of 10 in art, s
 
 - **2026-12-30, 17:00, new look in the game.** Battle view, 8 of 12 painted troops, and all 12 other screens in the approved style (stand-in panels and buttons). EditMode 56 of 56; PlayMode 63 passed, 1 failed (map still shows the old Phoenix picture), 1 skipped. Compared by the lead with the approved pictures on the Design board; the owner has not yet judged these screens.
 
+- **2026-12-30, 17:30, build 1.0 (2) with the new look so far.** iPhone: uploaded, processed, selected for version 1.0, not submitted. Android: `release_out/android/idle-merge-siege-1.0-2.aab`, signed, not uploaded (the owner drags it into the Play draft). Still old look: icon, four troops, some fort pictures. Not run on a phone. Old-look packages and store pictures deleted.
+- Android build needs about 5 GB free by itself; run it alone, never beside an upload.
+
 ## Next
 0. Queued for 21:09 (`.worker/T59_later.sh`, `T60_ui.sh`, `T63_map.sh`): red Flame Knight, Phoenix, Moss Guardian, Snow Golem, Winter Spirit; panel parts, icons, broken gate; map meadow, map stop, win fort. Then cut out, place, compare, test.
 0b. Then: small fort pictures, ranks 2 and 3, lands autumn, snow, ember, icon, store pictures; gate GA evidence (side by side, zoom, cold look).
