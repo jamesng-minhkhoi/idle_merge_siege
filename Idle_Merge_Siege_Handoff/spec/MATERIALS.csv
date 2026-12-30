@@ -1,0 +1,9 @@
+material_id,material,where_seen,own_mark,amount,light,varies_how,sample_path,status
+M01,fort stone,"fort, towers, arch","broad chisel planes, pits in groups, chipped corners, moss low down",rough,"matt, warm where lit","blocks differ in tone, chips on some corners only",qa/evidence/art_look/materials/M01.png,PASS
+M02,worn wall stone,"low wall, troop bases",rounded uneven tops and heavy cracks,rough,matt,no two stones share a shape,qa/evidence/art_look/materials/M02.png,PASS
+M03,gold,"armour edges, clasps, flag tips",shallow hammer dents with dark recesses,few,one broad clear highlight,dents placed by part,qa/evidence/art_look/materials/M03.png,PASS
+M04,dark iron,Ember armour,short dents and lighter worn corners,few,nearly matt,dents differ per plate,qa/evidence/art_look/materials/M04.png,PASS
+M05,hair and plume,helmet plumes,soft strands grouped in locks,some,soft,locks follow the bend,qa/evidence/art_look/materials/M05.png,PASS
+M06,cloth,"capes, tunics, banners","large folds, faint weave in the light, frayed hem",few,matt,hem frays unevenly,qa/evidence/art_look/materials/M06.png,PASS
+M07,ice,"swords, crystals","none: clear inner facets, kept smooth",smooth,"clear, glassy",facets differ per crystal,qa/evidence/art_look/materials/M07.png,PASS
+M08,sky and skin,"sky, faces",none: rests the eye beside rough stone,smooth,even,clouds differ,qa/evidence/art_look/materials/M08.png,PASS

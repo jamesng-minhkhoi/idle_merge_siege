@@ -32,7 +32,10 @@ All three maturity rounds are used. Final independent score: 5.5 of 10 in art, s
 - New icon, third of eight in an independent look (`qa/evidence/icon/look_2.md`). Film on the website. Trial Google Play file builds, 61 MB, placeholder ID, not for upload.
 - Final version: EditMode 56, PlayMode 43, film test, DomainTests 51 pass. Checker: content 24, release 209 errors open (`qa/evidence/release/`).
 
+- **2026-12-30, look corrected (D37).** The built game did not match the approved picture. Owner approved a repaint with its own texture per material. Release is on hold until it is in the game. Template rules 2.13 (gate GA) added.
+
 ## Next
+0. New look: tiles and 12 troops, interface parts (`.worker/T51` to `T54`), one battle screen in Unity beside the approved picture, then ranks 2 and 3, other lands and screens, icon, store pictures.
 Needs `OWNER_STEPS.md`. Then: set ID, publisher and links (`site/settings.json`, `UiLinks`), signed builds, store records, TestFlight and Play test, phone checks, gate GR, submission, release.
 
 ## Waiting (human only, collected for one list at the end)

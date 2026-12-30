@@ -8,7 +8,7 @@ Advice did not prevent that, so this gate stops the work. Until it passes, make 
 
 ## What must be in the slice
 The slice is the "Finished slice" in `spec/GAME_PROFILE.md`: often one level, but it may be one board set, one race, one chapter, one match or the first ten minutes. All of it is final quality, in the real engine, on a real phone:
-- **Setting** at final quality, alive when nothing happens.
+- **Setting** at final quality, alive when nothing happens, made after gate GA (`qa/ART_LOOK_GATE.md`) passed and compared with the approved picture (row VA5).
 - **The focus of play and at least two kinds of pressure,** one normal and one harder. If the game has only one kind, its easy and hard form; if the profile says `none`, two clearly different things a player can do.
 - **A beginning nobody gets stuck in:** every step a new player takes is in `spec/FIRST_STEPS.csv`, shown without words, forgiving, and with a free way on for someone who is stuck. How and why: `research/FIRST_MINUTES.md`.
 - **Core action, payoff and setback:** every row of `spec/GAME_FEEL.md` that can happen in the slice, with its sound.

@@ -18,7 +18,7 @@ A build can pass every technical gate and still be thin, plain and hard to learn
 6. **Fix the highest-impact gaps** in the same round, in the work order of AGENTS.md. Write the change a player can see or hear in `player_visible_change`; a round without one does not count. Fix the cause: if a screen has failed twice, redesign it instead of adjusting it again.
 7. **Prove it.** Capture the same moments again and run the tests. Log the round.
 
-Save captures, videos, reviewer replies and test logs in `qa/evidence/round-N/`; every `evidence_path` points there. Separate games in `games_compared` with semicolons. Some rows check our own work and have no value in another game: write `PROCESS` as their reference value. These are AU3, MN1, MN2, FM3, FX1, UI1, UI4, UI5, UI6, UI7, LC2, PF1, PF2, MK2, MK4, GAP1, your own X rows, and the module rows marked `yes` under `process` in `qa/MODULE_ROWS.csv`.
+Save captures, videos, reviewer replies and test logs in `qa/evidence/round-N/`; every `evidence_path` points there. Separate games in `games_compared` with semicolons. Some rows check our own work and have no value in another game: write `PROCESS` as their reference value. These are VA5, AU3, MN1, MN2, FM3, FX1, UI1, UI4, UI5, UI6, UI7, LC2, PF1, PF2, MK2, MK4, GAP1, your own X rows, and the module rows marked `yes` under `process` in `qa/MODULE_ROWS.csv`.
 
 **Severity is set by the reviewer, not the builder.** Critical: a new player cannot continue, loses progress or would delete the game. High: a scorecard row fails, a score is below 8, or all compared games have something our player would miss. Other: everything else. When unsure, choose the higher. A round counts only if the build changed since the last one and new captures were made.
 
@@ -35,7 +35,7 @@ Stop only when all of these are true:
 This is the full list; other files only describe the details. Each time: one recommendation, one question, and the real thing to look at. Collect small questions into the next of these points. Yes to spending, legal terms, accounts, messages to people and public posts is always needed, whenever it comes up.
 1. **Intake**, once, at the start: `spec/OWNER_INTAKE.md`.
 2. **Idea:** go, change or stop, from gate GC.
-3. **Look, cast and HUD choice:** two or three finished options on real game frames, with one finished button, before they are built into the game (gate GU, `qa/UI_LOOK_GATE.md`). A later change of look comes back here.
+3. **Look, cast and HUD choice:** two or three finished options on real game frames, with one finished button, before they are built into the game (gates GA, `qa/ART_LOOK_GATE.md`, and GU, `qa/UI_LOOK_GATE.md`). A later change of look comes back here.
 4. **Downloads and sources:** the list of sounds, music, fonts or art to fetch, with licences, in one go.
 5. **First finished slice:** the 60-second video with sound from `qa/FIRST_LEVEL_GATE.md`. This one needs a real yes.
 6. **A limit the owner set must change:** show the reference numbers and ask once, with all such changes in one question.
@@ -43,15 +43,16 @@ This is the full list; other files only describe the details. Each time: one rec
 8. **Release approval**, together with the proposed additions to the master template (one yes or no).
 9. **End of each live stage:** go, change or stop, from `release/LIVE_LOOP.md`.
 
-Silence is not a yes. While a look waits for an answer, do not build it into the game; work on what does not depend on it. The owner may say once, at intake, that the recommended look may be built without waiting; gate GU still has to pass, with those words as the owner's pick.
+Silence is not a yes. While a look waits for an answer, do not build it into the game; work on what does not depend on it. The owner may say once, at intake, that the recommended look may be built without waiting; gates GA and GU still have to pass, with those words as the owner's pick.
 
 Routine gaps are fixed, not reported as questions. Never ask "what should I improve?".
 
 ## When a look is rejected
 1. Write down the owner's own words and what in the picture causes them.
-2. Go back to the version the owner liked most, or to the current game. Do not start a new style.
-3. Check it against "Design by moment" and "Made with intent" in `spec/HUD_UI_BIBLE.md` and the tests in `research/UI_CRAFT.md` before showing it again.
-4. After two rejections in a row, stop drawing. Study how studios solve this exact problem, change the method, and make one element perfect before making a full screen.
+2. Decide which layer was meant: design or finish. If it is the finish ("looks AI", "plastic", "too clean"), keep every shape, character, colour and layout, and change only the surface, material by material (`research/ART_CRAFT.md`). Do not overshoot from one fault into the opposite one.
+3. Go back to the version the owner liked most, or to the current game. Do not start a new style.
+4. Check it against "Design by moment" and "Made with intent" in `spec/HUD_UI_BIBLE.md` and the tests in `research/UI_CRAFT.md` before showing it again.
+5. After two rejections in a row, stop drawing. Study how studios solve this exact problem, change the method, and make one element perfect before making a full screen.
 
 ## After the project
 During the work, keep a list in this project's `research/LESSONS.md`. Every time the owner points out a gap, add it the same day with symptom, cause and the row that should have caught it, then search the whole game for the same kind of gap. After approval, copy the new lessons and rows to the master, add new row IDs to `master` in `tools/check_handoff.py`, run `python3 tools/test_checker.py`, update CHANGELOG.md and run `python3 tools/update_manifest.py <version>`.

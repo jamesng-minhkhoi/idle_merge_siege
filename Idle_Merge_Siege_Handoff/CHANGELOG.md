@@ -1,4 +1,14 @@
 # Template changes
+## 2.13 (2026-12-30)
+Reason: a finished game did not look like the picture its owner had approved; the repainted art then looked generated, and after that too clean.
+- New gate GA in `qa/ART_LOOK_GATE.md` and checker stage `--stage art`: one example beside the approved picture before the set is made. `content` and `release` need it too.
+- New `spec/MATERIALS.csv`: each material has its own mark, amount and light. The checker refuses shared marks, "add texture", and one amount everywhere.
+- New `research/ART_CRAFT.md`: seven signs of a generated surface, signs of too clean, method, one-minute tests.
+- New scorecard row VA5, and check LOOK_MATCH in gate GR on the exact build.
+- "When a look is rejected" now separates design from finish. Lessons L45 and L46.
+- It is the default. Only a LOCKED owner decision beginning with `ART_FINISH` lifts the material rules; the comparison with the approved picture stays.
+- Projects started before 2.13: add the two files, the empty CSV, row VA5 and LOOK_MATCH, save the approved picture, then run the gate on the current look.
+- Known limit: the checker sees that the comparison was made, not that the two pictures match. COLD_LOOK and the owner do that.
 ## 2.12 (2026-12-30)
 Reason: the owner found that a game in 15 languages gave the player no way to choose one.
 - "Changing the language" in `release/ASO_LOCALIZATION.md`: where, how to find it without reading the current language, what must not be lost.

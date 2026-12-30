@@ -3,20 +3,20 @@
 import argparse, csv, datetime, json, pathlib, re, sys
 root=pathlib.Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser()
-p.add_argument("--stage", choices=["template","concept","handoff","ui","content","release","live"], default="template")
+p.add_argument("--stage", choices=["template","concept","handoff","art","ui","content","release","live"], default="template")
 stage=p.parse_args().stage
 SPEC=["PRODUCT_BRIEF","GAME_PROFILE","GAME_DESIGN","GAME_FEEL","HUD_UI_BIBLE","ART_ASSET_BIBLE","SOUND_MUSIC_BIBLE","ECONOMY_MONETIZATION","TECH_ARCHITECTURE","OWNER_INTAKE","PLAN_BUDGET"]
 required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md",*[f"spec/{s}.md" for s in SPEC],
- "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md","research/UI_CRAFT.md","research/FIRST_MINUTES.md","research/WEBSITE_CRAFT.md","research/NAMING.md","tools/name_check.py",
+ "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md","research/UI_CRAFT.md","research/ART_CRAFT.md","research/FIRST_MINUTES.md","research/WEBSITE_CRAFT.md","research/NAMING.md","tools/name_check.py",
  "creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md",
  "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv","release/STORE_PLAN.md","release/STORE_PLAN.csv","release/WEBSITE.md","release/WEBSITE_PAGES.csv","release/SITE_BRIEF.csv",
- "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/UI_LOOK_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv","spec/UI_MOMENTS.csv","spec/FIRST_STEPS.csv"]
-master=["FM1","FM2","FM3","FM4","FM5","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","UI7","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","MK6","GAP1"]
+ "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/UI_LOOK_GATE.md","qa/ART_LOOK_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv","spec/UI_MOMENTS.csv","spec/MATERIALS.csv","spec/FIRST_STEPS.csv"]
+master=["FM1","FM2","FM3","FM4","FM5","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","VA5","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","UI7","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","MK6","GAP1"]
 # Rows that a kind of game can make meaningless. Keep the same list in spec/GAME_PROFILE.md.
 NA_OK={"FM4","CF2","CF3","CH1","DP1","DP2","DP3","DP4","DP5","DP6","DP7","ST1","RT1","RT2","RT3","RT4","RT5","MK4","MN1","MN2","MN3","MN4"}
-PROCESS={"AU3","MN1","MN2","FM3","FM5","FX1","UI1","UI4","UI5","UI6","UI7","LC2","PF1","PF2","MK2","MK4","GAP1"}
+PROCESS={"VA5","AU3","MN1","MN2","FM3","FM5","FX1","UI1","UI4","UI5","UI6","UI7","LC2","PF1","PF2","MK2","MK4","GAP1"}
 SCORED_SLICE={"VA1","VA4","FX2","UI2","AU2"}
-GR_CHECKS=["CHANGES_SINCE_ROUND","CLEAN_INSTALL","OFFLINE_START","SLOW_SERVICES","UPDATE_KEEPS","INTERRUPT","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","LANGUAGE_CHOICE","STORE_MATCH","MEASURES_ARRIVE","WAY_BACK"]
+GR_CHECKS=["CHANGES_SINCE_ROUND","CLEAN_INSTALL","OFFLINE_START","SLOW_SERVICES","UPDATE_KEEPS","INTERRUPT","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","LANGUAGE_CHOICE","LOOK_MATCH","STORE_MATCH","MEASURES_ARRIVE","WAY_BACK"]
 GR_NA={"SLOW_SERVICES","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","LANGUAGE_CHOICE","MEASURES_ARRIVE"}
 KINDS={"game","official","talk","review","own_test"}
 TODAY=datetime.date.today()
@@ -320,6 +320,38 @@ def check_site_brief():
         if not found or not 8<=float(found[0])<=10: bad("The home page needs a score of 8 or more")
         if brief["SCORE"]["answered_by"].casefold()==brief.get("PICK",{}).get("answered_by","").casefold(): bad("The home page was scored by its own maker")
 PICTURES={".png",".jpg",".jpeg",".webp",".mp4",".mov"}
+def check_art():
+    """The game's art follows one approved picture, and each material has its own finish, before the set is made."""
+    own_finish=any(d["status"]=="LOCKED" and d["decision_family"].casefold()=="owner" and d["chosen_value"].startswith("ART_FINISH") for d in decisions)
+    if not own_finish:
+        materials=rows("spec/MATERIALS.csv"); marks={}
+        if len(materials)<3: bad("MATERIALS needs every material the player sees (at least 3), or a LOCKED owner decision whose value begins with ART_FINISH")
+        for r in materials:
+            id=r["material_id"] or "(no id)"
+            empty=[k for k in ("material","where_seen","own_mark","amount","light","varies_how") if not r[k]]
+            if empty: bad("Material incomplete: "+id+" ("+", ".join(empty)+")")
+            if r["amount"] and r["amount"] not in {"smooth","few","some","rough"}: bad("Material amount must be smooth, few, some or rough: "+id)
+            mark=r["own_mark"].casefold().rstrip(". ")
+            if re.match(r"none\b",mark):
+                if not re.match(r"none\b\W*\w.{3}",mark): bad("No mark, and no reason why: "+id)
+                if r["amount"]!="smooth": bad("A material without a mark is smooth: "+id)
+            elif re.fullmatch(r"((some|fine|subtle|light|soft|rough|painted|hand-painted|painterly|small|more|a|few|and|with|visible|surface|brush)[\s,]+)*(textures?|textured|noise|grain|grunge|details?|scratches|strokes|brushwork|marks|wear)",mark): bad("\""+r["own_mark"]+"\" fits any material, say what only this one has: "+id)
+            elif mark: marks.setdefault(mark,[]).append(id)
+            sample=inside(r["sample_path"],".")
+            if not sample or sample.suffix.lower() not in PICTURES or not genuine(sample): bad("No enlarged picture of this material: "+id)
+        for same in marks.values():
+            if len(same)>1: bad("Materials share the same mark: "+", ".join(same))
+        if len(materials)>=3 and len({r["amount"] for r in materials})<2: bad("Every material has the same amount of texture")
+    got={r["check_id"]:r for r in latest("GA")}
+    for c in ["APPROVED_PICTURE","SIDE_BY_SIDE","SURFACE_ZOOM","COLD_LOOK","OWNER_FINISH"]:
+        if c=="SURFACE_ZOOM" and own_finish: continue
+        r=got.get(c)
+        if not r: bad("Art look: missing check "+c); continue
+        if not passed(r): bad("Art look: no passing evidence for "+c)
+        if c in {"APPROVED_PICTURE","OWNER_FINISH"} and not r["observed"]: bad("Art look: the owner's own words are missing: "+c)
+        if c=="SIDE_BY_SIDE" and not r["observed"]: bad("Art look: SIDE_BY_SIDE must list the differences, or say that there are none")
+        if c!="COLD_LOOK" and (root/r["evidence_path"]).suffix.lower() not in PICTURES: bad("Art look: evidence must be the picture itself: "+c)
+    if {"APPROVED_PICTURE","SIDE_BY_SIDE"}<=set(got) and got["APPROVED_PICTURE"]["evidence_path"]==got["SIDE_BY_SIDE"]["evidence_path"]: bad("Art look: the approved picture was compared with itself")
 def check_look():
     """The look of the interface is planned moment by moment, tried on a stranger and picked by the owner before it is built."""
     if not any(d["status"]=="LOCKED" and d["decision_family"].casefold()=="ux" for d in decisions): bad("No LOCKED decision of the family ux (the look of the interface)")
@@ -456,6 +488,7 @@ for id,(start,done) in STORE_ITEMS.items():
 if stage in STORE_ORDER: check_store_plan(stage)
 if stage=="concept":
     check_profile(); check_questions(["R0"]); check_concept()
+if stage in {"art","content","release"}: check_art()
 if stage in {"ui","content","release"}: check_look()
 if stage in {"handoff","content","release"}:
     check_concept(); check_scope(); check_research_base(); check_earning()
@@ -468,7 +501,7 @@ if stage=="content":
         id=r["check_id"]
         if r["status"]=="NOT_APPLICABLE": continue
         if id in SCORED_SLICE: check_score(r)
-        if id in SCORED_SLICE|{"CF1","FM3","FM5","AU3","UI1","UI5","UI6","UI7","MN1","MN2","MN3"}:
+        if id in SCORED_SLICE|{"CF1","FM3","FM5","AU3","VA5","UI1","UI5","UI6","UI7","MN1","MN2","MN3"}:
             if r["status"]!="PASS": bad("First slice: not passed: "+id)
             if not evidence(r["evidence_path"]): bad("First slice: no evidence file: "+id)
     check_sources(check_manifest("creative/AUDIO_CUE_MANIFEST.csv","Sound","cue_id"))
@@ -520,7 +553,7 @@ if stage=="release":
         f=inside(r["runtime_asset_path"],".")
         if r["source_type"]!="live_play" and (not f or not genuine(f)): bad("Missing runtime sound file: "+r["cue_id"])
     nothing_sold=all(r["status"]=="NOT_APPLICABLE" for r in cards if r["check_id"] in {"MN1","MN2"})
-    for gate in ["G0","G1","GU","GS","G2","GM","G3","G4","G5"]:
+    for gate in ["G0","G1","GA","GU","GS","G2","GM","G3","G4","G5"]:
         got=latest(gate)
         if gate=="G3" and nothing_sold and got and all(r["status"]=="NOT_APPLICABLE" and names_locked(r["blocker"]) for r in got): continue
         if gate=="G3":

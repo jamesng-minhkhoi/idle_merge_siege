@@ -68,12 +68,15 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     gates.append(g("G5", "STORE_ART_YES"))
     # honest history: the first stranger named two parts
     gates += [g("GU", "COLD_LOOK", status="FAIL"), g("GU", "COLD_LOOK"), g("GU", "SWAP_TEST")] + [g("GU", c, evidence_path="qa/evidence/look.png") for c in ("BUTTON_STATES", "OWNER_PICK")]
-    (root / "qa/evidence/look.png").write_bytes(b"\x89PNG.....")
+    (root / "qa/evidence/look.png").write_bytes(b"\x89PNG....."); (root / "qa/evidence/beside.png").write_bytes(b"\x89PNG.....")
+    # honest history: the first finish was refused
+    gates += [g("GA", "OWNER_FINISH", observed="too clean", status="FAIL"), g("GA", "COLD_LOOK"), g("GA", "APPROVED_PICTURE", evidence_path="qa/evidence/look.png")] + [g("GA", c, evidence_path="qa/evidence/beside.png") for c in ("SIDE_BY_SIDE", "SURFACE_ZOOM", "OWNER_FINISH")]
+    put(root, "spec/MATERIALS.csv", [dict(material_id=f"M{i}", material=m, where_seen="w", own_mark=k, amount=a, light="matt", varies_how="tone and corners", sample_path="qa/evidence/beside.png", status="PASS") for i, (m, k, a) in enumerate((("stone", "broad chisel planes, pits in groups", "rough"), ("cloth", "large folds, weave in the light", "few"), ("sky", "none: air stays calm", "smooth")))])
     put(root, "spec/UI_MOMENTS.csv", [dict(moment_id=f"U{i}", kind=k, screen="s", player_must_know="k", player_must_feel="f", container_thing="drawer of the counter", own_detail=f"holds thing {i}", picture="the thing", main_action="Keep", danger_action="Delete" if i == 4 else "none", removed="double outline", made_by="drawn", reference_ids="E1;E2", drawing_path="qa/evidence/look.png", status="PASS") for i, k in enumerate(("hud", "screen", "popup", "popup", "popup"))])
     put(root, "spec/FIRST_STEPS.csv", [dict(step_id=f"F{i}", unit="1", player_does="drags the piece", new_here="dragging" if i == 1 else "nothing", shown_without_words="a hand drags the real piece", forgives="lands from twice the distance", stuck_when="8 s without progress or 3 misses", help_grows="hand, then an offer", way_on="the piece is placed for the player, free", event_name=f"first_{i}" if not offline else "none: no measures", reference_ids="E1") for i in (1, 2, 3)])
     for platform in ("iOS", "Android"):
         gates.append(g("GR", "OFFLINE_START", platform=platform, build="9", status="FAIL"))
-        for c in ("CHANGES_SINCE_ROUND", "CLEAN_INSTALL", "OFFLINE_START", "SLOW_SERVICES", "UPDATE_KEEPS", "INTERRUPT", "BUY_AND_RESTORE", "ADS_SAFE", "ALL_LANGUAGES", "LANGUAGE_CHOICE", "STORE_MATCH", "MEASURES_ARRIVE", "WAY_BACK"):
+        for c in ("CHANGES_SINCE_ROUND", "CLEAN_INSTALL", "OFFLINE_START", "SLOW_SERVICES", "UPDATE_KEEPS", "INTERRUPT", "BUY_AND_RESTORE", "ADS_SAFE", "ALL_LANGUAGES", "LANGUAGE_CHOICE", "LOOK_MATCH", "STORE_MATCH", "MEASURES_ARRIVE", "WAY_BACK"):
             na = (c in ("BUY_AND_RESTORE", "ADS_SAFE") and "MN2" in skip) or (offline and c in ("SLOW_SERVICES", "MEASURES_ARRIVE"))
             gates.append(g("GR", c, platform=platform, status="NOT_APPLICABLE", blocker="D2") if na else g("GR", c, platform=platform))
     if {"MN1", "MN2"} <= skip: gates = [dict(r, status="NOT_APPLICABLE", blocker="D2 nothing sold") if r["gate_id"] == "G3" else r for r in gates]
@@ -129,7 +132,7 @@ def cut_questions(root):
 def next_update(root): put(root, "qa/GATE_REPORT.csv", get(root, "qa/GATE_REPORT.csv") + [dict(gate_id="GR", check_id="CLEAN_INSTALL", platform="iOS", build="11", status="FAIL")])
 def old_question(**new): return change("research/QUESTIONS.csv", dict(question_id="Q9"), last_looked="2020-01-01", review_by="2020-01-20", **new)
 never_released = lambda root: put(root, "qa/GATE_REPORT.csv", [])
-FS = "spec/FIRST_STEPS.csv"; SP = "release/STORE_PLAN.csv"; U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"; SB = "release/SITE_BRIEF.csv"
+M = "spec/MATERIALS.csv"; FS = "spec/FIRST_STEPS.csv"; SP = "release/STORE_PLAN.csv"; U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"; SB = "release/SITE_BRIEF.csv"
 Q, C, G, L = "research/QUESTIONS.csv", "qa/MATURITY_SCORECARD.csv", "qa/GATE_REPORT.csv", "release/LIVE_PLAN.csv"
 BREAKS = [  # stage, what is wrong, how, expected complaint
     ("content", "first steps not planned", lambda root: put(root, FS, []), "FIRST_STEPS needs every step"),
@@ -182,6 +185,23 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("content", "no owner yes", drop(G, dict(gate_id="GS")), "no OWNER_YES"),
     ("content", "sound made by script", change("creative/AUDIO_CUE_MANIFEST.csv", {}, source_type="synthesized"), "not a real recording"),
     ("ui", "interface never planned", lambda root: put(root, "spec/UI_MOMENTS.csv", []), "UI_MOMENTS has no popup"),
+    ("art", "materials not planned", lambda root: put(root, M, []), "MATERIALS needs every material"),
+    ("art", "one texture for two materials", change(M, dict(material_id="M1"), own_mark="Broad chisel planes, pits in groups"), "share the same mark: M0, M1"),
+    ("art", "just add texture", change(M, dict(material_id="M0"), own_mark="Subtle painted texture"), "fits any material, say what only this one has: M0"),
+    ("art", "everything equally clean", change(M, {}, own_mark="none: kept calm", amount="smooth"), "same amount of texture"),
+    ("art", "smooth without a reason", change(M, dict(material_id="M2"), own_mark="none"), "no reason why: M2"),
+    ("art", "material nobody enlarged", change(M, dict(material_id="M0"), sample_path=""), "No enlarged picture of this material: M0"),
+    ("art", "no approved picture", drop(G, dict(gate_id="GA", check_id="APPROVED_PICTURE")), "missing check APPROVED_PICTURE"),
+    ("art", "game never put beside the picture", drop(G, dict(check_id="SIDE_BY_SIDE")), "missing check SIDE_BY_SIDE"),
+    ("art", "picture compared with itself", change(G, dict(check_id="SIDE_BY_SIDE"), evidence_path="qa/evidence/look.png"), "compared with itself"),
+    ("art", "differences not written down", change(G, dict(check_id="SIDE_BY_SIDE"), observed=""), "must list the differences"),
+    ("art", "owner refused the finish", change(G, dict(check_id="OWNER_FINISH"), status="FAIL"), "no passing evidence for OWNER_FINISH"),
+    ("art", "surface described, not shown", change(G, dict(check_id="SURFACE_ZOOM"), evidence_path="qa/evidence/round-3/a.txt"), "the picture itself: SURFACE_ZOOM"),
+    ("art", "maker decided on one finish", both(change("research/DECISIONS.csv", dict(decision_id="D2"), chosen_value="ART_FINISH one flat finish"), lambda root: put(root, M, [])), "MATERIALS needs every material"),
+    ("art", "owner's finish does not excuse the comparison", both(change("research/DECISIONS.csv", dict(decision_id="D3"), chosen_value="ART_FINISH one flat finish"), drop(G, dict(check_id="SIDE_BY_SIDE"))), "missing check SIDE_BY_SIDE"),
+    ("content", "set made before the art passed", drop(G, dict(gate_id="GA")), "missing check OWNER_FINISH"),
+    ("content", "match row still open", change(C, dict(check_id="VA5"), status="OPEN"), "First slice: not passed: VA5"),
+    ("release", "final build not put beside the picture", drop(G, dict(check_id="LOOK_MATCH")), "missing check LOOK_MATCH"),
     ("ui", "popup is just a box", change(U, dict(moment_id="U2"), container_thing="Rounded parchment panel"), "not a thing from this game's world: U2"),
     ("ui", "same popup with other text", change(U, dict(kind="popup"), own_detail="title and buttons"), "differ in nothing but text: U2, U3, U4"),
     ("ui", "delete is the loudest button", change(U, dict(moment_id="U4"), main_action="Delete"), "also the loudest one: U4"),
@@ -191,7 +211,7 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("ui", "none with an empty reason", change(U, dict(moment_id="U3"), picture="none: tbd"), "no reason why: U3"),
     ("ui", "described, never drawn", change(U, dict(moment_id="U3"), drawing_path=""), "No drawing of this moment: U3"),
     ("ui", "look only assumed", change("research/DECISIONS.csv", dict(decision_id="D6"), status="HYPOTHESIS"), "family ux"),
-    ("ui", "a stranger still names parts", change(G, dict(check_id="COLD_LOOK"), status="FAIL"), "no passing evidence for COLD_LOOK"),
+    ("ui", "a stranger still names parts", change(G, dict(gate_id="GU", check_id="COLD_LOOK"), status="FAIL"), "no passing evidence for COLD_LOOK"),
     ("ui", "owner never picked", drop(G, dict(check_id="OWNER_PICK")), "missing check OWNER_PICK"),
     ("ui", "owner saw a description", change(G, dict(check_id="OWNER_PICK"), evidence_path="qa/evidence/round-3/a.txt"), "the picture itself: OWNER_PICK"),
     ("content", "slice built before the look passed", drop(G, dict(gate_id="GU")), "missing check COLD_LOOK"),
@@ -270,6 +290,8 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
 ]
 T = "spec/TECH_ARCHITECTURE.md"; ARCH = "Architecture diagram, version matrix, API/schema, config paths and acceptance tests: decided"
 HONEST = [  # stage, what a careful person might do, how: must pass
+    ("release", "owner asked for one flat finish", both(change("research/DECISIONS.csv", dict(decision_id="D3"), chosen_value="ART_FINISH one flat finish everywhere"), lambda root: put(root, M, []), drop(G, dict(check_id="SURFACE_ZOOM")))),
+    ("art", "mark that uses a common word in a full answer", change(M, dict(material_id="M1"), own_mark="loose weave, visible only in the light")),
     ("release", "flat game without a world", change("spec/UI_MOMENTS.csv", {}, container_thing="TYPE_ONLY: large numerals, wide margins and one colour", made_by="type")),
     ("release", "none that starts with a short word", change("spec/UI_MOMENTS.csv", dict(moment_id="U3"), picture="none: a plain list is faster to read")),
     ("release", "popup that needs no picture", change("spec/UI_MOMENTS.csv", dict(moment_id="U3"), picture="none: settings are read, not looked at")),
@@ -303,10 +325,10 @@ def main():
             shutil.copytree(SRC, root, ignore=shutil.ignore_patterns(".git", "__pycache__")); fill(root, *how, **options); return root
         for n, (kind, (skip, modules, options)) in enumerate(KINDS.items()):
             root = fresh(f"k{n}", skip, modules, **options)
-            for stage in ("template", "concept", "handoff", "ui", "content", "release", "live"):
+            for stage in ("template", "concept", "handoff", "art", "ui", "content", "release", "live"):
                 code, out = run(root, stage)
                 if code: bad += 1; print(f"FAIL {kind}, stage {stage} should pass:\n{out}")
-        print(f"{len(KINDS)} kinds of game checked through 7 stages")
+        print(f"{len(KINDS)} kinds of game checked through 8 stages")
         for n, (stage, what, how, expect) in enumerate(BREAKS):
             root = fresh(f"b{n}"); how(root); code, out = run(root, stage)
             if not code or not re.search(re.escape(expect), out): bad += 1; print(f"FAIL {what}: expected '{expect}', got:\n{out}")
