@@ -44,6 +44,22 @@ namespace IMS.Tests.PlayMode
             }
         }
 
+        /// <summary>Crowded bars once restarted their own placement for ever and froze the game.</summary>
+        [Test, Timeout(20000)]
+        public void CrowdedHealthBars_AlwaysFindAPlace()
+        {
+            var bars = new UnitBars(_labels.Container);
+            for (int round = 0; round < 400; round++)
+            {
+                bars.BeginFrame(false);
+                for (int i = 0; i < 12; i++)
+                    bars.PlaceUnitBar(_board.Camera, new Vector3(0.013f * i + 0.0037f * round, 0f, 0.011f * (i % 4) - 0.0029f * round),
+                        Faction.Ember, 1, 10, 10, 0, false);
+                bars.EndFrame();
+            }
+            Assert.AreEqual(12, bars.PoolSize);
+        }
+
         [Test]
         public void TallUnitScales_StayAtOrAbove085_AndShrinkTallestUnits()
         {

@@ -382,6 +382,14 @@ namespace IMS.View
         private float _lastWidth;
         private Font _lastFont;
         private int _max;
+        private int _wrapAt;
+
+        public void WrapAt(int minimum)
+        {
+            _wrapAt = minimum;
+            _lastWidth = 0f;
+            Fit();
+        }
 
         public void Init(Text t)
         {
@@ -404,9 +412,11 @@ namespace IMS.View
             _last = _t.text;
             _lastWidth = width;
             _lastFont = _t.font;
+            _t.horizontalOverflow = HorizontalWrapMode.Overflow;
             _t.fontSize = _max;
             float need = _t.preferredWidth;
-            if (need > width) _t.fontSize = Mathf.Max(9, Mathf.FloorToInt(_max * width / need));
+            if (need > width) _t.fontSize = Mathf.Max(_wrapAt > 0 ? _wrapAt : 9, Mathf.FloorToInt(_max * width / need));
+            if (_wrapAt > 0 && _t.preferredWidth > width) _t.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
     }
 }

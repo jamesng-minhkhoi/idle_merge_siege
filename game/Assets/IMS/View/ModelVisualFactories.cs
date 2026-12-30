@@ -439,6 +439,8 @@ namespace IMS.View
             }
             if (visual.Rule == rule && visual.ModelRoot != null)
             {
+                if (visual.DoorLeft != null) visual.DoorLeft.gameObject.SetActive(true);
+                if (visual.DoorRight != null) visual.DoorRight.gameObject.SetActive(true);
                 visual.ResetSiegeState();
                 return;
             }
@@ -509,6 +511,21 @@ namespace IMS.View
                 r.lightProbeUsage = LightProbeUsage.Off;
                 r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             }
+
+            // Recess the backing just behind the door leaves.
+            var interior = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            interior.name = "GateInterior";
+            UnityEngine.Object.Destroy(interior.GetComponent<Collider>());
+            interior.transform.SetParent(model.transform, false);
+            interior.transform.localPosition = new Vector3(0f, 0.85f, 0.07f);
+            interior.transform.localScale = new Vector3(1.54f, 1.74f, 0.07f);
+            var backing = interior.GetComponent<Renderer>();
+            backing.sharedMaterial = GreyMaterialFactory.GetUnlit(0.12f);
+            var block = new MaterialPropertyBlock();
+            Color brown = new Color(0.16f, 0.065f, 0.035f);
+            block.SetColor("_BaseColor", brown);
+            block.SetColor("_Color", brown);
+            backing.SetPropertyBlock(block);
 
             visual.ModelRoot = model.transform;
             visual.DoorLeft = ModelUnitFactory.FindChildRecursive(model.transform, "door_left");

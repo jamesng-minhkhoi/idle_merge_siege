@@ -16,13 +16,13 @@ namespace IMS.View
         {
             public UiButton Button;
             public RectTransform Rect;
-            public Image GlowOuter;
-            public Image GlowInner;
+            public CanvasGroup Frame;
+            public Image Role;
+            public Text Name;
             public Image Portrait;
             public RectTransform PortraitRect;
             public Image FactionIcon;
             public Image PriceFill;
-            public Image PriceIcon;
             public Text PriceText;
             public string LastUnitId;
             public bool IsMatch;
@@ -112,6 +112,8 @@ namespace IMS.View
 
             // Main action: Fight plate below tray
             FightButton = Kit.Main(_bottomBlock, "battle.start", 72f, 702f, 216f, 54f, () => Fight?.Invoke());
+            FightButton.Label.rectTransform.offsetMax -= new Vector2(14f, 0f);
+            FightButton.Label.rectTransform.offsetMin += new Vector2(14f, 0f);
         }
 
         private void BuildOfferSlots()
@@ -155,12 +157,14 @@ namespace IMS.View
                 });
                 uiBtn.Button = btn;
 
-                // Match glow behind the miniature (hidden unless IsMatchOffer)
-                Image glowOuter = Kit.Fill(contentRt, 1f, 8f, 50f, 56f, new Color32(0xE9, 0xC4, 0x63, 0x99));
-                Image glowInner = Kit.Fill(contentRt, 3f, 10f, 46f, 52f, new Color32(0xFA, 0xE2, 0x8F, 0x66));
-                glowOuter.sprite = glowInner.sprite = UiKit.Sprite("bit_unlock_rays");
-                glowOuter.gameObject.SetActive(false);
-                glowInner.gameObject.SetActive(false);
+                RectTransform frame = Kit.Box("MatchFrame", contentRt, 1f, -1f, 98f, 82f);
+                CanvasGroup glow = frame.gameObject.AddComponent<CanvasGroup>();
+                Color gold = new Color32(255, 214, 82, 255);
+                Kit.Fill(frame, 0f, 0f, 98f, 1.5f, gold);
+                Kit.Fill(frame, 0f, 80.5f, 98f, 1.5f, gold);
+                Kit.Fill(frame, 0f, 1.5f, 1.5f, 79f, gold);
+                Kit.Fill(frame, 96.5f, 1.5f, 1.5f, 79f, gold);
+                frame.gameObject.SetActive(false);
 
                 // Unit portrait (unit_<ID>)
                 RectTransform pRt = Kit.Box("Portrait", contentRt, 3f, 11f, 44f, 48f);
@@ -168,27 +172,29 @@ namespace IMS.View
                 pImg.preserveAspect = true;
                 pImg.raycastTarget = false;
 
-                // Faction icon
-                Image fImg = Kit.Img(contentRt, "icon_faction_ember", 2f, 7f, 16f, 16f, Shade.Soft, contain: true);
+                Image fImg = Kit.Img(contentRt, "icon_faction_ember", 4f, 4f, 16f, 16f, Shade.Soft, true);
+                Image role = Kit.Img(contentRt, "icon_role_shield", 4f, 27f, 16f, 16f, Shade.Soft, true);
+                RectTransform caption = Kit.Box("Caption", contentRt, 4f, 56f, 92f, 24f);
+                Text name = Kit.Label(caption, null, -92f, -24f, 276f, 72f, 34f, true, Ink.Linen, wrap: false);
+                name.rectTransform.localScale = Vector3.one / 3f;
+                name.GetComponent<OneLineText>().WrapAt(26);
 
-                // Price plate
-                RectTransform priceRt = Kit.Box("PricePlate", contentRt, 51f, 29f, 44f, 30f);
-                Image pf = Kit.Img(priceRt, "title_plaque_linen", -6f, -2f, 56f, 34f, Shade.Soft);
-                Image pIcon = Kit.Img(priceRt, "icon_credit", -2f, 1f, 28f, 28f, contain: true);
-                Text pText = Kit.Label(priceRt, null, 25f, 0f, 15f, 30f, 20f, title: true, wrap: false);
+                RectTransform priceRt = Kit.Box("PricePlate", contentRt, 77f, 2f, 20f, 20f);
+                Image pf = Kit.Img(priceRt, "icon_credit", -2f, -2f, 24f, 24f, Shade.Soft);
+                Text pText = Kit.Label(priceRt, null, 0f, 0f, 20f, 20f, 12f, true, Ink.Linen, wrap: false);
                 pText.text = Kit.Loc.FormatNumber(1);
 
                 _slots[i] = new OfferSlot
                 {
                     Button = uiBtn,
                     Rect = slotRt,
-                    GlowOuter = glowOuter,
-                    GlowInner = glowInner,
+                    Frame = glow,
+                    Role = role,
+                    Name = name,
                     Portrait = pImg,
                     PortraitRect = pRt,
                     FactionIcon = fImg,
                     PriceFill = pf,
-                    PriceIcon = pIcon,
                     PriceText = pText,
                     LastUnitId = null,
                     IsMatch = false
@@ -262,18 +268,13 @@ namespace IMS.View
         {
             if (!_hasShop) return;
             _pulseClock += dt;
-            float pulse = Host.ReducedMotion ? 1f : (0.72f + 0.28f * Mathf.Sin(_pulseClock * 5f));
+            float pulse = Host.ReducedMotion ? 1f : (0.82f + 0.18f * Mathf.Sin(_pulseClock * 3f));
 
             for (int i = 0; i < 3; i++)
             {
                 OfferSlot slot = _slots[i];
                 if (!slot.IsMatch) continue;
-                Color outer = slot.GlowOuter.color;
-                outer.a = 0.62f * pulse;
-                slot.GlowOuter.color = outer;
-                Color inner = slot.GlowInner.color;
-                inner.a = 0.40f * pulse;
-                slot.GlowInner.color = inner;
+                slot.Frame.alpha = pulse;
             }
         }
 
@@ -285,7 +286,6 @@ namespace IMS.View
             slot.Portrait.gameObject.SetActive(exists);
             slot.FactionIcon.transform.parent.gameObject.SetActive(exists);
             slot.PriceFill.color = draft.Credits > 0 ? Color.white : new Color32(160, 75, 60, 255);
-            slot.PriceText.color = draft.Credits > 0 ? Ink.Dark : Ink.Linen;
             slot.PriceText.text = Kit.Loc.FormatNumber(1);
             Vector2 position = slot.Rect.anchoredPosition;
             position.x = SlotCentersX[index] - TrayX;
@@ -293,8 +293,7 @@ namespace IMS.View
             if (!exists)
             {
                 slot.Button.Interactable = false;
-                slot.GlowOuter.gameObject.SetActive(false);
-                slot.GlowInner.gameObject.SetActive(false);
+                slot.Frame.gameObject.SetActive(false);
                 slot.IsMatch = false;
                 return;
             }
@@ -309,6 +308,9 @@ namespace IMS.View
                 slot.LastUnitId = unitId;
                 Sprite portrait = LoadOptionalSprite("unit_" + unitId);
                 slot.Portrait.sprite = portrait;
+                PlacePortrait(slot.PortraitRect, unitId);
+                Kit.SetKey(slot.Name, "unit." + unitId);
+                Kit.SetPart(slot.Role, RolePart(unit != null ? unit.Role : UnitRole.Melee));
                 slot.Portrait.enabled = portrait != null;
             }
 
@@ -319,10 +321,9 @@ namespace IMS.View
             Color tint = new Color(dim, dim, dim, 1f);
             slot.Portrait.color = tint;
             slot.FactionIcon.color = tint;
-            slot.PriceIcon.color = tint;
+            slot.Role.color = tint;
             slot.IsMatch = isMatch;
-            slot.GlowOuter.gameObject.SetActive(isMatch);
-            slot.GlowInner.gameObject.SetActive(isMatch);
+            slot.Frame.gameObject.SetActive(isMatch);
             slot.Button.Interactable = canBuy;
         }
 
@@ -355,6 +356,42 @@ namespace IMS.View
                 _tipText.fontSize = Mathf.Max(13, Mathf.FloorToInt(16f * width / _tipText.preferredWidth));
             float scale = Mathf.Min(1f, width / Mathf.Max(1f, _tipText.preferredWidth));
             _tipText.rectTransform.localScale = new Vector3(scale, 1f, 1f);
+        }
+
+        private static string RolePart(UnitRole role)
+        {
+            switch (role)
+            {
+                case UnitRole.Tank: return "icon_role_shield";
+                case UnitRole.Ranged: return "icon_role_bow";
+                case UnitRole.Mage: return "icon_role_orb";
+                case UnitRole.Support: return "icon_role_heart";
+                default: return "icon_role_sword";
+            }
+        }
+
+        // Match visible heights despite the transparent borders in the 420 x 460 portraits.
+        private static void PlacePortrait(RectTransform rect, string id)
+        {
+            Rect bounds;
+            switch (id)
+            {
+                case "E01": bounds = new Rect(82, 66, 274, 352); break;
+                case "E02": bounds = new Rect(80, 80, 270, 333); break;
+                case "E03": bounds = new Rect(114, 83, 214, 335); break;
+                case "E04": bounds = new Rect(91, 72, 247, 345); break;
+                case "F01": bounds = new Rect(93, 59, 239, 349); break;
+                case "F02": bounds = new Rect(119, 54, 197, 365); break;
+                case "F03": bounds = new Rect(88, 62, 280, 353); break;
+                case "F04": bounds = new Rect(116, 57, 201, 363); break;
+                case "G01": bounds = new Rect(99, 66, 238, 352); break;
+                case "G02": bounds = new Rect(103, 81, 248, 330); break;
+                case "G03": bounds = new Rect(30, 47, 300, 357); break;
+                case "G04": bounds = new Rect(74, 98, 304, 289); break;
+                default: bounds = new Rect(0, 0, 420, 460); break;
+            }
+            float scale = (170f / 3f) / bounds.height;
+            UiKit.Place(rect, 50f - bounds.center.x * scale, -bounds.y * scale, 420f * scale, 460f * scale);
         }
 
         private static bool IsMatchOffer(DraftSession draft, int maxTier, string unitId)

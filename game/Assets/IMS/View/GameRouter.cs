@@ -176,7 +176,8 @@ namespace IMS.View
             _canvas.renderMode = RenderMode.ScreenSpaceCamera;
             _canvas.worldCamera = _board.Camera;
             _canvas.planeDistance = 2f;
-            _canvas.sortingOrder = 0;
+            // Draw above the transparent FxSoft pass, including braziers and gate light.
+            _canvas.sortingOrder = 100;
 
             _scaler = canvasGo.AddComponent<CanvasScaler>();
             _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -964,17 +965,16 @@ namespace IMS.View
             NodeDef node = session.CurrentNode;
             if (node.Fort == FortRule.TWIN)
             {
-                float left = _playback != null && _playback.LeftGoal > 0 ? (float)_playback.LeftProgress / _playback.LeftGoal : 1f;
-                float right = _playback != null && _playback.RightGoal > 0 ? (float)_playback.RightProgress / _playback.RightGoal : 1f;
                 _battleHud.PlaceSeal(_board.Camera, _board.GetFortSpirePosition(0), _board.GetFortSpirePosition(1));
-                _battleHud.SetSeal(left, right, null);
+                _battleHud.SetSeal(0, _playback?.LeftProgress ?? 0, _playback?.LeftGoal ?? 0, null);
+                _battleHud.SetSeal(1, _playback?.RightProgress ?? 0, _playback?.RightGoal ?? 0, null);
             }
             else
             {
-                float broken = _playback != null && _playback.SiegeGoal > 0 ? (float)_playback.SiegeProgress / _playback.SiegeGoal : 1f;
                 Vector3 sealWorld = _board.GetFortPosition() + new Vector3(0f, 2.2f, -0.7f);
                 _battleHud.PlaceSeal(_board.Camera, sealWorld, null);
-                _battleHud.SetSeal(broken, 0f, _playback != null ? _playback.GetCurrentPreferredFaction(node) : null);
+                _battleHud.SetSeal(0, _playback?.SiegeProgress ?? 0, _playback?.SiegeGoal ?? 0,
+                    _playback?.GetCurrentPreferredFaction(node));
             }
         }
 
@@ -995,7 +995,7 @@ namespace IMS.View
             }
 
             Camera cam = _board.Camera;
-            _unitBars.BeginFrame();
+            _unitBars.BeginFrame(session.State == GameState.Draft);
             _worldLabels.BeginFrame();
             NodeDef node = session.CurrentNode;
             int? inspectedId = _boardInput.InspectedUnitId;
@@ -1140,7 +1140,9 @@ namespace IMS.View
                 cam,
                 out local);
             float dy = bob ? Mathf.Sin(_handAnimTime * 6f) * 6f : 0f;
-            _handRect.localPosition = local + new Vector2(0f, 18f + dy);
+            _handRect.localPosition = local + (target == _draftHud.FightButton.transform
+                ? new Vector2(96f, dy)
+                : new Vector2(0f, 18f + dy));
         }
 
         private void OnDraftMoveCompleted(DraftResult result, CellRef from, CellRef to)

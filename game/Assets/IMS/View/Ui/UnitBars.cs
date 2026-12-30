@@ -17,6 +17,7 @@ namespace IMS.View
             public GameObject Root;
             public RectTransform Rect;
             public Image FactionIcon;
+            public RectTransform Track;
             public RectTransform HpFill;
             public Image HpFillImage;
             public GameObject ShieldGroup;
@@ -40,6 +41,7 @@ namespace IMS.View
         private readonly RectTransform _container;
         private readonly List<BarEntry> _entries = new List<BarEntry>();
         private int _used;
+        private bool _draft;
 
         public RectTransform Container { get { return _container; } }
         public int PoolSize { get { return _entries.Count; } }
@@ -50,8 +52,9 @@ namespace IMS.View
             UiKit.Stretch(_container);
         }
 
-        public void BeginFrame()
+        public void BeginFrame(bool draft = true)
         {
+            _draft = draft;
             _used = 0;
         }
 
@@ -86,7 +89,18 @@ namespace IMS.View
                 entry.Root.SetActive(true);
             }
 
-            entry.FactionIcon.sprite = UiKit.Sprite(GetFactionPart(faction));
+            GameObject disc = entry.FactionIcon.transform.parent.gameObject;
+            if (disc.activeSelf != _draft)
+            {
+                disc.SetActive(_draft);
+                entry.Rect.sizeDelta = _draft ? new Vector2(BarW, BarH) : new Vector2(30f, 14f / 3f);
+                entry.Badge.rectTransform.anchoredPosition = new Vector2(_draft ? -20f : -6f, 0f);
+                entry.Badge.rectTransform.sizeDelta = Vector2.one * (_draft ? 18f : 14f);
+                entry.Rank.fontSize = _draft ? 12 : 10;
+                entry.Track.offsetMin = _draft ? new Vector2(TrackInsetX, TrackInsetY) : new Vector2(2f, 0.8f);
+                entry.Track.offsetMax = -entry.Track.offsetMin;
+            }
+            if (_draft) entry.FactionIcon.sprite = UiKit.Sprite(GetFactionPart(faction));
 
             float safeMax = Mathf.Max(1, maxHp);
             float hpRatio = hp <= 0 ? 0f : Mathf.Clamp(hp / safeMax, 0.04f, 1f);
@@ -113,11 +127,11 @@ namespace IMS.View
             if (entry.Tier != tier)
             {
                 entry.Tier = tier;
-                entry.Rank.text = tier.ToString();
+                entry.Rank.text = tier == 1 ? "1" : tier == 2 ? "2" : "3";
                 entry.Badge.color = tier == 1 ? Ink.Bronze : tier == 2 ? Silver : Ink.ChalkGold;
             }
 
-            PositionAtWorld(cam, entry.Rect, footWorldPos);
+            PositionAtWorld(cam, entry.Rect, footWorldPos, _used - 1);
         }
 
         public void EndFrame()
@@ -145,18 +159,28 @@ namespace IMS.View
             {
                 if (_entries[i].Active)
                 {
-                    PositionAtWorld(cam, _entries[i].Rect, _entries[i].WorldPos);
+                    PositionAtWorld(cam, _entries[i].Rect, _entries[i].WorldPos, i);
                 }
             }
         }
 
-        private void PositionAtWorld(Camera cam, RectTransform rt, Vector3 worldPos)
+        private void PositionAtWorld(Camera cam, RectTransform rt, Vector3 worldPos, int index)
         {
             Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
             Vector2 localPos;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screenPos, cam, out localPos);
             // Foot anchors sit on the front rim of the base.
-            rt.localPosition = localPos + new Vector2(12f, 5f);
+            localPos += _draft ? new Vector2(12f, 5f) : new Vector2(6f, -10f);
+            // Stagger crowded ranks below the rim, leaving space for the outline.
+            // The limit is under the 20 px step: a rounded 19.99999 would otherwise restart this loop for ever.
+            for (int i = 0; !_draft && i < index; i++)
+            {
+                Vector3 other = _entries[i].Rect.localPosition;
+                if (Mathf.Abs(localPos.x - other.x) >= 50f || Mathf.Abs(localPos.y - other.y) >= 19.5f) continue;
+                localPos.y = other.y - 20f;
+                i = -1;
+            }
+            rt.localPosition = localPos;
         }
 
         private BarEntry CreateEntry(int index)
@@ -215,6 +239,7 @@ namespace IMS.View
             medal.raycastTarget = false;
             Text rank = GreyUiFactory.CreateText("Rank", badge, string.Empty, 12,
                 TextAnchor.MiddleCenter, Ink.Dark, FontStyle.Bold);
+            rank.font = Resources.Load<Font>("Fonts/Title");
             UiKit.Stretch(rank.rectTransform);
             rank.raycastTarget = false;
 
@@ -240,6 +265,7 @@ namespace IMS.View
                 Root = root.gameObject,
                 Rect = root,
                 FactionIcon = iconImg,
+                Track = track,
                 HpFill = hpFill,
                 HpFillImage = hpImg,
                 ShieldGroup = shdGroup.gameObject,

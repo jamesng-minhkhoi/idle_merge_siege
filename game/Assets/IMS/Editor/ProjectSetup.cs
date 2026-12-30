@@ -125,9 +125,31 @@ namespace IMS.EditorTools
             pipeSo.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipeline);
 
+            SetScreenSamples(4);
             EnsureAlwaysIncludedShader("Assets/IMS/Shaders/ToyLit.shader");
 
             return pipeline;
+        }
+
+        /// <summary>The screen starts with the samples the pipeline asks for; otherwise the first frame on iOS fails.</summary>
+        private static void SetScreenSamples(int samples)
+        {
+            UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset");
+            if (assets == null || assets.Length == 0)
+            {
+                return;
+            }
+            var so = new SerializedObject(assets[0]);
+            SerializedProperty levels = so.FindProperty("m_QualitySettings");
+            for (int i = 0; levels != null && i < levels.arraySize; i++)
+            {
+                SerializedProperty p = levels.GetArrayElementAtIndex(i).FindPropertyRelative("antiAliasing");
+                if (p != null)
+                {
+                    p.intValue = samples;
+                }
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void EnsureAlwaysIncludedShader(string shaderAssetPath)

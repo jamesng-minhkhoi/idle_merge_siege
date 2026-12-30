@@ -8,7 +8,7 @@ namespace IMS.View
 {
     /// <summary>
     /// Battle HUD (hud_field / hud_siege): non-blocking overlay with pause button,
-    /// round speed button (1x / 2x), field banner, and world-anchored 8-segment seal ring(s).
+    /// round speed button (1x / 2x), field banner, and world-anchored seal ring(s).
     /// </summary>
     public sealed class BattleHud : UiScreen
     {
@@ -16,20 +16,16 @@ namespace IMS.View
         {
             public RectTransform Root;
             public RectTransform RingArt;
-            public Image[] Segments = new Image[8];
-            public RectTransform[] SegRects = new RectTransform[8];
+            public Image Gold;
             public Image LikesIcon;
-            public bool[] Intact = new bool[8];
-            public float[] FallTime = new float[8];
-            public bool[] Falling = new bool[8];
-            public Vector2[] FallDir = new Vector2[8];
-            public float[] FallSpin = new float[8];
+            public Text Count;
+            public RectTransform Plaque;
+            public int Progress = -1;
+            public int Goal;
             public float PunchTimer;
-            public float Size = 96f;
+            public float Size;
         }
 
-        private const int SegmentCount = 8;
-        private const float CrackDuration = 0.35f;
         private const float SingleRingSize = 96f;
         private const float TwinRingSize = 72f;
         private const float SealPunchDuration = 0.12f;
@@ -42,10 +38,9 @@ namespace IMS.View
         private float _fieldTime;
         private readonly RectTransform _sealLayer;
         private readonly SealRing[] _rings = new SealRing[2];
-        private readonly Image _speedIcon;
+        private readonly Text _speedText;
 
         private int _speed = 1;
-        private bool _hasLikes;
         private bool _sealHidden;
         private bool _sealPopping;
         private float _sealPopTimer;
@@ -67,7 +62,6 @@ namespace IMS.View
 
             PauseButton = Kit.PartButton(_topBlock, "btn_pause", 12f, 12f, 44f, 44f, () => Pause?.Invoke(), Shade.Hud);
 
-            // Speed button: btn_pause base at top right with warm disc covering pause bars + 1/2 chevron bit.
             SpeedButton = Kit.PartButton(_topBlock, "btn_pause", 304f, 12f, 44f, 44f, OnSpeedPressed, Shade.Hud);
             Image faceDisc = UiKit.Rect("FaceDisc", SpeedButton.Content).gameObject.AddComponent<Image>();
             UiKit.Stretch(faceDisc.rectTransform);
@@ -77,10 +71,12 @@ namespace IMS.View
             faceDisc.color = new Color32(0x7B, 0x56, 0x39, 0xFF);
             faceDisc.raycastTarget = false;
 
-            RectTransform iconRt = Kit.Box("SpeedIcon", SpeedButton.Content, 10f, 10f, 24f, 24f);
-            _speedIcon = iconRt.gameObject.AddComponent<Image>();
-            _speedIcon.preserveAspect = true;
-            _speedIcon.raycastTarget = false;
+            RectTransform iconRt = Kit.Box("SpeedIcon", SpeedButton.Content, 14f, 9f, 16f, 14f);
+            Image arrows = iconRt.gameObject.AddComponent<Image>();
+            arrows.sprite = UiKit.Sprite("bit_speed_2");
+            arrows.preserveAspect = true;
+            arrows.raycastTarget = false;
+            _speedText = Kit.Label(SpeedButton.Content, null, 9f, 21f, 26f, 15f, 11f, true, Ink.Linen, wrap: false);
             UpdateSpeedVisual();
 
             // Field banner centered clear of pause (12..56) and speed (304..348) buttons.
@@ -126,41 +122,27 @@ namespace IMS.View
             var ring = new SealRing
             {
                 Root = rt,
-                RingArt = art,
-                Size = size
+                RingArt = art
             };
 
-            // 8 wax segments (seal_seg_* have NO shadow sprite)
-            for (int i = 0; i < SegmentCount; i++)
-            {
-                RectTransform srt = UiKit.Rect("Seg_" + i, art);
-                UiKit.Stretch(srt);
-                Image simg = srt.gameObject.AddComponent<Image>();
-                simg.sprite = UiKit.Sprite("seal_seg_" + i);
-                simg.raycastTarget = false;
+            ring.Gold = UiKit.Rect("Gold", art).gameObject.AddComponent<Image>();
+            UiKit.Stretch(ring.Gold.rectTransform);
+            ring.Gold.sprite = BuildCircleSprite(256, true);
+            ring.Gold.color = Ink.ChalkGold;
+            ring.Gold.type = Image.Type.Filled;
+            ring.Gold.fillMethod = Image.FillMethod.Radial360;
+            ring.Gold.fillOrigin = (int)Image.Origin360.Top;
+            ring.Gold.fillAmount = 0f;
+            ring.Gold.raycastTarget = false;
 
-                float angleRad = (90f - i * 45f) * Mathf.Deg2Rad;
-                ring.Segments[i] = simg;
-                ring.SegRects[i] = srt;
-                ring.Intact[i] = true;
-                ring.Falling[i] = false;
-                ring.FallTime[i] = 0f;
-                ring.FallDir[i] = new Vector2(Mathf.Cos(angleRad) * 18f, Mathf.Sin(angleRad) * 14f - 20f);
-                ring.FallSpin[i] = (i % 2 == 0 ? 1f : -1f) * 32f;
-            }
-
-            // Preferred faction emblem in center of the ring
-            RectTransform lrt = UiKit.Rect("Likes", art);
-            lrt.anchorMin = new Vector2(0.5f, 0.5f);
-            lrt.anchorMax = new Vector2(0.5f, 0.5f);
-            lrt.pivot = new Vector2(0.5f, 0.5f);
-            lrt.sizeDelta = new Vector2(34f, 34f);
-            Image limg = lrt.gameObject.AddComponent<Image>();
-            limg.preserveAspect = true;
-            limg.raycastTarget = false;
-            limg.gameObject.SetActive(false);
-            ring.LikesIcon = limg;
-
+            ring.LikesIcon = UiKit.Rect("Likes", art).gameObject.AddComponent<Image>();
+            ring.LikesIcon.preserveAspect = true;
+            ring.LikesIcon.raycastTarget = false;
+            Image plaque = Kit.Img(art, "title_plaque_linen", 0f, 0f, 66f, 23f, Shade.Soft);
+            ring.Plaque = (RectTransform)plaque.transform.parent;
+            ring.Plaque.anchorMin = ring.Plaque.anchorMax = new Vector2(0.5f, 0.5f);
+            ring.Count = Kit.Label(ring.Plaque, null, 7f, 1f, 52f, 21f, 13f, true, Ink.Dark, wrap: false);
+            SetRingSize(ring, size);
             return ring;
         }
 
@@ -194,22 +176,16 @@ namespace IMS.View
             }
         }
 
-        public void SetSeal(float broken01, float secondBroken01, Faction? likes)
+        public void SetSeal(int index, int progress, int goal, Faction? likes)
         {
-            ApplyBroken(_rings[0], broken01);
-            ApplyBroken(_rings[1], secondBroken01);
-
-            _hasLikes = likes.HasValue;
-            if (_hasLikes)
-            {
-                _rings[0].LikesIcon.sprite = UiKit.Sprite(GetFactionPart(likes.Value));
-                _rings[0].LikesIcon.gameObject.SetActive(true);
-            }
-            else
-            {
-                _rings[0].LikesIcon.gameObject.SetActive(false);
-            }
-            _rings[1].LikesIcon.gameObject.SetActive(false);
+            SealRing ring = _rings[index];
+            ring.LikesIcon.sprite = UiKit.Sprite(likes.HasValue ? GetFactionPart(likes.Value) : "fort_gate");
+            if (ring.Progress == progress && ring.Goal == goal) return;
+            ring.Plaque.gameObject.SetActive(goal > 0);
+            ring.Progress = progress;
+            ring.Goal = goal;
+            ring.Gold.fillAmount = goal > 0 ? Mathf.Clamp01((float)progress / goal) : 0f;
+            ring.Count.text = goal > 0 ? Kit.Loc.FormatNumber(progress) + "/" + Kit.Loc.FormatNumber(goal) : string.Empty;
         }
 
         public void SetSealVisible(bool visible, bool pop = false)
@@ -327,30 +303,6 @@ namespace IMS.View
                     float s = Host.ReducedMotion ? 1f : Mathf.Lerp(1f, 1.12f, ring.PunchTimer / SealPunchDuration);
                     ring.RingArt.localScale = new Vector3(s, s, 1f);
                 }
-                for (int i = 0; i < SegmentCount; i++)
-                {
-                    if (!ring.Falling[i]) continue;
-                    if (Host.ReducedMotion)
-                    {
-                        ring.Falling[i] = false;
-                        ring.Segments[i].gameObject.SetActive(false);
-                        continue;
-                    }
-                    ring.FallTime[i] += dt;
-                    float t = Mathf.Clamp01(ring.FallTime[i] / CrackDuration);
-                    float yDrop = 48f * t * t;
-                    Vector2 off = ring.FallDir[i] * t + new Vector2(0f, -yDrop);
-                    ring.SegRects[i].anchoredPosition = off;
-                    ring.SegRects[i].localRotation = Quaternion.Euler(0f, 0f, ring.FallSpin[i] * t);
-                    Color c = ring.Segments[i].color;
-                    c.a = 1f - t;
-                    ring.Segments[i].color = c;
-                    if (t >= 1f)
-                    {
-                        ring.Falling[i] = false;
-                        ring.Segments[i].gameObject.SetActive(false);
-                    }
-                }
             }
         }
 
@@ -362,46 +314,8 @@ namespace IMS.View
 
         private void UpdateSpeedVisual()
         {
-            Sprite s = UiKit.Sprite(_speed >= 2 ? "bit_speed_2" : "bit_speed_1");
-            _speedIcon.sprite = s;
-            _speedIcon.enabled = s != null;
-        }
-
-        private void ApplyBroken(SealRing ring, float broken01)
-        {
-            int brokenCount = Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(broken01) * SegmentCount + 0.0001f), 0, SegmentCount);
-            int intactCount = SegmentCount - brokenCount;
-            for (int i = 0; i < SegmentCount; i++)
-            {
-                bool shouldBeIntact = i < intactCount;
-                if (shouldBeIntact && !ring.Intact[i])
-                {
-                    ring.Intact[i] = true;
-                    ring.Falling[i] = false;
-                    ring.FallTime[i] = 0f;
-                    ring.SegRects[i].anchoredPosition = Vector2.zero;
-                    ring.SegRects[i].localRotation = Quaternion.identity;
-                    Color c = ring.Segments[i].color;
-                    c.a = 1f;
-                    ring.Segments[i].color = c;
-                    ring.Segments[i].gameObject.SetActive(true);
-                }
-                else if (!shouldBeIntact && ring.Intact[i])
-                {
-                    ring.Intact[i] = false;
-                    if (Host.ReducedMotion)
-                    {
-                        ring.Falling[i] = false;
-                        ring.Segments[i].gameObject.SetActive(false);
-                    }
-                    else
-                    {
-                        ring.Falling[i] = true;
-                        ring.FallTime[i] = 0f;
-                        ring.Segments[i].gameObject.SetActive(true);
-                    }
-                }
-            }
+            // Show the speed the next tap selects.
+            _speedText.text = _speed == 2 ? "x1" : "x2";
         }
 
         private static void SetRingSize(SealRing ring, float size)
@@ -409,8 +323,8 @@ namespace IMS.View
             if (Mathf.Approximately(ring.Size, size)) return;
             ring.Size = size;
             ring.Root.sizeDelta = new Vector2(size, size);
-            float scale = size / SingleRingSize;
-            ring.LikesIcon.rectTransform.sizeDelta = new Vector2(34f * scale, 34f * scale);
+            ring.LikesIcon.rectTransform.sizeDelta = Vector2.one * (size * 0.42f);
+            ring.Plaque.anchoredPosition = Vector2.down * (size * 0.42f + 7f);
         }
 
         private void PositionAtWorld(Camera cam, RectTransform rt, Vector3 worldPos)
@@ -431,7 +345,7 @@ namespace IMS.View
             }
         }
 
-        private static Sprite BuildCircleSprite(int size)
+        private static Sprite BuildCircleSprite(int size, bool ring = false)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
@@ -448,6 +362,7 @@ namespace IMS.View
                     float dx = x - c;
                     float dy = y - c;
                     float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (ring) d = Mathf.Abs(d - size * 0.31f) + r - size * 0.06f;
                     byte a = (byte)Mathf.RoundToInt(Mathf.Clamp01(r - d + 0.5f) * 255f);
                     px[y * size + x] = new Color32(255, 255, 255, a);
                 }

@@ -23,6 +23,7 @@ namespace IMS.View
         public bool Sticky;
         public bool Idle;
         public bool RayAnchorBottom;
+        public Transform IceAnchor;
         public bool ManualFollow;
         public FxCurve Curve;
 
@@ -202,6 +203,12 @@ namespace IMS.View
             return active;
         }
 
+        public void ClearIce(Transform feet)
+        {
+            for (int i = 0; i < MaxQuads; i++)
+                if (_particles[i].Active && _particles[i].IceAnchor == feet) Release(i);
+        }
+
         public void Release(int index)
         {
             if (index < 0 || index >= MaxQuads)
@@ -339,6 +346,7 @@ namespace IMS.View
 
                 float size = EvaluateSize(ref p, t);
                 Color col = EvaluateColor(ref p, t);
+                if (p.IceAnchor != null) p.Position += p.IceAnchor.position;
                 WriteQuad(i, ref p, size, col, camRight, camUp, camFwd);
             }
 
@@ -400,7 +408,7 @@ namespace IMS.View
                     oldestIdx = i;
                 }
             }
-            return oldestIdx >= 0 ? oldestIdx : 0;
+            return oldestIdx;
         }
 
         private static float EvaluateSize(ref FxParticle p, float t)

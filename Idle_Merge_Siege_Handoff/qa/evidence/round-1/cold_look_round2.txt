@@ -1,0 +1,85 @@
+Reviewer: separate Claude Opus agent, fresh context, unlabelled folders (A = this build, B Clash Royale, C Kingdom Clash, D Rush Royale). 2026-12-30, commit 8a38dd2. Full reply, unchanged:
+
+**Independent review of game A.** I viewed all 28 stills, all six strips, close-up frames of both merges, the hits, the river crossing, both gate breaks and the unlock, then B, C and D. Sizes are pixels on the 1080x2340 picture. Film times are within about 0.2 s. Sound is not scored.
+
+## Scores
+
+| Area | Score |
+|---|---|
+| 1. Art | 7 |
+| 2. Setting | 6.5 |
+| 3. Effects and motion feel | 5.5 |
+| 4. HUD and menus | 7 |
+
+I found no Critical fault.
+
+## 1. Art: 7
+Charming, consistent toy figures with clear element colours. The forts have distinct silhouettes.
+
+- **High: rank 2 is the same figure.** In `tiers_2_3` and `ui_siege`, higher ranks are mostly slightly larger copies with a different base ring. Fix: give each rank a new silhouette part. Rank 2 gets a larger weapon or shoulder piece; rank 3 gets a crown or cape and a second metal colour. Scale the body 100/115/130%.
+- **High: Grove figures lose their shape.** In `ui_siege` and at 30–39 s, the golem is a grey-green lump on beige stone, with its face hidden by the steep camera. Fix: tilt heads up 15–20°, enlarge heads 15%, darken the golem's stone about 25%, and add a 4 px dark rim.
+- **Other: menu renders look better than battle models.** `ui_unlock` has soft shading and glowing eyes. The same guard in `tiers_2_3` is flatter, with its face hidden under the helmet. Fix: add a warm key light, a cool rim light and brighter eyes in battle.
+
+## 2. Setting: 6.5
+Clean board, attractive river, readable lanes.
+
+- **High: every place is a recolour.** `fort_gate`, `fort_twin`, `fort_crystal` and `fort_living` share the same slabs, bridge, cart, crates, slingshots and tree layout. B's arenas change floor, border and props. Fix: at least three unique large props per place (150–250 px), a different crossing, and a different slab shape or material.
+- **High: the ground competes with the figures.** Large, pale, irregular slabs are the brightest broad area, and their joints blur where one cell ends. Fix: lower slab brightness 15%, halve the joint contrast, and use one clear outline per cell.
+- **Other: the lower screen is empty in battle.** From about y=2080 in `ui_field` there is only a dirt road, and the trees are repeated plain pyramids. Fix: move the battle camera about 8% closer, or put a camp and waiting troops there. Use three tree shapes.
+
+## 3. Effects and motion feel: 5.5
+The merge is the best moment: flash, ring, leaves and crown in about 0.5 s.
+
+- **High: hits read out of order.** At about 33.6 s the wizard's bar empties while the arrow is still flying. "-5" and "-10" follow, then it attacks with an empty bar and dies about 1 s later. The snowman's bar also empties early, near 32.4 s, and its "-10" lands on the wizard above. Fix: change the bar on contact, start the death within 150 ms of the last hit, and keep numbers within 40 px of their target.
+- **High: the gate break is hidden and weak.** At 10.1 s and 37.9 s a flat, scalloped cream cloud covers the doors. The towers stay undamaged, the gold emblem returns intact, and the doorway becomes a pale blank. Fix:
+  - 80 ms freeze, then 8–12 px shake for 250 ms.
+  - Two doors breaking into 8–12 large pieces.
+  - Dust at 60% of its present width, clearing in 400 ms.
+  - A dark, visible interior, a fallen emblem and cracked towers.
+- **High: attacks lack force and variety.** At 30–35 s the arrow is a hairline, ice is a small pale shard, and all deaths are the same beige puff. B and D fill lanes with fire, lightning and beams. Fix: projectiles 50–70 px with 120–180 px trails, element-coloured bursts of 160–200 px, 12 px knockback, and separate ember, leaf and ice deaths.
+
+## 4. HUD and menus: 7
+A distinctive wood, paper and tag style, one clear main button per screen, and tidy German and Japanese.
+
+- **High: scene fire shows through the help board.** In `ui_help_offer`, two braziers draw over "It is free and costs no stars.", covering letters at both ends. Fix: draw the board above all scene effects, or hide the flames while it is open.
+- **High: draft choices are small and unexplained.** In `ui_draft_l6`, figures are about 80–110 px in a 1080-wide screen, with no name or role. Three identical "1" cost plates take more room than the figures. The third figure's rays are an unexplained hint. Fix: figures 170 px, name at 34 px, a role icon, a 60 px cost badge in the corner, and a "Match" label replacing the rays.
+- **High: battle labels crowd and hide figures.** In `ui_siege`, rank, element and bar form a nearly continuous strip across four troops, over their feet. Fix: remove the element badge during battle, shorten bars to 90 px, attach the rank to the bar, and leave 20 px between troops.
+
+## Your questions
+
+**What do you do?** Pick an element, buy troops from a tray, drag matching pairs together to raise their rank, place them, then watch an automatic fight. Survivors cross the bridge and empty a wheel to break the gate. Stars and coins lead along a map of forts.
+
+**Can ranks be told apart?** Yes with labels: bronze "1" and silver "2", plus cream and gold rings. Not reliably by the figure. Without labels, rank 2 and rank 3 differ mainly by small studs on the ring. In `tiers_2_3` mixed base colours confuse this further.
+
+**Text.** I saw no cut-off words. Problems:
+- The covered help line above.
+- "Weniger Bewegung" almost touches its switch in `ui_settings_de`.
+- Fading "-6" and "-4" vanish against braziers and pale stone.
+- Cream "+2" is weak on the cream battlements.
+- The tutorial hand covers "Fight" at 4–5 s.
+
+**Drawing errors.**
+- The win banner's lower edge is washed out by gate light (`ui_result_win`).
+- Fort 10's "Fort captured" picture still shows closed doors and a red flag (39–42 s); fort 1's shows an open door.
+- Map route dashes run behind and into the forts.
+- The loss flagpole covers the wizard (`ui_result_loss`).
+- The fire sword overlaps its element icon in the tray.
+
+**Confusing.**
+- The wheel is never explained as gate health. In fort 1 its centre is blank, and "+1" rises while it empties.
+- "CHILL" has no visible lasting effect.
+- The arrow button at top right could mean skip, speed or next.
+- Map forts have no numbers.
+- "0% done" gives no reason for losing.
+
+**Weakest beside B, C and D.** The fort 1 duel (one small figure trading blows, 5–8 s), ordinary hits, the gate break, and the sparse map beside C's painted chapters.
+
+## Eight changes, in order
+1. Correct hit timing: contact, bar, number, death, with numbers over the right target.
+2. Rebuild the gate break with visible doors, debris, freeze, shake and a real interior.
+3. Give ranks 2 and 3 new body and weapon shapes.
+4. Enlarge projectiles and impacts, with a different hit and death per element.
+5. Calm the slabs, and separate figures with rim light and darker Grove materials.
+6. Rebuild draft cards: 170 px figures, names, roles and "Match".
+7. Stop flames covering the help board, reduce battle labels, and label the wheel "Gate".
+8. Give each place unique props, crossing and floor; add fort numbers and terrain to the map.

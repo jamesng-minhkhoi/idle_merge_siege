@@ -190,7 +190,7 @@ PALETTE = {
     "stone_tile_a": make_style((0.79, 0.72, 0.60), warm_shadow=True, top_shift=0.22, edge_shift=0.34, variation=0.030),
     "stone_tile_b": make_style((0.86, 0.80, 0.68), warm_shadow=True, top_shift=0.24, edge_shift=0.36, variation=0.030),
     "stone_base": make_style((0.74, 0.67, 0.56), warm_shadow=True, top_shift=0.22, edge_shift=0.34, variation=0.036),
-    "stone_rock": make_style((0.58, 0.55, 0.49), warm_shadow=False, top_shift=0.26, edge_shift=0.36, variation=0.045),
+    "stone_rock": make_style((0.44, 0.44, 0.40), warm_shadow=False, top_shift=0.26, edge_shift=0.36, variation=0.045),
     "earth_walnut": make_style((0.46, 0.34, 0.22), warm_shadow=True, variation=0.038),
     "path_sand": make_style((0.81, 0.72, 0.54), warm_shadow=True, top_shift=0.22, edge_shift=0.26, variation=0.032),
     "grass_sage": make_style((0.51, 0.65, 0.31), warm_shadow=True, top_shift=0.32, edge_shift=0.30, bottom_dark=0.56, crease_dark=0.38, variation=0.044),
@@ -1087,13 +1087,27 @@ def _compute_part_colors(
     return rgba_flat
 
 
-def _rank_parts() -> List["PartBuilder"]:
-    """Every figure shows its rank on its stand: rank 2 a gold rim, rank 3 a crown of gold points and gems."""
+def _war_banner(pb: "PartBuilder", x: float, height: float, size: float, lean: float, cloth: str) -> None:
+    """A tall pennant on the back. The camera looks down, so height is what shows a rank."""
+    base = xform((x, 0.34, 0.30), (-6.0, lean, 0.0))
+    pb.add(make_cylinder(0.026, 0.022, height, segments=5, mat=base @ xform((0.0, 0.0, height * 0.5))), "gold")
+    pb.add(make_crystal(height=0.20, radius=0.062, sides=4, mat=base @ xform((0.0, 0.0, height - 0.02))), "gold")
+    way = 1.0 if x >= 0 else -1.0
+    flag = [(0.0, 0.0), (0.0, -0.62 * size), (way * 0.40 * size, -0.74 * size), (way * 0.30 * size, -0.36 * size), (way * 0.46 * size, -0.02 * size)]
+    if way < 0:
+        flag.reverse()
+    pb.add(make_extruded_plate(flag, thickness=0.030, bevel=0.0, normal_axis="Y", mat=base @ xform((0.0, 0.0, height - 0.06))), cloth)
+    pb.add(make_bevel_box((0.13 * size, 0.045, 0.13 * size), bevel=0.0, segments=0, mat=base @ xform((way * 0.17 * size, 0.0, height - 0.06 - 0.33 * size), (0.0, 45.0, 0.0))), "gold")
+
+
+def _rank_parts(cloth: str = "ember_red") -> List["PartBuilder"]:
+    """Every figure shows its rank: rank 2 a gold rim and a war banner, rank 3 a second banner and a crown of gold points and gems."""
     rim = PartBuilder("tier2_rim", pivot=(0.0, 0.0, 0.0), hidden=True)
     rim.add(
         make_lathe([(0.555, 0.0), (0.635, 0.0), (0.65, 0.05), (0.62, 0.105), (0.56, 0.105), (0.545, 0.03)], segments=24, smooth=True, sharp_angle_deg=45.0, cap_bottom=False, cap_top=False),
         "gold",
     )
+    _war_banner(rim, 0.30, 1.42, 0.88, 5.0, cloth)
     crown = PartBuilder("tier3_crown", pivot=(0.0, 0.0, 0.0), hidden=True)
     for i in range(10):
         ang = math.radians(18.0 + 36.0 * i)
@@ -1101,6 +1115,7 @@ def _rank_parts() -> List["PartBuilder"]:
         crown.add(make_crystal(height=0.25 if i % 2 == 0 else 0.17, radius=0.062, sides=4, mat=xform((x, y, 0.07))), "gold")
         if i % 2 == 0:
             crown.add(make_icosphere(0.034, subdivisions=1, mat=xform((math.cos(ang) * 0.675, math.sin(ang) * 0.675, 0.10))), "flame_core")
+    _war_banner(crown, -0.30, 1.42, 0.88, -5.0, cloth)
     return [rim, crown]
 
 
@@ -1122,7 +1137,7 @@ def finalize_model(
     col = collection or bpy.context.scene.collection
     painted_mat, emissive_mat = get_or_create_materials()
     if not root_name.startswith("IMS_Env"):
-        parts = list(parts) + _rank_parts()
+        parts = list(parts) + _rank_parts("ember_red_bright" if "Ember" in root_name else "leaf_bright" if "Grove" in root_name else "ice_outer")
 
     # Compute world-space height bounds over visible parts
     z_min = 1e9

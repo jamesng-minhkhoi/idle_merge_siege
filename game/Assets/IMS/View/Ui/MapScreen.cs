@@ -38,6 +38,7 @@ namespace IMS.View
             public RectTransform Root;
             public Button Hit;
             public Image Art;
+            public Text Number;
             public RectTransform ArtBox;
             public Image Flag;
             public RectTransform FlagBox;
@@ -296,6 +297,8 @@ namespace IMS.View
                 RectTransform flagBox = (RectTransform)flag.transform.parent;
                 flagBox.gameObject.SetActive(false);
 
+                Image sign = Kit.Img(rt, "title_plaque_linen", 25f, 53f, 34f, 16f, Shade.Soft);
+                Text number = Kit.Label((RectTransform)sign.transform.parent, null, 3f, 0f, 28f, 16f, 11f, true, Ink.Dark, wrap: false);
                 RectTransform starRow = Kit.Box("Stars", rt, 16f, 60f, 52f, 16f);
                 var stars = new Image[3];
                 for (int s = 0; s < 3; s++)
@@ -309,6 +312,7 @@ namespace IMS.View
                     Root = rt,
                     Hit = hit,
                     Art = art,
+                    Number = number,
                     ArtBox = artBox,
                     Flag = flag,
                     FlagBox = flagBox,
@@ -541,6 +545,7 @@ namespace IMS.View
                     _shakingNode = null;
                     _shakeTimer = 0f;
                 }
+                if (v.Node != node) v.Number.text = Kit.Loc.FormatNumber(node.Level);
                 v.Node = node;
                 bool unlocked = session.Progress.IsNodeUnlocked(node);
                 bool isNext = !_allCaptured && string.Equals(node.Id, _nextNodeId, StringComparison.Ordinal);
@@ -564,6 +569,7 @@ namespace IMS.View
                 float fh = isNext ? 66f * 1.35f : 50f;
                 UiKit.Place(v.ArtBox, (84f - fw) * 0.5f, 44f - fh * 0.5f, fw, fh);
                 Kit.SetPart(v.Art, artPart);
+                UiKit.Place((RectTransform)v.Number.transform.parent, 25f, isNext ? 68f : 53f, 34f, 16f);
                 v.Art.color = unlocked ? Color.white : LockedFortTint;
 
                 v.FlagBox.gameObject.SetActive(isNext);
@@ -577,7 +583,7 @@ namespace IMS.View
                 v.StarRow.gameObject.SetActive(showStars);
                 if (showStars)
                 {
-                    UiKit.Place(v.StarRow, 16f, 44f + fh * 0.44f, 52f, 16f);
+                    UiKit.Place(v.StarRow, 16f, 69f, 52f, 16f);
                     for (int s = 0; s < 3; s++)
                     {
                         v.Stars[s].sprite = UiKit.Sprite(s < stars ? "icon_star_full" : "bit_star_outline");
@@ -602,7 +608,14 @@ namespace IMS.View
                 float y0 = _nodeY[i];
                 float x1 = PathX[(i + 1) % PathX.Length];
                 float y1 = _nodeY[i + 1];
-                float mx = (x0 + x1) * 0.5f + ((i % 2 == 0) ? 14f : -14f);
+                float direction = Mathf.Sign(x1 - x0);
+                bool fromNext = !_allCaptured && _nodes[i].Id == _nextNodeId;
+                bool toNext = !_allCaptured && _nodes[i + 1].Id == _nextNodeId;
+                x0 += direction * (fromNext ? 46f : 26f);
+                x1 -= direction * (toNext ? 46f : 26f);
+                y0 += fromNext ? 26f : 14f;
+                y1 += toNext ? 26f : 14f;
+                float mx = (x0 + x1) * 0.5f + ((i % 2 == 0) ? 5f : -5f);
                 float my = (y0 + y1) * 0.5f;
 
                 bool red = session.Progress.IsNodeCompleted(_nodes[i].Id);

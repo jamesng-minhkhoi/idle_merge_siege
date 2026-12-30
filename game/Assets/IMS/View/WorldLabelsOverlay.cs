@@ -36,6 +36,7 @@ namespace IMS.View
         public Text Label;
         public RectTransform Rect;
         public Vector3 WorldPos;
+        public Transform Target;
         public float SideSign;
         public float Elapsed;
         public float Duration;
@@ -225,7 +226,7 @@ namespace IMS.View
             EndFrame();
         }
 
-        public void SpawnFloater(Camera cam, Vector3 worldPos, string text, float duration = 0.70f, FloaterKind kind = FloaterKind.Hit)
+        public void SpawnFloater(Camera cam, Vector3 worldPos, string text, float duration = 0.70f, FloaterKind kind = FloaterKind.Hit, Transform target = null)
         {
             FloatingTextEntry fx = null;
             for (int i = 0; i < _floaters.Count; i++)
@@ -249,19 +250,20 @@ namespace IMS.View
                 }
             }
 
-            // Alternate sideways offset left/right by 0.35 per squad so numbers never stack.
+            // Alternate sideways offset left/right per squad so numbers never stack.
             int squadKey = Mathf.RoundToInt(worldPos.x * 2f) * 100 + Mathf.RoundToInt(worldPos.z * 2f);
             bool rightNext;
             _floaterSideToggle.TryGetValue(squadKey, out rightNext);
             _floaterSideToggle[squadKey] = !rightNext;
             float sideSign = rightNext ? 1f : -1f;
-            Vector3 offsetPos = worldPos + new Vector3(sideSign * 0.35f, 0f, 0f);
+            Vector3 offsetPos = worldPos + new Vector3(sideSign * 0.16f, 0f, 0f);
 
             // Larger (32) for damage of 8 or more; 24 otherwise.
             int fontSize = (kind == FloaterKind.Hit || kind == FloaterKind.Hurt) && ParseDamageValue(text) >= 8 ? 32 : 24;
 
             fx.Active = true;
             fx.WorldPos = offsetPos;
+            fx.Target = target;
             fx.SideSign = sideSign;
             fx.Elapsed = 0f;
             fx.Duration = Mathf.Max(0.15f, duration);
@@ -297,11 +299,13 @@ namespace IMS.View
                 }
                 else
                 {
-                    // Arc up 0.7 quickly then settle gently.
+                    // Arc up quickly then settle gently.
                     driftY = t < 0.40f
-                        ? Mathf.Sin((t / 0.40f) * Mathf.PI * 0.5f) * 0.70f
-                        : 0.70f - 0.24f * Mathf.Pow((t - 0.40f) / 0.60f, 2f);
+                        ? Mathf.Sin((t / 0.40f) * Mathf.PI * 0.5f) * 0.32f
+                        : 0.32f - 0.12f * Mathf.Pow((t - 0.40f) / 0.60f, 2f);
                 }
+                if (fx.Target != null && fx.Target.gameObject.activeSelf)
+                    fx.WorldPos = fx.Target.position + new Vector3(fx.SideSign * 0.16f, 1.45f, 0f);
                 PositionAtWorld(cam, fx.Rect, fx.WorldPos + new Vector3(0f, driftY, 0f));
                 float alpha = Mathf.Clamp01((1f - t) * 2.5f);
                 // A quick swell on landing, then still while it is read.

@@ -24,6 +24,7 @@ import bpy  # noqa: E402
 import env  # noqa: E402
 import forts  # noqa: E402
 import kit  # noqa: E402
+import lands  # noqa: E402
 import units  # noqa: E402
 import units_ember2  # noqa: E402
 import units_frost2  # noqa: E402
@@ -49,6 +50,8 @@ def _registry() -> List[Tuple[str, str, Callable[[], bpy.types.Object], Tuple[in
         else:
             budget = PROP_BUDGET
         items.append((short_name, export_name, fn, budget))
+    for short_name, (export_name, fn) in lands.LAND_BUILDERS.items():
+        items.append((short_name, export_name, fn, (100, 1400)))  # at most three of these in one scene
     for short_name, (export_name, fn) in forts.FORT_BUILDERS.items():
         items.append((short_name, export_name, fn, FORT_BUDGET))
     return items

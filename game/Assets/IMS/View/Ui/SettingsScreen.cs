@@ -96,8 +96,9 @@ namespace IMS.View
                 Kit.Img(parent, iconPart, 67f, y - 3f, 36f, 36f, Shade.Soft, contain: true);
             }
 
-            Kit.Label(parent, key, 109f, y, 96f, 30f, 15.5f, title: false, colour: Ink.Dark, align: TextAnchor.MiddleLeft, wrap: false);
+            Text label = Kit.Label(parent, key, 107f, y, 94f, 30f, 15.5f, title: false, colour: Ink.Dark, align: TextAnchor.MiddleLeft, wrap: false);
 
+            label.GetComponent<OneLineText>().WrapAt(9);
             UiButton strap = Kit.PartButton(parent, "switch_strap_on", 209f, y, 75f, 30f, () => OnToggleStrap(index), Shade.Soft, SfxCue.S13_Strap);
             _strapButtons[index] = strap;
             _strapArtRects[index] = strap.Art.rectTransform;

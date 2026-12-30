@@ -25,6 +25,9 @@ namespace IMS.View
         private readonly RectTransform[] _starFullRects = new RectTransform[3];
         private readonly Image[] _starEmptyImgs = new Image[3];
         private readonly Image _winFortImg;
+        private readonly RawImage _openDoor;
+        private readonly RectTransform _leftFlag;
+        private readonly RectTransform _rightFlag;
         private readonly RectTransform _winCoinsRow;
         private readonly Text _winCoinsText;
 
@@ -105,6 +108,13 @@ namespace IMS.View
             _winFortImg = wfRt.gameObject.AddComponent<Image>();
             _winFortImg.preserveAspect = true;
             _winFortImg.raycastTarget = false;
+            // Reuse the open arch from the 640 x 560 captured gate.
+            _openDoor = UiKit.Rect("OpenDoor", wfRt).gameObject.AddComponent<RawImage>();
+            _openDoor.texture = UiKit.Sprite("fort_gate_captured").texture;
+            _openDoor.uvRect = new Rect(251f / 640f, 88f / 560f, 150f / 640f, 166f / 560f);
+            _openDoor.raycastTarget = false;
+            _leftFlag = LinenFlag(wfRt);
+            _rightFlag = LinenFlag(wfRt);
 
             Kit.Label(_winTop, "result.complete", 56f, 284f, 248f, 28f, 21f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
 
@@ -120,7 +130,9 @@ namespace IMS.View
             _lossTop = Kit.Block("LossTop", Root, UiEdge.Top);
             _lossBottom = Kit.Block("LossBottom", Root, UiEdge.Bottom);
 
-            Kit.Img(_lossTop, "container_torn_pennant", 8f, 54f, 324f, 500f, Shade.Pop, contain: false);
+            RectTransform pennant = Kit.Box("Pennant", _lossTop, 0f, 0f, 360f, 358f);
+            pennant.gameObject.AddComponent<RectMask2D>();
+            Kit.Img(pennant, "container_torn_pennant", 8f, 54f, 324f, 500f, Shade.Pop, contain: false);
             Kit.Label(_lossTop, "result.partial", 82f, 115f, 216f, 40f, 28f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
 
             // 8-segment seal ring with node's fort inside
@@ -161,7 +173,7 @@ namespace IMS.View
             if (won)
             {
                 _earnedStars = Mathf.Clamp(result.Stars, 0, 3);
-                _winFortImg.sprite = LoadFortSprite(node.Fort, captured: true);
+                ShowCapturedFort(node.Fort);
 
                 int coins = session.LastCoinsPaid;
                 bool showCoins = coins > 0;
@@ -187,7 +199,7 @@ namespace IMS.View
             }
             else
             {
-                _lossFortImg.sprite = LoadFortSprite(node.Fort, captured: false);
+                _lossFortImg.sprite = UiKit.Sprite(GetFortPart(node.Fort));
                 _lossPercentText.text = Kit.Loc.T("result.broken", Kit.Loc.FormatNumber(result.Percent));
 
                 int filledSegs = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(result.Percent / 100f) * SegmentCount), 0, SegmentCount);
@@ -324,15 +336,46 @@ namespace IMS.View
             Host.Refresh();
         }
 
-        private static Sprite LoadFortSprite(FortRule rule, bool captured)
+        private RectTransform LinenFlag(RectTransform parent)
         {
-            string baseName = GetFortPart(rule);
-            if (captured)
+            RectTransform flag = UiKit.Rect("LinenFlag", parent);
+            Kit.Fill(flag, 0f, -2f, 1.4f, 16f, Ink.Bronze);
+            Kit.Fill(flag, 1f, 0f, 14f, 9f, Ink.Linen);
+            Kit.Fill(flag, 3f, 0f, 2f, 9f, Ink.Teal);
+            return flag;
+        }
+
+        private void ShowCapturedFort(FortRule rule)
+        {
+            bool gate = rule == FortRule.GATE;
+            _winFortImg.sprite = UiKit.Sprite(gate ? "fort_gate_captured" : GetFortPart(rule));
+            _openDoor.enabled = !gate;
+            _rightFlag.gameObject.SetActive(gate || rule == FortRule.TWIN || rule == FortRule.CRYSTAL);
+            switch (rule)
             {
-                Sprite cap = Resources.Load<Sprite>("UI/" + baseName + "_captured");
-                if (cap != null) return cap;
+                case FortRule.TWIN:
+                    UiKit.Place(_openDoor.rectTransform, 60f, 84f, 24f, 25f);
+                    UiKit.Place(_leftFlag, 41f, 13f, 16f, 16f);
+                    UiKit.Place(_rightFlag, 96f, 12f, 16f, 16f);
+                    break;
+                case FortRule.CRYSTAL:
+                    UiKit.Place(_openDoor.rectTransform, 54f, 74f, 34f, 23f);
+                    UiKit.Place(_leftFlag, 23f, 34f, 16f, 16f);
+                    UiKit.Place(_rightFlag, 114f, 28f, 16f, 16f);
+                    break;
+                case FortRule.RUNE:
+                    UiKit.Place(_openDoor.rectTransform, 59f, 82f, 25f, 26f);
+                    UiKit.Place(_leftFlag, 69f, 15f, 16f, 16f);
+                    break;
+                case FortRule.LIVING:
+                    UiKit.Place(_openDoor.rectTransform, 54f, 70f, 34f, 36f);
+                    UiKit.Place(_leftFlag, 70f, 5f, 16f, 16f);
+                    break;
+                default:
+                    UiKit.Place(_leftFlag, 31f, 24f, 16f, 16f);
+                    UiKit.Place(_rightFlag, 108f, 19f, 16f, 16f);
+                    break;
             }
-            return UiKit.Sprite(baseName);
         }
 
         private static string GetFortPart(FortRule rule)

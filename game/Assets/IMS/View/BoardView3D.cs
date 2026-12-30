@@ -50,7 +50,8 @@ namespace IMS.View
         public float ArcHeight;
         public float Elapsed;
         public float Duration;
-        public float TrailTimer;
+        public bool PlaybackDriven;
+        public int TrailIndex = -1;
         public int CoreFxIndex = -1;
         public int ShapeFxIndex = -1;
         public bool Active;
@@ -106,7 +107,8 @@ namespace IMS.View
         // Two fixed pools that never grow: small model pieces, and the quads of the single effects mesh.
         public const int MaxModelParticles = 40;
         public const int MaxParticles = MaxModelParticles + FxLayer.MaxQuads;
-        public const int MaxProjectiles = 16;
+        // Both sides can fire a main shot and a splash in the same volley.
+        public const int MaxProjectiles = BoardGeometry.BoardSlotCount * 4;
 
         public static readonly Color SkyBgColor = new Color(0.84f, 0.90f, 0.94f, 1f);
         private static readonly Color WarmSunColor = new Color(1.00f, 0.96f, 0.88f, 1f);
@@ -189,9 +191,11 @@ namespace IMS.View
         private readonly List<ActiveMergeSlide> _mergeSlides = new List<ActiveMergeSlide>(4);
         private readonly FxLayer _fx;
         private readonly Dictionary<int, float> _unitPopDelay = new Dictionary<int, float>();
-        private readonly List<PendingHop> _pendingHops = new List<PendingHop>(8);
-        private readonly int[] _victoryRayIndices = new int[] { -1, -1, -1, -1, -1 };
-        private readonly float[] _victoryRayBaseAngles = new float[] { -56f, -28f, 0f, 28f, 56f };
+        private readonly List<PendingHop> _pendingHops = new List<PendingHop>(16);
+        private Transform _emblem;
+        private Vector3 _emblemStart;
+        private Quaternion _emblemRotation;
+        internal float BattleRate = 1f;
         private readonly int[] _pollenIndices = new int[] { -1, -1, -1, -1, -1 };
         private readonly Vector3[] _pollenBase = new Vector3[5];
         private readonly float[] _pollenPhase = new float[5];
@@ -640,6 +644,7 @@ namespace IMS.View
         /// <summary>Shows a fort in the land its level belongs to; level 0 keeps the land as it is.</summary>
         public void SetFort(FortRule rule, int level = 0)
         {
+            ReleaseVictoryFx();
             if (level > 0)
             {
                 _ground.SetLevel(level);
@@ -720,7 +725,7 @@ namespace IMS.View
 
             if (reducedMotion)
             {
-                EmitGlow(hitPos, 1.35f, 0.5f, 0.18f, GoldColor, 0f, 0.7f);
+                EmitGlow(hitPos, 1.35f, 1.35f, 0.18f, GoldColor, 0f, 0.7f);
                 return;
             }
 
@@ -770,29 +775,20 @@ namespace IMS.View
                 return;
             }
             ReleaseVictoryFx();
-            _fortVisual.DoorsOpening = true;
+            _fortVisual.DoorsOpening = reducedMotion;
             _fortVisual.FlagCaptured = true;
-            Vector3 archPos = GetFortPosition() + new Vector3(0f, 1.20f, -0.60f);
-
-            // Warm additive glow stays in the arch until the phase changes.
-            Color warmGlow = new Color(EmberHot.r, EmberHot.g, EmberHot.b, 0.65f);
-            _victoryGlowIndex = _fx.Emit(new FxParticle
+            _emblem = _fortVisual.Seal;
+            if (_emblem != null)
             {
-                Position = archPos,
-                StartSize = 5.0f,
-                EndSize = 5.0f,
-                StartColor = warmGlow,
-                EndColor = warmGlow,
-                Cell = FxLayer.CellGlow,
-                Additive = 1f,
-                Sticky = true,
-                Life = 999f
-            });
-
+                _emblemStart = _emblem.position;
+                _emblemRotation = _emblem.rotation;
+            }
             if (reducedMotion)
             {
                 _fortVisual.DoorOpenAmount = 1f;
                 ApplyFortDoors(_fortVisual, 1f);
+                BreakDoors(true);
+                DropEmblem(1f);
                 SetCapturedFlagVisible(_fortVisual, true);
                 if (_fortVisual.FlagRenderers != null)
                 {
@@ -803,51 +799,53 @@ namespace IMS.View
 
             // Brief hit-stop freeze on board animations (never Time.timeScale), then doors slam open.
             _freezeTimer = 0.08f;
-            TriggerCameraShake(0.16f, 0.35f);
+            _shakeTimer = 0f;
             _victoryActive = true;
             _victoryClock = 0f;
             _victoryFlagFlipped = false;
             SetCapturedFlagVisible(_fortVisual, false);
+        }
 
-            // 5 rays fanning out from the arch and slowly turning until phase changes.
-            Color rayCol = new Color(EmberHot.r, EmberHot.g, EmberHot.b, 0.42f);
-            for (int i = 0; i < _victoryRayIndices.Length; i++)
+        private void DropEmblem(float time)
+        {
+            if (_emblem == null) return;
+            float drop = Mathf.Clamp01(time / 0.34f);
+            float bounce = Mathf.Clamp01((time - 0.34f) / 0.23f);
+            Vector3 pos = Vector3.Lerp(_emblemStart, GetFortPosition() + new Vector3(0f, 0.12f, -1.45f), drop * drop);
+            pos.y += 1.12f * bounce * (1f - bounce);
+            _emblem.position = pos;
+            _emblem.rotation = Quaternion.AngleAxis(90f * Mathf.Clamp01(time / 0.57f), Vector3.right) * _emblemRotation;
+        }
+
+        private void BreakDoors(bool reducedMotion)
+        {
+            Color warm = new Color(1f, 0.46f, 0.16f, 0.45f);
+            _victoryGlowIndex = _fx.Emit(new FxParticle
             {
-                _victoryRayIndices[i] = _fx.Emit(new FxParticle
-                {
-                    Position = archPos + new Vector3(0f, 0.10f, 0.25f),
-                    Angle = _victoryRayBaseAngles[i],
-                    Spin = 0f,
-                    StartSize = 5.2f,
-                    EndSize = 5.2f,
-                    Aspect = 0.34f,
-                    RayAnchorBottom = true,
-                    StartColor = rayCol,
-                    EndColor = rayCol,
-                    Cell = FxLayer.CellRay,
-                    Additive = 0.85f,
-                    Sticky = true,
-                    Life = 999f
-                });
-            }
+                Position = GetFortPosition() + new Vector3(0f, 0.06f, -0.26f),
+                Flat = true, StartSize = 0.85f, Aspect = 1.7f, StartColor = warm,
+                Cell = FxLayer.CellGlow, Additive = 0.7f, Sticky = true
+            });
+            if (reducedMotion) return;
+            Vector3 archPos = GetFortPosition() + new Vector3(0f, 0.94f, -0.60f);
 
-            // 16 wooden planks bursting out and bouncing.
-            for (int i = 0; i < 16; i++)
+            // 10 wooden planks bursting out and bouncing.
+            for (int i = 0; i < 10; i++)
             {
                 float spreadX = UnityEngine.Random.Range(-4.2f, 4.2f);
                 float outZ = -UnityEngine.Random.Range(1.8f, 4.6f);
                 float upY = UnityEngine.Random.Range(2.4f, 5.2f);
                 _fx.Emit(new FxParticle
                 {
-                    Position = archPos + new Vector3(UnityEngine.Random.Range(-0.9f, 0.9f), UnityEngine.Random.Range(-0.4f, 0.8f), -0.15f),
+                    Position = archPos + new Vector3(i % 2 == 0 ? -0.64f : 0.64f, UnityEngine.Random.Range(-0.4f, 0.8f), -0.15f),
                     Velocity = new Vector3(spreadX, upY, outZ),
-                    Gravity = 9.5f,
+                    Gravity = 21f,
                     Drag = 0.35f,
                     Angle = UnityEngine.Random.Range(0f, 360f),
                     Spin = UnityEngine.Random.Range(-480f, 480f),
-                    StartSize = UnityEngine.Random.Range(0.55f, 0.88f),
-                    EndSize = 0.42f,
-                    Aspect = 0.38f,
+                    StartSize = UnityEngine.Random.Range(0.5f, 0.8f),
+                    EndSize = 0.5f,
+                    Aspect = 1f,
                     StartColor = WoodColor,
                     EndColor = new Color(WoodColor.r, WoodColor.g, WoodColor.b, 0f),
                     Cell = FxLayer.CellPlank,
@@ -858,8 +856,8 @@ namespace IMS.View
                 });
             }
 
-            // 10 stone shards bursting out and bouncing.
-            for (int i = 0; i < 10; i++)
+            // 8 stone shards bursting out and bouncing.
+            for (int i = 0; i < 8; i++)
             {
                 float spreadX = UnityEngine.Random.Range(-3.8f, 3.8f);
                 float outZ = -UnityEngine.Random.Range(1.4f, 4.2f);
@@ -868,7 +866,7 @@ namespace IMS.View
                 {
                     Position = archPos + new Vector3(UnityEngine.Random.Range(-1.1f, 1.1f), UnityEngine.Random.Range(-0.3f, 0.9f), -0.10f),
                     Velocity = new Vector3(spreadX, upY, outZ),
-                    Gravity = 10.5f,
+                    Gravity = 21f,
                     Drag = 0.3f,
                     Angle = UnityEngine.Random.Range(0f, 360f),
                     Spin = UnityEngine.Random.Range(-520f, 520f),
@@ -885,28 +883,27 @@ namespace IMS.View
                 });
             }
 
-            // 14 dust puffs spreading across ~60% of the screen width.
-            for (int i = 0; i < 14; i++)
+            for (int i = 0; i < 8; i++)
             {
-                float side = (i / 13f) * 2f - 1f;
+                float side = (i / 7f) * 2f - 1f;
                 float vx = side * UnityEngine.Random.Range(3.2f, 5.6f) + UnityEngine.Random.Range(-0.6f, 0.6f);
                 float vz = -UnityEngine.Random.Range(0.8f, 2.2f);
                 _fx.Emit(new FxParticle
                 {
-                    Position = archPos + new Vector3(side * 0.6f, -0.75f + UnityEngine.Random.Range(0f, 0.5f), -0.2f),
-                    Velocity = new Vector3(vx, UnityEngine.Random.Range(0.35f, 1.15f), vz),
+                    Position = archPos + new Vector3(side * 0.36f, -0.75f + UnityEngine.Random.Range(0f, 0.5f), -0.2f),
+                    Velocity = new Vector3(vx * 0.6f, UnityEngine.Random.Range(0.35f, 1.15f), vz),
                     Gravity = 0.2f,
                     Drag = 2.2f,
                     Angle = UnityEngine.Random.Range(0f, 360f),
                     Spin = UnityEngine.Random.Range(-45f, 45f),
-                    StartSize = UnityEngine.Random.Range(0.85f, 1.20f),
-                    EndSize = UnityEngine.Random.Range(1.95f, 2.45f),
-                    StartColor = new Color(DustColor.r, DustColor.g, DustColor.b, 0.82f),
+                    StartSize = UnityEngine.Random.Range(0.51f, 0.72f),
+                    EndSize = UnityEngine.Random.Range(1.17f, 1.47f),
+                    StartColor = new Color(DustColor.r, DustColor.g, DustColor.b, 0.43f),
                     EndColor = new Color(DustColor.r, DustColor.g, DustColor.b, 0f),
                     Cell = FxLayer.CellPuff,
                     Additive = 0f,
                     Curve = FxCurve.EaseOut,
-                    Life = UnityEngine.Random.Range(0.85f, 1.25f)
+                    Life = UnityEngine.Random.Range(0.30f, 0.40f)
                 });
             }
 
@@ -935,7 +932,7 @@ namespace IMS.View
                 {
                     Position = gatePos,
                     StartSize = 2.4f,
-                    EndSize = 2.6f,
+                    EndSize = 2.4f,
                     StartColor = new Color(DustColor.r, DustColor.g, DustColor.b, 0.45f),
                     EndColor = new Color(DustColor.r, DustColor.g, DustColor.b, 0f),
                     Cell = FxLayer.CellPuff,
@@ -1043,6 +1040,7 @@ namespace IMS.View
         {
             for (int i = 0; i < _activeUnits.Count; i++)
             {
+                _fx.ClearIce(_activeUnits[i].Root.transform);
                 ReturnUnitToPool(_activeUnits[i]);
             }
             _activeUnits.Clear();
@@ -1112,6 +1110,25 @@ namespace IMS.View
             }
         }
 
+        internal void SetChilled(int id, bool chilled)
+        {
+            if (!_unitsById.TryGetValue(id, out UnitVisual v)) return;
+            Transform feet = v.Root.transform;
+            _fx.ClearIce(feet);
+            if (!chilled) return;
+            Color pale = new Color(0.62f, 0.9f, 1f);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI / 4f;
+                _fx.Emit(new FxParticle
+                {
+                    IceAnchor = feet, ManualFollow = true,
+                    Position = new Vector3(Mathf.Cos(a) * 0.57f, 0.13f, Mathf.Sin(a) * 0.57f),
+                    Cell = FxLayer.CellIce, StartColor = pale, StartSize = 0.29f, Angle = i * 45f
+                });
+            }
+        }
+
         public void SetUnitAlive(int id, bool alive)
         {
             SetUnitAlive(id, alive, _lastReducedMotion);
@@ -1136,7 +1153,6 @@ namespace IMS.View
                 }
                 else if (v.UsesModel && v.Root.activeSelf && !v.Dying)
                 {
-                    // Short fall + puff, stone shards, and fading squad ring (body gone right after puff).
                     v.Dying = true;
                     v.DeathTimer = DeathSeconds;
                     if (v.TeamRingRenderer != null)
@@ -1150,7 +1166,7 @@ namespace IMS.View
                         Position = pos + Vector3.up * 0.05f,
                         Flat = true,
                         StartSize = 1.25f,
-                        EndSize = 1.45f,
+                        EndSize = reducedMotion ? 1.25f : 1.45f,
                         StartColor = ringCol,
                         EndColor = new Color(ringCol.r, ringCol.g, ringCol.b, 0f),
                         Cell = FxLayer.CellRing,
@@ -1159,48 +1175,26 @@ namespace IMS.View
                     });
                     if (!reducedMotion)
                     {
-                        for (int i = 0; i < 5; i++)
+                        Faction faction = v.UnitDef.Faction;
+                        GetFactionFx(faction, out Color main, out Color hot, out int cell);
+                        bool ice = faction == Faction.Frost;
+                        bool leaves = faction == Faction.Grove;
+                        if (faction == Faction.Ember)
+                            EmitGlow(pos + Vector3.up * 0.55f, 1.6f, 0.4f, 0.42f, hot, 0f, 0.8f);
+                        for (int i = 0; i < 9; i++)
                         {
-                            float a = (i / 5f) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.35f, 0.35f);
+                            float a = i * 2.4f;
+                            Color color = i % 2 == 0 ? main : hot;
+                            float rise = leaves ? -0.6f : ice ? 1.1f : 2f + Mathf.Sin(a);
                             _fx.Emit(new FxParticle
                             {
-                                Position = pos + new Vector3(Mathf.Cos(a) * 0.22f, 0.32f, Mathf.Sin(a) * 0.22f),
-                                Velocity = new Vector3(Mathf.Cos(a) * 0.9f, UnityEngine.Random.Range(0.7f, 1.5f), Mathf.Sin(a) * 0.9f),
-                                Gravity = 0.3f,
-                                Drag = 2.0f,
-                                Angle = UnityEngine.Random.Range(0f, 360f),
-                                Spin = UnityEngine.Random.Range(-60f, 60f),
-                                StartSize = 0.55f,
-                                EndSize = 1.05f,
-                                StartColor = new Color(DustColor.r, DustColor.g, DustColor.b, 0.85f),
-                                EndColor = new Color(DustColor.r, DustColor.g, DustColor.b, 0f),
-                                Cell = FxLayer.CellPuff,
-                                Additive = 0f,
-                                Curve = FxCurve.EaseOut,
-                                Life = UnityEngine.Random.Range(0.42f, 0.58f)
-                            });
-                        }
-                        for (int i = 0; i < 4; i++)
-                        {
-                            float a = (i / 4f) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.4f, 0.4f);
-                            float spd = UnityEngine.Random.Range(1.4f, 2.6f);
-                            _fx.Emit(new FxParticle
-                            {
-                                Position = pos + Vector3.up * 0.35f,
-                                Velocity = new Vector3(Mathf.Cos(a) * spd, UnityEngine.Random.Range(2.2f, 3.6f), Mathf.Sin(a) * spd),
-                                Gravity = 8.5f,
-                                Drag = 0.4f,
-                                Angle = UnityEngine.Random.Range(0f, 360f),
-                                Spin = UnityEngine.Random.Range(-420f, 420f),
-                                StartSize = UnityEngine.Random.Range(0.26f, 0.38f),
-                                EndSize = 0.18f,
-                                StartColor = StoneColor,
-                                EndColor = new Color(StoneColor.r, StoneColor.g, StoneColor.b, 0f),
-                                Cell = FxLayer.CellShard,
-                                Additive = 0f,
-                                GroundBounce = true,
-                                Curve = FxCurve.HoldFade,
-                                Life = UnityEngine.Random.Range(0.48f, 0.65f)
+                                Position = pos + Vector3.up * (leaves ? 1.1f : 0.38f),
+                                Velocity = new Vector3(Mathf.Cos(a) * 1.7f, rise, Mathf.Sin(a) * 1.7f),
+                                Gravity = ice ? 22f : leaves ? 8f : -2f,
+                                GroundBounce = ice, Spin = Mathf.Cos(a) * 350f,
+                                StartSize = 0.34f, EndSize = 0.14f,
+                                StartColor = color, EndColor = new Color(color.r, color.g, color.b, 0f),
+                                Cell = cell, Curve = FxCurve.HoldFade, Life = 0.44f
                             });
                         }
                     }
@@ -1235,7 +1229,7 @@ namespace IMS.View
             TriggerUnitHit(targetId, fromPos, reducedMotion, null);
         }
 
-        public void TriggerUnitHit(int targetId, Vector3 fromPos, bool reducedMotion, Faction? attackerFaction)
+        public void TriggerUnitHit(int targetId, Vector3 fromPos, bool reducedMotion, Faction? attackerFaction, int damage = 0)
         {
             UnitVisual v;
             if (!_unitsById.TryGetValue(targetId, out v))
@@ -1254,7 +1248,9 @@ namespace IMS.View
 
             Vector3 hitPos = v.Root.transform.position + Vector3.up * 0.68f;
             // Additive glow card creates the bright hit flash without whitening the unit mesh.
-            EmitGlow(hitPos, 1.45f, 0.50f, 0.14f, elemHot, 0f, 1f);
+            float force = damage >= 8 ? 1.3f : 1f;
+            if (!reducedMotion && damage >= 8) TriggerCameraShake(0.03f);
+            EmitGlow(hitPos, 1.5f * force, reducedMotion ? 1.5f * force : 0.50f, 0.14f, elemHot, 0f, 1f);
 
             if (!reducedMotion)
             {
@@ -1265,17 +1261,16 @@ namespace IMS.View
                 v.KnockbackDir = dir.normalized;
                 v.KnockbackTimer = 0.16f;
 
-                // Impact burst star 1.2 (0.12 s).
                 _fx.Emit(new FxParticle
                 {
                     Position = hitPos,
                     Angle = UnityEngine.Random.Range(0f, 360f),
                     Spin = 180f,
-                    StartSize = 1.2f,
-                    EndSize = 1.45f,
+                    StartSize = 1.5f * force,
+                    EndSize = 1.6f * force,
                     StartColor = elemHot,
                     EndColor = new Color(elemHot.r, elemHot.g, elemHot.b, 0f),
-                    Cell = FxLayer.CellBurstStar,
+                    Cell = faction == Faction.Frost ? FxLayer.CellRing : FxLayer.CellBurstStar,
                     Additive = 1f,
                     Life = 0.12f
                 });
@@ -1284,7 +1279,7 @@ namespace IMS.View
                 for (int i = 0; i < 6; i++)
                 {
                     float a = (i / 6f) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.35f, 0.35f);
-                    float spd = UnityEngine.Random.Range(1.5f, 2.8f);
+                    float spd = UnityEngine.Random.Range(1.6f, 2.4f) * force;
                     Color c = (i % 2 == 0) ? elemMain : elemHot;
                     _fx.Emit(new FxParticle
                     {
@@ -1294,11 +1289,13 @@ namespace IMS.View
                         Drag = 1.2f,
                         Angle = UnityEngine.Random.Range(0f, 360f),
                         Spin = UnityEngine.Random.Range(-280f, 280f),
-                        StartSize = UnityEngine.Random.Range(0.24f, 0.34f),
+                        StartSize = UnityEngine.Random.Range(0.30f, 0.42f) * force,
                         EndSize = 0.10f,
                         StartColor = c,
                         EndColor = new Color(c.r, c.g, c.b, 0f),
-                        Cell = elemCell,
+                        Cell = i % 2 == 0 || faction == Faction.Frost ? elemCell :
+                            faction == Faction.Grove ? FxLayer.CellPlank : FxLayer.CellFourStar,
+                        Aspect = faction == Faction.Grove && i % 2 != 0 ? 0.3f : 1f,
                         Additive = 0.65f,
                         Life = UnityEngine.Random.Range(0.32f, 0.44f)
                     });
@@ -1592,7 +1589,7 @@ namespace IMS.View
 
         public void TriggerHealEffect(Vector3 targetPos, bool reducedMotion)
         {
-            EmitGlow(targetPos + Vector3.up * 0.75f, 1.9f, 2.2f, 0.45f, new Color(GroveMain.r, GroveMain.g, GroveMain.b, 0.55f), 0f, 0.85f);
+            EmitGlow(targetPos + Vector3.up * 0.75f, 1.9f, reducedMotion ? 1.9f : 2.2f, 0.45f, new Color(GroveMain.r, GroveMain.g, GroveMain.b, 0.55f), 0f, 0.85f);
             SpawnRisingLeaves(targetPos + Vector3.up * 0.45f, reducedMotion ? 0 : 6, reducedMotion);
         }
 
@@ -1603,7 +1600,7 @@ namespace IMS.View
                 Position = targetPos + Vector3.up * 0.06f,
                 Flat = true,
                 StartSize = 0.9f,
-                EndSize = 1.85f,
+                EndSize = reducedMotion ? 0.9f : 1.85f,
                 StartColor = FrostMain,
                 EndColor = new Color(FrostMain.r, FrostMain.g, FrostMain.b, 0f),
                 Cell = FxLayer.CellRing,
@@ -1684,7 +1681,7 @@ namespace IMS.View
             }
         }
 
-        public void SpawnProjectile(Vector3 start, Vector3 end, ProjectileKind kind, float duration = 0.28f)
+        public ActiveProjectile SpawnProjectile(Vector3 start, Vector3 end, ProjectileKind kind, float duration = 0.28f, bool playbackDriven = false)
         {
             ActiveProjectile slot = null;
             for (int i = 0; i < MaxProjectiles; i++)
@@ -1695,25 +1692,26 @@ namespace IMS.View
                     break;
                 }
             }
-            if (slot == null)
-            {
-                slot = _projectiles[0];
-                ReleaseProjectileFx(slot);
-            }
+            if (slot == null) return null;
 
             slot.Kind = kind;
             slot.Filter.sharedMesh = GetProjectileMesh(kind);
             slot.Start = start + Vector3.up * 0.72f;
-            slot.End = end + Vector3.up * 0.65f;
+            slot.End = playbackDriven ? end : end + Vector3.up * 0.65f;
             slot.ArcHeight = kind == ProjectileKind.Arrow ? 0.55f : 0.28f;
             slot.Elapsed = 0f;
             slot.Duration = Mathf.Max(0.08f, duration);
-            slot.TrailTimer = 0f;
+            slot.PlaybackDriven = playbackDriven;
+            slot.Root.transform.localScale = Vector3.one * 2f;
+            slot.Root.transform.rotation = Quaternion.LookRotation(slot.End - slot.Start);
+            slot.TrailIndex = _fx.Emit(new FxParticle
+            {
+                Cell = FxLayer.CellStreak, Aspect = 0.16f, ManualFollow = true, Additive = 0.75f
+            });
             slot.Active = true;
             slot.Root.transform.position = slot.Start;
             slot.Root.SetActive(true);
 
-            // Arrows keep their 3D model; orbs become 3x larger element particles.
             if (kind == ProjectileKind.Arrow)
             {
                 slot.Renderer.enabled = true;
@@ -1730,8 +1728,8 @@ namespace IMS.View
                 slot.CoreFxIndex = _fx.Emit(new FxParticle
                 {
                     Position = slot.Start,
-                    StartSize = 0.96f,
-                    EndSize = 0.96f,
+                    StartSize = 1.92f,
+                    EndSize = 1.92f,
                     StartColor = coreCol,
                     EndColor = coreCol,
                     Cell = FxLayer.CellGlow,
@@ -1742,8 +1740,8 @@ namespace IMS.View
                 slot.ShapeFxIndex = _fx.Emit(new FxParticle
                 {
                     Position = slot.Start,
-                    StartSize = 0.66f,
-                    EndSize = 0.66f,
+                    StartSize = 1.32f,
+                    EndSize = 1.32f,
                     StartColor = shapeCol,
                     EndColor = shapeCol,
                     Cell = shapeCell,
@@ -1753,6 +1751,7 @@ namespace IMS.View
                     Life = 999f
                 });
             }
+            return slot;
         }
 
         public void SpawnLine(Vector3 start, Vector3 end, bool bright, float duration = 0.30f)
@@ -1845,14 +1844,8 @@ namespace IMS.View
                 ReturnUnitToPool(_mergeSlides[i].Visual);
             }
             _mergeSlides.Clear();
-            _pendingHops.Clear();
-            _victoryActive = false;
-            _freezeTimer = 0f;
-            _victoryGlowIndex = -1;
-            for (int i = 0; i < _victoryRayIndices.Length; i++)
-            {
-                _victoryRayIndices[i] = -1;
-            }
+            ReleaseVictoryFx();
+            BattleRate = 1f;
             if (_fx != null)
             {
                 _fx.Clear();
@@ -1862,66 +1855,61 @@ namespace IMS.View
         public void TickAnimations(float dt, bool reducedMotion)
         {
             _lastReducedMotion = reducedMotion;
+            if (BattleRate == 0f) return;
+            if (_victoryActive)
+            {
+                dt *= BattleRate;
+                float frozenTime = Mathf.Min(dt, _freezeTimer);
+                _freezeTimer -= frozenTime;
+                dt -= frozenTime;
+                if (dt <= 0f) return;
+                TickVictorySequence(dt, reducedMotion);
+            }
             TickCamera(dt);
             TickCameraShake(dt, reducedMotion);
             _animClock += dt;
 
-            // Freeze timer pauses only board animations for 60-80 ms (never Time.timeScale).
-            bool frozen = false;
-            if (_freezeTimer > 0f)
+            for (int i = 0; i < _activeUnits.Count; i++)
             {
-                _freezeTimer = Mathf.Max(0f, _freezeTimer - dt);
-                frozen = true;
-            }
-
-            if (!frozen)
-            {
-                for (int i = 0; i < _activeUnits.Count; i++)
+                UnitVisual v = _activeUnits[i];
+                if (!v.Root.activeSelf)
                 {
-                    UnitVisual v = _activeUnits[i];
-                    if (!v.Root.activeSelf)
+                    continue;
+                }
+                int id = v.VisualId;
+                Vector3 target;
+                if (_unitTargetPos.TryGetValue(id, out target))
+                {
+                    if (reducedMotion)
                     {
-                        continue;
-                    }
-                    int id = v.VisualId;
-
-                    Vector3 target;
-                    if (_unitTargetPos.TryGetValue(id, out target))
-                    {
-                        if (reducedMotion)
-                        {
-                            v.Root.transform.position = target;
-                        }
-                        else
-                        {
-                            v.Root.transform.position = Vector3.Lerp(v.Root.transform.position, target, Mathf.Clamp01(dt * 12f));
-                        }
-                    }
-
-                    if (v.UsesModel)
-                    {
-                        TickModelUnitAnimation(v, dt, reducedMotion);
+                        v.Root.transform.position = target;
                     }
                     else
                     {
-                        float shake;
-                        if (_unitShakeTimer.TryGetValue(id, out shake) && shake > 0f)
-                        {
-                            shake -= dt;
-                            _unitShakeTimer[id] = shake;
-                            float offset = (!reducedMotion && shake > 0f) ? Mathf.Sin(shake * 55f) * 0.09f : 0f;
-                            v.Body.transform.localPosition = new Vector3(offset, v.Body.transform.localPosition.y, 0f);
-                        }
+                        v.Root.transform.position = Vector3.Lerp(v.Root.transform.position, target, Mathf.Clamp01(dt * 12f));
                     }
                 }
-
-                TickMergeSlides(dt);
-                TickFortAnimation(dt, reducedMotion);
-                TickProjectiles(dt);
-                TickParticles(dt);
+                if (v.UsesModel)
+                {
+                    TickModelUnitAnimation(v, dt, reducedMotion);
+                }
+                else
+                {
+                    float shake;
+                    if (_unitShakeTimer.TryGetValue(id, out shake) && shake > 0f)
+                    {
+                        shake -= dt;
+                        _unitShakeTimer[id] = shake;
+                        float offset = (!reducedMotion && shake > 0f) ? Mathf.Sin(shake * 55f) * 0.09f : 0f;
+                        v.Body.transform.localPosition = new Vector3(offset, v.Body.transform.localPosition.y, 0f);
+                    }
+                }
             }
+            TickMergeSlides(dt);
+            TickFortAnimation(dt, reducedMotion);
+            TickProjectiles(dt);
+            TickParticles(dt);
 
-            TickVictorySequence(dt, reducedMotion);
             TickIdleLife(dt, reducedMotion);
             if (_fx != null)
             {
@@ -1962,7 +1950,6 @@ namespace IMS.View
                 hitTint = MaxHitTint * (v.FlashTimer / 0.08f);
             }
 
-            // Dying sequence: quick tip + shrink + vanish right after the puff.
             if (v.Dying)
             {
                 v.DeathTimer -= dt;
@@ -1972,7 +1959,7 @@ namespace IMS.View
                 {
                     mr.localPosition = Vector3.zero;
                     mr.localRotation = Quaternion.Euler(0f, baseYaw, 0f);
-                    mr.localScale = Vector3.one * (baseScale * (1f - prog));
+                    mr.localScale = Vector3.one * baseScale;
                 }
                 else
                 {
@@ -2083,7 +2070,7 @@ namespace IMS.View
             {
                 v.KnockbackTimer = Mathf.Max(0f, v.KnockbackTimer - dt);
                 float t = v.KnockbackTimer / 0.16f;
-                localOffset += v.KnockbackDir * (0.18f * t);
+                localOffset += v.KnockbackDir * (0.22f * Mathf.Sin(t * Mathf.PI));
                 Vector3 kbAxis = Vector3.Cross(Vector3.up, v.KnockbackDir);
                 if (kbAxis.sqrMagnitude > 0.0001f)
                 {
@@ -2241,6 +2228,7 @@ namespace IMS.View
             {
                 _fortVisual.DoorOpenAmount = Mathf.MoveTowards(_fortVisual.DoorOpenAmount, 1f, dt * 5.8f);
                 ApplyFortDoors(_fortVisual, _fortVisual.DoorOpenAmount);
+                if (_fortVisual.DoorOpenAmount >= 1f) BreakDoors(reducedMotion);
             }
 
             // Seal pulses on contribution.
@@ -2313,10 +2301,12 @@ namespace IMS.View
             float eased = openAmount * openAmount * (3f - 2f * openAmount);
             if (fv.DoorLeft != null)
             {
+                fv.DoorLeft.gameObject.SetActive(openAmount < 1f);
                 fv.DoorLeft.localRotation = fv.DoorLeftRestRot * Quaternion.Euler(0f, 78f * eased, 0f);
             }
             if (fv.DoorRight != null)
             {
+                fv.DoorRight.gameObject.SetActive(openAmount < 1f);
                 fv.DoorRight.localRotation = fv.DoorRightRestRot * Quaternion.Euler(0f, -78f * eased, 0f);
             }
         }
@@ -2326,86 +2316,42 @@ namespace IMS.View
             for (int i = 0; i < MaxProjectiles; i++)
             {
                 ActiveProjectile p = _projectiles[i];
-                if (!p.Active)
-                {
-                    continue;
-                }
-                p.Elapsed += dt;
-                float t = Mathf.Clamp01(p.Elapsed / p.Duration);
-                Vector3 prev = p.Root.transform.position;
-                Vector3 pos = Vector3.Lerp(p.Start, p.End, t);
-                pos.y += Mathf.Sin(t * Mathf.PI) * p.ArcHeight;
-                Vector3 dir = pos - prev;
-                if (dir.sqrMagnitude > 0.0001f)
-                {
-                    p.Root.transform.rotation = Quaternion.LookRotation(dir.normalized);
-                }
-                p.Root.transform.position = pos;
-
-                // Move 3x element particle head for orbs.
-                if (p.Kind != ProjectileKind.Arrow)
-                {
-                    Color coreCol;
-                    Color shapeCol;
-                    int shapeCell;
-                    GetProjectileFx(p.Kind, out coreCol, out shapeCol, out shapeCell);
-                    _fx.UpdateFollowed(p.CoreFxIndex, pos, 0.96f, coreCol, 0f, true);
-                    _fx.UpdateFollowed(p.ShapeFxIndex, pos, 0.66f, shapeCol, p.Elapsed * 320f, true);
-                }
-
-                // Trail every 0.02 s (off with reduced motion).
-                p.TrailTimer -= dt;
-                if (!_lastReducedMotion && p.TrailTimer <= 0f)
-                {
-                    p.TrailTimer = 0.02f;
-                    Vector3 vel = dir.sqrMagnitude > 0.0001f ? (dir.normalized * 1.8f) : Vector3.up;
-                    if (p.Kind == ProjectileKind.Arrow)
-                    {
-                        _fx.Emit(new FxParticle
-                        {
-                            Position = pos,
-                            Velocity = vel,
-                            Stretch = true,
-                            StretchFactor = 2.6f,
-                            Aspect = 0.28f,
-                            StartSize = 0.45f,
-                            EndSize = 0.14f,
-                            StartColor = new Color(GroveHot.r, GroveHot.g, GroveHot.b, 0.85f),
-                            EndColor = new Color(GroveMain.r, GroveMain.g, GroveMain.b, 0f),
-                            Cell = FxLayer.CellStreak,
-                            Additive = 0.8f,
-                            Life = 0.14f
-                        });
-                    }
-                    else
-                    {
-                        Color coreCol;
-                        Color shapeCol;
-                        int shapeCell;
-                        GetProjectileFx(p.Kind, out coreCol, out shapeCol, out shapeCell);
-                        bool puff = (i & 1) == 0;
-                        _fx.Emit(new FxParticle
-                        {
-                            Position = pos,
-                            Velocity = new Vector3(UnityEngine.Random.Range(-0.25f, 0.25f), UnityEngine.Random.Range(0.1f, 0.4f), UnityEngine.Random.Range(-0.25f, 0.25f)),
-                            StartSize = puff ? 0.36f : 0.26f,
-                            EndSize = puff ? 0.56f : 0.05f,
-                            StartColor = new Color(shapeCol.r, shapeCol.g, shapeCol.b, 0.72f),
-                            EndColor = new Color(coreCol.r, coreCol.g, coreCol.b, 0f),
-                            Cell = puff ? FxLayer.CellPuff : FxLayer.CellFourStar,
-                            Additive = puff ? 0.35f : 1f,
-                            Life = puff ? 0.20f : 0.16f
-                        });
-                    }
-                }
-
-                if (t >= 1f)
-                {
-                    ReleaseProjectileFx(p);
-                    p.Active = false;
-                    p.Root.SetActive(false);
-                }
+                if (p.Active && !p.PlaybackDriven) AdvanceShot(p, dt);
             }
+        }
+
+        internal bool AdvanceShot(ActiveProjectile p, float dt)
+        {
+            p.Elapsed += dt;
+            float t = Mathf.Clamp01(p.Elapsed / p.Duration);
+            Vector3 prev = p.Root.transform.position;
+            Vector3 pos = Vector3.Lerp(p.Start, p.End, t);
+            pos.y += Mathf.Sin(t * Mathf.PI) * p.ArcHeight;
+            Vector3 dir = pos - prev;
+            if (dir.sqrMagnitude > 0.0001f)
+            {
+                p.Root.transform.rotation = Quaternion.LookRotation(dir.normalized);
+            }
+            p.Root.transform.position = pos;
+
+            GetProjectileFx(p.Kind, out Color core, out Color shape, out _);
+            bool arrow = p.Kind == ProjectileKind.Arrow;
+            if (!arrow)
+            {
+                _fx.UpdateFollowed(p.CoreFxIndex, pos, 1.92f, core, 0f, true);
+                _fx.UpdateFollowed(p.ShapeFxIndex, pos, 1.32f, shape, p.Elapsed * 320f, true);
+            }
+            Vector3 tail = -p.Root.transform.forward;
+            float length = 2.5f * (arrow ? p.Filter.sharedMesh.bounds.size.z * 2f : 1.32f);
+            float angle = Mathf.Atan2(Vector3.Dot(tail, _camera.transform.right),
+                -Vector3.Dot(tail, _camera.transform.up)) * Mathf.Rad2Deg;
+            _fx.UpdateFollowed(p.TrailIndex, pos + tail * (length * 0.5f), length,
+                arrow ? GroveHot : shape, angle, true);
+            if (t < 1f) return false;
+            ReleaseProjectileFx(p);
+            p.Active = false;
+            p.Root.SetActive(false);
+            return true;
         }
 
         private void ReleaseProjectileFx(ActiveProjectile p)
@@ -2413,6 +2359,11 @@ namespace IMS.View
             if (_fx == null || p == null)
             {
                 return;
+            }
+            if (p.TrailIndex >= 0)
+            {
+                _fx.Release(p.TrailIndex);
+                p.TrailIndex = -1;
             }
             if (p.CoreFxIndex >= 0)
             {
@@ -2443,35 +2394,34 @@ namespace IMS.View
                 _fx.Release(_victoryGlowIndex);
                 _victoryGlowIndex = -1;
             }
-            for (int i = 0; i < _victoryRayIndices.Length; i++)
+            _freezeTimer = 0f;
+            if (_emblem != null)
             {
-                if (_victoryRayIndices[i] >= 0)
-                {
-                    _fx.Release(_victoryRayIndices[i]);
-                    _victoryRayIndices[i] = -1;
-                }
+                _emblem.position = _emblemStart;
+                _emblem.rotation = _emblemRotation;
+                _emblem = null;
             }
         }
 
         private void TickVictorySequence(float dt, bool reducedMotion)
         {
-            if (!_victoryActive || reducedMotion)
+            if (reducedMotion)
             {
+                _fortVisual.DoorsOpening = true;
+                _fortVisual.DoorOpenAmount = 1f;
+                ApplyFortDoors(_fortVisual, 1f);
+                if (_victoryGlowIndex < 0) BreakDoors(true);
+                DropEmblem(1f);
+                SetCapturedFlagVisible(_fortVisual, true);
+                _victoryActive = false;
                 return;
             }
+            if (_victoryClock == 0f) TriggerCameraShake(0.16f, 0.25f);
             _victoryClock += dt;
-
-            // Slowly turn the 5 arch rays.
-            Color rayCol = new Color(EmberHot.r, EmberHot.g, EmberHot.b, 0.36f + 0.08f * Mathf.Sin(_victoryClock * 3.2f));
-            for (int i = 0; i < _victoryRayIndices.Length; i++)
+            if (_victoryClock >= 0.25f)
             {
-                int idx = _victoryRayIndices[i];
-                if (idx >= 0)
-                {
-                    float angle = _victoryRayBaseAngles[i] + _victoryClock * 16f;
-                    Vector3 archPos = GetFortPosition() + new Vector3(0f, 1.30f, -0.35f);
-                    _fx.UpdateFollowed(idx, archPos, 5.2f, rayCol, angle, true);
-                }
+                _fortVisual.DoorsOpening = true;
+                DropEmblem(_victoryClock - 0.25f);
             }
 
             // After 0.55 s flip the flag and burst 20 paper confetti pieces.
