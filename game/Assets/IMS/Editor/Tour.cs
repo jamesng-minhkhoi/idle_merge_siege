@@ -462,7 +462,8 @@ namespace IMS.EditorTools
             session.OpenScout("L010");
             boot.ReplaceSessionForTour(session);
             boot.Board.SetPlayfieldVisible(true);
-            boot.Board.SetFort(fort);
+            // Each fort in the land where it first matters: meadow, autumn, snow, ember land.
+            boot.Board.SetFort(fort, fort == FortRule.TWIN ? 12 : fort == FortRule.LIVING ? 24 : fort == FortRule.CRYSTAL ? 35 : 6);
             boot.Board.SetFortPreferredFaction(preferred);
         }
 

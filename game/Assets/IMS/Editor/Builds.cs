@@ -24,6 +24,7 @@ namespace IMS.EditorTools
         public static void IosSimulator()
         {
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
+            PlayerSettings.iOS.simulatorSdkArchitecture = AppleMobileArchitectureSimulator.ARM64;
             Build(BuildTarget.iOS);
         }
 

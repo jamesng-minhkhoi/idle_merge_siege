@@ -46,6 +46,8 @@ namespace IMS.View
         public GameObject Tier2Cape { get; set; }
         public GameObject Tier3Crest { get; set; }
         public GameObject Tier3Laurel { get; set; }
+        public GameObject Tier2Rim { get; set; }
+        public GameObject Tier3Crown { get; set; }
         public Renderer TeamRingRenderer { get; set; }
         public MeshFilter TeamRingFilter { get; set; }
         public Renderer[] AllRenderers { get; set; }

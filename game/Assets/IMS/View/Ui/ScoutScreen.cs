@@ -27,12 +27,14 @@ namespace IMS.View
             public Image BannerArt;
             public RectTransform CheckBadge;
             public UiButton LockedTag;
+            public GameObject Lock;
             public UiButton Hit;
-            public float BaseY;
             public float PopTimer;
             public bool WasChosen;
         }
 
+        private static readonly float[] Centers = { 74f, 180f, 286f };
+        private readonly RectTransform _report;
         private readonly Image _fortArt;
         private readonly Image _sealCircle;
         private readonly Text _titleText;
@@ -60,14 +62,15 @@ namespace IMS.View
             BackButton = Kit.PartButton(top, "btn_back", 16f, 16f, 48f, 48f, OnBackPressed, Shade.Hud, SfxCue.S09_Press);
             SettingsButton = Kit.Tag(top, "settings.title", 212f, 12f, 132f, 40f, () => Host.Open(UiPage.Settings), 13f);
 
-            // Clipboard field report.
-            Kit.Img(top, "container_field_report", 16f, 40f, 328f, 448f, Shade.Pop);
-            _titleText = Kit.Label(top, null, 52f, 134f, 256f, 32f, 21f, true, Ink.Dark, TextAnchor.MiddleCenter, false);
+            _report = Kit.Block("Report", Root, UiEdge.Top);
+            top = _report;
+            Kit.Img(top, "container_field_report", 16f, 16f, 328f, 468f, Shade.Pop);
+            _titleText = Kit.Label(top, null, 52f, 118f, 256f, 30f, 21f, true, Ink.Dark, TextAnchor.MiddleCenter, false);
 
             // Sepia fort sketch and optional circled gate seal.
-            _fortArt = Kit.Img(top, "fort_gate", 138f, 165f, 84f, 73f, Shade.None, true);
+            _fortArt = Kit.Img(top, "fort_gate", 130f, 148f, 100f, 87f, Shade.None, true);
             _fortArt.color = new Color(0.76f, 0.68f, 0.56f, 0.90f);
-            _sealCircle = Kit.Img(top, "bit_scout_seal_circle", 138f, 165f, 84f, 73f, Shade.None, false);
+            _sealCircle = Kit.Img(top, "bit_scout_seal_circle", 130f, 148f, 100f, 87f, Shade.None, false);
             _sealCircle.enabled = _sealCircle.sprite != null;
 
             // 4 x 2 enemy board grid inside cream paper.
@@ -104,10 +107,10 @@ namespace IMS.View
 
             // Bottom block: three cloth pennants + March main button.
             RectTransform bot = Kit.Block("Bottom", Root, UiEdge.Bottom);
-            float[] centers = new float[] { 73f, 180f, 281f };
+            bot.anchoredPosition = Vector2.down * 32f;
             for (int i = 0; i < 3; i++)
             {
-                _packs[i] = BuildPackView(bot, AllPacks[i], centers[i]);
+                _packs[i] = BuildPackView(bot, AllPacks[i], Centers[i]);
             }
 
             MarchButton = Kit.Main(bot, "scout.go", 60f, 648f, 240f, 68f, OnMarchPressed);
@@ -162,7 +165,7 @@ namespace IMS.View
             RectTransform holderBox = (RectTransform)holder.transform.parent;
             holderBox.gameObject.SetActive(false);
 
-            Image banner = Kit.Img(group, PennantPart(faction), cx - 37f, 514f, 74f, 92f, Shade.Hud, true);
+            Image banner = Kit.Img(group, PennantPart(faction), cx - 44f, 504f, 88f, 110f, Shade.Hud, true);
             RectTransform bannerBox = (RectTransform)banner.transform.parent;
 
             RectTransform checkBadge = Kit.Box("CheckBadge", group, cx + 19f, 502f, 26f, 26f);
@@ -176,8 +179,9 @@ namespace IMS.View
             lockedTag.Interactable = false;
             lockedTag.gameObject.SetActive(false);
 
+            Image padlock = Kit.Img(group, "bit_lock_icon", cx - 12f, 544f, 24f, 24f, contain: true);
             Faction captured = faction;
-            UiButton hit = Kit.PartButton(group, PennantPart(faction), cx - 47f, 492f, 94f, 116f, () => OnPackTapped(captured), Shade.None, SfxCue.S13_Strap);
+            UiButton hit = Kit.PartButton(group, PennantPart(faction), cx - 52f, 486f, 104f, 128f, () => OnPackTapped(captured), Shade.None, SfxCue.S13_Strap);
             hit.Art.color = new Color(0f, 0f, 0f, 0f);
             hit.Art = null;
 
@@ -190,13 +194,15 @@ namespace IMS.View
                 BannerArt = banner,
                 CheckBadge = checkBadge,
                 LockedTag = lockedTag,
-                Hit = hit,
-                BaseY = 514f
+                Lock = padlock.gameObject,
+                Hit = hit
             };
         }
 
         public override void Refresh(string arg = null)
         {
+            float fit = Mathf.Clamp((Root.rect.height - 260f) / 488f, 0.77f, 1f);
+            _report.localScale = new Vector3(Mathf.Sqrt(fit), fit, 1f);
             GameSession session = Host.Session;
             if (session == null || session.CurrentNode == null) return;
 
@@ -250,11 +256,10 @@ namespace IMS.View
             }
 
             // Pennants = packs.
-            float[] centers = new float[] { 73f, 180f, 281f };
             for (int i = 0; i < 3; i++)
             {
                 PackView pv = _packs[i];
-                float cx = centers[i];
+                float cx = Centers[i];
                 bool unlocked = UnlockRules.IsPackUnlocked(pv.Faction, node.Level);
                 bool chosen = unlocked && ContainsFaction(session.SelectedPacks, pv.Faction);
 
@@ -262,26 +267,22 @@ namespace IMS.View
                 pv.CheckBadge.gameObject.SetActive(chosen);
                 pv.LockedTag.gameObject.SetActive(!unlocked);
                 pv.Hit.Interactable = unlocked;
+                pv.Lock.SetActive(!unlocked);
+                pv.BannerArt.color = unlocked ? Color.white : new Color(0.68f, 0.68f, 0.68f, 0.86f);
 
                 if (!unlocked)
                 {
-                    Kit.SetPart(pv.BannerArt, "pennant_furled");
-                    UiKit.Place(pv.BannerBox, cx - 31f, 502f, 62f, 90f);
-                    pv.BaseY = 502f;
+                    UiKit.Place(pv.BannerBox, cx - 42f, 493f, 84f, 104f);
                     int lvl = UnlockRules.GetPackUnlockLevel(pv.Faction);
                     pv.LockedTag.Label.text = Kit.Loc.T("scout.locked", Kit.Loc.FormatNumber(lvl));
                 }
                 else if (chosen)
                 {
-                    Kit.SetPart(pv.BannerArt, PennantPart(pv.Faction));
-                    UiKit.Place(pv.BannerBox, cx - 47f, 492f, 94f, 106f);
-                    pv.BaseY = 492f;
+                    UiKit.Place(pv.BannerBox, cx - 52f, 486f, 104f, 122f);
                 }
                 else
                 {
-                    Kit.SetPart(pv.BannerArt, PennantPart(pv.Faction));
-                    UiKit.Place(pv.BannerBox, cx - 37f, 514f, 74f, 92f);
-                    pv.BaseY = 514f;
+                    UiKit.Place(pv.BannerBox, cx - 44f, 504f, 88f, 110f);
                 }
 
                 if (chosen && !pv.WasChosen && !Host.ReducedMotion)

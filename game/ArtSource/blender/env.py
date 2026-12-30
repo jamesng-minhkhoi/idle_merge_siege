@@ -274,120 +274,92 @@ def _merge_bm(dst: bmesh.types.BMesh, src: bmesh.types.BMesh) -> None:
 # Ground Cells: 5 stone variants (A-E) + overgrown Locked cell
 # ---------------------------------------------------------------------------
 
+# Each cell is laid from one to four flagstones (x0, y0, x1, y1 in cell units), so no two neighbours look alike.
+FLAGSTONES = [
+    [(-0.47, -0.47, 0.47, 0.47)],
+    [(-0.47, -0.47, 0.08, 0.47), (0.11, -0.47, 0.47, 0.47)],
+    [(-0.47, -0.05, 0.47, 0.47), (-0.47, -0.47, -0.02, -0.08), (0.01, -0.47, 0.47, -0.08)],
+    [(-0.47, 0.12, 0.16, 0.47), (0.19, -0.10, 0.47, 0.47), (-0.47, -0.47, -0.10, 0.09), (-0.07, -0.47, 0.47, -0.13)],
+    [(-0.47, -0.47, 0.47, -0.02), (-0.47, 0.01, 0.47, 0.47)],
+    [(-0.47, -0.47, 0.47, 0.47)],
+]
+
+
 def _build_ground_cell_variant(root_name: str, variant: int) -> bpy.types.Object:
-    """Variant 0=A clean, 1=B chipped corner, 2=C diagonal crack, 3=D mossy joint, 4=E chipped+studs."""
     rng = random.Random(1010 + variant * 73)
-    bm_rim = bmesh.new()
-    bm_top = bmesh.new()
-    bm_crack = bmesh.new()
-    bm_grass = bmesh.new()
-    bm_pebble = bmesh.new()
+    entries: List[Tuple[bmesh.types.BMesh, Callable[[Vector, Vector, Vector], RGB], bool]] = []
 
-    is_light = variant in (1, 3)
-    top_base: RGB = (0.85, 0.79, 0.67) if is_light else (0.79, 0.72, 0.60)
-    rim_base: RGB = (0.76, 0.70, 0.59) if is_light else (0.72, 0.65, 0.54)
+    def stone_colour(shade: float, warm: float) -> Callable[[Vector, Vector, Vector], RGB]:
+        base: RGB = (0.745 * shade + warm, 0.705 * shade, 0.615 * shade - warm)
 
-    # Main chunky bevelled stone tile (0.94m so joints show softly between cells)
-    _merge_bm(
-        bm_rim,
-        make_bevel_box((0.94, 0.94, 0.14), bevel=0.032, segments=1, taper_bottom=(1.04, 1.04), mat=xform((0.0, 0.0, 0.07))),
-    )
-    # Slightly raised smooth inner sandstone cushion
-    _merge_bm(
-        bm_top,
-        make_bevel_box((0.80, 0.80, 0.045), bevel=0.018, segments=1, mat=xform((0.0, 0.0, 0.142))),
-    )
+        def fn(co: Vector, n: Vector, _fc: Vector) -> RGB:
+            top = clamp01((co.z - 0.05) / 0.09)
+            c = lerp_rgb((base[0] * 0.60, base[1] * 0.56, base[2] * 0.56), base, top)
+            w = 0.018 * math.sin(co.x * 8.0 + variant) * math.cos(co.y * 7.0 - variant)
+            return _sun_shade((clamp01(c[0] + w), clamp01(c[1] + w), clamp01(c[2] + w)), n, warm=0.20, dark=0.26)
 
-    if variant == 0:
-        # Clean stone cell with two tiny corner accent studs & grass wisps in joints
-        _merge_bm(bm_rim, make_bevel_box((0.18, 0.09, 0.02), bevel=0.0, segments=0, mat=xform((0.26, -0.34, 0.150))))
-        _merge_bm(bm_rim, make_bevel_box((0.14, 0.11, 0.02), bevel=0.0, segments=0, mat=xform((-0.28, 0.30, 0.150))))
-        _add_grass_tuft(bm_grass, 0.43, -0.34, 0.02, 0.68, 0.4, rng)
-        _add_grass_tuft(bm_grass, -0.42, 0.36, 0.02, 0.58, 2.1, rng)
-    elif variant == 1:
-        # Chipped front-right corner + tiny fallen stone pebble + joint grass
-        _merge_bm(
-            bm_crack,
-            make_bevel_box((0.15, 0.13, 0.060), bevel=0.0, segments=0, mat=xform((0.37, -0.37, 0.138), (0.0, 0.0, 42.0))),
-        )
-        _add_pebble(bm_pebble, 0.43, -0.41, 0.02, 0.048, 0.036, 0.032, 0.7)
-        _add_pebble(bm_pebble, 0.34, -0.43, 0.02, 0.032, 0.028, 0.022, 1.9)
-        _add_grass_tuft(bm_grass, -0.43, -0.26, 0.02, 0.72, 1.2, rng)
-        _add_grass_tuft(bm_grass, 0.30, 0.44, 0.02, 0.62, 0.2, rng)
-    elif variant == 2:
-        # Diagonal carved crack groove across top face + subtle chip + joint grass
-        _merge_bm(
-            bm_crack,
-            make_bevel_box((0.40, 0.020, 0.012), bevel=0.0, segments=0, mat=xform((-0.05, 0.04, 0.159), (0.0, 0.0, 32.0))),
-        )
-        _merge_bm(
-            bm_crack,
-            make_bevel_box((0.17, 0.016, 0.012), bevel=0.0, segments=0, mat=xform((0.16, -0.02, 0.159), (0.0, 0.0, -24.0))),
-        )
-        _add_grass_tuft(bm_grass, 0.44, 0.22, 0.02, 0.65, 2.7, rng)
-        _add_grass_tuft(bm_grass, -0.44, -0.38, 0.02, 0.70, 0.8, rng)
-    elif variant == 3:
-        # Mossy joint cushions hugging two sides + grass tufts
-        _merge_bm(
-            bm_grass,
-            make_icosphere(0.11, subdivisions=0, scale=(1.55, 0.72, 0.42), mat=xform((-0.36, 0.34, 0.145), (0.0, 0.0, -30.0))),
-        )
-        _merge_bm(
-            bm_grass,
-            make_icosphere(0.085, subdivisions=0, scale=(1.35, 0.68, 0.38), mat=xform((0.36, -0.22, 0.142), (0.0, 0.0, 72.0))),
-        )
-        _add_grass_tuft(bm_grass, -0.41, 0.32, 0.04, 0.78, 1.5, rng)
-        _add_grass_tuft(bm_grass, 0.43, -0.18, 0.03, 0.72, 3.8, rng)
-        _add_grass_tuft(bm_grass, -0.20, -0.44, 0.02, 0.60, 0.5, rng)
-    else:
-        # Chipped opposite corner + accent studs + joint grass & pebble
-        _merge_bm(
-            bm_crack,
-            make_bevel_box((0.14, 0.12, 0.060), bevel=0.0, segments=0, mat=xform((-0.37, 0.37, 0.138), (0.0, 0.0, -38.0))),
-        )
-        _merge_bm(bm_rim, make_bevel_box((0.16, 0.09, 0.02), bevel=0.0, segments=0, mat=xform((0.24, 0.30, 0.150))))
-        _add_pebble(bm_pebble, -0.43, 0.40, 0.02, 0.042, 0.034, 0.028, 2.2)
-        _add_grass_tuft(bm_grass, 0.42, 0.36, 0.02, 0.68, 4.1, rng)
-        _add_grass_tuft(bm_grass, -0.34, -0.44, 0.02, 0.64, 1.9, rng)
+        return fn
 
-    def col_top(co: Vector, n: Vector, _fc: Vector) -> RGB:
-        w = 0.028 * math.sin(co.x * 6.5 + variant) * math.cos(co.y * 6.1 - variant)
-        c = (clamp01(top_base[0] + w), clamp01(top_base[1] + w * 0.9), clamp01(top_base[2] + w * 0.7))
-        return _sun_shade(c, n, warm=0.22, dark=0.22)
+    for i, (x0, y0, x1, y1) in enumerate(FLAGSTONES[variant]):
+        bm = bmesh.new()
+        lift = rng.uniform(-0.010, 0.012)
+        tilt = (rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8), rng.uniform(-1.2, 1.2) if len(FLAGSTONES[variant]) > 1 else 0.0)
+        _merge_bm(
+            bm,
+            make_bevel_box((x1 - x0, y1 - y0, 0.15), bevel=0.035, segments=2, taper_bottom=(1.03, 1.03), mat=xform(((x0 + x1) / 2, (y0 + y1) / 2, 0.075 + lift), tilt)),
+        )
+        entries.append((bm, stone_colour(rng.uniform(0.93, 1.05), rng.uniform(-0.012, 0.018)), True))
+        if variant == 5 and i == 0:
+            # A worn slab: one broken corner with its two pieces beside it.
+            chip = bmesh.new()
+            _merge_bm(chip, make_bevel_box((0.22, 0.17, 0.10), bevel=0.02, segments=1, mat=xform((0.40, -0.41, 0.115), (4.0, 6.0, 40.0))))
+            entries.append((chip, stone_colour(0.80, 0.0), True))
 
-    def col_rim(co: Vector, n: Vector, _fc: Vector) -> RGB:
-        ht = clamp01(co.z / 0.16)
-        c = lerp_rgb((rim_base[0] * 0.78, rim_base[1] * 0.74, rim_base[2] * 0.70), rim_base, ht)
-        return _sun_shade(c, n, warm=0.24, dark=0.26)
-
-    def col_crack(_co: Vector, n: Vector, _fc: Vector) -> RGB:
-        return _sun_shade(STONE_CRACK_DARK, n, warm=0.08, dark=0.18)
+    grass = bmesh.new()
+    spots = [(0.47, -0.30), (-0.46, 0.34), (-0.30, -0.48), (0.28, 0.48)]
+    rng.shuffle(spots)
+    for gx, gy in spots[: 1 + variant % 3]:
+        _add_grass_tuft(grass, gx, gy, 0.05, rng.uniform(0.75, 1.0), rng.uniform(0.0, 6.28), rng)
 
     def col_grass(co: Vector, n: Vector, _fc: Vector) -> RGB:
-        ht = clamp01((co.z - 0.02) / 0.16)
-        return _sun_shade(lerp_rgb(MEADOW_TUFT_BASE, MEADOW_TUFT_TIP, ht), n, warm=0.18, dark=0.18)
+        return _sun_shade(lerp_rgb((0.33, 0.47, 0.24), (0.60, 0.73, 0.36), clamp01((co.z - 0.05) / 0.16)), n, warm=0.18, dark=0.18)
 
-    def col_pebble(co: Vector, n: Vector, _fc: Vector) -> RGB:
-        t = clamp01(0.5 + 0.5 * math.sin(co.x * 13.0 + co.y * 9.0))
-        return _sun_shade(lerp_rgb(PEBBLE_DARK, PEBBLE_LIGHT, t), n, warm=0.20, dark=0.22)
-
-    entries: List[Tuple[bmesh.types.BMesh, Callable[[Vector, Vector, Vector], RGB], bool]] = [
-        (bm_rim, col_rim, True),
-        (bm_top, col_top, True),
-    ]
-    if len(bm_crack.faces) > 0:
-        entries.append((bm_crack, col_crack, True))
-    else:
-        bm_crack.free()
-    if len(bm_grass.faces) > 0:
-        entries.append((bm_grass, col_grass, True))
-    else:
-        bm_grass.free()
-    if len(bm_pebble.faces) > 0:
-        entries.append((bm_pebble, col_pebble, True))
-    else:
-        bm_pebble.free()
+    entries.append((grass, col_grass, True))
     return _build_single_mesh_root(root_name, entries)
+
+
+def build_ground_cell_f() -> bpy.types.Object:
+    return _build_ground_cell_variant("IMS_Env_GroundCell_F", 5)
+
+
+def build_bridge() -> bpy.types.Object:
+    """Plank bridge over the brook between the two boards. The way across runs along Y."""
+    rng = random.Random(77)
+    planks = [bmesh.new(), bmesh.new(), bmesh.new()]
+    logs = bmesh.new()
+    count = 8
+    for i in range(count):
+        y = -0.60 + (i + 0.5) * 1.20 / count
+        arch = 0.075 * math.cos(y / 0.60 * math.pi * 0.5)
+        _merge_bm(
+            planks[i % 3],
+            make_bevel_box((1.92 + rng.uniform(-0.09, 0.09), 0.138, 0.055), bevel=0.014, segments=1, mat=xform((rng.uniform(-0.03, 0.03), y, 0.10 + arch), (0.0, 0.0, rng.uniform(-1.6, 1.6)))),
+        )
+    for side in (-1.0, 1.0):
+        for i in range(6):
+            y = -0.55 + i * 0.22
+            arch = 0.075 * math.cos(y / 0.60 * math.pi * 0.5)
+            _merge_bm(logs, make_bevel_box((0.12, 0.225, 0.11), bevel=0.03, segments=1, mat=xform((side * 0.88, y, 0.165 + arch), (0.0, 0.0, 0.0))))
+        for y in (-0.62, 0.62):
+            _merge_bm(logs, make_bevel_box((0.17, 0.17, 0.34), bevel=0.04, segments=1, taper_top=(0.82, 0.82), mat=xform((side * 0.90, y, 0.17), (0.0, 0.0, side * 6.0))))
+
+    def wood(c: RGB) -> Callable[[Vector, Vector, Vector], RGB]:
+        return lambda co, n, _fc: _sun_shade(lerp_rgb((c[0] * 0.6, c[1] * 0.56, c[2] * 0.56), c, clamp01(co.z / 0.12)), n, warm=0.20, dark=0.24)
+
+    return _build_single_mesh_root(
+        "IMS_Env_Bridge",
+        [(planks[0], wood((0.70, 0.50, 0.31)), True), (planks[1], wood((0.63, 0.44, 0.27)), True), (planks[2], wood((0.75, 0.55, 0.35)), True), (logs, wood((0.50, 0.33, 0.20)), True)],
+    )
 
 
 def build_ground_cell_a() -> bpy.types.Object:
@@ -486,283 +458,6 @@ def build_ground_cell_locked() -> bpy.types.Object:
             (bm_grass, col_grass, True),
             (bm_clover, col_clover, True),
             (bm_pebble, col_pebble, True),
-        ],
-    )
-
-
-# ---------------------------------------------------------------------------
-# Grass Ground Piece (dense painterly meadow + worn earth path w/ wheel tracks
-# + organic cross-path fading round the two banner poles + tufts/daisies/clover)
-# Unity transform: pos=(0, -0.09, 0.25), rot=(0, 180, 0), scale=(1.18, 1.0, 1.24)
-# Blender x -> Unity x*1.18, Blender y -> Unity y*1.24 + 0.25
-# Banner poles at Unity (+-3.42, 0.0) -> Blender (+-2.90, -0.20)
-# ---------------------------------------------------------------------------
-
-def _path_center_x(y: float) -> float:
-    return 0.08 * math.sin(y * 0.42) + 0.04 * math.cos(y * 0.85)
-
-
-def _path_masks(x: float, y: float) -> Tuple[float, float, float]:
-    """Returns (earth_mask, trampled_mask, rut_mask) all in [0, 1]."""
-    cx = _path_center_x(y)
-    dx = abs(x - cx)
-    edge_n = (
-        0.13 * math.sin(y * 1.9 + 0.7)
-        + 0.08 * math.cos(y * 3.7 - 0.5)
-        + 0.06 * math.sin(x * 2.7 + y * 2.3)
-    )
-
-    # Main north-south worn road running out of the bottom of the screen to y = -8.2
-    courtyard_boost = 0.24 * _smoothstep(1.8, 3.6, y)
-    fg_boost = 0.14 * _smoothstep(-3.8, -6.5, y)
-    half_w = 0.90 + courtyard_boost + fg_boost + edge_n
-
-    main_earth = 1.0 - _smoothstep(half_w - 0.30, half_w + 0.16, dx)
-    main_tramp = 1.0 - _smoothstep(half_w - 0.04, half_w + 0.52, dx)
-
-    # Parallel wheel tracks following main road curve
-    rut_dist = min(abs(dx - 0.43), 10.0)
-    rut_w = 1.0 - _smoothstep(0.05, 0.17, rut_dist)
-    rut_fade = 1.0 - _smoothstep(2.6, 3.9, y)
-    rut_mask = rut_w * main_earth * rut_fade * (0.75 + 0.25 * math.sin(y * 2.9))
-
-    # Cross path around y = -0.20 (between player & enemy boards), tapering naturally
-    # into trampled grass round the two banner poles at (+-2.90, -0.20) — NO square ends!
-    yc = -0.20 + 0.07 * math.sin(x * 1.25)
-    dy = abs(y - yc)
-    ax = abs(x)
-    cross_half_w = 0.54 * (1.0 - 0.38 * _smoothstep(1.1, 2.7, ax)) + 0.09 * math.sin(x * 3.2 + 0.4)
-    cross_len_earth = 1.0 - _smoothstep(1.75, 2.70, ax)
-    cross_len_tramp = 1.0 - _smoothstep(2.15, 3.15, ax)
-    cross_earth = (1.0 - _smoothstep(cross_half_w - 0.22, cross_half_w + 0.16, dy)) * cross_len_earth
-    cross_tramp = (1.0 - _smoothstep(cross_half_w - 0.02, cross_half_w + 0.42, dy)) * cross_len_tramp
-
-    # Organic trampled grass rings around the two banner poles (x = +-2.90, y = -0.20)
-    for bx in (-2.90, 2.90):
-        d_pole = math.sqrt((x - bx) ** 2 + (y + 0.20) ** 2) + 0.12 * math.sin(x * 4.1 + y * 3.7)
-        pole_tramp = 1.0 - _smoothstep(0.45, 1.08, d_pole)
-        pole_earth = 0.55 * (1.0 - _smoothstep(0.18, 0.56, d_pole))
-        cross_tramp = max(cross_tramp, pole_tramp)
-        cross_earth = max(cross_earth, pole_earth)
-
-    earth_mask = clamp01(max(main_earth, cross_earth))
-    tramp_mask = clamp01(max(main_tramp, cross_tramp))
-    return earth_mask, tramp_mask, clamp01(rut_mask)
-
-
-def _in_tile_or_fort_clearance(x: float, y: float) -> bool:
-    """True if (x, y) is inside a stone cell, reserve cell, fort footprint, or side prop."""
-    if abs(x) < 2.48 and 0.36 < y < 2.78:
-        return True
-    if abs(x) < 2.48 and -3.14 < y < -0.78:
-        return True
-    if abs(x) < 1.38 and -4.44 < y < -3.18:
-        return True
-    if abs(x) < 3.40 and y > 2.90:
-        return True
-    # Keep clear around camp props (cart, crates, tent pegs)
-    if (x + 2.36) ** 2 + (y + 4.76) ** 2 < 0.62 ** 2:
-        return True
-    if (x - 2.34) ** 2 + (y + 4.72) ** 2 < 0.58 ** 2:
-        return True
-    if (abs(x) - 2.16) ** 2 + (y + 5.33) ** 2 < 0.40 ** 2:
-        return True
-    return False
-
-
-def _terrain_height(x: float, y: float) -> float:
-    earth, _tramp, rut = _path_masks(x, y)
-    # Keep playfield & tiles dead level so stone cells never float or clip
-    edge_x = max(abs(x) - 2.85, 0.0) / 2.95
-    edge_y = max(abs(y + 0.4) - 5.2, 0.0) / 3.0
-    edge = clamp01(max(edge_x, edge_y))
-    undul = (0.045 * math.sin(x * 0.85 + 0.4) * math.cos(y * 0.70 - 0.3) + 0.03 * math.sin((x + y) * 0.55)) * edge
-    z = 0.008 + 0.05 * edge * edge + undul
-    # Gently depress worn earth path & wheel ruts
-    z -= 0.016 * earth + 0.014 * rut
-    # Taper very outer skirt gently downward to meet MeadowSkirt seamlessly
-    far = clamp01(max((abs(x) - 5.0) / 0.8, (abs(y - 1.8) - 9.6) / 0.8))
-    z -= 0.14 * far * far
-    return z
-
-
-def build_grass_ground() -> bpy.types.Object:
-    rng = random.Random(20261230)
-
-    # 1) Denser non-uniform meadow & path terrain grid (32 x 40 quads = 2,560 tris)
-    bm_terrain = bmesh.new()
-    nx, ny = 32, 52
-    hx = 5.8
-    y_center = 1.8
-    hy = 10.4
-    verts = []
-    for iy in range(ny + 1):
-        v = (iy / ny) * 2.0 - 1.0
-        y = y_center + hy * (0.72 * v + 0.28 * v * v * v)
-        row = []
-        for ix in range(nx + 1):
-            u = (ix / nx) * 2.0 - 1.0
-            x = hx * (0.60 * u + 0.40 * u * u * u)
-            z = _terrain_height(x, y)
-            row.append(bm_terrain.verts.new(Vector((x, y, z))))
-        verts.append(row)
-    for iy in range(ny):
-        for ix in range(nx):
-            f = bm_terrain.faces.new([verts[iy][ix], verts[iy][ix + 1], verts[iy + 1][ix + 1], verts[iy + 1][ix]])
-            f.smooth = True
-    bmesh.ops.recalc_face_normals(bm_terrain, faces=bm_terrain.faces)
-
-    # 2) Scatter: tufts, daisies, clover, pebbles, and low gate-approach kerb stones
-    bm_tufts = bmesh.new()
-    bm_daisies_p = bmesh.new()
-    bm_daisies_c = bmesh.new()
-    bm_clover = bmesh.new()
-    bm_pebbles = bmesh.new()
-    bm_kerbs = bmesh.new()
-
-    def try_place_meadow(count: int, fn: Callable[[float, float, float], None], prefer_edges: bool = True) -> None:
-        placed = 0
-        attempts = 0
-        while placed < count and attempts < count * 18:
-            attempts += 1
-            x = rng.uniform(-4.4, 4.4)
-            y = rng.uniform(-7.0, 5.4)
-            if _in_tile_or_fort_clearance(x, y):
-                continue
-            earth, _tramp, _rut = _path_masks(x, y)
-            if earth > 0.28:
-                continue
-            # More scatter near edges & foreground, sparse right beside tiles
-            if prefer_edges and abs(x) < 2.55 and -3.6 < y < 3.0 and rng.random() < 0.72:
-                continue
-            z = _terrain_height(x, y)
-            fn(x, y, z)
-            placed += 1
-
-    # Grass tufts (52 * 9 = 468 tris)
-    try_place_meadow(
-        52,
-        lambda x, y, z: _add_grass_tuft(bm_tufts, x, y, z - 0.005, rng.uniform(0.85, 1.38), rng.uniform(0.0, 6.28), rng),
-        prefer_edges=True,
-    )
-    # Extra small tufts framing the two banner poles cleanly
-    for bx in (-2.90, 2.90):
-        for ang in (0.6, 1.9, 3.4, 5.0):
-            px = bx + math.cos(ang) * rng.uniform(0.45, 0.78)
-            py = -0.20 + math.sin(ang) * rng.uniform(0.45, 0.78)
-            _add_grass_tuft(bm_tufts, px, py, _terrain_height(px, py) - 0.004, rng.uniform(0.85, 1.15), ang, rng)
-
-    # Daisy clusters (22 clusters * 2 flowers * 9 tris = 396 tris)
-    def place_daisy_cluster(x: float, y: float, z: float) -> None:
-        _add_daisy(bm_daisies_p, bm_daisies_c, x, y, z, rng.uniform(0.95, 1.25), rng.uniform(0.0, 6.28))
-        ox = rng.uniform(-0.14, 0.14)
-        oy = rng.uniform(-0.14, 0.14)
-        _add_daisy(bm_daisies_p, bm_daisies_c, x + ox, y + oy, z, rng.uniform(0.75, 1.05), rng.uniform(0.0, 6.28))
-
-    try_place_meadow(22, place_daisy_cluster, prefer_edges=True)
-
-    # Clover patches (18 * 12 = 216 tris)
-    def place_clover_patch(x: float, y: float, z: float) -> None:
-        _add_clover(bm_clover, x, y, z, rng.uniform(0.95, 1.30), rng.uniform(0.0, 6.28))
-        _add_clover(bm_clover, x + rng.uniform(-0.12, 0.12), y + rng.uniform(-0.12, 0.12), z, rng.uniform(0.80, 1.10), rng.uniform(0.0, 6.28))
-
-    try_place_meadow(18, place_clover_patch, prefer_edges=True)
-
-    # Pebbles concentrated along worn earth path edges & foreground road (36 * 10 = 360 tris)
-    placed_peb = 0
-    attempts = 0
-    while placed_peb < 36 and attempts < 600:
-        attempts += 1
-        y = rng.uniform(-7.0, 3.8)
-        if placed_peb < 24:
-            # Border of main road / wheel ruts
-            side = -1.0 if rng.random() < 0.5 else 1.0
-            x = _path_center_x(y) + side * rng.uniform(0.32, 1.18)
-        else:
-            x = rng.uniform(-4.0, 4.0)
-        if _in_tile_or_fort_clearance(x, y):
-            continue
-        z = _terrain_height(x, y)
-        rx = rng.uniform(0.042, 0.095)
-        ry = rx * rng.uniform(0.68, 0.96)
-        rz = rx * rng.uniform(0.32, 0.52)
-        _add_pebble(bm_pebbles, x, y, z, rx, ry, rz, rng.uniform(0.0, 6.28))
-        placed_peb += 1
-
-    # Low natural stone edging kerbs flanking the top approach toward the gate
-    for side in (-1.0, 1.0):
-        _merge_bm(
-            bm_kerbs,
-            make_bevel_box((0.28, 0.78, 0.08), bevel=0.024, segments=1, mat=xform((side * 1.06, 2.95, 0.018), (0.0, 0.0, side * -6.0))),
-        )
-        _merge_bm(
-            bm_kerbs,
-            make_bevel_box((0.24, 0.62, 0.075), bevel=0.022, segments=1, mat=xform((side * 1.14, 3.68, 0.015), (0.0, 0.0, side * 5.0))),
-        )
-
-    def col_terrain(co: Vector, n: Vector, _fc: Vector) -> RGB:
-        x, y = co.x, co.y
-        # Large soft hand-painted lighter & darker patches across the meadow
-        patch_lg = (
-            0.50
-            + 0.28 * math.sin(x * 0.52 + 0.6) * math.cos(y * 0.44 - 0.5)
-            + 0.16 * math.sin((x * 0.8 - y * 0.65) + 1.4)
-            + 0.08 * math.cos(x * 1.7 + y * 1.5)
-        )
-        patch_lg = clamp01(patch_lg)
-        meadow_col = lerp_rgb(MEADOW_DARK, MEADOW_LIGHT, patch_lg)
-        # Blend gently toward mid cool sage so patches read soft and painterly
-        meadow_col = lerp_rgb(MEADOW_MID, meadow_col, 0.72)
-
-        # Slightly darker cool rim toward outer edges of diorama
-        rim_d = clamp01(max((abs(x) - 2.6) / 2.6, (abs(y + 0.4) - 4.4) / 3.4))
-        meadow_col = lerp_rgb(meadow_col, MEADOW_RIM, rim_d * 0.78)
-
-        # Worn earth path, soft trampled-grass edge, dusty center crown & darker wheel ruts
-        earth_m, tramp_m, rut_m = _path_masks(x, y)
-        col = lerp_rgb(meadow_col, MEADOW_TRAMPLED, tramp_m * 0.85)
-
-        crown = 1.0 - _smoothstep(0.0, 0.34, abs(x - _path_center_x(y)))
-        path_var = 0.025 * math.sin(y * 2.1 + x * 1.6) + 0.018 * math.cos(y * 4.3 - x * 2.2)
-        road_col = lerp_rgb(PATH_EARTH, PATH_CROWN, crown * 0.58)
-        road_col = (clamp01(road_col[0] + path_var), clamp01(road_col[1] + path_var * 0.85), clamp01(road_col[2] + path_var * 0.65))
-        road_col = lerp_rgb(road_col, PATH_RUT, rut_m * 0.82)
-
-        col = lerp_rgb(col, road_col, earth_m)
-        return _sun_shade(col, n, warm=0.14, dark=0.20)
-
-    def col_tuft(co: Vector, n: Vector, _fc: Vector) -> RGB:
-        base_z = _terrain_height(co.x, co.y)
-        ht = clamp01((co.z - base_z) / 0.16)
-        return _sun_shade(lerp_rgb(MEADOW_TUFT_BASE, MEADOW_TUFT_TIP, ht), n, warm=0.18, dark=0.18)
-
-    def col_daisy_p(_co: Vector, n: Vector, _fc: Vector) -> RGB:
-        return _sun_shade(DAISY_PETAL, n, warm=0.12, dark=0.12)
-
-    def col_daisy_c(_co: Vector, n: Vector, _fc: Vector) -> RGB:
-        return _sun_shade(DAISY_CENTER, n, warm=0.16, dark=0.14)
-
-    def col_clover(_co: Vector, n: Vector, _fc: Vector) -> RGB:
-        return _sun_shade(MEADOW_CLOVER, n, warm=0.16, dark=0.18)
-
-    def col_pebble(co: Vector, n: Vector, _fc: Vector) -> RGB:
-        t = clamp01(0.5 + 0.5 * math.sin(co.x * 7.3 + co.y * 5.9))
-        return _sun_shade(lerp_rgb(PEBBLE_DARK, PEBBLE_LIGHT, t), n, warm=0.20, dark=0.22)
-
-    def col_kerb(co: Vector, n: Vector, _fc: Vector) -> RGB:
-        ht = clamp01(co.z / 0.08)
-        return _sun_shade(lerp_rgb((0.58, 0.54, 0.47), (0.78, 0.72, 0.61), ht), n, warm=0.22, dark=0.22)
-
-    return _build_single_mesh_root(
-        "IMS_Env_GrassGround",
-        [
-            (bm_terrain, col_terrain, True),
-            (bm_tufts, col_tuft, True),
-            (bm_daisies_p, col_daisy_p, True),
-            (bm_daisies_c, col_daisy_c, True),
-            (bm_clover, col_clover, True),
-            (bm_pebbles, col_pebble, True),
-            (bm_kerbs, col_kerb, True),
         ],
     )
 
@@ -951,7 +646,7 @@ def _add_tower(pb: PartBuilder, side_x: float) -> None:
         (0.72, 1.98),
         (0.0, 1.98),
     ]
-    pb.add(make_lathe(drum_prof, segments=12, smooth=True, sharp_angle_deg=48.0, mat=xform((cx, cy, 0.0))), "stone_ivory")
+    pb.add(make_lathe(drum_prof, segments=20, smooth=True, sharp_angle_deg=48.0, mat=xform((cx, cy, 0.0))), "stone_ivory")
 
     # Lower stone accent course belt
     pb.add(
@@ -992,7 +687,7 @@ def _add_tower(pb: PartBuilder, side_x: float) -> None:
         (0.16, 3.48),
         (0.0, 3.68),
     ]
-    pb.add(make_lathe(roof_prof, segments=12, smooth=True, sharp_angle_deg=35.0, mat=xform((cx, cy, 0.0))), "roof_terracotta")
+    pb.add(make_lathe(roof_prof, segments=22, smooth=True, sharp_angle_deg=35.0, mat=xform((cx, cy, 0.0))), "roof_terracotta")
 
     # Gold roof finial collar & orb
     pb.add(make_sphere(0.105, u_segments=8, v_segments=5, mat=xform((cx, cy, 3.70))), "gold")
@@ -1462,8 +1157,9 @@ ENV_BUILDERS = {
     "GroundCell_C": ("IMS_Env_GroundCell_C", build_ground_cell_c),
     "GroundCell_D": ("IMS_Env_GroundCell_D", build_ground_cell_d),
     "GroundCell_E": ("IMS_Env_GroundCell_E", build_ground_cell_e),
+    "GroundCell_F": ("IMS_Env_GroundCell_F", build_ground_cell_f),
+    "Bridge": ("IMS_Env_Bridge", build_bridge),
     "GroundCell_Locked": ("IMS_Env_GroundCell_Locked", build_ground_cell_locked),
-    "GrassGround": ("IMS_Env_GrassGround", build_grass_ground),
     "GateFort": ("IMS_Env_GateFort", build_gate_fort),
     "RuneSeal": ("IMS_Env_RuneSeal", build_rune_seal),
     "Wall": ("IMS_Env_Wall", build_wall),

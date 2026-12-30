@@ -204,6 +204,14 @@ PALETTE = {
     "coral": make_style((0.92, 0.39, 0.29), warm_shadow=True, top_shift=0.34, edge_shift=0.42),
     "coral_dark": make_style((0.68, 0.23, 0.18), warm_shadow=True, top_shift=0.26, edge_shift=0.34),
     "feather_gold": make_style((0.96, 0.78, 0.26), warm_shadow=True, top_shift=0.40, edge_shift=0.48),
+    # Figure stands
+    "base_slate": make_style((0.47, 0.45, 0.45), warm_shadow=False, top_shift=0.24, edge_shift=0.40, variation=0.030),
+    "base_sand": make_style((0.72, 0.66, 0.57), warm_shadow=True, top_shift=0.22, edge_shift=0.30, variation=0.026),
+    "base_pale": make_style((0.78, 0.76, 0.69), warm_shadow=True, top_shift=0.22, edge_shift=0.30, variation=0.026),
+    "base_snow": make_style((0.80, 0.86, 0.91), warm_shadow=False, top_shift=0.24, edge_shift=0.30, variation=0.022),
+    "archer_teal": make_style((0.13, 0.42, 0.40), warm_shadow=False, top_shift=0.32, edge_shift=0.42, variation=0.034),
+    "roof_violet": make_style((0.38, 0.29, 0.55), warm_shadow=False, top_shift=0.34, edge_shift=0.44, variation=0.036),
+    "stone_dusk": make_style((0.56, 0.52, 0.57), warm_shadow=False, top_shift=0.28, edge_shift=0.38, variation=0.040),
     # Grove faction
     "bark_brown": make_style((0.47, 0.31, 0.19), warm_shadow=True, top_shift=0.24, edge_shift=0.34, variation=0.048),
     "bark_dark": make_style((0.30, 0.19, 0.12), warm_shadow=True, top_shift=0.20, edge_shift=0.28, variation=0.040),
@@ -1079,6 +1087,23 @@ def _compute_part_colors(
     return rgba_flat
 
 
+def _rank_parts() -> List["PartBuilder"]:
+    """Every figure shows its rank on its stand: rank 2 a gold rim, rank 3 a crown of gold points and gems."""
+    rim = PartBuilder("tier2_rim", pivot=(0.0, 0.0, 0.0), hidden=True)
+    rim.add(
+        make_lathe([(0.555, 0.0), (0.635, 0.0), (0.65, 0.05), (0.62, 0.105), (0.56, 0.105), (0.545, 0.03)], segments=24, smooth=True, sharp_angle_deg=45.0, cap_bottom=False, cap_top=False),
+        "gold",
+    )
+    crown = PartBuilder("tier3_crown", pivot=(0.0, 0.0, 0.0), hidden=True)
+    for i in range(10):
+        ang = math.radians(18.0 + 36.0 * i)
+        x, y = math.cos(ang) * 0.61, math.sin(ang) * 0.61
+        crown.add(make_crystal(height=0.25 if i % 2 == 0 else 0.17, radius=0.062, sides=4, mat=xform((x, y, 0.07))), "gold")
+        if i % 2 == 0:
+            crown.add(make_icosphere(0.034, subdivisions=1, mat=xform((math.cos(ang) * 0.675, math.sin(ang) * 0.675, 0.10))), "flame_core")
+    return [rim, crown]
+
+
 def finalize_model(
     root_name: str,
     parts: Sequence[PartBuilder],
@@ -1096,6 +1121,8 @@ def finalize_model(
     """
     col = collection or bpy.context.scene.collection
     painted_mat, emissive_mat = get_or_create_materials()
+    if not root_name.startswith("IMS_Env"):
+        parts = list(parts) + _rank_parts()
 
     # Compute world-space height bounds over visible parts
     z_min = 1e9

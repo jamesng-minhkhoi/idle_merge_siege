@@ -24,6 +24,7 @@ namespace IMS.View
             public bool[] Falling = new bool[8];
             public Vector2[] FallDir = new Vector2[8];
             public float[] FallSpin = new float[8];
+            public float PunchTimer;
             public float Size = 96f;
         }
 
@@ -31,15 +32,23 @@ namespace IMS.View
         private const float CrackDuration = 0.35f;
         private const float SingleRingSize = 96f;
         private const float TwinRingSize = 72f;
+        private const float SealPunchDuration = 0.12f;
+        private const float SealPopHideDuration = 0.18f;
 
         private readonly RectTransform _topBlock;
         private readonly RectTransform _fieldBanner;
+        private readonly CanvasGroup _bannerFade;
+        private BattleResult _fieldResult;
+        private float _fieldTime;
         private readonly RectTransform _sealLayer;
         private readonly SealRing[] _rings = new SealRing[2];
         private readonly Image _speedIcon;
 
         private int _speed = 1;
         private bool _hasLikes;
+        private bool _sealHidden;
+        private bool _sealPopping;
+        private float _sealPopTimer;
 
         public Action Pause;
         public Action ToggleSpeed;
@@ -76,6 +85,7 @@ namespace IMS.View
 
             // Field banner centered clear of pause (12..56) and speed (304..348) buttons.
             _fieldBanner = Kit.Box("FieldBanner", _topBlock, 64f, 22f, 232f, 66f);
+            _bannerFade = _fieldBanner.gameObject.AddComponent<CanvasGroup>();
             Kit.Img(_fieldBanner, "container_battle_banner", 0f, 0f, 232f, 66f, Shade.Hud, contain: false);
             Kit.Label(_fieldBanner, "battle.field", 28f, 13f, 176f, 44f, 19f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
 
@@ -202,6 +212,54 @@ namespace IMS.View
             _rings[1].LikesIcon.gameObject.SetActive(false);
         }
 
+        public void SetSealVisible(bool visible, bool pop = false)
+        {
+            if (visible)
+            {
+                _sealHidden = false;
+                _sealPopping = false;
+                _sealPopTimer = 0f;
+                for (int r = 0; r < 2; r++)
+                {
+                    if (_rings[r].PunchTimer <= 0f)
+                    {
+                        _rings[r].RingArt.localScale = Vector3.one;
+                    }
+                }
+                GameSession session = Host.Session;
+                if (session != null && session.State == GameState.Siege && !_sealLayer.gameObject.activeSelf)
+                {
+                    _sealLayer.gameObject.SetActive(true);
+                }
+                return;
+            }
+            if (_sealHidden)
+            {
+                return;
+            }
+            _sealHidden = true;
+            if (pop && !Host.ReducedMotion && _sealLayer.gameObject.activeSelf)
+            {
+                _sealPopping = true;
+                _sealPopTimer = SealPopHideDuration;
+            }
+            else
+            {
+                _sealPopping = false;
+                _sealLayer.gameObject.SetActive(false);
+            }
+        }
+
+        public void PunchSeal(int index = 0)
+        {
+            if (Host.ReducedMotion)
+            {
+                return;
+            }
+            int i = Mathf.Clamp(index, 0, 1);
+            _rings[i].PunchTimer = SealPunchDuration;
+        }
+
         public override void Refresh(string arg = null)
         {
             GameSession session = Host.Session;
@@ -209,7 +267,21 @@ namespace IMS.View
             bool isField = state == GameState.Field;
             bool isSiege = state == GameState.Siege;
 
+            if (isField && _fieldResult != session.LastBattleResult)
+            {
+                _fieldResult = session.LastBattleResult;
+                _fieldTime = 0f;
+                _bannerFade.alpha = 1f;
+            }
             _fieldBanner.gameObject.SetActive(isField);
+            _sealHidden = false;
+            _sealPopping = false;
+            _sealPopTimer = 0f;
+            for (int r = 0; r < 2; r++)
+            {
+                _rings[r].PunchTimer = 0f;
+                _rings[r].RingArt.localScale = Vector3.one;
+            }
             _sealLayer.gameObject.SetActive(isSiege);
 
             if (isSiege && session.CurrentNode != null && session.CurrentNode.Fort != FortRule.TWIN)
@@ -220,11 +292,41 @@ namespace IMS.View
 
         public override void Tick(float dt)
         {
+            if (_fieldBanner.gameObject.activeInHierarchy && _bannerFade.alpha > 0f)
+            {
+                _fieldTime += dt;
+                if (_fieldTime >= 1f)
+                    _bannerFade.alpha = Host.ReducedMotion ? 0f : Mathf.Clamp01((1.2f - _fieldTime) / 0.2f);
+            }
             if (!_sealLayer.gameObject.activeSelf) return;
+
+            if (_sealPopping)
+            {
+                _sealPopTimer -= dt;
+                float t = 1f - Mathf.Clamp01(_sealPopTimer / SealPopHideDuration);
+                float s = t < 0.35f ? Mathf.Lerp(1f, 1.24f, t / 0.35f) : Mathf.Lerp(1.24f, 0f, (t - 0.35f) / 0.65f);
+                for (int r = 0; r < 2; r++)
+                {
+                    _rings[r].RingArt.localScale = new Vector3(s, s, 1f);
+                }
+                if (_sealPopTimer <= 0f)
+                {
+                    _sealPopping = false;
+                    _sealLayer.gameObject.SetActive(false);
+                }
+                return;
+            }
+
             for (int r = 0; r < 2; r++)
             {
                 SealRing ring = _rings[r];
                 if (!ring.Root.gameObject.activeSelf) continue;
+                if (ring.PunchTimer > 0f)
+                {
+                    ring.PunchTimer = Mathf.Max(0f, ring.PunchTimer - dt);
+                    float s = Host.ReducedMotion ? 1f : Mathf.Lerp(1f, 1.12f, ring.PunchTimer / SealPunchDuration);
+                    ring.RingArt.localScale = new Vector3(s, s, 1f);
+                }
                 for (int i = 0; i < SegmentCount; i++)
                 {
                     if (!ring.Falling[i]) continue;

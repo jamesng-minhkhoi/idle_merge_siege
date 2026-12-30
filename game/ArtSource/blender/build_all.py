@@ -33,7 +33,6 @@ import units_grove  # noqa: E402
 # Triangle budgets: (min_tris, max_tris) for visible base mesh.
 UNIT_BUDGET = (1200, 2500)
 FORT_BUDGET = (1000, 6000)
-GROUND_BUDGET = (500, 8000)
 PROP_BUDGET = (100, 500)
 
 
@@ -45,8 +44,8 @@ def _registry() -> List[Tuple[str, str, Callable[[], bpy.types.Object], Tuple[in
     for short_name, (export_name, fn) in env.ENV_BUILDERS.items():
         if short_name == "GateFort":
             budget = FORT_BUDGET
-        elif short_name == "GrassGround":
-            budget = GROUND_BUDGET
+        elif short_name == "Bridge":
+            budget = (300, 1200)  # one per scene, in the middle of the picture
         else:
             budget = PROP_BUDGET
         items.append((short_name, export_name, fn, budget))

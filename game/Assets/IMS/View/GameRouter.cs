@@ -87,6 +87,7 @@ namespace IMS.View
         private Vector2Int _lastScreenSize;
         private GameState _lastVisualState = (GameState)(-1);
         private bool _lossRecordedForCurrentResult;
+        private int _lastSealPunchCount;
 
         // IUiHost
         public GameSession Session { get { return _getSession(); } }
@@ -546,6 +547,7 @@ namespace IMS.View
                     if (_playback != null)
                     {
                         _battleHud.SetSpeed(_playback.Speed);
+                        _lastSealPunchCount = _playback.SealPunchCount;
                     }
                     _battleHud.Refresh();
                     UpdateBattleSealRing(session);
@@ -895,7 +897,7 @@ namespace IMS.View
                 _board.HideFort();
                 return;
             }
-            _board.SetFort(node.Fort);
+            _board.SetFort(node.Fort, node.Level);
             if (!_playingSolution && _boardInput.SelectedCell.HasValue)
             {
                 _boardInput.HighlightDestinations(session, _boardInput.SelectedCell.Value);
@@ -947,6 +949,17 @@ namespace IMS.View
             if (session == null || session.State != GameState.Siege || session.CurrentNode == null)
             {
                 return;
+            }
+            if (_playback != null && _playback.IsVictoryPlaying)
+            {
+                _battleHud.SetSealVisible(false, pop: true);
+                return;
+            }
+            _battleHud.SetSealVisible(true, pop: false);
+            if (_playback != null && _playback.SealPunchCount != _lastSealPunchCount)
+            {
+                _lastSealPunchCount = _playback.SealPunchCount;
+                _battleHud.PunchSeal(_playback.LastSealIndex);
             }
             NodeDef node = session.CurrentNode;
             if (node.Fort == FortRule.TWIN)

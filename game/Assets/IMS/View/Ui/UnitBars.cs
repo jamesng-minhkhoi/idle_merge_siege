@@ -7,7 +7,7 @@ namespace IMS.View
 {
     /// <summary>
     /// Pooled world-anchored unit health bars using the war-table health_bar part,
-    /// fill colour by side, faction symbol in dark disc, shield strip above, and rank pips.
+    /// fill colour by side, faction symbol in dark disc, shield strip above, and numbered rank badge.
     /// Same call pattern as WorldLabelsOverlay.BeginFrame / PlaceUnitBar / EndFrame / ReprojectAll.
     /// </summary>
     public sealed class UnitBars
@@ -21,25 +21,21 @@ namespace IMS.View
             public Image HpFillImage;
             public GameObject ShieldGroup;
             public RectTransform ShieldFill;
-            public Image[] Pips;
+            public Image Badge;
+            public Text Rank;
+            public int Tier;
             public Vector3 WorldPos;
             public bool Active;
         }
 
-        private const float BarW = 54f;
-        private const float BarH = 8f;
+        private const float BarW = 36f;
+        private const float BarH = 10.4f;
         private const float TrackInsetX = 3f;
         private const float TrackInsetY = 2f;
 
         private static readonly Color32 ShieldColor = new Color32(0xAE, 0xE6, 0xFF, 0xFF);
         private static readonly Color32 ShieldTrackColor = new Color32(0x1E, 0x16, 0x10, 0xC8);
-        private static readonly Color32 DiscBgColor = new Color32(0x1E, 0x16, 0x10, 0xEB);
-        private static readonly Color32 DiscRimColor = new Color32(0xC4, 0x93, 0x50, 0xC2);
-        private static readonly Color32 PipOnPlayer = new Color32(0xF8, 0xE4, 0x8C, 0xFF);
-        private static readonly Color32 PipOnEnemy = new Color32(0xE8, 0xA2, 0x8A, 0xFF);
-        private static readonly Color32 PipOff = new Color32(0x36, 0x2C, 0x26, 0x8C);
-
-        private static Sprite _circleSprite;
+        private static readonly Color Silver = new Color32(203, 227, 255, 255);
 
         private readonly RectTransform _container;
         private readonly List<BarEntry> _entries = new List<BarEntry>();
@@ -114,11 +110,11 @@ namespace IMS.View
                 entry.ShieldGroup.SetActive(false);
             }
 
-            int clampedTier = Mathf.Clamp(tier, 1, 5);
-            Color pipOn = isEnemy ? PipOnEnemy : PipOnPlayer;
-            for (int i = 0; i < entry.Pips.Length; i++)
+            if (entry.Tier != tier)
             {
-                entry.Pips[i].color = i < clampedTier ? pipOn : PipOff;
+                entry.Tier = tier;
+                entry.Rank.text = tier.ToString();
+                entry.Badge.color = tier == 1 ? Ink.Bronze : tier == 2 ? Silver : Ink.ChalkGold;
             }
 
             PositionAtWorld(cam, entry.Rect, footWorldPos);
@@ -159,7 +155,8 @@ namespace IMS.View
             Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
             Vector2 localPos;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screenPos, cam, out localPos);
-            rt.localPosition = localPos;
+            // Foot anchors sit on the front rim of the base.
+            rt.localPosition = localPos + new Vector2(12f, 5f);
         }
 
         private BarEntry CreateEntry(int index)
@@ -193,6 +190,9 @@ namespace IMS.View
             Image frameImg = frameRt.gameObject.AddComponent<Image>();
             frameImg.sprite = UiKit.Sprite("health_bar");
             frameImg.raycastTarget = false;
+            Outline outline = frameRt.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color32(35, 24, 16, 255);
+            outline.effectDistance = new Vector2(1f, -1f);
 
             // HP fill inside the frame inset
             RectTransform track = UiKit.Rect("Track", root);
@@ -206,51 +206,31 @@ namespace IMS.View
             hpImg.color = Ink.PlayerBar;
             hpImg.raycastTarget = false;
 
-            // Rank pips (1..5) directly below the bar
-            var pips = new Image[5];
-            float pipStartX = 6f;
-            float pipStep = 8.4f;
-            for (int i = 0; i < 5; i++)
-            {
-                RectTransform pipRt = UiKit.Rect("Pip_" + i, root);
-                pipRt.anchorMin = new Vector2(0f, 0f);
-                pipRt.anchorMax = new Vector2(0f, 0f);
-                pipRt.pivot = new Vector2(0f, 1f);
-                pipRt.anchoredPosition = new Vector2(pipStartX + i * pipStep, -1.5f);
-                pipRt.sizeDelta = new Vector2(6.4f, 3.2f);
-                Image pipImg = pipRt.gameObject.AddComponent<Image>();
-                pipImg.color = PipOff;
-                pipImg.raycastTarget = false;
-                pips[i] = pipImg;
-            }
+            RectTransform badge = UiKit.Rect("RankBadge", root);
+            badge.anchorMin = badge.anchorMax = new Vector2(0f, 0.5f);
+            badge.anchoredPosition = new Vector2(-20f, 0f);
+            badge.sizeDelta = new Vector2(18f, 18f);
+            Image medal = badge.gameObject.AddComponent<Image>();
+            medal.sprite = UiKit.Sprite("bit_check_badge");
+            medal.raycastTarget = false;
+            Text rank = GreyUiFactory.CreateText("Rank", badge, string.Empty, 12,
+                TextAnchor.MiddleCenter, Ink.Dark, FontStyle.Bold);
+            UiKit.Stretch(rank.rectTransform);
+            rank.raycastTarget = false;
 
-            // Dark bronze-rimmed disc on the left holding the 14dp faction symbol
-            Sprite circle = GetCircleSprite();
-            RectTransform discRim = UiKit.Rect("DiscRim", root);
-            discRim.anchorMin = new Vector2(0f, 0.5f);
-            discRim.anchorMax = new Vector2(0f, 0.5f);
-            discRim.pivot = new Vector2(0.5f, 0.5f);
-            discRim.anchoredPosition = new Vector2(-3f, 0f);
-            discRim.sizeDelta = new Vector2(18f, 18f);
-            Image rimImg = discRim.gameObject.AddComponent<Image>();
-            rimImg.sprite = circle;
-            rimImg.color = DiscRimColor;
-            rimImg.raycastTarget = false;
-
-            RectTransform discBg = UiKit.Rect("DiscBg", discRim);
-            UiKit.Stretch(discBg);
-            discBg.offsetMin = new Vector2(1f, 1f);
-            discBg.offsetMax = new Vector2(-1f, -1f);
+            RectTransform discBg = UiKit.Rect("DiscBg", root);
+            discBg.anchorMin = discBg.anchorMax = new Vector2(0f, 0.5f);
+            discBg.anchoredPosition = new Vector2(-4f, 0f);
+            discBg.sizeDelta = new Vector2(15f, 15f);
             Image bgImg = discBg.gameObject.AddComponent<Image>();
-            bgImg.sprite = circle;
-            bgImg.color = DiscBgColor;
+            bgImg.sprite = UiKit.Sprite("bit_faction_disc");
             bgImg.raycastTarget = false;
 
             RectTransform iconRt = UiKit.Rect("Faction", discBg);
             iconRt.anchorMin = new Vector2(0.5f, 0.5f);
             iconRt.anchorMax = new Vector2(0.5f, 0.5f);
             iconRt.pivot = new Vector2(0.5f, 0.5f);
-            iconRt.sizeDelta = new Vector2(14f, 14f);
+            iconRt.sizeDelta = new Vector2(12f, 12f);
             Image iconImg = iconRt.gameObject.AddComponent<Image>();
             iconImg.preserveAspect = true;
             iconImg.raycastTarget = false;
@@ -264,7 +244,8 @@ namespace IMS.View
                 HpFillImage = hpImg,
                 ShieldGroup = shdGroup.gameObject,
                 ShieldFill = shdFill,
-                Pips = pips,
+                Badge = medal,
+                Rank = rank,
                 Active = false
             };
         }
@@ -277,35 +258,6 @@ namespace IMS.View
                 case Faction.Frost: return "icon_faction_frost";
                 default: return "icon_faction_ember";
             }
-        }
-
-        private static Sprite GetCircleSprite()
-        {
-            if (_circleSprite != null) return _circleSprite;
-            const int size = 32;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
-            };
-            var px = new Color32[size * size];
-            float c = (size - 1) * 0.5f;
-            float r = size * 0.5f - 0.5f;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = x - c;
-                    float dy = y - c;
-                    float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    byte a = (byte)Mathf.RoundToInt(Mathf.Clamp01(r - d + 0.5f) * 255f);
-                    px[y * size + x] = new Color32(255, 255, 255, a);
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply(false, true);
-            _circleSprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
-            return _circleSprite;
         }
     }
 }

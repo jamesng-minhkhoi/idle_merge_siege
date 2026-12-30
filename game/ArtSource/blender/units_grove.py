@@ -52,7 +52,7 @@ def build_g01_treant() -> bpy.types.Object:
     parts: List[PartBuilder] = []
 
     base = PartBuilder("base", pivot=(0.0, 0.0, 0.0))
-    _add_unit_base(base)
+    _add_unit_base(base, grove=True)
     parts.append(base)
 
     body = PartBuilder("body", pivot=(0.0, 0.0, 0.56))
@@ -222,7 +222,7 @@ def build_g02_thorn_archer() -> bpy.types.Object:
     parts: List[PartBuilder] = []
 
     base = PartBuilder("base", pivot=(0.0, 0.0, 0.0))
-    _add_unit_base(base)
+    _add_unit_base(base, grove=True)
     parts.append(base)
 
     body = PartBuilder("body", pivot=(0.0, 0.0, 0.54))
@@ -237,7 +237,7 @@ def build_g02_thorn_archer() -> bpy.types.Object:
         (0.165, 0.83),
         (0.0, 0.84),
     ]
-    body.add(make_lathe(torso_prof, segments=8, scale_xy=(1.04, 0.84), smooth=True), "leaf_mid")
+    body.add(make_lathe(torso_prof, segments=8, scale_xy=(1.04, 0.84), smooth=True), "cream_trim")
     # Leather diagonal chest baldric strap + belt
     body.add(
         make_bevel_box((0.068, 0.045, 0.34), bevel=0.012, segments=1, mat=xform((0.0, -0.165, 0.66), (8.0, 32.0, 0.0))),
@@ -278,7 +278,7 @@ def build_g02_thorn_archer() -> bpy.types.Object:
         (0.0, 0.42, 1.26),
     ]
     hood_radii = [(0.225, 0.195), (0.232, 0.212), (0.190, 0.186), (0.118, 0.118), (0.052, 0.052), (0.016, 0.016)]
-    head.add(make_tapered_tube(hood_pts, hood_radii, segments=8, smooth=True), "leaf_mid")
+    head.add(make_tapered_tube(hood_pts, hood_radii, segments=8, smooth=True), "archer_teal")
     # Crisp bright feather/leaf accent tucked into side of hood
     head.add(
         make_leaf(length=0.26, width=0.088, thickness=0.020, arch=0.03, mat=xform((0.15, 0.02, 1.14), (10.0, 36.0, -18.0))),
@@ -294,7 +294,7 @@ def build_g02_thorn_archer() -> bpy.types.Object:
         shoulder=(0.20, 0.0, 0.72),
         elbow=(0.30, -0.06, 0.66),
         hand=(0.14, -0.26, 0.72),
-        sleeve_style="leaf_dark",
+        sleeve_style="archer_teal",
         bracer_style="bark_brown",
         hand_style="skin",
         upper_r=0.068,
@@ -311,7 +311,7 @@ def build_g02_thorn_archer() -> bpy.types.Object:
         shoulder=(-0.20, 0.0, 0.72),
         elbow=(-0.34, -0.10, 0.70),
         hand=(-0.44, -0.22, 0.74),
-        sleeve_style="leaf_dark",
+        sleeve_style="archer_teal",
         bracer_style="bark_brown",
         hand_style="skin",
         upper_r=0.068,
@@ -422,7 +422,7 @@ def build_g03_fairy() -> bpy.types.Object:
     parts: List[PartBuilder] = []
 
     base = PartBuilder("base", pivot=(0.0, 0.0, 0.0))
-    _add_unit_base(base)
+    _add_unit_base(base, grove=True)
     # Tiny glowing pollen sparkles near base top (body hovers cleanly above them!)
     base.add(make_icosphere(0.042, subdivisions=0, mat=xform((0.18, -0.14, BASE_TOP_Z + 0.08))), "petal_cream")
     base.add(make_icosphere(0.036, subdivisions=0, mat=xform((-0.16, 0.12, BASE_TOP_Z + 0.10))), "core_glow")
@@ -612,7 +612,7 @@ def build_g04_moss_guardian() -> bpy.types.Object:
     parts: List[PartBuilder] = []
 
     base = PartBuilder("base", pivot=(0.0, 0.0, 0.0))
-    _add_unit_base(base)
+    _add_unit_base(base, grove=True)
     parts.append(base)
 
     body = PartBuilder("body", pivot=(0.0, 0.0, 0.50))

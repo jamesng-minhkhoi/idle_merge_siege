@@ -36,6 +36,7 @@ namespace IMS.View
         public Text Label;
         public RectTransform Rect;
         public Vector3 WorldPos;
+        public float SideSign;
         public float Elapsed;
         public float Duration;
         public bool Active;
@@ -47,6 +48,8 @@ namespace IMS.View
         private readonly List<WorldLabelEntry> _labels = new List<WorldLabelEntry>();
         private readonly List<UnitBarEntry> _unitBars = new List<UnitBarEntry>();
         private readonly List<FloatingTextEntry> _floaters = new List<FloatingTextEntry>();
+        private readonly Dictionary<int, bool> _floaterSideToggle = new Dictionary<int, bool>();
+        private Font _floaterFont;
         private int _usedLabels;
         private int _usedBars;
 
@@ -246,26 +249,28 @@ namespace IMS.View
                 }
             }
 
-            // An older number over the same squad makes room.
-            for (int i = 0; i < _floaters.Count; i++)
-            {
-                FloatingTextEntry old = _floaters[i];
-                if (old != fx && old.Active && (old.WorldPos - worldPos).sqrMagnitude < 4f
-                    && Mathf.Abs(old.WorldPos.x - worldPos.x) < 0.3f && Mathf.Abs(old.WorldPos.z - worldPos.z) < 0.3f)
-                {
-                    old.WorldPos += Vector3.up * 0.55f;
-                }
-            }
+            // Alternate sideways offset left/right by 0.35 per squad so numbers never stack.
+            int squadKey = Mathf.RoundToInt(worldPos.x * 2f) * 100 + Mathf.RoundToInt(worldPos.z * 2f);
+            bool rightNext;
+            _floaterSideToggle.TryGetValue(squadKey, out rightNext);
+            _floaterSideToggle[squadKey] = !rightNext;
+            float sideSign = rightNext ? 1f : -1f;
+            Vector3 offsetPos = worldPos + new Vector3(sideSign * 0.35f, 0f, 0f);
+
+            // Larger (32) for damage of 8 or more; 24 otherwise.
+            int fontSize = (kind == FloaterKind.Hit || kind == FloaterKind.Hurt) && ParseDamageValue(text) >= 8 ? 32 : 24;
 
             fx.Active = true;
-            fx.WorldPos = worldPos;
+            fx.WorldPos = offsetPos;
+            fx.SideSign = sideSign;
             fx.Elapsed = 0f;
             fx.Duration = Mathf.Max(0.15f, duration);
+            fx.Label.fontSize = fontSize;
             fx.Label.text = text;
             fx.Label.color = FloaterColor(kind);
             fx.Rect.localScale = Vector3.one;
             fx.Root.SetActive(true);
-            PositionAtWorld(cam, fx.Rect, worldPos);
+            PositionAtWorld(cam, fx.Rect, offsetPos);
         }
 
         public void TickFloaters(Camera cam, float dt, bool reducedMotion)
@@ -285,7 +290,18 @@ namespace IMS.View
                     continue;
                 }
                 float t = fx.Elapsed / fx.Duration;
-                float driftY = reducedMotion ? 0f : t * 0.65f;
+                float driftY;
+                if (reducedMotion)
+                {
+                    driftY = 0f;
+                }
+                else
+                {
+                    // Arc up 0.7 quickly then settle gently.
+                    driftY = t < 0.40f
+                        ? Mathf.Sin((t / 0.40f) * Mathf.PI * 0.5f) * 0.70f
+                        : 0.70f - 0.24f * Mathf.Pow((t - 0.40f) / 0.60f, 2f);
+                }
                 PositionAtWorld(cam, fx.Rect, fx.WorldPos + new Vector3(0f, driftY, 0f));
                 float alpha = Mathf.Clamp01((1f - t) * 2.5f);
                 // A quick swell on landing, then still while it is read.
@@ -304,6 +320,7 @@ namespace IMS.View
                 _floaters[i].Active = false;
                 _floaters[i].Root.SetActive(false);
             }
+            _floaterSideToggle.Clear();
         }
 
         public void ReprojectAll(Camera cam)
@@ -448,23 +465,61 @@ namespace IMS.View
             }
         }
 
+        private static int ParseDamageValue(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return 0;
+            }
+            int value = 0;
+            bool found = false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                char ch = text[i];
+                if (ch >= '0' && ch <= '9')
+                {
+                    found = true;
+                    value = value * 10 + (ch - '0');
+                }
+                else if (found)
+                {
+                    break;
+                }
+            }
+            return value;
+        }
+
+        private Font GetFloaterFont()
+        {
+            if (_floaterFont == null)
+            {
+                Font title;
+                Font body;
+                UiKit.PickFonts("en", out title, out body);
+                _floaterFont = title != null ? title : GreyUiFactory.DefaultFont;
+            }
+            return _floaterFont;
+        }
+
         private FloatingTextEntry CreateFloaterEntry(int index)
         {
             RectTransform rt = GreyUiFactory.CreateRect("Floater_" + index, _container);
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(60f, 24f);
+            rt.sizeDelta = new Vector2(110f, 44f);
 
-            Text txt = GreyUiFactory.CreateText("Txt", rt, string.Empty, 19, TextAnchor.MiddleCenter, Ink.Linen, FontStyle.Bold);
+            Text txt = GreyUiFactory.CreateText("Txt", rt, string.Empty, 24, TextAnchor.MiddleCenter, Ink.Linen, FontStyle.Bold);
+            txt.font = GetFloaterFont();
             txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
             txt.rectTransform.anchorMin = Vector2.zero;
             txt.rectTransform.anchorMax = Vector2.one;
             txt.rectTransform.offsetMin = Vector2.zero;
             txt.rectTransform.offsetMax = Vector2.zero;
             Outline line = txt.gameObject.AddComponent<Outline>();
             line.effectColor = Ink.Dark;
-            line.effectDistance = new Vector2(1.4f, -1.4f);
+            line.effectDistance = new Vector2(1.6f, -1.6f);
 
             return new FloatingTextEntry
             {

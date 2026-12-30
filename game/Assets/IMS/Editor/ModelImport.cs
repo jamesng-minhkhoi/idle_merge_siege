@@ -9,6 +9,8 @@ namespace IMS.EditorTools
         private const string ModelsFolder = "Assets/Resources/Models/";
         private const string AudioFolder = "Assets/Resources/Audio/";
 
+        public override uint GetVersion() { return 2; }
+
         private void OnPreprocessModel()
         {
             string normalized = assetPath.Replace('\\', '/');
@@ -34,7 +36,8 @@ namespace IMS.EditorTools
             importer.meshCompression = ModelImporterMeshCompression.Low;
             importer.isReadable = false;
             importer.importBlendShapes = false;
-            importer.importVisibility = true;
+            // Rank parts are hidden in Blender. Unity would switch their renderers off for good; the game shows and hides them itself.
+            importer.importVisibility = false;
             importer.generateSecondaryUV = false;
         }
 

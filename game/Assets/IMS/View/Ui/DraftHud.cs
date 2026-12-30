@@ -21,8 +21,6 @@ namespace IMS.View
             public Image Portrait;
             public RectTransform PortraitRect;
             public Image FactionIcon;
-            public RectTransform PricePlate;
-            public Image PriceBorder;
             public Image PriceFill;
             public Image PriceIcon;
             public Text PriceText;
@@ -44,6 +42,8 @@ namespace IMS.View
         private readonly RectTransform _topBlock;
         private readonly RectTransform _bottomBlock;
         private readonly RectTransform _trayRect;
+        private readonly Image _drawer;
+        private static Sprite _linen;
         private readonly RectTransform _creditsPill;
         private readonly Text _creditsText;
         private readonly RectTransform _tipStrip;
@@ -81,51 +81,32 @@ namespace IMS.View
 
             // Tip strip (linen slip above the tray; non-blocking)
             _tipStrip = Kit.Box("TipStrip", _bottomBlock, 14f, 562f, 260f, 34f);
-            Image tipShadow = UiKit.Rect("Shadow", _tipStrip).gameObject.AddComponent<Image>();
-            UiKit.Stretch(tipShadow.rectTransform);
-            tipShadow.rectTransform.offsetMin = new Vector2(1f, -2f);
-            tipShadow.rectTransform.offsetMax = new Vector2(1f, -2f);
-            tipShadow.color = new Color32(26, 18, 12, 70);
-            tipShadow.raycastTarget = false;
-
-            Image tipBorder = UiKit.Rect("Border", _tipStrip).gameObject.AddComponent<Image>();
-            UiKit.Stretch(tipBorder.rectTransform);
-            tipBorder.color = Ink.Bronze;
-            tipBorder.raycastTarget = false;
-
-            Image tipBg = UiKit.Rect("Bg", _tipStrip).gameObject.AddComponent<Image>();
-            UiKit.Stretch(tipBg.rectTransform);
-            tipBg.rectTransform.offsetMin = new Vector2(1.5f, 1.5f);
-            tipBg.rectTransform.offsetMax = new Vector2(-1.5f, -1.5f);
-            tipBg.color = Ink.LinenSoft;
-            tipBg.raycastTarget = false;
-
-            _tipText = Kit.Label(_tipStrip, null, 8f, 2f, 244f, 30f, 12f, title: false, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: true);
+            Image linen = Kit.Img(_tipStrip, "title_plaque_linen", 0f, 0f, 260f, 34f, Shade.Soft);
+            UiKit.Stretch((RectTransform)linen.transform.parent);
+            // The imported plaque has no slice borders.
+            if (_linen == null)
+            {
+                Sprite src = linen.sprite;
+                _linen = Sprite.Create(src.texture, src.rect, new Vector2(0.5f, 0.5f), 600f, 0,
+                    SpriteMeshType.FullRect, new Vector4(94f, 48f, 94f, 48f));
+            }
+            linen.sprite = _linen;
+            linen.type = Image.Type.Sliced;
+            _tipText = Kit.Label(_tipStrip, null, 16f, 2f, 228f, 30f, 16f);
+            _tipText.resizeTextMinSize = 13;
             _tipStrip.gameObject.SetActive(false);
 
-            // Credits pill (bronze-rimmed walnut plate at tray's top right)
-            _creditsPill = Kit.Box("CreditsPill", _bottomBlock, CreditRightX - 66f, CreditY, 66f, CreditH);
-            Image cBorder = UiKit.Rect("Border", _creditsPill).gameObject.AddComponent<Image>();
-            UiKit.Stretch(cBorder.rectTransform);
-            cBorder.color = Ink.Bronze;
-            cBorder.raycastTarget = false;
-
-            Image cBg = UiKit.Rect("Bg", _creditsPill).gameObject.AddComponent<Image>();
-            UiKit.Stretch(cBg.rectTransform);
-            cBg.rectTransform.offsetMin = new Vector2(2f, 2f);
-            cBg.rectTransform.offsetMax = new Vector2(-2f, -2f);
-            cBg.color = new Color32(0x2C, 0x1D, 0x12, 0xFF);
-            cBg.raycastTarget = false;
-
-            Kit.Img(_creditsPill, "icon_credit", 6f, 4f, 26f, 26f, Shade.None, contain: true);
-            _creditsText = Kit.Label(_creditsPill, null, 34f, 2f, 26f, 30f, 18f, title: true, colour: Ink.Linen, align: TextAnchor.MiddleCenter, wrap: false);
+            _creditsPill = Kit.Box("CreditsPill", _bottomBlock, CreditRightX - 98f, CreditY - 4f, 98f, CreditH + 8f);
+            Kit.Img(_creditsPill, "btn_tag_linen", 0f, 0f, 98f, 42f, Shade.Soft);
+            Kit.Img(_creditsPill, "icon_credit", 26f, 5f, 32f, 32f, contain: true);
+            _creditsText = Kit.Label(_creditsPill, null, 58f, 3f, 30f, 36f, 22f, title: true, wrap: false);
 
             // Quartermaster drawer tray (catches touches so drags don't fall behind it)
             _trayRect = Kit.Box("Tray", _bottomBlock, TrayX, TrayY, TrayW, TrayH);
             Image trayCatch = _trayRect.gameObject.AddComponent<Image>();
             trayCatch.color = new Color(0f, 0f, 0f, 0f);
             trayCatch.raycastTarget = true;
-            Kit.Img(_trayRect, "container_tray_drawer", 0f, 0f, TrayW, TrayH, Shade.Pop, contain: false);
+            _drawer = Kit.Img(_trayRect, "container_tray_drawer", 0f, 0f, TrayW, TrayH, Shade.Pop, contain: false);
 
             BuildOfferSlots();
 
@@ -177,6 +158,7 @@ namespace IMS.View
                 // Match glow behind the miniature (hidden unless IsMatchOffer)
                 Image glowOuter = Kit.Fill(contentRt, 1f, 8f, 50f, 56f, new Color32(0xE9, 0xC4, 0x63, 0x99));
                 Image glowInner = Kit.Fill(contentRt, 3f, 10f, 46f, 52f, new Color32(0xFA, 0xE2, 0x8F, 0x66));
+                glowOuter.sprite = glowInner.sprite = UiKit.Sprite("bit_unlock_rays");
                 glowOuter.gameObject.SetActive(false);
                 glowInner.gameObject.SetActive(false);
 
@@ -191,20 +173,9 @@ namespace IMS.View
 
                 // Price plate
                 RectTransform priceRt = Kit.Box("PricePlate", contentRt, 51f, 29f, 44f, 30f);
-                Image pb = UiKit.Rect("Border", priceRt).gameObject.AddComponent<Image>();
-                UiKit.Stretch(pb.rectTransform);
-                pb.color = Ink.Bronze;
-                pb.raycastTarget = false;
-
-                Image pf = UiKit.Rect("Fill", priceRt).gameObject.AddComponent<Image>();
-                UiKit.Stretch(pf.rectTransform);
-                pf.rectTransform.offsetMin = new Vector2(1.5f, 1.5f);
-                pf.rectTransform.offsetMax = new Vector2(-1.5f, -1.5f);
-                pf.color = new Color32(0x2C, 0x1D, 0x12, 0xF5);
-                pf.raycastTarget = false;
-
-                Image pIcon = Kit.Img(priceRt, "icon_credit", 3f, 3f, 24f, 24f, Shade.None, contain: true);
-                Text pText = Kit.Label(priceRt, null, 26f, 1f, 15f, 28f, 16f, title: true, colour: Ink.Linen, align: TextAnchor.MiddleCenter, wrap: false);
+                Image pf = Kit.Img(priceRt, "title_plaque_linen", -6f, -2f, 56f, 34f, Shade.Soft);
+                Image pIcon = Kit.Img(priceRt, "icon_credit", -2f, 1f, 28f, 28f, contain: true);
+                Text pText = Kit.Label(priceRt, null, 25f, 0f, 15f, 30f, 20f, title: true, wrap: false);
                 pText.text = Kit.Loc.FormatNumber(1);
 
                 _slots[i] = new OfferSlot
@@ -216,8 +187,6 @@ namespace IMS.View
                     Portrait = pImg,
                     PortraitRect = pRt,
                     FactionIcon = fImg,
-                    PricePlate = priceRt,
-                    PriceBorder = pb,
                     PriceFill = pf,
                     PriceIcon = pIcon,
                     PriceText = pText,
@@ -270,6 +239,8 @@ namespace IMS.View
 
             if (_hasShop)
             {
+                // Nothing left to buy: the drawer is put away and only the purse tag stays.
+                _drawer.gameObject.SetActive(!draft.ShopClosed);
                 _creditsText.text = Kit.Loc.FormatNumber(draft.Credits);
                 for (int i = 0; i < 3; i++)
                 {
@@ -282,6 +253,7 @@ namespace IMS.View
             if (!string.IsNullOrEmpty(_tipKey))
             {
                 _tipText.text = Kit.Loc.T(_tipKey);
+                FitTip();
                 _tipStrip.gameObject.SetActive(true);
             }
         }
@@ -309,12 +281,18 @@ namespace IMS.View
         {
             OfferSlot slot = _slots[index];
             bool exists = !draft.ShopClosed && index < draft.Offers.Count;
+            slot.Rect.gameObject.SetActive(exists);
+            slot.Portrait.gameObject.SetActive(exists);
+            slot.FactionIcon.transform.parent.gameObject.SetActive(exists);
+            slot.PriceFill.color = draft.Credits > 0 ? Color.white : new Color32(160, 75, 60, 255);
+            slot.PriceText.color = draft.Credits > 0 ? Ink.Dark : Ink.Linen;
+            slot.PriceText.text = Kit.Loc.FormatNumber(1);
+            Vector2 position = slot.Rect.anchoredPosition;
+            position.x = SlotCentersX[index] - TrayX;
+            slot.Rect.anchoredPosition = position;
             if (!exists)
             {
                 slot.Button.Interactable = false;
-                slot.Portrait.gameObject.SetActive(false);
-                slot.FactionIcon.gameObject.SetActive(false);
-                slot.PricePlate.gameObject.SetActive(false);
                 slot.GlowOuter.gameObject.SetActive(false);
                 slot.GlowInner.gameObject.SetActive(false);
                 slot.IsMatch = false;
@@ -334,21 +312,14 @@ namespace IMS.View
                 slot.Portrait.enabled = portrait != null;
             }
 
-            slot.Portrait.gameObject.SetActive(true);
-            slot.FactionIcon.gameObject.SetActive(true);
-            slot.PricePlate.gameObject.SetActive(true);
-
             Faction faction = unit != null ? unit.Faction : Faction.Ember;
             Kit.SetPart(slot.FactionIcon, GetFactionPart(faction));
 
-            float dim = canBuy ? 1f : 0.48f;
-            Color tint = new Color(dim, dim, dim, canBuy ? 1f : 0.72f);
+            float dim = canBuy ? 1f : 0.62f;
+            Color tint = new Color(dim, dim, dim, 1f);
             slot.Portrait.color = tint;
             slot.FactionIcon.color = tint;
             slot.PriceIcon.color = tint;
-            slot.PriceText.color = canBuy ? Ink.Linen : new Color(0.68f, 0.64f, 0.58f, 0.85f);
-            slot.PriceText.text = Kit.Loc.FormatNumber(1);
-
             slot.IsMatch = isMatch;
             slot.GlowOuter.gameObject.SetActive(isMatch);
             slot.GlowInner.gameObject.SetActive(isMatch);
@@ -360,12 +331,30 @@ namespace IMS.View
             // With the tray out, the strip would lie on the last row of squares, so it moves beside the pause button.
             RectTransform home = _hasShop ? _topBlock : _bottomBlock;
             if (_tipStrip.parent != home) _tipStrip.SetParent(home, false);
-            bool besideTag = _hasShop && ShowMeButton.gameObject.activeSelf;
-            float w = _hasShop ? 278f : 332f;
-            float y = _hasShop ? (besideTag ? 64f : 17f) : 654f;
-            float h = 34f;
-            UiKit.Place(_tipStrip, _hasShop ? 68f : 14f, y, w, h);
-            UiKit.Place(_tipText.rectTransform, 8f, 2f, w - 16f, h - 4f);
+            RectTransform help = (RectTransform)ShowMeButton.transform;
+            RectTransform helpHome = _hasShop ? _bottomBlock : _topBlock;
+            if (help.parent != helpHome) help.SetParent(helpHome, false);
+            UiKit.Place(help, _hasShop ? 12f : 216f, _hasShop ? 558f : 12f, 132f, 44f);
+
+            float w = _hasShop ? 298f : 332f;
+            UiKit.Place(_tipStrip, _hasShop ? 59f : 14f, _hasShop ? 13f : 646f, w, 42f);
+            UiKit.Place(_tipText.rectTransform, 15f, 2f, w - 30f, 38f);
+            _tipText.rectTransform.localScale = Vector3.one;
+            _tipText.fontSize = 16;
+            _tipText.resizeTextForBestFit = !_hasShop;
+            _tipText.horizontalOverflow = _hasShop ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
+            FitTip();
+        }
+
+        private void FitTip()
+        {
+            if (!_hasShop || !_tipStrip.gameObject.activeSelf) return;
+            _tipText.fontSize = 16;
+            float width = _tipText.rectTransform.rect.width;
+            if (_tipText.preferredWidth > width)
+                _tipText.fontSize = Mathf.Max(13, Mathf.FloorToInt(16f * width / _tipText.preferredWidth));
+            float scale = Mathf.Min(1f, width / Mathf.Max(1f, _tipText.preferredWidth));
+            _tipText.rectTransform.localScale = new Vector3(scale, 1f, 1f);
         }
 
         private static bool IsMatchOffer(DraftSession draft, int maxTier, string unitId)

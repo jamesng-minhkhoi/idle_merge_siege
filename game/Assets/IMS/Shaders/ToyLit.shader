@@ -10,6 +10,7 @@ Shader "IMS/ToyLit"
         _RimColor ("Rim Color", Color) = (1.0, 0.97, 0.90, 1)
         _RimStrength ("Rim Strength", Range(0, 1)) = 0.1
         _Wrap ("Diffuse Wrap", Range(0, 1)) = 0.45
+        _TopColor ("Colour lying on top (snow), alpha = how much", Color) = (1, 1, 1, 0)
     }
 
     SubShader
@@ -33,6 +34,7 @@ Shader "IMS/ToyLit"
             half4 _RimColor;
             half _RimStrength;
             half _Wrap;
+            half4 _TopColor;
         CBUFFER_END
         ENDHLSL
 
@@ -96,7 +98,8 @@ Shader "IMS/ToyLit"
                 half lit = wrap * lerp(0.35h, 1.0h, shadow);
 
                 half3 lightTint = lerp(_CoolShadow.rgb, _WarmLight.rgb * (half3)mainLight.color, lit);
-                half3 albedo = input.color.rgb * _Tint.rgb;
+                half3 albedo = saturate(input.color.rgb * _Tint.rgb);
+                albedo = lerp(albedo, _TopColor.rgb, smoothstep(0.55h, 0.80h, normalWS.y) * _TopColor.a);
                 half3 col = albedo * lightTint;
                 col = lerp(albedo * 1.15h, col, input.color.a);
 

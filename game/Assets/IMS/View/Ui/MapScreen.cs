@@ -18,8 +18,8 @@ namespace IMS.View
         private const int FortsPerChapter = 20;
 
         private const float StepY = 58f;
-        private const float ChapterGapY = 52f;
-        private const float BottomPadY = 74f;
+        private const float ChapterGapY = 102f;
+        private const float BottomPadY = 16f;
         private const float TopPadY = 74f;
         private const float ToastSeconds = 2.5f;
         private const float ShakeSeconds = 0.30f;
@@ -66,6 +66,8 @@ namespace IMS.View
         private readonly List<float> _chapterBandY = new List<float>(10);
         private readonly List<int> _chapterNumbers = new List<int>(10);
         private float _contentHeight;
+        private FortNodeView _currentFort;
+        private float _bobTime;
         private string _nextNodeId;
         private bool _allCaptured;
         private bool _needsCenter = true;
@@ -154,12 +156,12 @@ namespace IMS.View
             _viewport = UiKit.Rect("MapViewport", clothArea);
             _viewport.anchorMin = Vector2.zero;
             _viewport.anchorMax = Vector2.one;
-            _viewport.offsetMin = new Vector2(0f, 34f);
+            _viewport.offsetMin = new Vector2(0f, 54f);
             _viewport.offsetMax = new Vector2(0f, -126f);
             Image vpHit = _viewport.gameObject.AddComponent<Image>();
             vpHit.color = new Color(0f, 0f, 0f, 0f);
             vpHit.raycastTarget = true;
-            _viewport.gameObject.AddComponent<RectMask2D>();
+            _viewport.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 56);
 
             _content = UiKit.Rect("MapContent", _viewport);
             _content.anchorMin = new Vector2(0.5f, 1f);
@@ -239,6 +241,13 @@ namespace IMS.View
                 img.enabled = img.sprite != null;
                 img.transform.parent.gameObject.SetActive(false);
                 _terrainPool[i] = img;
+                for (int j = 0; j < 5; j++)
+                {
+                    float x = j % 2 == 0 ? 282f : 42f;
+                    Image landmark = Kit.Img((RectTransform)img.transform.parent, "fort_mini",
+                        x, 104f + j * 4f * StepY, 36f, 32f, contain: true);
+                    landmark.color = new Color(0.67f, 0.51f, 0.34f, 0.38f);
+                }
             }
 
             for (int i = 0; i < MaxPathSegments; i++)
@@ -421,6 +430,12 @@ namespace IMS.View
 
         public override void Tick(float dt)
         {
+            if (_currentFort != null)
+            {
+                _bobTime += dt;
+                float lift = Host.ReducedMotion ? 0f : 3f * Mathf.Sin(_bobTime * 2.4f);
+                _currentFort.Root.anchoredPosition = new Vector2(_currentFort.BaseX, lift - _currentFort.BaseY);
+            }
             if (_toastTimer > 0f)
             {
                 _toastTimer -= dt;
@@ -515,7 +530,7 @@ namespace IMS.View
                 last = first + MaxFortPool - 1;
             }
 
-            // Place pooled forts.
+            _currentFort = null;
             int slot = 0;
             for (int i = first; i <= last && slot < MaxFortPool; i++, slot++)
             {
@@ -545,8 +560,8 @@ namespace IMS.View
                 }
 
                 string artPart = FortPartName(node.Fort);
-                float fw = isNext ? 76f : 58f;
-                float fh = isNext ? 66f : 50f;
+                float fw = isNext ? 76f * 1.35f : 58f;
+                float fh = isNext ? 66f * 1.35f : 50f;
                 UiKit.Place(v.ArtBox, (84f - fw) * 0.5f, 44f - fh * 0.5f, fw, fh);
                 Kit.SetPart(v.Art, artPart);
                 v.Art.color = unlocked ? Color.white : LockedFortTint;
@@ -554,7 +569,8 @@ namespace IMS.View
                 v.FlagBox.gameObject.SetActive(isNext);
                 if (isNext)
                 {
-                    UiKit.Place(v.FlagBox, 18f, -14f, 34f, 38f);
+                    _currentFort = v;
+                    UiKit.Place(v.FlagBox, 18f, -26f, 34f, 38f);
                 }
 
                 bool showStars = unlocked && !isNext && stars > 0;

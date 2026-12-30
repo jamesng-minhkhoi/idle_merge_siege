@@ -125,12 +125,13 @@ namespace IMS.View
 
             // ---- Troops tab ----
             _troopsGroup = UiKit.Rect("TroopsGroup", top).gameObject;
+            ((RectTransform)_troopsGroup.transform).pivot = new Vector2(0.5f, 1f);
             UiKit.Stretch((RectTransform)_troopsGroup.transform);
             RectTransform tg = (RectTransform)_troopsGroup.transform;
             Kit.Img(tg, "container_mini_case", 6f, 70f, 348f, 544f, Shade.Pop);
 
-            _unitNameText = Kit.Label(tg, null, 40f, 108f, 280f, 26f, 21f, true, Ink.Dark, TextAnchor.MiddleCenter, false);
-            RectTransform metaRow = Kit.Box("UnitMeta", tg, 40f, 137f, 280f, 20f);
+            _unitNameText = Kit.Label(tg, null, 40f, 105f, 280f, 23f, 19f, true, Ink.Dark, TextAnchor.MiddleCenter, false);
+            RectTransform metaRow = Kit.Box("UnitMeta", tg, 40f, 128f, 280f, 17f);
             var metaHlg = metaRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             metaHlg.childAlignment = TextAnchor.MiddleCenter;
             metaHlg.spacing = 6f;
@@ -150,10 +151,10 @@ namespace IMS.View
             _unitMetaText = Kit.Label(metaRow, null, 0f, 0f, 180f, 20f, 13.5f, false, Ink.Dark, TextAnchor.MiddleCenter, false);
             _unitMetaText.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
 
-            _unitAbilityText = Kit.Label(tg, null, 40f, 159f, 280f, 40f, 12.5f, false, Ink.Dark, TextAnchor.MiddleCenter, true);
+            _unitAbilityText = Kit.Label(tg, null, 34f, 145f, 292f, 19f, 13f, false, Ink.Dark, TextAnchor.MiddleCenter, false);
 
             float[] cols = new float[] { 86f, 180f, 274f };
-            float[] rows = new float[] { 264f, 349f, 436f, 520f };
+            float[] rows = new float[] { 264f, 349f, 434f, 519f };
             for (int i = 0; i < 12; i++)
             {
                 string uid = RosterIds[i];
@@ -170,7 +171,7 @@ namespace IMS.View
                 fDiscBg.enabled = fDiscBg.sprite != null;
                 Image fIcon = Kit.Img(fDisc, "icon_faction_ember", 3f, 3f, 13f, 13f, Shade.None, true);
 
-                Image uArt = Kit.Img(tg, "unit_" + uid, cx - 27f, cy - 31f, 54f, 60f, Shade.Soft, true);
+                Image uArt = Kit.Img(tg, "unit_" + uid, cx - 32f, cy - 37f, 64f, 72f, Shade.Soft, true);
                 RectTransform uBox = (RectTransform)uArt.transform.parent;
 
                 RectTransform badge = Kit.Box("Lock_" + uid, tg, cx - 29f, cy + 17f, 58f, 20f);
@@ -221,7 +222,7 @@ namespace IMS.View
                 RectTransform rimRt = (RectTransform)rimImg.transform.parent;
                 rimRt.gameObject.SetActive(false);
 
-                Image art = Kit.Img(lg, LookPartName(lid), cx - 38f, cy - 41f, 76f, 64f, Shade.Soft, true);
+                Image art = Kit.Img(lg, LookPartName(lid), cx - 46f, cy - 47f, 92f, 76f, Shade.Soft, true);
 
                 RectTransform checkBadge = Kit.Box("UsedBadge_" + lid, lg, cx + 31f, cy - 40f, 22f, 22f);
                 Image cbBg = Kit.Img(checkBadge, "bit_check_badge", 0f, 0f, 22f, 22f, Shade.Soft, false);
@@ -360,7 +361,10 @@ namespace IMS.View
             _coinText.text = Kit.Loc.FormatNumber(session.Progress.Coins);
 
             // Tab positions & active nail/underline styling.
-            float tabY = onLooks ? 526f : 636f;
+            float compact = Mathf.Clamp01((700f - Root.rect.height) / 60f);
+            _troopsGroup.transform.localScale = new Vector3(1f, 1f - 0.08f * compact, 1f);
+            float tabY = onLooks ? 526f - 20f * compact : 636f - 60f * compact;
+            UiKit.Place((RectTransform)ActionButton.transform, 60f, 628f - 64f * compact, 240f, 68f);
             UiKit.Place(_troopsTabRt, 44f, onLooks ? tabY : tabY + 3f, 130f, 48f);
             UiKit.Place(_looksTabRt, 186f, onLooks ? tabY + 3f : tabY, 130f, 48f);
             TroopsTabButton.Art.color = onLooks ? DimTabTint : Color.white;

@@ -18,6 +18,7 @@ namespace IMS.View
     /// </summary>
     public sealed class SettingsScreen : UiScreen
     {
+        private readonly RectTransform _trunk;
         private const float StrapSlideDuration = 0.18f;
         private const int StrapCount = 4;
 
@@ -46,9 +47,10 @@ namespace IMS.View
             AddOptionalClothBg(Root);
 
             RectTransform middle = Kit.Block("Middle", Root, UiEdge.Middle);
+            _trunk = middle;
             Kit.Img(middle, "container_trunk", 4f, 96f, 352f, 396f, Shade.Pop, contain: false);
-            Kit.Img(middle, "fort_gate", 68f, 148f, 52f, 48f, Shade.Soft, contain: true);
-            Kit.Img(middle, "unit_E01", 246f, 146f, 44f, 50f, Shade.Soft, contain: true);
+            Kit.Img(middle, "fort_gate", 59f, 143f, 62f, 58f, Shade.Soft, contain: true);
+            Kit.Img(middle, "unit_E01", 246f, 141f, 53f, 60f, Shade.Soft, contain: true);
             Kit.Label(middle, "settings.title", 122f, 147f, 122f, 50f, 14.5f, title: true, colour: new Color32(0x5C, 0x4B, 0x3B, 0xFF), align: TextAnchor.MiddleCenter, wrap: false);
 
             // 4 rows evenly spaced inside the trunk's linen interior (y = 246..426)
@@ -58,6 +60,7 @@ namespace IMS.View
             BuildStrapRow(middle, 3, "bit_motion", "settings.motion", 396f, true);
 
             RectTransform bottom = Kit.Block("Bottom", Root, UiEdge.Bottom);
+            bottom.anchoredPosition = Vector2.down * 30f;
             LanguageButton = Kit.Tag(bottom, "settings.language", 72f, 514f, 216f, 48f, () => Host.Open(UiPage.Language), 15f);
             AddOptionalSpeechIcon(LanguageButton);
 
@@ -77,19 +80,20 @@ namespace IMS.View
             ApplyQuietStyle(SupportButton);
             SupportButton.gameObject.SetActive(hasSupport);
 
-            CloseButton = Kit.Main(bottom, "settings.close", 60f, 672f, 240f, 64f, () => Host.Back());
+            CloseButton = Kit.Tag(bottom, "settings.close", 88f, 674f, 184f, 48f, () => Host.Back());
+            ApplyQuietStyle(CloseButton);
         }
 
         private void BuildStrapRow(RectTransform parent, int index, string iconPart, string key, float y, bool optionalIcon)
         {
             if (optionalIcon)
             {
-                Image ic = Kit.Img(parent, iconPart, 72f, y, 30f, 30f, Shade.None, contain: true);
+                Image ic = Kit.Img(parent, iconPart, 67f, y - 3f, 36f, 36f, Shade.None, contain: true);
                 ic.enabled = ic.sprite != null;
             }
             else
             {
-                Kit.Img(parent, iconPart, 72f, y, 30f, 30f, Shade.Soft, contain: true);
+                Kit.Img(parent, iconPart, 67f, y - 3f, 36f, 36f, Shade.Soft, contain: true);
             }
 
             Kit.Label(parent, key, 109f, y, 96f, 30f, 15.5f, title: false, colour: Ink.Dark, align: TextAnchor.MiddleLeft, wrap: false);
@@ -101,6 +105,7 @@ namespace IMS.View
 
         public override void Refresh(string arg = null)
         {
+            _trunk.anchoredPosition = Vector2.up * Mathf.Clamp((688f - Root.rect.height) * 0.5f, 0f, 24f);
             SettingsStore s = Host.Settings;
             if (s == null) return;
 
@@ -251,6 +256,7 @@ namespace IMS.View
             {
                 button.Rest = quiet;
                 button.Art.sprite = quiet;
+                if (button.Shadow != null) button.Shadow.sprite = UiKit.Sprite("btn_tag_linen_quiet_s");
             }
             if (button.Label != null)
             {

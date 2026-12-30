@@ -529,9 +529,6 @@ def render_scene_portrait(out_dir: str) -> None:
     _setup_world(scene, (0.83, 0.89, 0.92), ambient_strength=0.68)
     _add_lighting_rig(target=(0.0, 0.0, 0.6), key_energy=2.7, fill_energy=145.0, scale=1.45)
 
-    # Tabletop 6 x 10 grass diorama board
-    _place(env.build_grass_ground, (0.0, 0.0, 0.0))
-
     # Gate Fort at top edge + rune seal mounted on keystone + flanking walls + braziers
     _place(env.build_gate_fort, (0.0, 4.05, 0.0))
     _place(env.build_rune_seal, (0.0, 3.44, 1.88), scale=0.92)

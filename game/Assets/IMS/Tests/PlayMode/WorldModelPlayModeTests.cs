@@ -128,6 +128,41 @@ namespace IMS.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator EveryUnit_ShowsItsRankParts()
+        {
+            ContentCatalog catalog = Boot.LoadCatalogFromResources();
+            var rootGo = new GameObject("RankPartsTest");
+            var factory = new ModelUnitFactory();
+            try
+            {
+                foreach (UnitDef unit in catalog.Units)
+                {
+                    for (int tier = 1; tier <= 3; tier++)
+                    {
+                        UnitVisual v = factory.Create(rootGo.transform, unit, tier, TeamSide.Player);
+                        AssertDrawn(v.Tier2Rim, tier >= 2, unit.Id + " rim, rank " + tier);
+                        AssertDrawn(v.Tier2Trim, tier >= 2, unit.Id + " trim, rank " + tier);
+                        AssertDrawn(v.Tier3Crown, tier >= 3, unit.Id + " crown, rank " + tier);
+                        AssertDrawn(v.Tier3Crest, tier >= 3, unit.Id + " crest, rank " + tier);
+                    }
+                }
+                yield return null;
+            }
+            finally
+            {
+                Object.Destroy(rootGo);
+            }
+        }
+
+        private static void AssertDrawn(GameObject part, bool expected, string what)
+        {
+            Assert.IsNotNull(part, what);
+            Renderer r = part.GetComponent<Renderer>();
+            Assert.IsNotNull(r, what);
+            Assert.AreEqual(expected, part.activeInHierarchy && r.enabled, what);
+        }
+
+        [UnityTest]
         public IEnumerator ReducedMotionPath_SkipsHopsShakesAndKnockback()
         {
             ContentCatalog catalog = Boot.LoadCatalogFromResources();

@@ -46,41 +46,20 @@ from kit import (
 BASE_TOP_Z = 0.135
 
 
-def _add_unit_base(pb: PartBuilder, *, frost_tint: bool = False) -> None:
-    stone_style = "stone_rock" if frost_tint else "stone_base"
-    # Chunky bevelled stone pedestal with subtle flared skirt (~0.94m wide)
-    stone_prof = [
-        (0.0, 0.0),
-        (0.45, 0.0),
-        (0.49, 0.03),
-        (0.47, 0.10),
-        (0.44, 0.125),
-        (0.0, 0.125),
-    ]
-    pb.add(make_lathe(stone_prof, segments=10, smooth=True, sharp_angle_deg=55.0), stone_style)
-
-    # Raised rounded grass cushion disc sitting inside the stone lip
-    grass_prof = [
-        (0.0, 0.115),
-        (0.415, 0.118),
-        (0.43, 0.138),
-        (0.35, 0.150),
-        (0.0, 0.148),
-    ]
+def _add_unit_base(pb: PartBuilder, *, frost_tint: bool = False, grove: bool = False) -> None:
+    """Carved stone stand. Neutral stone, so green, red and blue figures all stand out from it."""
+    side, top, mark = ("base_slate", "base_snow", "frost_blue") if frost_tint else ("base_slate", "base_pale", "leaf_mid") if grove else ("base_slate", "base_sand", "ember_red")
     pb.add(
-        make_lathe(grass_prof, segments=10, smooth=True, scallop_amp=0.025, scallop_freq=5),
-        "grass_sage" if not frost_tint else "grass_deep",
+        make_lathe([(0.0, 0.0), (0.45, 0.0), (0.49, 0.03), (0.475, 0.095), (0.44, 0.125), (0.0, 0.125)], segments=20, smooth=True, sharp_angle_deg=50.0),
+        side,
     )
-
-    # Two small grass tufts/pebbles to break circular outline gently
-    tuft_specs = [
-        (0.34, -0.22, 0.135, 25.0, 0.055),
-        (-0.36, 0.18, 0.132, -40.0, 0.050),
-    ]
-    for tx, ty, tz, ang, sc in tuft_specs:
+    pb.add(make_lathe([(0.0, 0.118), (0.405, 0.118), (0.395, 0.145), (0.0, 0.148)], segments=20, smooth=True, sharp_angle_deg=40.0), top)
+    # Family colour: four small inlays in the rim
+    for i in range(4):
+        ang = math.radians(45.0 + 90.0 * i)
         pb.add(
-            make_icosphere(sc, subdivisions=1, scale=(1.2, 0.85, 0.55), mat=xform((tx, ty, tz), (0.0, 0.0, ang))),
-            "stone_trim" if frost_tint else "grass_deep",
+            make_bevel_box((0.13, 0.035, 0.05), bevel=0.012, segments=1, mat=xform((math.cos(ang) * 0.472, math.sin(ang) * 0.472, 0.062), (0.0, 0.0, math.degrees(ang) + 90.0))),
+            mark,
         )
 
 

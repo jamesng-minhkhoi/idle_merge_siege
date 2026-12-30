@@ -50,7 +50,7 @@ namespace IMS.View
             string[] required = new string[]
             {
                 "base", "body", "head", "armL", "armR", attackPart,
-                "tier2_trim", "tier2_cape", "tier3_crest", "tier3_laurel"
+                "tier2_trim", "tier2_cape", "tier2_rim", "tier3_crest", "tier3_laurel", "tier3_crown"
             };
             for (int i = 0; i < required.Length; i++)
             {
@@ -123,6 +123,8 @@ namespace IMS.View
             Transform tier2CapeTr = FindChildRecursive(model.transform, "tier2_cape");
             Transform tier3CrestTr = FindChildRecursive(model.transform, "tier3_crest");
             Transform tier3LaurelTr = FindChildRecursive(model.transform, "tier3_laurel");
+            Transform tier2RimTr = FindChildRecursive(model.transform, "tier2_rim");
+            Transform tier3CrownTr = FindChildRecursive(model.transform, "tier3_crown");
 
             // Team ring around the unit base (uses pre-baked vertex colours + shared material).
             var ringGo = new GameObject("TeamRing");
@@ -165,6 +167,8 @@ namespace IMS.View
                 Tier2Cape = tier2CapeTr != null ? tier2CapeTr.gameObject : null,
                 Tier3Crest = tier3CrestTr != null ? tier3CrestTr.gameObject : null,
                 Tier3Laurel = tier3LaurelTr != null ? tier3LaurelTr.gameObject : null,
+                Tier2Rim = tier2RimTr != null ? tier2RimTr.gameObject : null,
+                Tier3Crown = tier3CrownTr != null ? tier3CrownTr.gameObject : null,
                 TeamRingRenderer = ringMr,
                 TeamRingFilter = ringMf,
                 AllRenderers = allRenderers,
@@ -216,6 +220,11 @@ namespace IMS.View
             }
         }
 
+        public static float RankScale(int tier)
+        {
+            return tier <= 1 ? 0.94f : tier == 2 ? 1.06f : tier == 3 ? 1.17f : tier == 4 ? 1.21f : 1.25f;
+        }
+
         public void Configure(UnitVisual visual, UnitDef unit, int tier, TeamSide side)
         {
             if (visual == null)
@@ -238,14 +247,14 @@ namespace IMS.View
 
             float scale = GetUnitVisualScale(unit);
             Color baseTint = Color.white;
+            // Rank must be plain at a glance: each rank is bigger, on top of the gold rim and crown.
+            scale *= RankScale(clampedTier);
             if (clampedTier == 4)
             {
-                scale *= 1.05f;
                 baseTint = ToyMaterialLibrary.BronzeRimTint;
             }
             else if (clampedTier >= 5)
             {
-                scale *= 1.10f;
                 baseTint = ToyMaterialLibrary.GoldRimTint;
             }
             visual.BaseScale = scale;
@@ -272,6 +281,8 @@ namespace IMS.View
             if (visual.Tier2Cape != null) visual.Tier2Cape.SetActive(showT2);
             if (visual.Tier3Crest != null) visual.Tier3Crest.SetActive(showT3);
             if (visual.Tier3Laurel != null) visual.Tier3Laurel.SetActive(showT3);
+            if (visual.Tier2Rim != null) visual.Tier2Rim.SetActive(showT2);
+            if (visual.Tier3Crown != null) visual.Tier3Crown.SetActive(showT3);
 
             // Reset property blocks on body/parts and apply tier rim tint on base.
             ToyMaterialLibrary.ApplyBlockToMany(visual.AllRenderers, Color.white, 0f, 0f);

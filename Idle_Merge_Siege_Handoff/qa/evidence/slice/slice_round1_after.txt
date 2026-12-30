@@ -1,0 +1,13 @@
+rate 48000 channels 2
+0.00 fort 1, first start
+4.90 L001 battle
+8.47 L001 Siege
+11.67 L001 result 3 stars
+14.07 fort 10
+14.07 map
+18.97 scout
+22.17 draft
+29.60 L010 battle
+35.23 L010 Siege
+39.43 L010 result 3 stars
+42.53 after the win

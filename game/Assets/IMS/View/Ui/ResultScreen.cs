@@ -8,12 +8,12 @@ namespace IMS.View
 {
     /// <summary>
     /// Win and loss result screens (result_win / result_loss).
-    /// Win: stars pop in 0.18 s apart, *_captured fort part if available, coins line only when > 0, no Next on last fort.
+    /// Win: stars pop in 0.2 s apart, *_captured fort part if available, coins line only when > 0, no Next on last fort.
     /// Loss: percent, 8-segment hub ring, current node's fort, Retry + Map. No line about lost stars.
     /// </summary>
     public sealed class ResultScreen : UiScreen
     {
-        private const float StarStagger = 0.18f;
+        private const float StarStagger = 0.2f;
         private const float StarPopDuration = 0.24f;
         private const int SegmentCount = 8;
 
@@ -34,7 +34,12 @@ namespace IMS.View
 
         private int _earnedStars;
         private float _starClock;
-        private bool _animatingStars;
+        private readonly RectTransform[] _sparks = new RectTransform[15];
+        private readonly RectTransform[] _paper = new RectTransform[40];
+        private readonly RectTransform _rays;
+        private readonly string[] _coinSteps = new string[43];
+        private int _coins;
+        private string _coinLanguage;
         private BattleResult _lastResult;
 
         public Action Next;
@@ -56,9 +61,35 @@ namespace IMS.View
             _winTop = Kit.Block("WinTop", Root, UiEdge.Top);
             _winBottom = Kit.Block("WinBottom", Root, UiEdge.Bottom);
 
-            Kit.Img(_winTop, "container_victory_banner", 26f, 22f, 308f, 362f, Shade.Pop, contain: false);
+            Kit.Img(_winTop, "container_victory_banner", 26f, 8f, 308f, 442f, Shade.Pop, contain: false);
 
-            // 3 stars (row centered at x=68..292, y=108, 46x46, gap 18)
+            Texture2D atlas = Resources.Load<Texture2D>("Fx/fx_atlas");
+            Sprite ray = Cell(atlas, 8);
+            Sprite spark = Cell(atlas, 3);
+            Sprite paper = Cell(atlas, 14);
+            _rays = Kit.Box("Rays", _winTop, 180f, 220f, 0f, 0f);
+            for (int i = 0; i < 12; i++)
+            {
+                Image beam = Kit.Fill(_rays, -18f, 0f, 36f, 104f, new Color32(255, 194, 56, 155));
+                beam.sprite = ray;
+                beam.rectTransform.pivot = new Vector2(0.5f, 1f);
+                beam.rectTransform.anchoredPosition = Vector2.zero;
+                beam.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 30f);
+            }
+            for (int i = 0; i < _paper.Length; i++)
+            {
+                Color tint = i % 3 == 0 ? Ink.Teal : i % 3 == 1 ? Ink.Linen : Ink.ChalkGold;
+                Image piece = Kit.Fill(_winTop, 0f, 0f, 8f, 12f, tint);
+                piece.sprite = paper;
+                _paper[i] = piece.rectTransform;
+            }
+            for (int i = 0; i < _sparks.Length; i++)
+            {
+                Image flash = Kit.Fill(_winTop, 0f, 0f, 11f, 11f, Ink.Linen);
+                flash.sprite = spark;
+                _sparks[i] = flash.rectTransform;
+            }
+
             for (int i = 0; i < 3; i++)
             {
                 float sx = 97f + i * 64f;
@@ -70,14 +101,14 @@ namespace IMS.View
                 _starFullRects[i] = (RectTransform)fullImg.transform.parent;
             }
 
-            RectTransform wfRt = Kit.Box("WinFort", _winTop, 136f, 162f, 88f, 77f);
+            RectTransform wfRt = Kit.Box("WinFort", _winTop, 109.6f, 158.4f, 140.8f, 123.2f);
             _winFortImg = wfRt.gameObject.AddComponent<Image>();
             _winFortImg.preserveAspect = true;
             _winFortImg.raycastTarget = false;
 
-            Kit.Label(_winTop, "result.complete", 56f, 248f, 248f, 28f, 21f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
+            Kit.Label(_winTop, "result.complete", 56f, 284f, 248f, 28f, 21f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
 
-            _winCoinsRow = Kit.Box("CoinsRow", _winTop, 80f, 280f, 200f, 30f);
+            _winCoinsRow = Kit.Box("CoinsRow", _winTop, 80f, 316f, 200f, 30f);
             Kit.Img(_winCoinsRow, "icon_coin", 56f, 2f, 26f, 26f, Shade.Soft, contain: true);
             _winCoinsText = Kit.Label(_winCoinsRow, null, 88f, 0f, 96f, 30f, 22f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleLeft, wrap: false);
 
@@ -90,10 +121,10 @@ namespace IMS.View
             _lossBottom = Kit.Block("LossBottom", Root, UiEdge.Bottom);
 
             Kit.Img(_lossTop, "container_torn_pennant", 8f, 54f, 324f, 500f, Shade.Pop, contain: false);
-            Kit.Label(_lossTop, "result.partial", 92f, 130f, 194f, 32f, 23f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
+            Kit.Label(_lossTop, "result.partial", 82f, 115f, 216f, 40f, 28f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
 
             // 8-segment seal ring with node's fort inside
-            const float rx = 148f, ry = 184f, rs = 84f;
+            const float rx = 148f, ry = 196f, rs = 84f;
             Kit.Img(_lossTop, "container_seal_ring", rx, ry, rs, rs, Shade.Soft, contain: false);
             for (int i = 0; i < SegmentCount; i++)
             {
@@ -105,7 +136,7 @@ namespace IMS.View
             _lossFortImg.preserveAspect = true;
             _lossFortImg.raycastTarget = false;
 
-            _lossPercentText = Kit.Label(_lossTop, null, 96f, 282f, 188f, 28f, 18f, title: true, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
+            _lossPercentText = Kit.Label(_lossTop, null, 96f, 155f, 188f, 24f, 15f, title: false, colour: Ink.Dark, align: TextAnchor.MiddleCenter, wrap: false);
 
             RetryButton = Kit.Main(_lossBottom, "result.retry", 60f, 636f, 240f, 64f, OnRetryClicked);
             LossMapButton = Kit.Tag(_lossBottom, "result.map", 110f, 708f, 140f, 48f, OnMapClicked, 13f);
@@ -135,9 +166,12 @@ namespace IMS.View
                 int coins = session.LastCoinsPaid;
                 bool showCoins = coins > 0;
                 _winCoinsRow.gameObject.SetActive(showCoins);
-                if (showCoins)
+                if (showCoins && (_coins != coins || _coinLanguage != Kit.Loc.Current))
                 {
-                    _winCoinsText.text = "+" + Kit.Loc.FormatNumber(coins);
+                    _coins = coins;
+                    _coinLanguage = Kit.Loc.Current;
+                    for (int i = 0; i < _coinSteps.Length; i++)
+                        _coinSteps[i] = "+" + Kit.Loc.FormatNumber((long)coins * i / (_coinSteps.Length - 1));
                 }
 
                 NodeDef nextNode = FindNextNode(session.Catalog, node);
@@ -148,16 +182,11 @@ namespace IMS.View
                     NextButton.Interactable = session.Progress.IsNodeUnlocked(nextNode);
                 }
 
-                if (isNewResult)
-                {
-                    _starClock = 0f;
-                    _animatingStars = !Host.ReducedMotion;
-                }
-                ApplyStarScales();
+                if (isNewResult) _starClock = 0f;
+                AnimateWin();
             }
             else
             {
-                _animatingStars = false;
                 _lossFortImg.sprite = LoadFortSprite(node.Fort, captured: false);
                 _lossPercentText.text = Kit.Loc.T("result.broken", Kit.Loc.FormatNumber(result.Percent));
 
@@ -169,45 +198,65 @@ namespace IMS.View
             }
         }
 
-        public override void Tick(float dt)
+        private static Sprite Cell(Texture2D atlas, int index)
         {
-            if (!_animatingStars || !_winTop.gameObject.activeSelf) return;
-            _starClock += dt;
-            ApplyStarScales();
-            float totalDur = Mathf.Max(0, _earnedStars - 1) * StarStagger + StarPopDuration;
-            if (_starClock >= totalDur)
-            {
-                _animatingStars = false;
-            }
+            if (atlas == null) return UiKit.Sprite(index == 8 ? "bit_unlock_rays" : "icon_star_full");
+            float size = atlas.width / 4f;
+            Rect rect = new Rect(index % 4 * size, (3 - index / 4) * size, size, size);
+            return Sprite.Create(atlas, rect, new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
-        private void ApplyStarScales()
+        public override void Tick(float dt)
         {
+            if (!_winTop.gameObject.activeSelf) return;
+            if (_starClock < 2.5f)
+            {
+                _starClock += dt;
+                AnimateWin();
+            }
+            if (!Host.ReducedMotion) _rays.Rotate(0f, 0f, 9f * dt);
+        }
+
+        private void AnimateWin()
+        {
+            if (Host.ReducedMotion) _starClock = 2.5f;
+            if (_starClock == 0f || Host.ReducedMotion) _rays.localRotation = Quaternion.identity;
+
+            if (_winCoinsRow.gameObject.activeSelf)
+                _winCoinsText.text = _coinSteps[(int)(Mathf.Clamp01(_starClock / 0.7f) * (_coinSteps.Length - 1))];
+
             for (int i = 0; i < 3; i++)
             {
-                bool earned = i < _earnedStars;
-                _starFullRects[i].gameObject.SetActive(earned);
-                if (!earned) continue;
+                float age = _starClock - i * StarStagger;
+                bool visible = i < _earnedStars && age >= 0f;
+                _starFullRects[i].gameObject.SetActive(visible);
+                float scale = 1.7f - 0.7f * EaseOutBack(age / StarPopDuration);
+                _starFullRects[i].localScale = Vector3.one * scale;
+                float t = (age - 0.09f) / 0.3f;
+                for (int j = 0; j < 5; j++)
+                {
+                    RectTransform spark = _sparks[i * 5 + j];
+                    bool lit = visible && t >= 0f && t < 1f;
+                    spark.gameObject.SetActive(lit);
+                    if (!lit) continue;
+                    float angle = (j * 72f + 18f) * Mathf.Deg2Rad;
+                    spark.anchoredPosition = new Vector2(120f + i * 64f, -131f)
+                        + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (18f + 24f * t);
+                    spark.localScale = Vector3.one * (1f - t);
+                }
+            }
 
-                if (Host.ReducedMotion || !_animatingStars)
-                {
-                    _starFullRects[i].localScale = Vector3.one;
-                    continue;
-                }
-                float local = (_starClock - i * StarStagger) / StarPopDuration;
-                if (local <= 0f)
-                {
-                    _starFullRects[i].localScale = Vector3.zero;
-                }
-                else if (local >= 1f)
-                {
-                    _starFullRects[i].localScale = Vector3.one;
-                }
-                else
-                {
-                    float s = EaseOutBack(local);
-                    _starFullRects[i].localScale = new Vector3(s, s, 1f);
-                }
+            for (int i = 0; i < _paper.Length; i++)
+            {
+                RectTransform piece = _paper[i];
+                float delay = (i * 17 % 40) * 0.02f;
+                float t = (_starClock - delay) / (2.5f - delay - (i % 8) * 0.09f);
+                piece.gameObject.SetActive(t >= 0f && t < 1f && _starClock < 2.5f);
+                if (!piece.gameObject.activeSelf) continue;
+                float x = 12f + i * 83 % 336 + 16f * Mathf.Sin(i + 9f * t);
+                piece.anchoredPosition = new Vector2(x, 10f - (Root.rect.height + 20f) * t);
+                piece.localRotation = Quaternion.Euler(0f, 0f, i * 47f + t * 540f);
+                piece.localScale = new Vector3(Mathf.Cos(i + t * 14f), 1f, 1f);
             }
         }
 

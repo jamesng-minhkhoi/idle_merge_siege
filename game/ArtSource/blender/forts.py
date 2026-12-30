@@ -16,6 +16,7 @@ animatable child objects:
 from __future__ import annotations
 
 import math
+import random
 from typing import List, Tuple
 
 import bpy
@@ -105,6 +106,35 @@ def _add_arch_voussoirs(pb: PartBuilder, y_pos: float, z_center: float, style_a:
         )
 
 
+def _add_masonry(pb: PartBuilder, x0: float, x1: float, z0: float, z1: float, y: float, styles: Sequence[str], seed: int, keep: float = 0.24) -> None:
+    """A few raised blocks in staggered courses, so a wall reads as built stone."""
+    rng = random.Random(seed)
+    row_h, row, z = 0.27, 0, z0 + 0.14
+    while z < z1 - 0.08:
+        x = x0 + (0.0 if row % 2 else 0.22)
+        while x < x1 - 0.20:
+            w = min(rng.uniform(0.34, 0.50), x1 - x)
+            if rng.random() < keep and w > 0.2:
+                pb.add(make_bevel_box((w - 0.04, 0.07, row_h - 0.05), bevel=0.018, segments=1, mat=xform((x + w / 2, y, z))), styles[rng.randrange(len(styles))])
+            x += w
+        z += row_h
+        row += 1
+
+
+def _add_round_tower(pb: PartBuilder, cx: float, cy: float, r: float, top: float, roof_h: float, stone: str, trim: str, roof: str) -> None:
+    pb.add(
+        make_lathe([(0.0, 0.0), (r * 1.30, 0.0), (r * 1.22, 0.35), (r, 0.62), (r * 0.96, top - 0.45), (r * 1.16, top - 0.22), (r * 1.18, top), (0.0, top)], segments=14, smooth=True, sharp_angle_deg=46.0, mat=xform((cx, cy, 0.0))),
+        stone,
+    )
+    pb.add(make_lathe([(r * 0.97, top * 0.56), (r * 1.09, top * 0.56), (r * 1.09, top * 0.56 + 0.11), (r * 0.97, top * 0.56 + 0.11)], segments=14, cap_bottom=False, cap_top=False, mat=xform((cx, cy, 0.0))), trim)
+    pb.add(
+        make_lathe([(0.0, top - 0.02), (r * 1.46, top - 0.02), (r * 1.22, top + roof_h * 0.26), (r * 1.27, top + roof_h * 0.28), (r * 0.86, top + roof_h * 0.56), (r * 0.90, top + roof_h * 0.58), (r * 0.36, top + roof_h * 0.86), (0.0, top + roof_h)], segments=16, smooth=True, sharp_angle_deg=35.0, mat=xform((cx, cy, 0.0))),
+        roof,
+    )
+    pb.add(make_sphere(r * 0.15, u_segments=8, v_segments=5, mat=xform((cx, cy, top + roof_h + r * 0.06))), "gold")
+    pb.add(make_bevel_box((0.17, 0.12, 0.40), bevel=0.03, segments=1, mat=xform((cx, cy - r * 0.94, top * 0.76))), "rune_glow")
+
+
 # ---------------------------------------------------------------------------
 # 1. RuneCitadel — single broad keep, large round `seal`, 3 shaped affinity gems
 # ---------------------------------------------------------------------------
@@ -113,51 +143,32 @@ def build_rune_citadel() -> bpy.types.Object:
     parts: List[PartBuilder] = []
     body = PartBuilder("fort_body", pivot=(0.0, 0.0, 0.0))
 
-    # Wide battered stone foundation wing flanks matching GateFort footprint
-    body.add(
-        make_bevel_box((1.92, 1.38, 2.38), bevel=0.058, segments=1, taper_top=(0.90, 0.90), mat=xform((1.72, 0.06, 1.19))),
-        "stone_ivory",
-        mirror_x=True,
-    )
-    # Massive central broad keep rising proud & unified above the flanking wings
-    body.add(
-        make_bevel_box((2.96, 1.48, 2.00), bevel=0.062, segments=1, taper_top=(0.94, 0.92), mat=xform((0.0, 0.08, 2.86))),
-        "stone_ivory",
-    )
+    # Dusk-stone wings and a proud keep, with a round tower at each corner
+    body.add(make_bevel_box((1.92, 1.10, 1.96), bevel=0.05, segments=1, taper_top=(0.96, 0.92), mat=xform((1.60, 0.10, 0.98))), "stone_dusk", mirror_x=True)
+    body.add(make_bevel_box((2.60, 1.30, 1.90), bevel=0.06, segments=1, taper_top=(0.95, 0.92), mat=xform((0.0, 0.14, 2.80))), "stone_dusk")
+    _add_round_tower(body, -2.30, -0.02, 0.60, 2.55, 1.25, "stone_ivory", "stone_trim", "roof_violet")
+    _add_round_tower(body, 2.30, -0.02, 0.60, 2.55, 1.25, "stone_ivory", "stone_trim", "roof_violet")
+    _add_round_tower(body, -1.30, 0.42, 0.40, 4.00, 1.05, "stone_ivory_alt", "stone_trim", "roof_violet")
+    _add_round_tower(body, 1.30, 0.42, 0.40, 4.00, 1.05, "stone_ivory_alt", "stone_trim", "roof_violet")
+    _add_masonry(body, -1.12, 1.12, 2.10, 3.60, -0.50, ("stone_ivory_alt", "stone_dusk", "stone_base"), 11)
+    _add_masonry(body, 0.98, 1.78, 0.10, 1.80, -0.47, ("stone_ivory_alt", "stone_base"), 12)
+    _add_masonry(body, -1.78, -0.98, 0.10, 1.80, -0.47, ("stone_ivory_alt", "stone_base"), 13)
     # Dark interior backing behind doors
     body.add(make_bevel_box((1.62, 0.16, 1.88), bevel=0.02, segments=1, mat=xform((0.0, 0.34, 0.94))), "wood_dark")
     # Threshold step & flanking plinths
     body.add(make_bevel_box((2.00, 0.58, 0.12), bevel=0.028, segments=1, mat=xform((0.0, -0.34, 0.05))), "stone_base")
     body.add(make_bevel_box((0.46, 0.46, 0.16), bevel=0.028, segments=1, mat=xform((1.16, -0.78, 0.08))), "stone_base", mirror_x=True)
 
-    # Diagonal stepped buttresses reinforcing the broad bastion
-    body.add(
-        make_bevel_box((0.44, 0.54, 1.88), bevel=0.036, segments=1, taper_top=(0.74, 0.58), mat=xform((2.46, -0.44, 0.94))),
-        "stone_trim",
-        mirror_x=True,
-    )
-    body.add(
-        make_bevel_box((0.36, 0.48, 2.74), bevel=0.034, segments=1, taper_top=(0.78, 0.70), mat=xform((1.42, -0.58, 1.37))),
-        "stone_trim",
-        mirror_x=True,
-    )
-
-    # Gold/stone upper cornices + broad stepped citadel roof parapet
-    body.add(make_bevel_box((5.44, 1.48, 0.16), bevel=0.030, segments=1, mat=xform((0.0, 0.02, 2.40))), "stone_trim")
-    body.add(make_bevel_box((3.16, 1.56, 0.18), bevel=0.032, segments=1, mat=xform((0.0, 0.06, 3.88))), "stone_trim")
-    # Slate pyramid cap crown atop single broad keep
-    body.add(
-        make_bevel_box((2.48, 1.24, 0.58), bevel=0.042, segments=1, taper_top=(0.48, 0.56), mat=xform((0.0, 0.10, 4.26))),
-        "roof_slate",
-    )
-    # Parapet merlons across keep crown & lower wings
-    for mx in (-1.12, -0.56, 0.0, 0.56, 1.12):
-        body.add(make_bevel_box((0.36, 0.28, 0.30), bevel=0.03, segments=1, mat=xform((mx, -0.54, 4.08))), "stone_ivory_alt" if mx == 0.0 else "stone_ivory")
-    for sx in (-2.28, -1.78, 1.78, 2.28):
-        body.add(make_bevel_box((0.34, 0.28, 0.28), bevel=0.03, segments=1, mat=xform((sx, -0.46, 2.60))), "stone_ivory")
+    # Cornices, battlements and a tall violet keep roof with a gold ridge
+    body.add(make_bevel_box((3.90, 1.20, 0.14), bevel=0.03, segments=1, mat=xform((0.0, 0.08, 2.02))), "stone_trim")
+    body.add(make_bevel_box((2.78, 1.42, 0.16), bevel=0.03, segments=1, mat=xform((0.0, 0.12, 3.78))), "stone_trim")
+    body.add(make_bevel_box((2.30, 1.16, 0.86), bevel=0.05, segments=1, taper_top=(0.40, 0.30), mat=xform((0.0, 0.16, 4.28))), "roof_violet")
+    body.add(make_bevel_box((1.02, 0.20, 0.12), bevel=0.03, segments=1, mat=xform((0.0, 0.16, 4.74))), "gold")
+    for mx in (-0.96, -0.48, 0.0, 0.48, 0.96):
+        body.add(make_bevel_box((0.30, 0.26, 0.28), bevel=0.03, segments=1, mat=xform((mx, -0.46, 3.98))), "stone_ivory")
 
     # Recessed stone socket bezels framing the 3 affinity gems in front! (Zero overlap w/ seal)
-    socket_specs = [(-1.92, -0.60, 1.54, 0.34), (0.0, -0.68, 3.52, 0.30), (1.92, -0.60, 1.54, 0.34)]
+    socket_specs = [(-1.36, -0.60, 1.54, 0.30), (0.0, -0.68, 3.52, 0.30), (1.36, -0.60, 1.54, 0.30)]
     for sx, sy, sz, sr in socket_specs:
         body.add(
             make_lathe([(0.0, -0.05), (sr, -0.05), (sr + 0.04, 0.04), (0.0, 0.04)], segments=8, mat=xform((sx, sy, sz), (90.0, 0.0, 0.0))),
@@ -170,8 +181,8 @@ def build_rune_citadel() -> bpy.types.Object:
 
     # Central gatehouse arch & hanging banners
     _add_arch_voussoirs(body, -0.38, 0.92, "gold", "stone_trim")
-    _add_banner_drape(body, 2.38, -0.64, 2.16)
-    _add_banner_drape(body, -2.38, -0.64, 2.16)
+    _add_banner_drape(body, 2.30, -0.74, 2.02)
+    _add_banner_drape(body, -2.30, -0.74, 2.02)
     # Corner boulders/grass grounding base
     body.add(make_icosphere(0.24, subdivisions=1, scale=(1.2, 0.85, 0.56), mat=xform((2.58, -0.64, 0.13))), "stone_rock", mirror_x=True)
     parts.append(body)
@@ -182,9 +193,9 @@ def build_rune_citadel() -> bpy.types.Object:
     parts.append(seal)
 
     # Three DISTINCTLY SHAPED affinity gems: FLAME, LEAF, SNOWFLAKE!
-    gem_ember = PartBuilder("gem_ember", pivot=(-1.92, -0.69, 1.54))
+    gem_ember = PartBuilder("gem_ember", pivot=(-1.36, -0.69, 1.54))
     gem_ember.add(
-        make_flame_tongue(height=0.40, width=0.14, curve_x=0.04, curve_y=0.0, segments=6, mat=xform((-1.92, -0.70, 1.36), (0.0, 0.0, 0.0), (1.0, 0.45, 1.0))),
+        make_flame_tongue(height=0.40, width=0.14, curve_x=0.04, curve_y=0.0, segments=6, mat=xform((-1.36, -0.70, 1.36), (0.0, 0.0, 0.0), (1.0, 0.45, 1.0))),
         "crystal_ember",
     )
     parts.append(gem_ember)
@@ -196,14 +207,14 @@ def build_rune_citadel() -> bpy.types.Object:
     )
     parts.append(gem_grove)
 
-    gem_frost = PartBuilder("gem_frost", pivot=(1.92, -0.69, 1.54))
+    gem_frost = PartBuilder("gem_frost", pivot=(1.36, -0.69, 1.54))
     for i in range(6):
         ang = i * 60.0
         gem_frost.add(
-            make_bevel_box((0.068, 0.052, 0.36), bevel=0.010, segments=1, mat=xform((1.92, -0.70, 1.54), (0.0, ang, 0.0))),
+            make_bevel_box((0.068, 0.052, 0.36), bevel=0.010, segments=1, mat=xform((1.36, -0.70, 1.54), (0.0, ang, 0.0))),
             "crystal_frost",
         )
-    gem_frost.add(make_icosphere(0.08, subdivisions=0, mat=xform((1.92, -0.72, 1.54))), "ice_glow")
+    gem_frost.add(make_icosphere(0.08, subdivisions=0, mat=xform((1.36, -0.72, 1.54))), "ice_glow")
     parts.append(gem_frost)
 
     door_left = PartBuilder("door_left", pivot=(0.76, -0.18, 0.0))
@@ -214,7 +225,7 @@ def build_rune_citadel() -> bpy.types.Object:
     _add_fort_door_leaf(door_right, -1.0)
     parts.append(door_right)
 
-    parts.append(_add_flag_part("flag", 0.0, 0.10, 4.52, "banner_red"))
+    parts.append(_add_flag_part("flag", 0.0, 0.16, 4.80, "banner_red"))
 
     return finalize_model("IMS_Env_RuneCitadel", parts, ao_dist=0.65, ao_rays=16)
 
