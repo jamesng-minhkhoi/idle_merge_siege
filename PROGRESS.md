@@ -34,8 +34,11 @@ All three maturity rounds are used. Final independent score: 5.5 of 10 in art, s
 
 - **2026-12-30, look corrected (D37).** The built game did not match the approved picture. Owner approved a repaint with its own texture per material. Release is on hold until it is in the game. Template rules 2.13 (gate GA) added.
 
+- **2026-12-30, 17:00, new look in the game.** Battle view, 8 of 12 painted troops, and all 12 other screens in the approved style (stand-in panels and buttons). EditMode 56 of 56; PlayMode 63 passed, 1 failed (map still shows the old Phoenix picture), 1 skipped. Compared by the lead with the approved pictures on the Design board; the owner has not yet judged these screens.
+
 ## Next
-0. New look: tiles and 12 troops, interface parts (`.worker/T51` to `T54`), one battle screen in Unity beside the approved picture, then ranks 2 and 3, other lands and screens, icon, store pictures.
+0. Queued for 21:09 (`.worker/T59_later.sh`, `T60_ui.sh`, `T63_map.sh`): red Flame Knight, Phoenix, Moss Guardian, Snow Golem, Winter Spirit; panel parts, icons, broken gate; map meadow, map stop, win fort. Then cut out, place, compare, test.
+0b. Then: small fort pictures, ranks 2 and 3, lands autumn, snow, ember, icon, store pictures; gate GA evidence (side by side, zoom, cold look).
 Needs `OWNER_STEPS.md`. Then: set ID, publisher and links (`site/settings.json`, `UiLinks`), signed builds, store records, TestFlight and Play test, phone checks, gate GR, submission, release.
 
 ## Waiting (human only, collected for one list at the end)
@@ -49,8 +52,8 @@ Needs `OWNER_STEPS.md`. Then: set ID, publisher and links (`site/settings.json`,
 
 ## Workers
 - A = agy gemini-helium-high. No shell in headless mode: briefs start with `.worker/RULES_A.md`; the lead runs the tests.
-- B = codex, in use. Unity itself runs one at a time.
-- Quota 2026-12-30 13:28: A weekly 49%, five-hour 100%.
+- B = codex, out of credits since 2026-12-30 (budget 0). Unity itself runs one at a time.
+- Quota 2026-12-30 17:04: A weekly 35%, five-hour 53%; its picture limit resets about 21:05.
 
 ## Disk
 About 4 to 5 GB free on 2026-12-30, under the 15 GB floor. A phone build needs 5 to 6 GB for a while, so none is started until there is room. After a build delete `game/Library/Bee/artifacts` and `game/Library/Bee/Android`.
