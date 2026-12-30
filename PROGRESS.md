@@ -62,6 +62,8 @@ Needs `OWNER_STEPS.md`. Then: set ID, publisher and links (`site/settings.json`,
 About 4 to 5 GB free on 2026-12-30, under the 15 GB floor. A phone build needs 5 to 6 GB for a while, so none is started until there is room. After a build delete `game/Library/Bee/artifacts` and `game/Library/Bee/Android`.
 
 ## Store pages, 30 Dec evening (build 2)
-- App Store: build 2, texts, 3 iPhone and 3 iPad pictures, review notes filled in the page. NOT saved: Apple needs a phone number for the review contact (owner types it). Not submitted.
-- Google Play saved: privacy policy, ads, sign-in, government, advertising ID, financial, health, target age 13+, data safety, English listing with AI labels on all pictures, category Strategy, contact email and website, closed test countries (all except China mainland).
-- Google Play open: content rating (its terms need the owner's yes), tester list (owner confirms "Internal Testers"), Android file (owner drags it), trader status (owner), then send for review. Public release needs 12 testers for 14 days.
+- App Store: 1.0 (2) SUBMITTED for review 30 Dec about 18:56, up to 48 hours. Manual release: approval makes nothing public.
+- Google Play: 16 changes submitted 30 Dec about 19:05 (closed test Alpha with build 2, tester list Internal Testers, listing, rating, all forms). Google runs quick checks first, then review, usually up to 7 days.
+- Google rating answers: mild fantasy violence against humans and creatures, childlike style, unrealistic, seen from a distance, no blood; everything else no. Internal test holds an unused draft of the same file.
+- Owner still: trader address and phone in both stores; at least 12 testers accept the invite and stay 14 days; back up the Android key and its Keychain password.
+- Next: check both reviews; tonight's paintings; build 3 (build number 3) with new icon and store pictures; other 14 store languages.
