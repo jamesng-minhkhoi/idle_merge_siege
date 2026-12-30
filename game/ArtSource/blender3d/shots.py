@@ -6,8 +6,8 @@ rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 sc.render.engine = 'BLENDER_EEVEE'; sc.eevee.taa_render_samples = 24; sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = True
 sc.world = sc.world or bpy.data.worlds.new('w'); sc.world.use_nodes = True; sc.world.node_tree.nodes['Background'].inputs[0].default_value = (.80,.86,1,1); sc.world.node_tree.nodes['Background'].inputs[1].default_value = .55
 s = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN')); sc.collection.objects.link(s); s.data.energy = 3.0; s.data.color = (1,.94,.82); s.data.angle = .15; s.rotation_euler = (math.radians(48), 0, math.radians(-32))
-c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(c); sc.camera = c; c.data.type = 'ORTHO'; c.data.ortho_scale = 3.3
-def cam(az, el=24, z=1.2):
+c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(c); sc.camera = c; c.data.type = 'ORTHO'; c.data.ortho_scale = 2.95
+def cam(az, el=18, z=1.10):
     e, t = math.radians(el), math.radians(az); d = Vector((math.sin(t)*math.cos(e), -math.cos(t)*math.cos(e), math.sin(e))); c.location = Vector((0,0,z))+d*10; c.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
 def act(n):
     rig.animation_data_create(); rig.animation_data.action = bpy.data.actions[n]

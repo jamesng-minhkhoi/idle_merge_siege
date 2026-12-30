@@ -105,6 +105,23 @@ def lin(h):
 
 # name: shadow, middle, light, edge, pattern
 PAINT = {
+ # colours read from the owner's reference pictures
+ 'silver': ('#5a6a88','#aab6c8','#e6ecf3','#ffffff','clean'),
+ 'bsteel': ('#3564a8','#86b2e2','#d6e8fa','#ffffff','clean'),
+ 'navy':   ('#121b30','#22365f','#34507f','#5c7fb4','clean'),
+ 'capeb':  ('#1646a8','#2f7ce8','#5fa8ff','#9ccbff','clean'),
+ 'plumeb': ('#0d4fc4','#1f86ff','#62b8ff','#b4deff','strand'),
+ 'boots':  ('#1f1c26','#3b3743','#57525f','#847d8c','clean'),
+ 'trim':   ('#a35f14','#e8a233','#ffcf62','#fff0b0','clean'),
+ 'dark':   ('#120d10','#1d1518','#1d1518','#33272a','clean'),
+ 'castle': ('#86694a','#c9aa80','#e8cfa6','#fff0d0','block'),
+ 'castle2':('#6d5338','#ab8c66','#cfb38a','#f2dcb6','block'),
+ 'tile':   ('#6d1c12','#b5361f','#d6522f','#ff9a6c','block'),
+ 'wood':   ('#3a2116','#6b432b','#8a5a3a','#b98352','plank'),
+ 'pole':   ('#4b2d1a','#80512f','#a8713f','#d8a468','plank'),
+ 'flag':   ('#8a1c17','#cf3527','#ee5b43','#ffa283','clean'),
+ 'bush':   ('#2f5216','#5a8526','#86ad38','#c3dc6c','clean'),
+ 'flame':  ('#f07a12','#ffb52b','#ffe27a','#fffbd0','glow'),
  'steel':  ('#3f3b42','#7d7776','#aaa39c','#efe7da','metal'),
  'steel_d':('#38363d','#6a666b','#8f8a8c','#b9b3ad','metal'),
  'gold':   ('#7a430c','#cf8a1e','#efb53c','#ffe08a','metal'),
@@ -118,7 +135,7 @@ PAINT = {
  'emblem': ('#2f8fe0','#5cc0ff','#8fdcff','#d4f4ff','plain'),
  'stone':  ('#5d5148','#97897b','#b8aa99','#d9ccb9','stone'),
  'soil':   ('#33421a','#4c6424','#5f7a2c','#7d9a3a','grass'),
- 'grass':  ('#3f5a18','#667f26','#869f33','#b4cc58','grass'),
+ 'grass':  ('#4b651b','#758f2b','#97b03c','#c3d868','grass'),
  'leaf':   ('#4b7a1f','#7eaf36','#a6d150','#d3ee86','plain'),
 }
 _mats = {}
@@ -158,7 +175,7 @@ def material(name):
     top = rng(sep.outputs[2], -.7, .9)
     S, M, H, E = lin(sh), lin(mid), lin(li), lin(edge)
     col = mix(S, M, rng(top, .08, .62)); col = mix(col, H, rng(top, .60, 1., 0, .85))
-    brush = nz(7, 2, dist=1.2); col = mix(col, S, rng(brush, .52, .75, 0, .35)); col = mix(col, H, rng(brush, .46, .28, 0, .35))
+    brush = nz(7, 2, dist=1.2); bk = .12 if kind in ('clean', 'strand') else .35; col = mix(col, S, rng(brush, .52, .75, 0, bk)); col = mix(col, H, rng(brush, .46, .28, 0, bk))
     if kind == 'metal':
         col = mix(col, S, rng(nz(16, 2), .66, .70, 0, .55)); col = mix(col, E, rng(nz(5, 6, (1, 1, 7)), .60, .72, 0, .3))
     if kind == 'cloth': col = mix(col, S, rng(nz(4, 2, (6, 6, .8)), .5, .68, 0, .5)); col = mix(col, H, rng(nz(60, 1), .55, .7, 0, .18))
@@ -171,13 +188,21 @@ def material(name):
         v = nd('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); val(v.inputs['Scale'], 5.5); L.new(pos, v.inputs[0])
         v2 = nd('ShaderNodeTexVoronoi'); val(v2.inputs['Scale'], 5.5); L.new(pos, v2.inputs[0]); s2 = nd('ShaderNodeSeparateColor'); L.new(v2.outputs['Color'], s2.inputs[0])
         col = mix(col, S, rng(s2.outputs[0], .55, .9, 0, .55)); col = mix(col, E, rng(s2.outputs[1], .6, .9, 0, .5)); col = mix(col, E, rng(v.outputs[0], .035, .0, 0, .75))
+    if kind == 'strand': col = mix(col, S, rng(nz(4, 1, (5, .7, .7)), .52, .60, 0, .45)); col = mix(col, E, rng(nz(5, 1, (5, .6, .6)), .60, .68, 0, .45))
+    if kind in ('block', 'plank'):
+        isl = geo.outputs['Random Per Island']; col = mix(col, S, rng(isl, .55, 1., 0, .22)); col = mix(col, H, rng(isl, .4, 0., 0, .25))
+        if kind == 'block': col = mix(col, S, rng(nz(9, 6, dist=.6), .585, .60, 0, .35))
+        else: col = mix(col, S, rng(nz(5, 4, (9, 9, .5)), .54, .60, 0, .55))
+    if kind in ('clean', 'strand', 'block'):   # painted light from the upper left, as in the pictures
+        dd = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], dd.inputs[0]); val(dd.inputs[1], Vector((.38, -.56, .74)))
+        col = mix(col, H, rng(dd.outputs['Value'], .55, .85, 0, .55)); col = mix(col, E, rng(dd.outputs['Value'], .90, .955, 0, .55 if kind != 'block' else .15))
     # dark creases, then worn light edges
     ao = nd('ShaderNodeAmbientOcclusion', samples=16); val(ao.inputs['Distance'], .34)
     dark = tuple(a*b for a, b in zip(S[:3], (.42, .36, .48)))+(1,)
-    col = mix(dark, col, rng(ao.outputs[1], .10, .92))
+    col = mix(dark, col, rng(ao.outputs[1], .10, .92)) if kind not in ('block', 'plank', 'glow') else col
     bv = nd('ShaderNodeBevel', samples=8); val(bv.inputs[0], .026 if kind != 'plain' else .008)
     d = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(bv.outputs[0], d.inputs[0]); L.new(geo.outputs['Normal'], d.inputs[1])
-    wear = mul(rng(d.outputs['Value'], .985, .86), rng(nz(9, 3), .34, .55, .35, 1.)); wear = mul(wear, rng(ao.outputs[1], .45, .8))
+    wear = mul(rng(d.outputs['Value'], .985, .86), rng(nz(9, 3), .34, .55, .35, 1.)); wear = mul(wear, rng(ao.outputs[1], .45, .8)) if kind not in ('block', 'plank') else wear
     col = mix(col, E, mul(wear, .8 if kind in ('metal', 'stone', 'ice') else .45))
     em = nd('ShaderNodeEmission'); L.new(col, em.inputs[0]); out = nd('ShaderNodeOutputMaterial'); L.new(em.outputs[0], out.inputs[0])
     _mats[name] = m; return m
@@ -199,6 +224,15 @@ def join(name, rig=None):
     if rig:
         ob.parent = rig; ob.modifiers.new('rig', 'ARMATURE').object = rig
     ob.select_set(False); return ob
+
+def outline(ob, width=.016, colour='#2a1c22'):
+    """dark line round the shape: a flipped shell, which the phone can draw the same way"""
+    m = bpy.data.materials.get('Outline')
+    if not m:
+        m = bpy.data.materials.new('Outline'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+        e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = lin(colour); o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(e.outputs[0], o.inputs[0])
+        m.use_backface_culling = True; m.use_backface_culling_shadow = True
+    ob.data.materials.append(m); s = ob.modifiers.new('line', 'SOLIDIFY'); s.thickness = width; s.offset = 1; s.use_flip_normals = True; s.use_rim = False; s.material_offset = 1
 
 def bake(ob, path, size=1024, samples=32):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = samples
