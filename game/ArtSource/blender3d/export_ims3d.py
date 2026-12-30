@@ -9,6 +9,7 @@ import bpy
 import os
 import sys
 import struct
+import json
 import math
 import shutil
 from mathutils import Vector
@@ -30,14 +31,19 @@ FORT_HITS = (
 )
 
 
+MIRROR = False   # troops only: flips left and right so the weapon is seen in the hand of the approved picture
+
+
 def bpos(v):
     """Blender (x, y, z) -> Unity (x, z, y)."""
-    return (float(v.x), float(v.z), float(v.y))
+    return (float(-v.x if MIRROR else v.x), float(v.z), float(v.y))
 
 
 def bquat(q):
     """Blender quaternion (w, x, y, z) -> Unity (x, y, z, w) = (-x, -z, -y, w)."""
     q = q.normalized()
+    if MIRROR:
+        return (float(-q.x), float(q.z), float(q.y), float(q.w))
     return (float(-q.x), float(-q.z), float(-q.y), float(q.w))
 
 
@@ -92,7 +98,7 @@ def build_mesh(name, tex_name, outline_flag, items):
                     verts.append((pos_u, norm_u, uv, bones4, weights4))
                 tri_idx.append(idx)
             # Reverse winding for Unity left-handed space
-            indices.extend((tri_idx[0], tri_idx[2], tri_idx[1]))
+            indices.extend(tri_idx if MIRROR else (tri_idx[0], tri_idx[2], tri_idx[1]))
     return {
         'name': name,
         'texture': tex_name,
@@ -186,13 +192,16 @@ def assign_action(rig, action):
 
 def export_unit(unit_id, outdir):
     os.makedirs(outdir, exist_ok=True)
+    global MIRROR
     sc = bpy.context.scene
+    MIRROR = bool(sc.get('ims_mirror', unit_id == 'F01'))
+    own_clips = json.loads(sc.get('ims_clips', '{}'))
     blend_dir = os.path.dirname(os.path.abspath(bpy.data.filepath)) if bpy.data.filepath else os.getcwd()
 
     rig = next((o for o in bpy.data.objects if o.type == 'ARMATURE'), None)
     if rig is None:
         raise RuntimeError('No armature found in unit blend file')
-    knight = bpy.data.objects.get('IceKnight')
+    knight = bpy.data.objects.get('IceKnight') or bpy.data.objects.get('Body')
     if knight is None:
         knight = next((o for o in bpy.data.objects if o.type == 'MESH' and (o.parent == rig or any(m.type == 'ARMATURE' for m in o.modifiers))), None)
     base = bpy.data.objects.get('Base')
@@ -302,6 +311,7 @@ def export_unit(unit_id, outdir):
     out_fps = 30.0
     clips = []
     for clip_name, action_name, loop_flag in UNIT_CLIPS:
+        action_name = own_clips.get(clip_name, action_name)
         action = bpy.data.actions.get(action_name)
         if action is None:
             avail = ', '.join(sorted(a.name for a in bpy.data.actions))
@@ -360,7 +370,7 @@ def export_unit(unit_id, outdir):
 
     out_path = os.path.join(outdir, f'{unit_id}.bytes')
     write_ims3d(out_path, bones, meshes, clips)
-    copy_texture(blend_dir, 'IceKnight.png', f'{unit_id}.png', outdir, knight)
+    copy_texture(blend_dir, sc.get('ims_tex', 'IceKnight.png'), f'{unit_id}.png', outdir, knight)
     copy_texture(blend_dir, 'Base.png', 'Base.png', outdir, base)
 
 
