@@ -1,0 +1,20 @@
+{
+  "screens": ["merge", "scout", "formation", "siege", "map", "table"],
+  "headlines": {
+    "en": ["Merge troops", "Scout the fort first", "Place them well", "Break the gate", "200 forts", "No ads.\nWorks offline."],
+    "es": ["Fusiona tropas", "Explora primero el fuerte", "Colócalas bien", "Derriba la puerta", "200 fuertes", "Sin anuncios.\nJuega sin conexión."],
+    "pt-BR": ["Combine tropas", "Espie o forte primeiro", "Posicione bem as tropas", "Derrube o portão", "200 fortes", "Sem anúncios.\nJogue offline."],
+    "fr": ["Fusionne tes troupes", "Observe d’abord le fort", "Place bien tes troupes", "Brise la porte", "200 forts", "Sans pub.\nJoue hors ligne."],
+    "de": ["Truppen verschmelzen", "Erst die Festung ausspähen", "Truppen klug aufstellen", "Das Tor durchbrechen", "200 Festungen", "Keine Werbung.\nOffline spielbar."],
+    "it": ["Unisci le truppe", "Esplora prima il forte", "Schierale con cura", "Sfonda il portone", "200 forti", "Niente pubblicità.\nGioca offline."],
+    "ru": ["Объединяй отряды", "Сначала разведай форт", "Расставь отряды с умом", "Разбей врата", "200 фортов", "Без рекламы.\nИграй без сети."],
+    "pl": ["Łącz oddziały", "Najpierw zbadaj fort", "Dobrze ustaw oddziały", "Rozbij bramę", "200 fortów", "Bez reklam.\nGraj offline."],
+    "tr": ["Birlikleri birleştir", "Önce kaleyi keşfet", "Birlikleri iyi yerleştir", "Kapıyı kır", "200 kale", "Reklam yok.\nÇevrimdışı oyna."],
+    "id": ["Gabungkan pasukan", "Intai benteng dulu", "Atur posisi pasukan", "Hancurkan gerbang", "200 benteng", "Tanpa iklan.\nMain offline."],
+    "vi": ["Ghép quân", "Trinh sát pháo đài trước", "Bố trí quân khéo léo", "Phá cổng", "200 pháo đài", "Không quảng cáo.\nChơi ngoại tuyến."],
+    "ja": ["兵士を合成", "まずは砦を偵察", "兵士をうまく配置", "門を破れ", "200の砦", "広告なし。\nオフラインで遊べる。"],
+    "ko": ["병사를 합쳐요", "먼저 성채를 정찰해요", "병사를 잘 배치해요", "성문을 부숴요", "성채 200곳", "광고 없이\n오프라인으로 즐겨요"],
+    "zh-Hans": ["合成士兵", "先侦察堡垒", "巧妙布阵", "攻破城门", "200座堡垒", "没有广告。\n可以离线玩。"],
+    "zh-Hant": ["合成士兵", "先偵察堡壘", "巧妙布陣", "攻破城門", "200座堡壘", "沒有廣告。\n可以離線玩。"]
+  }
+}
