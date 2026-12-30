@@ -14,7 +14,7 @@ def rel(o):   # when each stone lets go, by which hit reaches it
     if g.startswith('tl_') or (g == 'tl' and c.z > .95): return 24
     if g.startswith('door'): return 64
     if g in ('arch',) and c.z > 1.0: return 104
-    if g == 'gate' and c.z > 1.75 - .5*(c.x > 0): return 104
+    if g == 'gate' and c.z > 2.0 - .75*(c.x > 0): return 104
     if g.startswith('keep') and (g != 'keep' or c.z > 1.0): return 104
     return None
 def hide(o, at):

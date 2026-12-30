@@ -72,3 +72,9 @@ About 4 to 5 GB free on 2026-12-30, under the 15 GB floor. A phone build needs 5
 - Troops and fort must be real 3D. Public release on hold (both stores) until this is in the game. Apple build 2 stays in review with manual release: do not release it.
 - First: one 3D troop, animated, in the engine beside the approved picture. Then the owner judges it. Tonight's flat troop paintings are reference only.
 - HUD faults seen: stand-in buttons and panel, small cards and text, green side bands, troops overlapping tiles, flat and 3D troops mixed.
+
+## 3D samples, 30 Dec 20:30 (D38, D39)
+- On the Design board, waiting for the owner's review: Ice Knight second try, 3D fort (707 pieces) with a physics collapse. Blender renders only, NOT in the game.
+- Owner asked for agy to do the coding; Claude briefs, renders and checks. Render everything: `zsh .worker/render3d.sh full`.
+- After approval: lighter models, into Unity (collapse as recorded movement per piece), HUD sample on the board, then the other troops.
+- Disk about 1.6 GB free; a store build needs about 15 GB.

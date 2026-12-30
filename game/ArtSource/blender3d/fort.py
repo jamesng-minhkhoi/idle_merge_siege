@@ -29,13 +29,14 @@ def flag(group, x, y, z, s=1):
     f = lambda u, v: Vector((x+.03+u*.50*s, y+.05*s*sin(u*6.5), z+.58*s-v*.30*s*(1-.25*u)-.05*u*s+.03*sin(u*6)*s))
     keep(group, patch('flag', f, 10, 3, .02, 'flag', None))
 def roof(group, cx, cy, r, z, h, rows=4, n=14):
-    """overlapping tiles; each row a little steeper"""
+    """overlapping tiles; slightly concave roof line, thick lower lip, two brick-red tones"""
     for k in range(rows):
-        a, b = k/rows, (k+1)/rows; ra, rb = r*(1-a)**1.08, r*(1-b)**1.08; za, zb = z+h*a**1.02, z+h*b**1.02; m = max(5, n-2*k)
+        a, b = k/rows, (k+1)/rows; ra, rb = r*(1-a)**1.32, r*(1-b)**1.32; za, zb = z+h*a, z+h*b; m = max(5, n-2*k)
         for i in range(m):
-            wedge(group, cx, cy, ra*.80, ra, 2*pi*(i+.5*(k%2))/m+.01, 2*pi*(i+1+.5*(k%2))/m-.01, za-.05, zb+.045, 'tile', ra+.035, max(rb, .02)+.035, bevel=.016, n=1)
+            mat = 'tile' if (i+k) % 2 == 0 else 'tile2'
+            wedge(group, cx, cy, ra*.78, ra, 2*pi*(i+.5*(k%2))/m+.01, 2*pi*(i+1+.5*(k%2))/m-.01, za-.055, zb+.040, mat, ra+.068, max(rb, .02)+.024, bevel=.022, n=1)
 def tower(g, cx, cy, r, h, flagsize=1.):
-    """footing, courses, flared crown with battlements, pointed roof"""
+    """footing, courses, wider flared crown with visible dark window gaps, concave roof"""
     zs = 0; k = 0
     while zs < h-.01:
         hh = (h-.40)/3 if k else .40; rr = r*1.14 if k == 0 else r*(1.03-.05*zs/h); m = 7
@@ -43,21 +44,28 @@ def tower(g, cx, cy, r, h, flagsize=1.):
             a = 2*pi*(i+.5*(k%2))/m; wedge(g, cx, cy, rr*.62, rr, a+.005, a+2*pi/m-.005, zs, zs+hh-.003, 'castle' if R() > .15 else 'castle2', None, None, .018, 3)
         zs += hh; k += 1
     for i in range(9):
-        a = 2*pi*i/9; wedge(g+'_top', cx, cy, r*.6, r*1.22, a+.01, a+2*pi/9-.01, zs, zs+.20, 'castle2', r*1.0, r*1.24); wedge(g+'_top', cx, cy, r*.7, r*1.24, a+.01, a+2*pi/9-.01, zs+.20, zs+.42, 'castle')
-        wedge(g+'_top', cx, cy, r*.86, r*1.26, a+.15, a+2*pi/9-.15, zs+.42, zs+.80, 'castle')
-    keep(g+'_top', lathe('dark', [(r*.85,zs+.40),(r*.85,zs+.84)], 'dark', None, 14, at=(cx,cy,0)))
-    roof(g+'_roof', cx, cy, r*1.40, zs+.80, r*1.22); flag(g+'_roof', cx, cy, zs+.80+r*1.17, flagsize)
-    for z in (h*.52,): # window
-        keep(g, prism('win', [(-.07,0),(.07,0),(.07,.20),(.04,.27),(-.04,.27),(-.07,.20)], cy-r*1.03, cy-r*.8, 'dark', None, Matrix.Translation((cx,0,z)), .0))
+        a = 2*pi*i/9; wedge(g+'_top', cx, cy, r*.6, r*1.32, a+.01, a+2*pi/9-.01, zs, zs+.22, 'castle2', r*1.0, r*1.34); wedge(g+'_top', cx, cy, r*.7, r*1.34, a+.01, a+2*pi/9-.01, zs+.22, zs+.42, 'castle')
+        wedge(g+'_top', cx, cy, r*.96, r*1.36, a+.20, a+2*pi/9-.20, zs+.42, zs+.88, 'castle')
+    keep(g+'_top', lathe('dark', [(r*1.02,zs+.40),(r*1.02,zs+.90)], 'dark', None, 16, at=(cx,cy,0)))
+    roof(g+'_roof', cx, cy, r*1.54, zs+.88, r*1.30); flag(g+'_roof', cx, cy, zs+.88+r*1.22, flagsize)
+    for z in (h*.54,): # window
+        keep(g, prism('win', [(-.07,0),(.07,0),(.07,.20),(.04,.27),(-.04,.27),(-.07,.20)], cy-r*1.04, cy-r*.78, 'dark', None, Matrix.Translation((cx,0,z)), .0))
 def bannerflag(g, x, y, z, w, h):
     keep(g, tube('rod', [(x-w*.62,y,z),(x+w*.62,y,z)], (.028,.028), 'pole', None, 8, 1, 1, Vector((0,1,0))))
     o = [(-w/2,0),(w/2,0),(w/2,-h*.74),(0,-h),(-w/2,-h*.74)]
     keep(g, prism('cloth', o, y-.03, y+.0, 'trim', None, Matrix.Translation((x,0,z)), .008)); q = .84; keep(g, prism('cloth2', [(a*q, b*q-.05) for a, b in o], y-.045, y-.01, 'flag', None, Matrix.Translation((x,0,z)), .006))
-    keep(g, prism('mark', [(a*w*.62, b*h*.50-h*.43) for a, b in FLAME], y-.062, y-.03, 'trim', None, Matrix.Translation((x,0,z)), .008))
-FLAME = [(0,-.5),(.28,-.38),(.38,-.12),(.26,.16),(.17,.02),(.10,.26),(0,.56),(-.12,.28),(-.17,.04),(-.27,.20),(-.38,-.10),(-.28,-.38)]
+    keep(g, prism('mark', [(a*w*.80, b*h*.56-h*.43) for a, b in FLAME], y-.064, y-.030, 'trim', None, Matrix.Translation((x,0,z)), .008))
+    dw, dh, dy = w*.145, h*.135, -h*.47
+    keep(g, prism('hole', [(0, dy-dh), (dw, dy), (0, dy+dh), (-dw, dy)], y-.076, y-.056, 'flag', None, Matrix.Translation((x,0,z)), .004))
+FLAME = [(0,-.48),(.26,-.40),(.41,-.16),(.38,.08),(.27,.26),(.18,.04),(.12,.34),(0,.58),(-.12,.34),(-.18,.04),(-.27,.26),(-.38,.08),(-.41,-.16),(-.26,-.40)]
 def torch(x, y):
     keep('still', lathe('stand', [(.23,0),(.23,.10),(.13,.17),(.12,.52),(.24,.62),(.27,.76),(.18,.77)], 'pole', None, 12, at=(x,y,0), bevel=.01))
-    keep('flame', lathe('fl', [(.03,.70),(.19,.83),(.20,.96),(.11,1.17),(.0,1.42)], 'flame', None, 10, at=(x,y,0), angle=80, wob=lambda a, z: 1+.15*sin(3*a+z*9)))
+    # stylised 3-tongue flame: orange outside, glowing yellow core visible front & back
+    keep('flame', tube('fl_c', [(x,y,.72),(x,y,.92),(x-.02,y,1.16),(x+.03,y,1.38),(x+.01,y,1.50)], (.11,.20,.14,.065,.006), 'flame_o', None, 10, .82, 3, Vector((0,1,0))))
+    keep('flame', tube('fl_l', [(x-.08,y,.74),(x-.19,y-.01,.92),(x-.24,y-.01,1.08),(x-.18,y,1.24)], (.065,.115,.065,.006), 'flame_o', None, 8, .78, 3, Vector((0,1,0))))
+    keep('flame', tube('fl_r', [(x+.08,y,.74),(x+.19,y+.01,.94),(x+.24,y+.01,1.11),(x+.17,y,1.27)], (.065,.115,.065,.006), 'flame_o', None, 8, .78, 3, Vector((0,1,0))))
+    keep('flame', lathe('fl_core', [(.04,.74),(.14,.86),(.13,1.00),(.07,1.14),(.0,1.24)], 'flame_y', None, 10, sx=1.0, sy=.72, at=(x,y-.095,0), angle=80))
+    keep('flame', lathe('fl_core_b', [(.035,.74),(.12,.86),(.11,.98),(.05,1.10),(.0,1.18)], 'flame_y', None, 8, sx=1.0, sy=.65, at=(x,y+.095,0), angle=80))
 # ---- gatehouse
 AW, AH = .78, 1.12        # half width and spring height of the arch
 Y0, D = -.30, .62
@@ -94,8 +102,8 @@ for s in (-1, 1):
 bannerflag('door_c', 0, Y0-.17, 1.62, .70, 1.25)
 keep('still', prism('inside', [(-AW,0),(AW,0),(AW,AH),(AW*.7,AH+AW*.7),(0,AH+AW),(-AW*.7,AH+AW*.7),(-AW,AH)], Y0+.28, Y0+.30, 'dark', None, None, 0))
 # ---- keep behind the gate, towers, side walls
-tower('keep', 0, .75, .80, 2.05, .9)
-tower('tl', -2.42, .05, .60, 1.70); tower('tr', 2.42, .05, .60, 1.70)
+tower('keep', 0, .75, .80, 2.12, .9)
+tower('tl', -2.42, .05, .55, 1.96); tower('tr', 2.42, .05, .55, 1.96)
 for s, g in ((-1, 'wl'), (1, 'wr')):
     for r in range(3):
         for i in range(2): block(g, s*(3.24+.62*i+(.12 if r % 2 else 0)), .10+.06*i, .21+.42*r, .61, .46, .415, 'castle' if R() > .25 else 'castle2')
@@ -107,13 +115,13 @@ for i in range(34):
 for r in range(6):
     for i in range(3+r%2): block('still', (i-(1+.5*(r%2)))*.46+.03*(R()-.5), -.86-r*.33, .0, .43, .30, .09, 'castle2' if R() > .4 else 'castle', 0, .03, .03)
 def bush(x, y, s):
-    """leafy clump: many small pointed leaves round a dark core"""
+    """leafy clump: fewer, larger, rounder overlapping leaves in two greens"""
     for i in range(3):
-        cx, cy, cz, r = x+(i-1)*.22*s, y+.05*s*(i%2), (.17+.10*(i == 1))*s, (.20+.05*(i == 1))*s; keep('still', ball('core', (cx,cy,cz), (r,r*.9,r), 'bush', None, 8, 6))
-        for k in range(26):
-            z = 1-1.45*(k+.5)/26; a = k*2.4; n = Vector((sqrt(max(0,1-z*z))*cos(a), sqrt(max(0,1-z*z))*sin(a), z)); q = n.to_track_quat('Z', 'X').to_matrix() @ Matrix.Rotation(R()*6,3,'Z'); L = .105*s
-            v = [Vector((cx,cy,cz))+n*r*1.0+q @ Vector(p)*L for p in ((-1.0,0,-.1),(0,.62,.12),(1.1,0,.32),(0,-.62,.12),(0,0,.42))]
-            keep('still', solid('leaf', v, [(0,1,4),(1,2,4),(2,3,4),(3,0,4)], 'bush', None, None, 0, 10))
+        cx, cy, cz, r = x+(i-1)*.24*s, y+.05*s*(i%2), (.17+.10*(i == 1))*s, (.20+.05*(i == 1))*s; keep('still', ball('core', (cx,cy,cz), (r,r*.92,r*.95), 'bush', None, 8, 5))
+        for k in range(8):
+            z = 1.0 - 1.32*(k+.4)/8.0; a = k*2.399 + i*1.1; n = Vector((sqrt(max(0,1-z*z))*cos(a), sqrt(max(0,1-z*z))*sin(a), z)); q = n.to_track_quat('Z', 'X').to_matrix() @ Matrix.Rotation(R()*6,3,'Z'); L = .155*s*(.9+.22*R())
+            mat = 'bush2' if (z > .15 or k % 2 == 0) else 'bush'
+            keep('still', ball('leaf', Vector((cx,cy,cz))+n*r*.88, (L*1.08, L*.90, L*.52), mat, None, 6, 3, rot=q.to_4x4()))
 for x, y, s in ((-3.05,-.62,1.2),(3.10,-.60,1.15),(-1.86,-.62,.8),(1.88,-.60,.85),(-3.9,-.15,1.1),(3.95,-.1,1.),(-2.3,-.95,.7),(2.55,-.92,.7)): bush(x, y, s)
 for x, y, s in ((-2.65,-.80,.30),(2.75,-.78,.32),(-3.55,-.60,.26),(3.55,-.66,.24)): keep('still', lathe('rock', [(0,-.05),(s,-.02),(s*1.05,s*.45),(s*.55,s*.95),(0,s)], 'castle2', None, 7, at=(x,y,0), bevel=.03, angle=20, wob=lambda a, z: 1+.12*sin(2*a+x)))
 # ---- one texture for everything, then back to separate stones
