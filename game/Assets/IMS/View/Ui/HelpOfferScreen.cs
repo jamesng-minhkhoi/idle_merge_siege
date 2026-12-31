@@ -11,6 +11,8 @@ namespace IMS.View
     public sealed class HelpOfferScreen : UiScreen
     {
         public Action ShowMe;
+        private readonly RectTransform _confirmation;
+        private readonly RectTransform _diagram;
 
         public UiButton ShowMeButton { get; private set; }
         public UiButton BackButton { get; private set; }
@@ -20,9 +22,14 @@ namespace IMS.View
             bool painted = PaintedLook.PaintedInterface;
             Root = Kit.Screen("HelpOfferScreen", parent, null, Ink.Veil);
 
+            _confirmation = Kit.Block("ConfirmDraft", Root, UiEdge.Middle);
+            Kit.PaintedImg(_confirmation, "Paper", "card", 22f, 224f, 316f, 236f);
+            Kit.Label(_confirmation, "help.show", 46f, 248f, 268f, 40f, 21f, true, PaintedUi.InkDark);
+            Kit.Label(_confirmation, "help.reset", 48f, 298f, 264f, 130f, 16f, false, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
+            _diagram = Kit.Block("Middle", Root, UiEdge.Middle);
             if (painted)
             {
-                RectTransform midP = Kit.Block("Middle", Root, UiEdge.Middle);
+                RectTransform midP = _diagram;
                 Kit.PaintedImg(midP, "HelpCard", "card", 22f, 168f, 316f, 316f);
 
                 Kit.PaintedImg(midP, "TitlePill", "pill_dark", 52f, 184f, 256f, 42f);
@@ -76,7 +83,7 @@ namespace IMS.View
                 return;
             }
 
-            RectTransform middle = Kit.Block("Middle", Root, UiEdge.Middle);
+            RectTransform middle = _diagram;
             Kit.Img(middle, "container_chalk_slate", 18f, 112f, 324f, 376f, Shade.Pop, contain: false);
 
             Kit.Label(middle, "help.title", 48f, 168f, 264f, 30f, 22f, title: true, colour: new Color32(0xF2, 0xEB, 0xDA, 0xFF), align: TextAnchor.MiddleCenter, wrap: false);
@@ -95,6 +102,10 @@ namespace IMS.View
 
         public override void Refresh(string arg = null)
         {
+            bool draft = arg == "draft";
+            _diagram.gameObject.SetActive(!draft);
+            _confirmation.gameObject.SetActive(draft);
+            Kit.SetKey(ShowMeButton.Label, draft ? "help.apply" : "help.show");
         }
     }
 }

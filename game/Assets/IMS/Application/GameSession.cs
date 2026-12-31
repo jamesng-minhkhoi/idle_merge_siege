@@ -241,13 +241,25 @@ namespace IMS.App
             return SessionResult.Ok(_state);
         }
 
-        public DraftResult BuyOffer(int offerIndex)
+        public bool CanUndoRecruit
+        {
+            get { return _state == GameState.Draft && _currentDraft != null && _currentDraft.CanUndoRecruit; }
+        }
+
+        public bool UndoRecruit()
+        {
+            if (!CanUndoRecruit) return false;
+            _currentDraft = _currentDraft.UndoRecruit();
+            return true;
+        }
+
+        public DraftResult BuyOffer(int offerIndex, bool manual = true)
         {
             if (_state != GameState.Draft || _currentDraft == null)
             {
                 return new DraftResult(DraftResultCode.ShopClosed, "Not in Draft state.");
             }
-            return _currentDraft.Buy(offerIndex);
+            return _currentDraft.Buy(offerIndex, rememberRecruit: manual);
         }
 
         public DraftResult MoveOrMerge(CellRef from, CellRef to)
@@ -282,6 +294,7 @@ namespace IMS.App
             _currentFieldTick = 0;
             _currentSiegeBeat = 0;
             _lastCoinsPaid = 0;
+            _currentDraft.ForgetRecruit();
             _state = GameState.Field;
             return SessionResult.Ok(_state);
         }

@@ -70,14 +70,8 @@ namespace IMS.Tests.PlayMode
             Assert.IsFalse(PaintedLook.PaintedInterface);
         }
 
-        [UnityTest]
-        public IEnumerator Draft3dHud_PartsInsideSafeArea_NoOverlap_StartsBattle_Localised()
+        private void BuildDraftRouter()
         {
-            PaintedLook.Use3D(true);
-            ContentCatalog catalog = Boot.LoadCatalogFromResources();
-            Assert.IsNotNull(catalog, "Catalog missing from Resources/Content/.");
-
-            _session = PrepareDraftLevel(catalog, "L008");
             var settings = new SettingsStore(false);
             _loc = new Localization(settings);
             var text = new TextService(settings.Language);
@@ -94,7 +88,88 @@ namespace IMS.Tests.PlayMode
                 () => _session,
                 () => { },
                 labels => new BattlePlaybackController(_board, labels, text));
+        }
 
+        [UnityTest]
+        public IEnumerator ZeroPoints_PaintedCardsStayVisible() => CheckFinalPoint(false);
+
+        [UnityTest]
+        public IEnumerator ZeroPoints_World3DCardsStayVisible() => CheckFinalPoint(true);
+
+        private IEnumerator CheckFinalPoint(bool world3D)
+        {
+            PaintedLook.Use3D(world3D);
+            var progress = new ProgressState(0);
+            for (int i = 1; i < 9; i++) progress.BestStars["L" + i.ToString("D3")] = 3;
+            _session = new GameSession(Boot.LoadCatalogFromResources(), new ManualClock(1700000000L), progress);
+            _session.TutorialState[GuideController.KeyFirstLaunchDone] = true;
+            Assert.IsTrue(_session.OpenScout("L009").Success);
+            Assert.IsTrue(_session.EnterDraft().Success);
+            while (_session.CurrentDraft.Credits > 1) Assert.IsTrue(_session.BuyOffer(0).Success);
+            BuildDraftRouter();
+            _router.RefreshAll();
+            yield return null;
+
+            var before = _session.CurrentDraft.Snapshot();
+            var hud = _router.DraftHud;
+            Assert.IsTrue(_router.GetOfferButton(1).IsInteractable());
+            _router.GetOfferButton(1).onClick.Invoke();
+            _router.RefreshAll();
+            yield return null;
+            AssertSpentCards(hud, before, true);
+            Assert.AreEqual(DraftResultCode.ShopClosed, _session.BuyOffer(2).Code);
+            hud.UndoButton.Button.onClick.Invoke();
+            _router.RefreshAll();
+            yield return null;
+            Assert.AreEqual(1, _session.CurrentDraft.Credits);
+            Assert.AreEqual(before.RngState, _session.CurrentDraft.RngState);
+            Assert.AreEqual(before.Drought, _session.CurrentDraft.Drought);
+            CollectionAssert.AreEqual(before.Offers, _session.CurrentDraft.Offers);
+            Assert.IsFalse(hud.UndoButton.Interactable);
+            Assert.IsFalse(_session.UndoRecruit());
+            for (int i = 0; i < 3; i++) Assert.IsTrue(_router.GetOfferButton(i).IsInteractable());
+            _router.GetOfferButton(1).onClick.Invoke();
+            _session = GameSession.FromSaveData(_session.Catalog, new ManualClock(1700000000L), _session.ToSaveData());
+            _router.RefreshAll();
+            yield return null;
+            AssertSpentCards(hud, before, false);
+        }
+
+        private void AssertSpentCards(DraftHud hud, DraftSnapshot before, bool canUndo)
+        {
+            Assert.AreEqual(0, _session.CurrentDraft.Credits);
+            CollectionAssert.AreEqual(before.Offers, _session.CurrentDraft.Offers);
+            Assert.IsTrue(hud.UndoButton.gameObject.activeInHierarchy);
+            Assert.AreEqual(canUndo, hud.UndoButton.Button.IsInteractable());
+            foreach (int height in new[] { 1920, 2340, 2400 })
+            {
+                _router.ForceRebuildForRender(1080, height);
+                Rect undo = GetLocalBounds((RectTransform)hud.UndoButton.transform, hud.Root);
+                for (int i = 0; i < 3; i++)
+                {
+                    var card = _router.GetOfferButton(i);
+                    Assert.IsTrue(card.gameObject.activeInHierarchy);
+                    Assert.IsFalse(card.IsInteractable());
+                    var portrait = card.transform.Find("Content/Portrait").GetComponent<Image>();
+                    Assert.IsTrue(portrait.isActiveAndEnabled);
+                    Assert.IsNotNull(portrait.sprite);
+                    var name = card.transform.Find("Content/Name").GetComponent<Text>();
+                    Assert.IsTrue(name.isActiveAndEnabled);
+                    Assert.AreEqual(_loc.T("unit." + before.Offers[i]), name.text);
+                    Assert.IsFalse(undo.Overlaps(GetLocalBounds(hud.GetOfferRect(i), hud.Root)));
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Draft3dHud_PartsInsideSafeArea_NoOverlap_StartsBattle_Localised()
+        {
+            PaintedLook.Use3D(true);
+            ContentCatalog catalog = Boot.LoadCatalogFromResources();
+            Assert.IsNotNull(catalog, "Catalog missing from Resources/Content/.");
+
+            _session = PrepareDraftLevel(catalog, "L008");
+            BuildDraftRouter();
             var safeOverride = new Rect(0.02f, 0.04f, 0.96f, 0.90f);
             _router.SetSafeAreaOverride(safeOverride);
             _router.RefreshAll();
@@ -105,7 +180,9 @@ namespace IMS.Tests.PlayMode
             var safeAreaRt = canvasRt.Find("SafeArea") as RectTransform;
             Assert.IsNotNull(safeAreaRt, "SafeArea rect missing.");
 
-            var languages = new List<string> { "en", "de", "ja" };
+            int credits = _session.CurrentDraft.Credits;
+            _router.GetOfferButton(0).onClick.Invoke();
+            var languages = new List<string> { "en", "de", "ja", "vi", "it" };
             if (Localization.IsSupportedLanguage("ar"))
             {
                 languages.Add("ar");
@@ -155,11 +232,25 @@ namespace IMS.Tests.PlayMode
                 }
 
                 // Touch target floor: >= 120 px at 1080 wide (>= 40 logical units on 360-wide ref).
+                Assert.IsTrue(draft.UndoButton.gameObject.activeInHierarchy);
+                AssertInside((RectTransform)draft.UndoButton.transform, safeAreaRt, safeBounds, "Undo", lang);
+                AssertMinTouchTarget(draft.UndoButton, 48f, "Undo", lang);
+                Rect tip = GetLocalBounds(draft.TipStripRect, safeAreaRt);
+                for (int slot = 0; slot < BoardGeometry.ReserveSlotCount; slot++)
+                {
+                    RectTransform bench = (RectTransform)draft.Root.Find("BenchSlot" + slot);
+                    AssertInside(bench, safeAreaRt, safeBounds, "Bench", lang);
+                    Assert.IsFalse(GetLocalBounds(bench, safeAreaRt).Overlaps(tip));
+                    foreach (Graphic graphic in bench.GetComponentsInChildren<Graphic>())
+                        Assert.IsFalse(graphic.raycastTarget);
+                }
                 AssertMinTouchTarget(draft.PauseButton, 40f, "PauseButton", lang);
                 AssertMinTouchTarget(draft.FightButton, 40f, "FightButton", lang);
 
                 Rect fightBounds = GetLocalBounds((RectTransform)draft.FightButton.transform, safeAreaRt);
+                Rect undoBounds = GetLocalBounds((RectTransform)draft.UndoButton.transform, safeAreaRt);
                 Rect creditsBounds = GetLocalBounds(draft.CreditsPillRect, safeAreaRt);
+                Assert.IsFalse(undoBounds.Overlaps(fightBounds) || undoBounds.Overlaps(creditsBounds));
                 Assert.IsFalse(fightBounds.Overlaps(creditsBounds), "FightButton overlaps CreditsPill for " + lang);
 
                 var cardBounds = new Rect[3];
@@ -173,6 +264,7 @@ namespace IMS.Tests.PlayMode
                     AssertMinTouchTarget(cardBtn, 40f, "Offer_" + i, lang);
                     cardBounds[i] = GetLocalBounds(cardRt, safeAreaRt);
 
+                    Assert.IsFalse(cardBounds[i].Overlaps(undoBounds));
                     Assert.IsFalse(cardBounds[i].Overlaps(fightBounds), "Offer " + i + " overlaps FightButton for " + lang);
                     Assert.IsFalse(cardBounds[i].Overlaps(creditsBounds), "Offer " + i + " overlaps CreditsPill for " + lang);
                     for (int j = 0; j < i; j++)
@@ -192,7 +284,12 @@ namespace IMS.Tests.PlayMode
                 }
             }
 
-            // Ensure fight button starts battle and BattleHud shows top pills with no tray.
+            _router.DraftHud.UndoButton.Button.onClick.Invoke();
+            Assert.AreEqual(credits, _session.CurrentDraft.Credits);
+            Assert.IsTrue(_router.DraftHud.UndoButton.gameObject.activeInHierarchy);
+            Assert.IsFalse(_router.DraftHud.UndoButton.Interactable);
+
+            // Ensure fight button starts battle and BattleHud shows top pills with the objective frame.
             Assert.IsTrue(_loc.SetChoice("en"));
             _router.RefreshAll();
             yield return null;
@@ -217,12 +314,12 @@ namespace IMS.Tests.PlayMode
             Assert.IsTrue(battle.LevelPillRect.gameObject.activeInHierarchy, "Battle LevelPill should be visible.");
             Assert.IsTrue(battle.CoinsPillRect.gameObject.activeInHierarchy, "Battle CoinsPill should be visible.");
             Assert.IsTrue(battle.PauseButton.gameObject.activeInHierarchy, "Battle PauseButton should be visible.");
-            Assert.IsFalse(battle.TrayRect != null && battle.TrayRect.gameObject.activeInHierarchy,
-                "Battle screen must have no tray in 3D look.");
+            Assert.IsTrue(battle.TrayRect != null && battle.TrayRect.gameObject.activeInHierarchy,
+                "V3 objective frame missing.");
         }
 
         [UnityTest]
-        public IEnumerator Draft3dFraming_ReserveAboveTipStrip_FortGateBelowPills_AtTallAnd16x9()
+        public IEnumerator Draft3dFraming_ReserveBetweenTipAndTray_FortGateBelowPills_AtTallAnd16x9()
         {
             PaintedLook.Use3D(true);
             ContentCatalog catalog = Boot.LoadCatalogFromResources();
@@ -257,7 +354,7 @@ namespace IMS.Tests.PlayMode
                 draft.TipStripRect.gameObject.SetActive(true);
             }
 
-            int[][] sizes = { new[] { 1080, 2340 }, new[] { 1080, 1920 } };
+            int[][] sizes = { new[] { 1080, 2400 }, new[] { 1080, 2340 }, new[] { 1080, 1920 } };
             Camera cam = _board.Camera;
             RenderTexture prevRt = cam.targetTexture;
             float prevAspect = cam.aspect;
@@ -280,7 +377,8 @@ namespace IMS.Tests.PlayMode
                         _router.ForceRebuildForRender(w, h);
 
                         Assert.IsTrue(draft.TipStripRect.gameObject.activeInHierarchy, "TipStrip should be active at " + label);
-                        float tipTopY = GetScreenBounds(draft.TipStripRect, cam).yMax;
+                        float tipBottomY = GetScreenBounds(draft.TipStripRect, cam).yMin;
+                        float trayTopY = GetScreenBounds(draft.TrayRect, cam).yMax;
                         float levelPillBotY = GetScreenBounds(draft.LevelPillRect, cam).yMin;
                         float coinsPillBotY = GetScreenBounds(draft.TopCoinsPillRect, cam).yMin;
                         float pillsBotY = Mathf.Min(levelPillBotY, coinsPillBotY);
@@ -296,8 +394,9 @@ namespace IMS.Tests.PlayMode
                                 {
                                     Vector3 corner = new Vector3(center.x + sx * halfW, center.y, center.z + sz * halfD);
                                     Vector3 sp = cam.WorldToScreenPoint(corner);
-                                    Assert.Greater(sp.y, tipTopY,
-                                        "Reserve " + r + " corner (" + sx + "," + sz + ") y=" + sp.y + " must be above TipStrip top=" + tipTopY + " at " + label);
+                                    Assert.Less(sp.y, tipBottomY);
+                                    Assert.Greater(sp.y, trayTopY,
+                                        "Reserve " + r + " corner (" + sx + "," + sz + ") y=" + sp.y + " must be above tray top=" + trayTopY + " at " + label);
                                 }
                             }
                         }

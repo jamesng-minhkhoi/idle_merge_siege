@@ -687,6 +687,11 @@ namespace IMS.View
             return ImageToGroundWorld(q.BaseAnchor(UnitBaseRowT));
         }
 
+        public Vector3 GetReserveCenter(int index)
+        {
+            return ImageToGroundWorld(index == 0 ? _activeSpec.Reserve0 : _activeSpec.Reserve1);
+        }
+
         public Vector3 GetPlayerCellPosition(CellRef cell)
         {
             if (cell.Kind == CellKind.Board)

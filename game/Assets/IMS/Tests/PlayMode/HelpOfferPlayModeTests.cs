@@ -28,6 +28,47 @@ namespace IMS.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator DraftShowMe_BackPreservesLiveRecruit_ConfirmRestarts()
+        {
+            Boot boot = Boot.Instance;
+            var progress = new ProgressState(0);
+            for (int i = 1; i < 9; i++) progress.BestStars["L" + i.ToString("D3")] = 3;
+            var session = new GameSession(boot.Catalog, new ManualClock(1700000000L), progress);
+            Assert.IsTrue(session.OpenScout("L009").Success);
+            Assert.IsTrue(session.SelectPacks(new[] { Faction.Ember }).Success);
+            Assert.IsTrue(session.EnterDraft().Success);
+            boot.ReplaceSessionForTour(session);
+            GameRouter router = boot.Router;
+            int initial = session.CurrentDraft.Credits;
+            router.GetOfferButton(0).onClick.Invoke();
+            DraftSnapshot before = session.CurrentDraft.Snapshot();
+            Assert.AreEqual(initial - 1, before.Credits);
+            router.Tick(GuideController.StuckHelpSeconds + 1f);
+            Assert.IsTrue(router.DraftShowMeButton.gameObject.activeInHierarchy);
+            router.DraftShowMeButton.onClick.Invoke();
+            Assert.AreEqual(UiPage.HelpOffer, router.TopPage);
+            yield return null;
+            Assert.IsFalse(router.IsPlayingSolution);
+            router.Back();
+            Assert.IsTrue(session.CanUndoRecruit);
+            DraftSnapshot after = session.CurrentDraft.Snapshot();
+            CollectionAssert.AreEqual(before.Offers, after.Offers);
+            Assert.AreEqual(before.RngState, after.RngState);
+            Assert.AreEqual(before.Drought, after.Drought);
+            Assert.AreEqual(before.Credits, after.Credits);
+            Assert.AreEqual(before.ShopIndex, after.ShopIndex);
+            Assert.AreEqual(before.Squads.Count, after.Squads.Count);
+            Assert.AreEqual(before.Squads[0].UnitId, after.Squads[0].UnitId);
+            Assert.AreEqual(before.Squads[0].CellIndex, after.Squads[0].CellIndex);
+            Assert.AreEqual(before.Squads[0].CellKind, after.Squads[0].CellKind);
+            router.DraftShowMeButton.onClick.Invoke();
+            router.HelpOfferShowMeButton.onClick.Invoke();
+            Assert.IsTrue(router.IsPlayingSolution);
+            Assert.AreEqual(initial, session.CurrentDraft.Credits);
+            Assert.IsFalse(session.CanUndoRecruit);
+        }
+
+        [UnityTest]
         public IEnumerator ThreeLosses_AcceptHelp_PlaySolution_WinsWithTwoOrMoreStars()
         {
             Boot boot = Boot.Instance;
