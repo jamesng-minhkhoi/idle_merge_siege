@@ -492,8 +492,8 @@ namespace IMS.View
             }
             float baseRadius = baseWidth * visual.BaseScale * 0.5f;
             Vector3 camFwd = Quaternion.Euler(BoardView3D.Ims3dCameraPitch, 0f, 0f) * Vector3.forward;
-            // Shift along -camFwd so the tilted pill never Z-clips into the stone base rim (screen pos unchanged in ortho).
-            visual.RankPlate.transform.localPosition = new Vector3(0f, 0.04f, Ims3dUnitForwardOffsetZ - baseRadius - 0.02f) - camFwd * 0.22f;
+            // Shift along -camFwd past the troop one row nearer, so a tall troop never hides the rank behind it (screen pos unchanged in ortho).
+            visual.RankPlate.transform.localPosition = new Vector3(0f, 0.04f, Ims3dUnitForwardOffsetZ - baseRadius - 0.02f) - camFwd * 3f;
             visual.RankPlate.transform.localRotation = Ims3dPlateTilt;
 
             float starWorldSize = clampedTier >= 5 ? 0.155f : 0.175f;

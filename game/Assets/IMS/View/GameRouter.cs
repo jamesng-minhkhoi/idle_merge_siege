@@ -900,6 +900,7 @@ namespace IMS.View
             }
             _safeAreaRect.offsetMin = Vector2.zero;
             _safeAreaRect.offsetMax = Vector2.zero;
+            _board?.SetDraftSafeBottom(_safeAreaRect.anchorMin.y);
 
             if (PaintedLook.PaintedInterface && _canvasRect != null && (_draftHud != null || _battleHud != null))
             {

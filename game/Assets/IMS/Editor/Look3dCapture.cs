@@ -53,6 +53,8 @@ namespace IMS.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
+        private static double _from;
+
         private static void Watch()
         {
             _deadline = EditorApplication.timeSinceStartup + 180;
@@ -101,6 +103,8 @@ namespace IMS.EditorTools
                     board.ResetPlayerHighlightsForBattle();
                     Capture(boot, Path.Combine(_outputDir, "draft.png"), keepCanvas: true, CaptureWidth, CaptureHeight);
                     Capture(boot, Path.Combine(_outputDir, "draft_16x9.png"), keepCanvas: true, 1080, 1920);
+                    // iPhone 11 Pro with its notch and home bar.
+                    Capture(boot, Path.Combine(_outputDir, "draft_iphone.png"), keepCanvas: true, 1125, 2436, new Rect(0f, 34f / 812f, 1f, 734f / 812f));
                     Time.timeScale = 1f;
                     _stage = 1;
                     _wait = 0;
@@ -224,13 +228,45 @@ namespace IMS.EditorTools
                     Time.timeScale = 1f;
                     if (Environment.GetEnvironmentVariable("IMS_LOOK_FILM") != "1")
                     {
-                        Finish(0);
+                        _stage = 8;
+                        _wait = 0;
                         return;
                     }
                     Directory.CreateDirectory(Path.Combine(_outputDir, "film"));
                     _stage = 7;
                     _wait = 0;
                     _frame = 0;
+                    return;
+                }
+
+                // The real battle screen with its interface: stage 8 starts it, 9 shows the field, 10 the siege.
+                if (_stage == 8)
+                {
+                    GameSession battle = PrepareLevel(catalog);
+                    foreach (var move in new SolutionBook(Resources.Load<TextAsset>("Content/solutions").text).Find(LevelId, battle.SelectedPacks))
+                    {
+                        var moved = move.IsBuy ? battle.BuyOffer(move.OfferIndex) : battle.MoveOrMerge(move.From, move.To);
+                        if (!moved.Success) throw new InvalidOperationException(LevelId);
+                    }
+                    board.SetBattleView(false, true);
+                    boot.ReplaceSessionForTour(battle);
+                    boot.Router.DraftBattleButton.onClick.Invoke();
+                    _from = Time.timeAsDouble;
+                    _stage = 9;
+                    return;
+                }
+                if (_stage == 9 || _stage == 10)
+                {
+                    if (EditorApplication.timeSinceStartup > _deadline) throw new TimeoutException("Battle screen");
+                    if (_stage == 10 && boot.Router.Playback.Phase != BattlePhase.Siege)
+                    {
+                        _from = Time.timeAsDouble;
+                        return;
+                    }
+                    if (Time.timeAsDouble - _from < (_stage == 9 ? 2.0 : 0.6)) return;
+                    Capture(boot, Path.Combine(_outputDir, _stage == 9 ? "battle_hud.png" : "siege_hud.png"), keepCanvas: true);
+                    _from = Time.timeAsDouble;
+                    if (++_stage > 10) Finish(0);
                     return;
                 }
 
@@ -403,6 +439,8 @@ namespace IMS.EditorTools
                 pImg.sprite = f01;
                 pImg.enabled = true;
             }
+            Text name = offer.Find("Content/Name")?.GetComponent<Text>();
+            if (name != null) name.text = Boot.Instance.Router.Localization.T("unit.F01");
             Transform fTr = offer.Find("Content/Faction");
             Image fImg = fTr != null ? fTr.GetComponent<Image>() : null;
             if (fImg != null)
@@ -411,7 +449,7 @@ namespace IMS.EditorTools
             }
         }
 
-        private static void Capture(Boot boot, string path, bool keepCanvas, int width = CaptureWidth, int height = CaptureHeight)
+        private static void Capture(Boot boot, string path, bool keepCanvas, int width = CaptureWidth, int height = CaptureHeight, Rect? safeArea = null)
         {
             Camera cam = boot.WorldCamera;
             RenderTexture previous = cam.targetTexture;
@@ -426,7 +464,7 @@ namespace IMS.EditorTools
                 cam.aspect = (float)width / height;
                 boot.UpdateCameraFramingForAspect(cam.aspect);
                 boot.Board.SnapCamera();
-                boot.Router.SetSafeAreaOverride(new Rect(0, 0, 1, 1));
+                boot.Router.SetSafeAreaOverride(safeArea ?? new Rect(0, 0, 1, 1));
                 boot.Router.Canvas.enabled = keepCanvas;
                 if (keepCanvas)
                 {

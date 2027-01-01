@@ -96,9 +96,23 @@ namespace IMS.View
                 ribbon.anchoredPosition = new Vector2(0f, 84f);
                 ribbon.sizeDelta = new Vector2(336f, 54f);
                 Image plate = ribbon.gameObject.AddComponent<Image>();
-                SiegeFrame.Skin(plate, "paper");
+                if (_world3D)
+                {
+                    // Same quiet strip as the draft tip; the battle screen has no frame in the 3D look (D40).
+                    plate.sprite = Ui3d.PlainRoundedPill();
+                    plate.type = Image.Type.Sliced;
+                    plate.pixelsPerUnitMultiplier = 2.4f;
+                    plate.color = new Color(0.10f, 0.09f, 0.07f, 0.55f);
+                    ribbon.anchoredPosition = new Vector2(0f, 68f);
+                    ribbon.sizeDelta = new Vector2(336f, 40f);
+                }
+                else
+                {
+                    SiegeFrame.Skin(plate, "paper");
+                }
                 plate.raycastTarget = false;
-                _objective = Kit.Label(ribbon, null, 12f, 5f, 312f, 44f, 14f, true, PaintedUi.InkDark);
+                _objective = Kit.Label(ribbon, null, 12f, _world3D ? 2f : 5f, 312f, _world3D ? 36f : 44f, _world3D ? 13f : 14f, true,
+                    _world3D ? PaintedUi.InkLight : PaintedUi.InkDark);
             }
 
             if (_world3D)
@@ -165,12 +179,7 @@ namespace IMS.View
 
                 // No tray in Battle screen (3D look). Keep inactive placeholder so TrayRect stays readable.
                 _trayRect = UiKit.Rect("Tray", Root);
-                _trayRect.anchorMin = Vector2.zero;
-                _trayRect.anchorMax = Vector2.right;
-                _trayRect.pivot = new Vector2(.5f, 0f);
-                _trayRect.sizeDelta = new Vector2(0f, 148f);
-                _trayRect.anchoredPosition = Vector2.zero;
-                SiegeFrame.Add(_trayRect, "wood");
+                _trayRect.gameObject.SetActive(false);
 
                 // Compact speed toggle bottom-right, inside safe area (>= 120 px touch target).
                 SpeedButton = Make3dSpeedButton(Root, OnSpeedPressed);
@@ -199,8 +208,8 @@ namespace IMS.View
                 RectTransform sealRow3Rt = UiKit.Rect("SiegeSealRow", Root);
                 sealRow3Rt.anchorMin = new Vector2(0f, 0f);
                 sealRow3Rt.anchorMax = new Vector2(1f, 0f);
-                sealRow3Rt.offsetMin = new Vector2(12f, 21f);
-                sealRow3Rt.offsetMax = new Vector2(-70f, 51f);
+                sealRow3Rt.offsetMin = new Vector2(12f, 15f);
+                sealRow3Rt.offsetMax = new Vector2(-70f, 59f);
                 _traySealRow = sealRow3Rt.gameObject;
                 _traySeals[0] = BuildTraySealBar("SiegeBar_0", sealRow3Rt);
                 _traySeals[1] = BuildTraySealBar("SiegeBar_1", sealRow3Rt);
@@ -214,7 +223,6 @@ namespace IMS.View
                 _sealLayer = UiKit.Rect("SealLayer", Root);
                 UiKit.Stretch(_sealLayer);
                 _sealLayer.gameObject.SetActive(false);
-                FrameBattle();
                 return;
             }
 
@@ -552,7 +560,7 @@ namespace IMS.View
             UiKit.Stretch(art);
 
             var bg = art.gameObject.AddComponent<Image>();
-            SiegeFrame.Skin(bg, "dark");
+            if (_world3D) PaintedUi.ApplySliced(bg, "pill_dark"); else SiegeFrame.Skin(bg, "dark");
             bg.raycastTarget = false;
 
             RectTransform iconRt = UiKit.Rect("Likes", art);

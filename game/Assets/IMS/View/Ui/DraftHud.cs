@@ -38,10 +38,12 @@ namespace IMS.View
         private const float CreditH = 34f;
         private static readonly float[] SlotCentersX = { 78f, 180f, 282f };
 
-        private const float TrayHeight3D = 171f;
+        private const float TrayHeight3D = 148f;
+        private const float Bench3dWidth = 90f;
         private RectTransform _benchRail;
         private readonly RectTransform[] _benchRailCuts = new RectTransform[4];
         private RectTransform _undoLock;
+        private CanvasGroup _undoFade;
         private static readonly Color32 FightCream = new Color32(0xFF, 0xF1, 0xD0, 0xFF);
         private static readonly Color FightDisabledTint = new Color(0.75f, 0.75f, 0.75f, 1f);
         private static readonly Color TipStripDarkTint = new Color(0.06f, 0.08f, 0.06f, 0.68f);
@@ -321,7 +323,7 @@ namespace IMS.View
                 _tipStrip.anchorMax = new Vector2(0.96f, 0f);
                 _tipStrip.pivot = new Vector2(0.5f, 0f);
                 _tipStrip.sizeDelta = new Vector2(0f, 26f);
-                _tipStrip.anchoredPosition = new Vector2(0f, -64f);
+                _tipStrip.anchoredPosition = new Vector2(0f, TrayHeight3D + 4f);
                 var tip3Bg = _tipStrip.gameObject.AddComponent<Image>();
                 tip3Bg.sprite = Ui3d.PlainRoundedPill();
                 tip3Bg.type = Image.Type.Sliced;
@@ -336,7 +338,7 @@ namespace IMS.View
                 _tipText = Kit.LabelIn(tip3TxtRt, null, 12f, title: false, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
                 _tipStrip.gameObject.SetActive(false);
 
-                BuildRecruitFrame();
+                Build3dBench();
                 ApplySafeAreaOffsets();
                 return;
             }
@@ -607,6 +609,30 @@ namespace IMS.View
             slot.PortraitRect.offsetMin = Vector2.up * extra;
         }
 
+        // 3D look (D40): no wooden frame. The bench count stands left of the reserve tiles, undo stands right of them.
+        private void Build3dBench()
+        {
+            foreach (RectTransform slot in _benchSlots)
+            {
+                slot.GetComponent<Image>().enabled = false;
+                slot.Find("Rank").gameObject.SetActive(false); // the 3D troops carry their own stars
+            }
+            foreach (Text label in new[] { _capacity, _waiting })
+            {
+                Ui3d.ApplySliced(label.transform.parent.GetComponent<Image>(), "pill", "pill_dark");
+            }
+            ((RectTransform)_capacity.transform.parent).sizeDelta = new Vector2(Bench3dWidth, 46f);
+            _waiting.transform.parent.gameObject.SetActive(false); // joined with the bench count
+
+            var undo = (RectTransform)UndoButton.transform;
+            undo.anchorMin = undo.anchorMax = undo.pivot = new Vector2(0.5f, 0.5f);
+            undo.sizeDelta = new Vector2(Bench3dWidth, 48f);
+            Ui3d.ApplySliced(UndoButton.Art, "pill", "pill_dark");
+            UndoButton.Rest = UndoButton.Pressed = UndoButton.Art.sprite;
+            UndoButton.DimWhenDisabled = false; // the whole button fades instead
+            _undoFade = undo.gameObject.AddComponent<CanvasGroup>();
+        }
+
         private void BuildRecruitFrame()
         {
             SiegeFrame.Skin(_drawer, "wood");
@@ -700,7 +726,7 @@ namespace IMS.View
                 _topBlock.offsetMin = Vector2.zero;
                 _topBlock.offsetMax = Vector2.zero;
 
-                _tipStrip.anchoredPosition = new Vector2(0f, -64f);
+                _tipStrip.anchoredPosition = new Vector2(0f, TrayHeight3D + 4f);
                 return;
             }
             _trayRect.offsetMin = new Vector2(-_safeLeft, -_safeBottom);
@@ -934,7 +960,7 @@ namespace IMS.View
 
                 // Big portrait filling most of the cream card, bottom just above the star (>= 58% height).
                 RectTransform pRt = UiKit.Rect("Portrait", contentRt);
-                pRt.anchorMin = new Vector2(0.02f, 0.365f);
+                pRt.anchorMin = new Vector2(0.02f, 0.395f);
                 pRt.anchorMax = new Vector2(0.98f, 0.965f);
                 pRt.offsetMin = pRt.offsetMax = Vector2.zero;
                 Image pImg = pRt.gameObject.AddComponent<Image>();
@@ -958,17 +984,18 @@ namespace IMS.View
                 role.enabled = false;
                 role.raycastTarget = false;
 
-                // Star row beneath portrait (1.5x bigger).
+                // Star in the upper-right corner; the name has its place beneath the portrait.
                 RectTransform starRt = UiKit.Rect("RankStar", contentRt);
-                starRt.anchorMin = starRt.anchorMax = new Vector2(0.5f, 0.285f);
-                starRt.pivot = new Vector2(0.5f, 0.5f);
-                starRt.sizeDelta = new Vector2(21f, 21f);
+                starRt.anchorMin = starRt.anchorMax = starRt.pivot = Vector2.one;
+                starRt.sizeDelta = new Vector2(18f, 18f);
+                starRt.anchoredPosition = new Vector2(-4f, -4f);
                 Image starImg = starRt.gameObject.AddComponent<Image>();
                 starImg.sprite = starSprite;
                 starImg.preserveAspect = true;
                 starImg.raycastTarget = false;
 
                 Text name = CreateOfferName(contentRt);
+                SiegeFrame.Bounds(name.rectTransform, .04f, .205f, .96f, .39f);
 
                 // Brown pill with 1.3x coin and price at bottom of card.
                 RectTransform priceRt = UiKit.Rect("PricePlate", contentRt);
@@ -1286,6 +1313,13 @@ namespace IMS.View
                 _benchSlots[i].sizeDelta = new Vector2(width, width * 0.65f);
                 centre += pos * 0.5f;
             }
+            if (_world3D)
+            {
+                float x = (Root.rect.width - Bench3dWidth) * 0.5f - 6f;
+                _capacity.transform.parent.localPosition = new Vector2(-x, centre.y);
+                UndoButton.transform.localPosition = new Vector2(x, centre.y);
+                return;
+            }
             // The rail follows the projected slots. Its open centre leaves the world units visible.
             _benchRail.sizeDelta = new Vector2(0f, 62f);
             _benchRail.anchorMin = new Vector2(0f, .5f);
@@ -1375,7 +1409,8 @@ namespace IMS.View
             bool canUndo = session != null && session.CanUndoRecruit;
             UndoButton.gameObject.SetActive(_painted || canUndo);
             UndoButton.Interactable = canUndo;
-            if (_painted) _undoLock.gameObject.SetActive(!canUndo);
+            if (_undoFade != null) _undoFade.alpha = canUndo ? 1f : 0.45f;
+            if (_undoLock != null) _undoLock.gameObject.SetActive(!canUndo);
             _hasShop = node != null && node.Level >= 3 && draft != null;
             if (_painted && draft != null)
             {
@@ -1388,7 +1423,10 @@ namespace IMS.View
                 }
                 _capacity.text = Kit.Loc.T("bench.name") + "\n" + occupied + "/" + _benchSlots.Length;
                 UpdateReserveRail(draft);
-                _waiting.transform.parent.gameObject.SetActive(true);
+                if (_world3D)
+                    _capacity.text = Kit.Loc.T("bench.name") + " " + occupied + "/" + _benchSlots.Length + "\n" + Kit.Loc.T("bench.wait");
+                else
+                    _waiting.transform.parent.gameObject.SetActive(true);
             }
 
             if (_painted)
@@ -1422,7 +1460,8 @@ namespace IMS.View
                         _creditsPopTimer = 0.18f;
                     }
                     _lastCredits = draft.Credits;
-                    _creditsText.text = Kit.Loc.T("draft.points", Kit.Loc.FormatNumber(draft.Credits));
+                    _creditsText.text = _world3D ? Kit.Loc.FormatNumber(draft.Credits)
+                        : Kit.Loc.T("draft.points", Kit.Loc.FormatNumber(draft.Credits));
                     for (int i = 0; i < 3; i++)
                     {
                         RefreshOffer(i, session.Catalog, draft, node.MaxTier);
@@ -1594,7 +1633,7 @@ namespace IMS.View
             if (_painted)
             {
                 slot.FactionIcon.sprite = _world3D ? Ui3d.FactionBadge(faction) : PaintedUi.Sprite(PaintedUi.FactionIconName(faction));
-                slot.Name.color = canBuy ? PaintedUi.InkDark : PaintedUi.InkLight;
+                slot.Name.color = canBuy || _world3D ? PaintedUi.InkDark : PaintedUi.InkLight;
                 FitOfferName(slot);
                 slot.Button.RestTint = isMatch ? new Color(1f, .96f, .78f) : Color.white;
             }

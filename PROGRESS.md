@@ -2,8 +2,8 @@
 Updated 2027-01-01. Resume from here.
 
 ## Now
-3D look approved for the whole game (D40). Ice Knight, Snow Golem, Frost Witch and Flame Knight exist in 3D behind `PaintedLook.Use3D(true)`; the default is still the 2D look. The last three were shown on the Design board 1 Jan 2027, WAITING for the owner's review; then the other 8 troops, two or three at a time. Known: a tall troop hides the star plate of the troop behind it.
-QA branch `io/idle-merge-siege-qa-20261231` (11b0d88) checked 1 Jan: no conflicts, EditMode 68/68, PlayMode 82 passed, 0 failed, 1 skipped. Not merged: it replaces the approved 3D buttons with wooden frames. WAITING for the owner's choice.
+3D look approved for the whole game (D40). Ice Knight, Snow Golem, Frost Witch and Flame Knight exist in 3D behind `PaintedLook.Use3D(true)`; the default is still the 2D look. The last three were shown on the Design board 1 Jan 2027, WAITING for the owner's review; then the other 8 troops, two or three at a time. Star plates are now drawn in front of the troop ahead.
+QA branch `io/idle-merge-siege-qa-20261231` merged locally 1 Jan (b28080a) by the owner's decision (D41). The 3D look keeps the approved tray, cards and Fight button, plus undo, bench count and troop names; the 2D look is as the QA branch made it. Not pushed. Tests 1 Jan: EditMode 68/68, PlayMode 82 passed, 0 failed, 1 skipped (Film). The 3D draft camera now follows the phone's bottom safe area. Known: in battle, 3D troops show their stars twice (health bar and base).
 Stores: build 2 (2D look) waits for Apple review and is in Google's closed test. Never release build 2; the 3D game goes out as build 3.
 
 ## Done

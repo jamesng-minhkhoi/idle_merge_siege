@@ -177,6 +177,7 @@ namespace IMS.View
         private const float Ims3dBattleMinOrthoSize = 7.60f;
         private const float Ims3dBattleHalfWidth = 3.28f;
         private const float Ims3dBattleViewShift = 1.25f;
+        private float _draftSafeBottom;
         private readonly bool _painted;
         private readonly PaintedField _paintedField;
         private readonly PaintedUnitFactory _paintedUnitFactory;
@@ -407,6 +408,18 @@ namespace IMS.View
             ApplyCamera();
         }
 
+        /// <summary>
+        /// Share of the screen height the phone keeps free at the bottom. The draft tray and tip stand that much higher,
+        /// so the 3D draft view draws back a little: the reserve row rises with them and the fort's top stays in place.
+        /// </summary>
+        public void SetDraftSafeBottom(float share)
+        {
+            share = Mathf.Clamp(share, 0f, 0.08f);
+            if (!_usesIms3dField || Mathf.Abs(share - _draftSafeBottom) < 0.0005f) return;
+            _draftSafeBottom = share;
+            ApplyCamera();
+        }
+
         /// <summary>In battle there is no tray, so the scene glides down and the free room goes above the fort.</summary>
         public void SetBattleView(bool on, bool instant, bool result = false)
         {
@@ -481,14 +494,15 @@ namespace IMS.View
                 Vector3 fieldTarget = new Vector3(0f, 0f, Ims3dCameraTargetZ);
                 _camera.transform.rotation = fieldRot;
                 float glideT = Mathf.SmoothStep(0f, 1f, _glide);
-                Vector3 fieldBasePos = fieldTarget - (fieldRot * Vector3.forward) * 26f
-                    + (fieldRot * Vector3.up) * _battleViewTarget;
-                fieldBasePos = Vector3.Lerp(_glideStart, fieldBasePos, glideT);
-                _camera.transform.position = fieldBasePos + _shakeOffset;
                 bool inBattle = _battleViewTarget > 0.01f;
                 float targetOrtho = inBattle
                     ? Mathf.Max(Ims3dBattleMinOrthoSize, Ims3dBattleHalfWidth / safeAspect)
-                    : Mathf.Max(Ims3dMinOrthoSize, Ims3dHalfWidth / safeAspect);
+                    : Mathf.Max(Ims3dMinOrthoSize, Ims3dHalfWidth / safeAspect) * (1f + 1.5f * _draftSafeBottom);
+                float draftLift = inBattle ? 0f : 0.63f * _draftSafeBottom * 2f * targetOrtho;
+                Vector3 fieldBasePos = fieldTarget - (fieldRot * Vector3.forward) * 26f
+                    + (fieldRot * Vector3.up) * (_battleViewTarget - draftLift);
+                fieldBasePos = Vector3.Lerp(_glideStart, fieldBasePos, glideT);
+                _camera.transform.position = fieldBasePos + _shakeOffset;
                 _camera.orthographicSize = (_glide < 1f && _orthoStart > 0.1f)
                     ? Mathf.Lerp(_orthoStart, targetOrtho, glideT)
                     : targetOrtho;

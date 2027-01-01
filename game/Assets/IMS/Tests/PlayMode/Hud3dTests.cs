@@ -289,7 +289,7 @@ namespace IMS.Tests.PlayMode
             Assert.IsTrue(_router.DraftHud.UndoButton.gameObject.activeInHierarchy);
             Assert.IsFalse(_router.DraftHud.UndoButton.Interactable);
 
-            // Ensure fight button starts battle and BattleHud shows top pills with the objective frame.
+            // Ensure fight button starts battle and BattleHud shows top pills with no tray.
             Assert.IsTrue(_loc.SetChoice("en"));
             _router.RefreshAll();
             yield return null;
@@ -314,12 +314,12 @@ namespace IMS.Tests.PlayMode
             Assert.IsTrue(battle.LevelPillRect.gameObject.activeInHierarchy, "Battle LevelPill should be visible.");
             Assert.IsTrue(battle.CoinsPillRect.gameObject.activeInHierarchy, "Battle CoinsPill should be visible.");
             Assert.IsTrue(battle.PauseButton.gameObject.activeInHierarchy, "Battle PauseButton should be visible.");
-            Assert.IsTrue(battle.TrayRect != null && battle.TrayRect.gameObject.activeInHierarchy,
-                "V3 objective frame missing.");
+            Assert.IsFalse(battle.TrayRect != null && battle.TrayRect.gameObject.activeInHierarchy,
+                "Battle screen must have no tray in 3D look.");
         }
 
         [UnityTest]
-        public IEnumerator Draft3dFraming_ReserveBetweenTipAndTray_FortGateBelowPills_AtTallAnd16x9()
+        public IEnumerator Draft3dFraming_ReserveAboveTipStrip_FortGateBelowPills_AtTallAnd16x9()
         {
             PaintedLook.Use3D(true);
             ContentCatalog catalog = Boot.LoadCatalogFromResources();
@@ -354,7 +354,7 @@ namespace IMS.Tests.PlayMode
                 draft.TipStripRect.gameObject.SetActive(true);
             }
 
-            int[][] sizes = { new[] { 1080, 2400 }, new[] { 1080, 2340 }, new[] { 1080, 1920 } };
+            int[][] sizes = { new[] { 1080, 2400 }, new[] { 1080, 2340 }, new[] { 1080, 1920 }, new[] { 1125, 2436 } };
             Camera cam = _board.Camera;
             RenderTexture prevRt = cam.targetTexture;
             float prevAspect = cam.aspect;
@@ -366,6 +366,8 @@ namespace IMS.Tests.PlayMode
                     int w = sizes[si][0];
                     int h = sizes[si][1];
                     string label = w + "x" + h;
+                    // The last size is an iPhone 11 Pro with its notch and home bar.
+                    _router.SetSafeAreaOverride(w == 1125 ? new Rect(0f, 34f / 812f, 1f, 734f / 812f) : new Rect(0f, 0f, 1f, 1f));
                     RenderTexture rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                     try
                     {
@@ -377,8 +379,8 @@ namespace IMS.Tests.PlayMode
                         _router.ForceRebuildForRender(w, h);
 
                         Assert.IsTrue(draft.TipStripRect.gameObject.activeInHierarchy, "TipStrip should be active at " + label);
-                        float tipBottomY = GetScreenBounds(draft.TipStripRect, cam).yMin;
-                        float trayTopY = GetScreenBounds(draft.TrayRect, cam).yMax;
+                        float tipTopY = GetScreenBounds(draft.TipStripRect, cam).yMax;
+                        Assert.GreaterOrEqual(GetScreenBounds(draft.TipStripRect, cam).yMin, GetScreenBounds(draft.TrayRect, cam).yMax);
                         float levelPillBotY = GetScreenBounds(draft.LevelPillRect, cam).yMin;
                         float coinsPillBotY = GetScreenBounds(draft.TopCoinsPillRect, cam).yMin;
                         float pillsBotY = Mathf.Min(levelPillBotY, coinsPillBotY);
@@ -394,9 +396,8 @@ namespace IMS.Tests.PlayMode
                                 {
                                     Vector3 corner = new Vector3(center.x + sx * halfW, center.y, center.z + sz * halfD);
                                     Vector3 sp = cam.WorldToScreenPoint(corner);
-                                    Assert.Less(sp.y, tipBottomY);
-                                    Assert.Greater(sp.y, trayTopY,
-                                        "Reserve " + r + " corner (" + sx + "," + sz + ") y=" + sp.y + " must be above tray top=" + trayTopY + " at " + label);
+                                    Assert.Greater(sp.y, tipTopY,
+                                        "Reserve " + r + " corner (" + sx + "," + sz + ") y=" + sp.y + " must be above TipStrip top=" + tipTopY + " at " + label);
                                 }
                             }
                         }
