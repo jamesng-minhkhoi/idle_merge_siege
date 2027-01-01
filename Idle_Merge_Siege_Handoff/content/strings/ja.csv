@@ -21,6 +21,7 @@ result.partial,また挑戦しよう
 result.broken,{0}%達成
 result.again,もう一度遊ぶ
 result.map,マップ
+error.cell_closed,このマスはまだ使えません。
 error.full,空きがありません。合成か移動をしましょう。
 error.credits,この戦いではもう招集できません。
 error.tier,この兵士は今は最大ランクです。
@@ -135,3 +136,18 @@ chapter.7,沈んだ林
 chapter.8,雲の階段
 chapter.9,月の果樹園
 chapter.10,夜明けの冠
+help.reset,お手本では配置、招集の候補とポイントをはじめからにして、このままプレイします。
+help.apply,続ける
+bench.name,控え
+bench.wait,戦わない
+stars.1,達成度 > 0%
+stars.2,野戦と攻城を達成
+stars.3,砦を攻略して出撃した兵士がみんな生き残る
+draft.undo,招集を戻す
+scout.pool,招集する陣営
+scout.replace,次に選ぶと{0}と入れ替え
+battle.clear,敵をすべてなくす
+battle.regen,{0}ターン目：3、6、9で封印が1戻る
+seal.left,左の封印
+seal.right,右の封印
+draft.points,{0} ポイント

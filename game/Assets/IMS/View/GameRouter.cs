@@ -230,6 +230,7 @@ namespace IMS.View
             _resultScreen = new ResultScreen(_kit, this, _safeAreaRect);
 
             _draftHud.BuyOffer = OnBuyOfferClicked;
+            _draftHud.UndoRecruit = OnUndoRecruit;
             _draftHud.Fight = OnStartBattleClicked;
             _draftHud.Pause = OpenPause;
             _draftHud.ShowMe = OnDraftShowMeClicked;
@@ -248,7 +249,8 @@ namespace IMS.View
             _handRect = UiKit.Rect("Hand", _handOverlay);
             _handRect.anchorMin = new Vector2(0.5f, 0.5f);
             _handRect.anchorMax = new Vector2(0.5f, 0.5f);
-            _handRect.pivot = new Vector2(0.5f, 0.85f);
+            // The actual fingertip of the aspect-fitted bit_hand sprite is here.
+            _handRect.pivot = new Vector2(0.357f, 0.92f);
             _handRect.sizeDelta = new Vector2(48f, 48f);
             _handImage = _handRect.gameObject.AddComponent<Image>();
             Sprite handSprite = Resources.Load<Sprite>("UI/bit_hand");
@@ -341,6 +343,14 @@ namespace IMS.View
                 _boardInput.ClearSelection();
                 RestoreBattleHighlightsIfNeeded();
                 AudioService.Instance?.PlaySfx(SfxCue.S12_ClothOpen);
+            }
+
+            // A modal return must preserve the tab chosen inside the book.
+            if (page == UiPage.Book || page == UiPage.Looks)
+            {
+                bool looks = page == UiPage.Looks || string.Equals(arg, "looks", StringComparison.OrdinalIgnoreCase);
+                _bookScreen.SetTab(looks ? BookScreen.BookTab.Looks : BookScreen.BookTab.Troops);
+                arg = null;
             }
 
             // Avoid pushing duplicate consecutive entries of the same page.
@@ -800,8 +810,7 @@ namespace IMS.View
             UiScreen topScreen = GetPageScreen(top.Page);
             if (topScreen != null)
             {
-                string refreshArg = top.Page == UiPage.Looks ? "looks" : top.Arg;
-                topScreen.Refresh(refreshArg);
+                topScreen.Refresh(top.Arg);
             }
 
             GameState state = session != null ? session.State : GameState.Map;
@@ -1003,6 +1012,8 @@ namespace IMS.View
             }
             else
             {
+                if (node.Fort == FortRule.LIVING && _playback != null)
+                    _battleHud.SetLivingBeat(_playback.CurrentBeat);
                 Vector3 sealWorld = _board.GetFortGateCenterPosition();
                 _battleHud.PlaceSeal(_board.Camera, sealWorld, null);
                 _battleHud.SetSeal(0, _playback?.SiegeProgress ?? 0, _playback?.SiegeGoal ?? 0,
@@ -1054,6 +1065,7 @@ namespace IMS.View
 
             if (session.State == GameState.Draft && node != null && session.CurrentDraft != null)
             {
+                _draftHud.PlaceBench(cam, _board);
                 if (painted)
                 {
                     _draftHud.UpdateEmptyTileSigns(cam, _board, node, session.CurrentDraft);
@@ -1176,7 +1188,7 @@ namespace IMS.View
                 }
                 else
                 {
-                    PlaceHandTarget(cam, (RectTransform)_draftHud.GetOfferButton(Mathf.Clamp(move.OfferIndex, 0, 2)).transform, dt, bob: !ReducedMotion);
+                    PlaceHandTarget(cam, _draftHud.GetOfferPortraitRect(Mathf.Clamp(move.OfferIndex, 0, 2)), dt, bob: !ReducedMotion);
                 }
                 return;
             }
@@ -1204,7 +1216,7 @@ namespace IMS.View
             }
             else if (suggestion.Kind == GuideActionKind.BuyOffer)
             {
-                PlaceHandTarget(cam, (RectTransform)_draftHud.GetOfferButton(Mathf.Clamp(suggestion.OfferIndex, 0, 2)).transform, 0f, bob: !ReducedMotion);
+                PlaceHandTarget(cam, _draftHud.GetOfferPortraitRect(Mathf.Clamp(suggestion.OfferIndex, 0, 2)), 0f, bob: !ReducedMotion);
             }
             else if (suggestion.Kind == GuideActionKind.TapBattle)
             {
@@ -1229,13 +1241,11 @@ namespace IMS.View
             Vector2 local;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _handOverlay,
-                RectTransformUtility.WorldToScreenPoint(cam, target.position),
+                RectTransformUtility.WorldToScreenPoint(cam, target.TransformPoint(target.rect.center)),
                 cam,
                 out local);
-            float dy = bob ? Mathf.Sin(_handAnimTime * 6f) * 6f : 0f;
-            _handRect.localPosition = local + (target == _draftHud.FightButton.transform
-                ? (PaintedLook.PaintedInterface ? new Vector2(0f, 18f + dy) : new Vector2(96f, dy))
-                : new Vector2(0f, 18f + dy));
+            float dy = bob ? Mathf.Sin(_handAnimTime * 6f) * 2f : 0f;
+            _handRect.localPosition = local + new Vector2(0f, dy);
         }
 
         private void OnDraftMoveCompleted(DraftResult result, CellRef from, CellRef to)
@@ -1320,12 +1330,24 @@ namespace IMS.View
                 return;
             }
             _guide.ResetIdleAndRefusals();
-            ApplyBuyOffer(session, offerIndex);
+            ApplyBuyOffer(session, offerIndex, manual: true);
         }
 
-        private DraftResult ApplyBuyOffer(GameSession session, int offerIndex)
+        private void OnUndoRecruit()
         {
-            DraftResult res = session.BuyOffer(offerIndex);
+            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging) return;
+            GameSession session = _getSession();
+            if (session == null || !session.UndoRecruit()) return;
+            _boardInput.ClearSelection();
+            _draftErrorTipKey = string.Empty;
+            _guide.ResetIdleAndRefusals();
+            _save?.Invoke();
+            RefreshAll();
+        }
+
+        private DraftResult ApplyBuyOffer(GameSession session, int offerIndex, bool manual = false)
+        {
+            DraftResult res = session.BuyOffer(offerIndex, manual);
             if (res.Success)
             {
                 _draftErrorTipKey = string.Empty;
@@ -1349,6 +1371,13 @@ namespace IMS.View
 
             _save?.Invoke();
             SyncDraftVisuals(session);
+            if (res.Merged)
+            {
+                DraftSquad target = session.CurrentDraft.GetSquadById(res.AffectedSquadId);
+                if (target != null)
+                    _board.TriggerMergePop(target.Id, _board.GetPlayerCellPosition(target.Cell),
+                        session.Catalog.GetUnit(target.UnitId), target.Tier, ReducedMotion, slide: false);
+            }
             RefreshDraftHud(session);
             UpdateWorldOverlays(session);
             return res;
@@ -1394,7 +1423,7 @@ namespace IMS.View
             {
                 return;
             }
-            StartSolutionOrSuggestion(session, alreadyRestarted: false);
+            Open(UiPage.HelpOffer, "draft");
         }
 
         private void OnHelpOfferShowMe()
@@ -1405,6 +1434,15 @@ namespace IMS.View
                 return;
             }
 
+            if (TopPage != UiPage.HelpOffer) return;
+            if (session.State == GameState.Draft)
+            {
+                session.CurrentDraft.ForgetRecruit();
+                Back();
+                RefreshDraftHud(session);
+                StartSolutionOrSuggestion(session, alreadyRestarted: false);
+                return;
+            }
             var packs = new List<Faction>(session.SelectedPacks);
             CloseAll();
 
@@ -1639,6 +1677,8 @@ namespace IMS.View
         {
             switch (code)
             {
+                case DraftResultCode.CellClosed:
+                    return TextKeys.ErrorCellClosed;
                 case DraftResultCode.NoSpace:
                     return "error.full";
                 case DraftResultCode.MaxTierReached:

@@ -38,7 +38,10 @@ namespace IMS.View
         private const float CreditH = 34f;
         private static readonly float[] SlotCentersX = { 78f, 180f, 282f };
 
-        private const float TrayHeight3D = 148f;
+        private const float TrayHeight3D = 171f;
+        private RectTransform _benchRail;
+        private readonly RectTransform[] _benchRailCuts = new RectTransform[4];
+        private RectTransform _undoLock;
         private static readonly Color32 FightCream = new Color32(0xFF, 0xF1, 0xD0, 0xFF);
         private static readonly Color FightDisabledTint = new Color(0.75f, 0.75f, 0.75f, 1f);
         private static readonly Color TipStripDarkTint = new Color(0.06f, 0.08f, 0.06f, 0.68f);
@@ -60,6 +63,10 @@ namespace IMS.View
         private readonly RectTransform _topCoinsPill;
         private readonly Text _topCoinsText;
         private readonly RectTransform _tileSignLayer;
+        private readonly RectTransform[] _benchSlots = new RectTransform[BoardGeometry.ReserveSlotCount];
+        private readonly Text[] _benchRanks = new Text[BoardGeometry.ReserveSlotCount];
+        private readonly Text _capacity;
+        private readonly Text _waiting;
         private readonly Image[] _emptyPluses = new Image[BoardGeometry.BoardSlotCount];
         private readonly Image _drawer;
         private static Sprite _linen;
@@ -87,6 +94,8 @@ namespace IMS.View
         public Action Fight;
         public Action Pause;
         public Action ShowMe;
+        public Action UndoRecruit;
+        public UiButton UndoButton { get; private set; }
 
         public RectTransform TrayRect { get { return _trayRect; } }
         public RectTransform TipStripRect { get { return _tipStrip; } }
@@ -94,6 +103,7 @@ namespace IMS.View
         public RectTransform TopCoinsPillRect { get { return _topCoinsPill; } }
         public RectTransform CreditsPillRect { get { return _creditsPill; } }
         public RectTransform GetOfferRect(int index) { return _slots[index].Rect; }
+        public RectTransform GetOfferPortraitRect(int index) { return _slots[index].PortraitRect; }
         public UiButton PauseButton { get; private set; }
         public UiButton ShowMeButton { get; private set; }
         public UiButton FightButton { get; private set; }
@@ -107,6 +117,31 @@ namespace IMS.View
             // Non-blocking root: NO raycast image so board drags/taps pass straight through.
             Root = UiKit.Rect("DraftHud", parent);
             UiKit.Stretch(Root);
+            UndoButton = Kit.Tag(Root, "draft.undo", 10f, 65f, 98f, 44f, () => UndoRecruit?.Invoke(), 13f);
+            UndoButton.gameObject.SetActive(false);
+
+            if (_painted)
+            {
+                for (int i = 0; i < _benchSlots.Length; i++)
+                {
+                    RectTransform slot = UiKit.Rect("BenchSlot" + i, Root);
+                    _benchSlots[i] = slot;
+                    var frame = slot.gameObject.AddComponent<Image>();
+                    frame.sprite = Ui3d.PlainRoundedPill();
+                    frame.type = Image.Type.Sliced;
+                    frame.fillCenter = false;
+                    frame.pixelsPerUnitMultiplier = 12f;
+                    frame.color = PaintedUi.GoldStar;
+                    frame.raycastTarget = false;
+                    _benchRanks[i] = BenchLabel(slot, "Rank", 27f, 17f);
+                    var rank = (RectTransform)_benchRanks[i].transform.parent;
+                    rank.anchorMin = rank.anchorMax = new Vector2(0.5f, 0f);
+                    rank.pivot = new Vector2(0.5f, 0f);
+                }
+                _capacity = BenchLabel(Root, "Bench", 72f, 40f);
+                _waiting = BenchLabel(Root, "Waiting", 72f, 48f);
+                Kit.SetKey(_waiting, "bench.wait");
+            }
 
             if (_world3D)
             {
@@ -286,7 +321,7 @@ namespace IMS.View
                 _tipStrip.anchorMax = new Vector2(0.96f, 0f);
                 _tipStrip.pivot = new Vector2(0.5f, 0f);
                 _tipStrip.sizeDelta = new Vector2(0f, 26f);
-                _tipStrip.anchoredPosition = new Vector2(0f, TrayHeight3D + 4f);
+                _tipStrip.anchoredPosition = new Vector2(0f, -64f);
                 var tip3Bg = _tipStrip.gameObject.AddComponent<Image>();
                 tip3Bg.sprite = Ui3d.PlainRoundedPill();
                 tip3Bg.type = Image.Type.Sliced;
@@ -301,6 +336,7 @@ namespace IMS.View
                 _tipText = Kit.LabelIn(tip3TxtRt, null, 12f, title: false, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
                 _tipStrip.gameObject.SetActive(false);
 
+                BuildRecruitFrame();
                 ApplySafeAreaOffsets();
                 return;
             }
@@ -486,6 +522,7 @@ namespace IMS.View
                 _tipText = Kit.LabelIn(tipTxtRt, null, 12f, title: false, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true, minSize: 10);
                 _tipStrip.gameObject.SetActive(false);
 
+                BuildRecruitFrame();
                 ApplySafeAreaOffsets();
                 return;
             }
@@ -543,6 +580,107 @@ namespace IMS.View
             _safeTop = top;
             _safeBottom = bottom;
             ApplySafeAreaOffsets();
+            foreach (OfferSlot slot in _slots) FitOfferName(slot);
+        }
+
+        // Both painted paths create one visible, wrapping name at its final size.
+        private Text CreateOfferName(RectTransform content)
+        {
+            const int size = 11;
+            RectTransform label = UiKit.Rect("Name", content);
+            SiegeFrame.Bounds(label, .06f, .045f, .94f, .32f);
+            Text name = Kit.LabelIn(label, null, size, title: true, colour: PaintedUi.InkDark,
+                align: TextAnchor.MiddleCenter, wrap: true, minSize: size);
+            name.resizeTextForBestFit = false;
+            return name;
+        }
+
+        private static void FitOfferName(OfferSlot slot)
+        {
+            RectTransform label = slot.Name.rectTransform;
+            if (label.rect.width <= 0f || string.IsNullOrEmpty(slot.Name.text)) return;
+
+            // Grow wrapped labels into the portrait area, never into the lower action row.
+            float baseHeight = (label.anchorMax.y - label.anchorMin.y) * slot.Rect.rect.height;
+            float extra = Mathf.Max(0f, Mathf.Ceil(slot.Name.preferredHeight) + 1f - baseHeight);
+            label.offsetMax = Vector2.up * extra;
+            slot.PortraitRect.offsetMin = Vector2.up * extra;
+        }
+
+        private void BuildRecruitFrame()
+        {
+            SiegeFrame.Skin(_drawer, "wood");
+            SiegeFrame.Add(_topBar, "wood");
+            SiegeFrame.Skin(_tipStrip.GetComponent<Image>(), "dark");
+            _tipText.color = PaintedUi.InkLight;
+            _tipStrip.SetParent(Root, false);
+            _tipStrip.anchorMin = _tipStrip.anchorMax = new Vector2(.5f, 1f);
+            _tipStrip.pivot = new Vector2(.5f, 1f);
+            _benchRail = SiegeFrame.Add(Root, "rail");
+            // The screen-space rail must not paint across either reserve silhouette.
+            // Each clip displays the identical nine-slice at its original full size.
+            Image sourceRail = _benchRail.GetComponent<Image>();
+            for (int i = 0; i < _benchRailCuts.Length; i++)
+            {
+                RectTransform clip = UiKit.Rect("ReserveRailClip" + i, _benchRail);
+                clip.anchorMin = clip.anchorMax = clip.pivot = new Vector2(.5f, .5f);
+                clip.gameObject.AddComponent<RectMask2D>();
+                RectTransform art = UiKit.Rect("RailArt", clip);
+                art.anchorMin = art.anchorMax = art.pivot = new Vector2(.5f, .5f);
+                Image image = art.gameObject.AddComponent<Image>();
+                image.sprite = sourceRail.sprite;
+                image.type = sourceRail.type;
+                image.fillCenter = sourceRail.fillCenter;
+                image.pixelsPerUnitMultiplier = sourceRail.pixelsPerUnitMultiplier;
+                image.color = sourceRail.color;
+                image.raycastTarget = false;
+                _benchRailCuts[i] = clip;
+                clip.gameObject.SetActive(false);
+            }
+            foreach (RectTransform slot in _benchSlots)
+            {
+                Image rim = slot.GetComponent<Image>();
+                SiegeFrame.Skin(rim, "dark");
+                rim.fillCenter = false;
+            }
+
+            // Keep the final purchase reversible even if the offers have closed.
+            UndoButton.transform.SetParent(_trayGroup, false);
+            SiegeFrame.Button(UndoButton, "blue");
+            SiegeFrame.Bounds((RectTransform)UndoButton.transform, 0, 0, .385f, .416f);
+            SiegeFrame.Bounds(UndoButton.Label.rectTransform, .26f, .05f, .83f, .95f);
+            RectTransform arrow = SiegeFrame.Add(UndoButton.Content, "undo");
+            SiegeFrame.Bounds(arrow, .055f, .27f, .26f, .73f);
+            arrow.GetComponent<Image>().preserveAspect = true;
+            _undoLock = SiegeFrame.Add(UndoButton.Content, "lock");
+            SiegeFrame.Bounds(_undoLock, .83f, .31f, .96f, .69f);
+            _undoLock.GetComponent<Image>().preserveAspect = true;
+
+            _creditsPill.SetParent(_trayGroup, false);
+            _creditsPill.pivot = new Vector2(.5f, .5f);
+            SiegeFrame.Bounds(_creditsPill, .398f, 0, .668f, .416f);
+            SiegeFrame.Skin(_creditsPill.GetComponent<Image>(), "dark");
+            _creditsPill.Find("Icon").gameObject.SetActive(false);
+            SiegeFrame.Bounds(_creditsText.rectTransform, .08f, .06f, .92f, .94f);
+            SiegeFrame.Bounds((RectTransform)FightButton.transform.parent, .70f, 0, 1, 1);
+            UiKit.Stretch((RectTransform)FightButton.transform);
+            SiegeFrame.Button(FightButton, "red");
+            SiegeFrame.Bounds(_offersGroup, 0, .445f, .668f, 1);
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                OfferSlot slot = _slots[i];
+                SiegeFrame.Bounds(slot.Rect, i * .339f, 0, i * .339f + .322f, 1);
+                SiegeFrame.Button(slot.Button, "paper");
+                SiegeFrame.Bounds(slot.PortraitRect, .18f, .32f, .88f, .92f);
+                RectTransform price = slot.PriceFill.rectTransform;
+                SiegeFrame.Bounds(price, .065f, .66f, .32f, .92f);
+                price.Find("Coin").gameObject.SetActive(false);
+                UiKit.Stretch(slot.PriceText.rectTransform);
+                slot.PriceText.resizeTextMinSize = 8;
+                slot.PriceText.resizeTextMaxSize = 11;
+                slot.FactionIcon.gameObject.SetActive(false);
+                slot.Button.Content.Find("RankStar").gameObject.SetActive(false);
+            }
         }
 
         private void ApplySafeAreaOffsets()
@@ -562,7 +700,7 @@ namespace IMS.View
                 _topBlock.offsetMin = Vector2.zero;
                 _topBlock.offsetMax = Vector2.zero;
 
-                _tipStrip.anchoredPosition = new Vector2(0f, TrayHeight3D + 4f);
+                _tipStrip.anchoredPosition = new Vector2(0f, -64f);
                 return;
             }
             _trayRect.offsetMin = new Vector2(-_safeLeft, -_safeBottom);
@@ -570,15 +708,17 @@ namespace IMS.View
             _trayContent.offsetMin = new Vector2(_safeLeft, _safeBottom);
             _trayContent.offsetMax = new Vector2(-_safeRight, 0f);
             float padBot = _safeBottom >= 8f ? 4f : 8f;
-            _trayGroup.offsetMin = new Vector2(-172f, padBot);
-            _trayGroup.offsetMax = new Vector2(172f, -10f);
+            _trayGroup.anchorMin = Vector2.zero;
+            _trayGroup.anchorMax = Vector2.one;
+            _trayGroup.offsetMin = new Vector2(10f, padBot);
+            _trayGroup.offsetMax = new Vector2(-10f, -10f);
 
             _topBar.offsetMin = new Vector2(-_safeLeft, -60f + _safeTop);
             _topBar.offsetMax = new Vector2(_safeRight, _safeTop);
             _topBlock.offsetMin = new Vector2(_safeLeft, 0f);
             _topBlock.offsetMax = new Vector2(-_safeRight, -_safeTop);
 
-            _tipStrip.anchoredPosition = new Vector2(0f, PaintedField.TrayLogicalHeight + 2f - _safeBottom);
+            _tipStrip.anchoredPosition = new Vector2(0f, -64f);
         }
 
         public void UpdateEmptyTileSigns(Camera cam, BoardView3D board, NodeDef node, DraftSession draft)
@@ -828,11 +968,7 @@ namespace IMS.View
                 starImg.preserveAspect = true;
                 starImg.raycastTarget = false;
 
-                // Name kept non-null but hidden in 3D look to match the portrait-forward target card.
-                RectTransform nameRt = UiKit.Rect("Name", contentRt);
-                nameRt.sizeDelta = Vector2.zero;
-                Text name = Kit.LabelIn(nameRt, null, 12f, title: true, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true, minSize: 10);
-                nameRt.gameObject.SetActive(false);
+                Text name = CreateOfferName(contentRt);
 
                 // Brown pill with 1.3x coin and price at bottom of card.
                 RectTransform priceRt = UiKit.Rect("PricePlate", contentRt);
@@ -974,12 +1110,7 @@ namespace IMS.View
                 starImg.preserveAspect = true;
                 starImg.raycastTarget = false;
 
-                // Unit name (readable >= 11 logical; wraps cleanly across 2 lines for long translations).
-                RectTransform nameRt = UiKit.Rect("Name", contentRt);
-                nameRt.anchorMin = new Vector2(0.05f, 0.185f);
-                nameRt.anchorMax = new Vector2(0.95f, 0.375f);
-                nameRt.offsetMin = nameRt.offsetMax = Vector2.zero;
-                Text name = Kit.LabelIn(nameRt, null, 12f, title: true, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true, minSize: 11);
+                Text name = CreateOfferName(contentRt);
 
                 // Dark cost pill at bottom of card.
                 RectTransform priceRt = UiKit.Rect("PricePlate", contentRt);
@@ -1124,6 +1255,96 @@ namespace IMS.View
             }
         }
 
+        private Text BenchLabel(RectTransform parent, string name, float w, float h)
+        {
+            RectTransform badge = UiKit.Rect(name, parent);
+            badge.sizeDelta = new Vector2(w, h);
+            Image bg = badge.gameObject.AddComponent<Image>();
+            SiegeFrame.Skin(bg, "dark");
+            bg.raycastTarget = false;
+            RectTransform label = UiKit.Rect("Text", badge);
+            UiKit.Stretch(label);
+            label.offsetMin = new Vector2(3f, 0f);
+            label.offsetMax = new Vector2(-3f, 0f);
+            return Kit.LabelIn(label, null, 12f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+        }
+
+        public void PlaceBench(Camera cam, BoardView3D board)
+        {
+            if (!_painted || !IsOpen || cam == null) return;
+            Vector2 centre = Vector2.zero;
+            for (int i = 0; i < _benchSlots.Length; i++)
+            {
+                CellRef cell = CellRef.Reserve(i);
+                PaintedField field = board.IsPainted ? board.PaintedField : null;
+                Vector3 world = field != null ? field.GetReserveCenter(i) : board.GetPlayerCellPosition(cell);
+                float span = field != null ? field.GetPlayerCellWorldWidth(cell) : BoardView3D.CellTileWidth;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, cam.WorldToScreenPoint(world), cam, out Vector2 pos);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, cam.WorldToScreenPoint(world + Vector3.right * span), cam, out Vector2 edge);
+                float width = Mathf.Clamp(Mathf.Abs(edge.x - pos.x), 38f, 68f);
+                _benchSlots[i].anchoredPosition = pos;
+                _benchSlots[i].sizeDelta = new Vector2(width, width * 0.65f);
+                centre += pos * 0.5f;
+            }
+            // The rail follows the projected slots. Its open centre leaves the world units visible.
+            _benchRail.sizeDelta = new Vector2(0f, 62f);
+            _benchRail.anchorMin = new Vector2(0f, .5f);
+            _benchRail.anchorMax = new Vector2(1f, .5f);
+            _benchRail.anchoredPosition = new Vector2(0f, centre.y);
+            UpdateReserveRail(Host.Session != null ? Host.Session.CurrentDraft : null);
+            float side = Root.rect.width * 0.5f - 40f;
+            _capacity.transform.parent.localPosition = new Vector2(-side, centre.y);
+            _waiting.transform.parent.localPosition = new Vector2(side, centre.y);
+        }
+
+        private void UpdateReserveRail(DraftSession draft)
+        {
+            if (_benchRail == null) return;
+            Image original = _benchRail.GetComponent<Image>();
+            bool occupied0 = draft != null && draft.GetSquadAt(CellRef.Reserve(0)) != null;
+            bool occupied1 = draft != null && draft.GetSquadAt(CellRef.Reserve(1)) != null;
+            _benchSlots[0].GetComponent<Image>().enabled = !occupied0;
+            _benchSlots[1].GetComponent<Image>().enabled = !occupied1;
+            original.enabled = !occupied0 && !occupied1;
+            for (int i = 0; i < _benchRailCuts.Length; i++) _benchRailCuts[i].gameObject.SetActive(false);
+            if (original.enabled) return;
+
+            Rect rail = _benchRail.rect;
+            if (rail.width <= 0f || rail.height <= 0f) return;
+            float trim = Mathf.Min(8f, rail.height);
+            SetReserveRailStrip(0, rail.xMin, rail.xMax, rail.yMin, rail.yMin + trim, rail.size);
+            float left = rail.xMin;
+            int strip = 1;
+            for (int i = 0; i < _benchSlots.Length; i++)
+            {
+                if (!(i == 0 ? occupied0 : occupied1)) continue;
+                RectTransform slot = _benchSlots[i];
+                float x = _benchRail.InverseTransformPoint(slot.position).x;
+                // Allow for the widest projected unit, not just the smaller empty-slot rim.
+                float half = Mathf.Max(45f, slot.rect.width * .75f);
+                float start = Mathf.Clamp(x - half, rail.xMin, rail.xMax);
+                float end = Mathf.Clamp(x + half, rail.xMin, rail.xMax);
+                if (start - left > 10f)
+                    SetReserveRailStrip(strip++, left, start, rail.yMin + trim, rail.yMax, rail.size);
+                left = Mathf.Max(left, end);
+            }
+            if (left < rail.xMax && strip < _benchRailCuts.Length)
+                SetReserveRailStrip(strip, left, rail.xMax, rail.yMin + trim, rail.yMax, rail.size);
+        }
+
+        private void SetReserveRailStrip(int index, float x0, float x1, float y0, float y1, Vector2 size)
+        {
+            if (x1 <= x0 || y1 <= y0) return;
+            RectTransform clip = _benchRailCuts[index];
+            Vector2 center = new Vector2((x0 + x1) * .5f, (y0 + y1) * .5f);
+            clip.sizeDelta = new Vector2(x1 - x0, y1 - y0);
+            clip.anchoredPosition = center;
+            RectTransform art = (RectTransform)clip.GetChild(0);
+            art.sizeDelta = size;
+            art.anchoredPosition = -center;
+            clip.gameObject.SetActive(true);
+        }
+
         public void SetTip(string key)
         {
             string normalized = key ?? string.Empty;
@@ -1151,12 +1372,29 @@ namespace IMS.View
             NodeDef node = session != null ? session.CurrentNode : null;
             DraftSession draft = session != null ? session.CurrentDraft : null;
 
+            bool canUndo = session != null && session.CanUndoRecruit;
+            UndoButton.gameObject.SetActive(_painted || canUndo);
+            UndoButton.Interactable = canUndo;
+            if (_painted) _undoLock.gameObject.SetActive(!canUndo);
             _hasShop = node != null && node.Level >= 3 && draft != null;
+            if (_painted && draft != null)
+            {
+                int occupied = 0;
+                for (int i = 0; i < _benchSlots.Length; i++)
+                {
+                    DraftSquad squad = draft.GetSquadAt(CellRef.Reserve(i));
+                    if (squad != null) occupied++;
+                    _benchRanks[i].text = squad == null ? "+" : "T" + squad.Tier;
+                }
+                _capacity.text = Kit.Loc.T("bench.name") + "\n" + occupied + "/" + _benchSlots.Length;
+                UpdateReserveRail(draft);
+                _waiting.transform.parent.gameObject.SetActive(true);
+            }
 
             if (_painted)
             {
                 _trayRect.gameObject.SetActive(true);
-                _offersGroup.gameObject.SetActive(_hasShop && !draft.ShopClosed);
+                _offersGroup.gameObject.SetActive(_hasShop && draft.Offers.Count > 0);
                 _creditsPill.gameObject.SetActive(_hasShop);
 
                 bool langChanged = _lastLang != Kit.Loc.Current;
@@ -1184,7 +1422,7 @@ namespace IMS.View
                         _creditsPopTimer = 0.18f;
                     }
                     _lastCredits = draft.Credits;
-                    _creditsText.text = Kit.Loc.FormatNumber(draft.Credits);
+                    _creditsText.text = Kit.Loc.T("draft.points", Kit.Loc.FormatNumber(draft.Credits));
                     for (int i = 0; i < 3; i++)
                     {
                         RefreshOffer(i, session.Catalog, draft, node.MaxTier);
@@ -1212,8 +1450,7 @@ namespace IMS.View
 
             if (_hasShop)
             {
-                // Nothing left to buy: the drawer is put away and only the purse tag stays.
-                _drawer.gameObject.SetActive(!draft.ShopClosed);
+                _drawer.gameObject.SetActive(draft.Offers.Count > 0);
                 _creditsText.text = Kit.Loc.FormatNumber(draft.Credits);
                 for (int i = 0; i < 3; i++)
                 {
@@ -1278,7 +1515,7 @@ namespace IMS.View
                 _creditsPopTimer = Mathf.Max(0f, _creditsPopTimer - dt);
                 float t = _creditsPopTimer / 0.18f;
                 float s = Host.ReducedMotion ? 1f : (1f + 0.18f * Mathf.Sin(t * Mathf.PI));
-                _creditsPill.localScale = new Vector3(s, s, 1f);
+                _creditsText.transform.localScale = new Vector3(s, s, 1f);
             }
             if (!_hasShop) return;
             _pulseClock += dt;
@@ -1303,7 +1540,7 @@ namespace IMS.View
         private void RefreshOffer(int index, ContentCatalog catalog, DraftSession draft, int maxTier)
         {
             OfferSlot slot = _slots[index];
-            bool exists = !draft.ShopClosed && index < draft.Offers.Count;
+            bool exists = index < draft.Offers.Count;
             slot.Rect.gameObject.SetActive(exists);
             slot.Portrait.gameObject.SetActive(exists);
             if (!_painted)
@@ -1329,7 +1566,7 @@ namespace IMS.View
 
             string unitId = draft.Offers[index];
             UnitDef unit = catalog != null ? catalog.GetUnit(unitId) : null;
-            bool canBuy = draft.Credits > 0;
+            bool canBuy = !draft.ShopClosed && draft.Credits > 0;
             bool isMatch = canBuy && IsMatchOffer(draft, maxTier, unitId);
 
             if (!string.Equals(slot.LastUnitId, unitId, StringComparison.Ordinal))
@@ -1357,18 +1594,9 @@ namespace IMS.View
             if (_painted)
             {
                 slot.FactionIcon.sprite = _world3D ? Ui3d.FactionBadge(faction) : PaintedUi.Sprite(PaintedUi.FactionIconName(faction));
-                if (slot.CardBg != null)
-                {
-                    if (_world3D)
-                    {
-                        Ui3d.ApplySliced(slot.CardBg, "card", "card");
-                        slot.CardBg.color = isMatch ? new Color(1f, 0.96f, 0.78f, 1f) : Color.white;
-                    }
-                    else
-                    {
-                        slot.CardBg.sprite = PaintedUi.Sprite(isMatch ? "card_chosen" : "card");
-                    }
-                }
+                slot.Name.color = canBuy ? PaintedUi.InkDark : PaintedUi.InkLight;
+                FitOfferName(slot);
+                slot.Button.RestTint = isMatch ? new Color(1f, .96f, .78f) : Color.white;
             }
             else
             {

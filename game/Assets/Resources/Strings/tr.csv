@@ -21,6 +21,7 @@ result.partial,Denemeye devam
 result.broken,%{0} tamam
 result.again,Tekrar oyna
 result.map,Harita
+error.cell_closed,Kare henüz açılmadı
 error.full,Boş yer yok. Birleştir ya da yer değiştir.
 error.credits,Bu savaş için çağırma hakkın bitti.
 error.tier,Bu birlik şimdilik en yüksek rütbede.
@@ -135,3 +136,18 @@ chapter.7,Batık Koru
 chapter.8,Bulut Basamağı
 chapter.9,Ay Bahçesi
 chapter.10,Şafak Tacı
+help.reset,"Yardım dizilimi, teklifleri ve puanları sıfırlayıp tahtanda oynayabilir. Devam edilsin mi?"
+help.apply,Devam
+bench.name,Yedek
+bench.wait,Savaşmaz
+stars.1,%0 üstü ilerleme
+stars.2,Savaşı ve kuşatmayı kazan
+stars.3,Sahada kayıp vermeden kazan
+draft.undo,Geri al
+scout.pool,Asker havuzu
+scout.replace,Sonraki seçim {0} yerine geçer
+battle.clear,Tüm düşmanları yen
+battle.regen,"Tur {0} · Mühür 3, 6 ve 9. turda 1 yeniler"
+seal.left,Sol
+seal.right,Sağ
+draft.points,{0} puan

@@ -519,7 +519,7 @@ namespace IMS.View
             for (int i = 0; i < _activeUnits.Count; i++)
             {
                 UnitVisual v = _activeUnits[i];
-                if (!v.UsesPainted) continue;
+                if (!v.UsesPainted) { FitPaintedLegacyFallback(v); continue; }
                 v.PaintedBaseTileWidth = avgW;
                 float scale = _paintedUnitFactory.ComputeScaleForTier(v.Tier, avgW);
                 v.BaseScale = scale;
@@ -534,6 +534,94 @@ namespace IMS.View
                     v.BasePart.localRotation = _camera.transform.rotation;
                     v.BasePart.localScale = Vector3.one * scale;
                 }
+            }
+        }
+
+        // The painted picture is anchored near the FRONT EDGE of the tile (0.93).
+        // A physical 3D base is anchored at its CENTER, so keep the logical unit root
+        // at the legal cell and shift the visual-only anchor toward the tile centre.
+        private readonly Dictionary<Transform, Vector3> _paintedLegacyRankRestScale = new Dictionary<Transform, Vector3>();
+
+        private void FitPaintedLegacyFallback(UnitVisual v)
+        {
+            if (!_painted || _paintedField == null || v == null || v.UsesPainted ||
+                v.UsesIms3d || !v.UsesModel || v.ModelRoot == null || v.BaseRenderer == null)
+                return;
+            Vector3 p = v.Root.transform.position;
+            float best = float.PositiveInfinity;
+            float tileW = _paintedField.GetAverageTileWorldWidth();
+            Vector3 visualOffset = Vector3.zero;
+            for (int i = 0; i < BoardGeometry.BoardSlotCount; i++)
+            {
+                Vector3 slot = v.Side == TeamSide.Player ? GetPlayerCellPosition(CellRef.Board(i)) : GetEnemySlotPosition(i);
+                float d = (new Vector2(slot.x - p.x, slot.z - p.z)).sqrMagnitude;
+                if (d >= best) continue;
+                best = d;
+                PaintedField.TileQuad tile = v.Side == TeamSide.Player ? _paintedField.GetPlayerTile(i) : _paintedField.GetEnemyTile(i);
+                tileW = v.Side == TeamSide.Player ? _paintedField.GetPlayerCellWorldWidth(CellRef.Board(i)) : _paintedField.GetEnemyTileWorldWidth(i);
+                tileW *= tile.WidthAt(0.5f) / Mathf.Max(0.001f, tile.WidthAt(IMS.View.PaintedField.UnitBaseRowT));
+                visualOffset = _paintedField.ImageToGroundWorld(tile.Center()) - slot;
+            }
+            if (v.Side == TeamSide.Player)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    Vector3 slot = GetPlayerCellPosition(CellRef.Reserve(i));
+                    float d = (new Vector2(slot.x - p.x, slot.z - p.z)).sqrMagnitude;
+                    if (d >= best) continue;
+                    best = d;
+                    tileW = _paintedField.GetPlayerCellWorldWidth(CellRef.Reserve(i));
+                    visualOffset = _paintedField.GetReserveCenter(i) - slot;
+                }
+            }
+            visualOffset.y = 0f;
+            Transform anchor = v.Root.transform.Find("PaintedLegacyAnchor");
+            if (anchor == null)
+            {
+                anchor = new GameObject("PaintedLegacyAnchor").transform;
+                anchor.SetParent(v.Root.transform, false);
+                v.ModelRoot.SetParent(anchor, false);
+                if (v.TeamRingRenderer != null)
+                    v.TeamRingRenderer.transform.SetParent(anchor, false);
+            }
+            anchor.localPosition = visualOffset;
+            float target = Mathf.Max(0.01f, tileW) * (0.78f + 0.05f * Mathf.Clamp(v.Tier - 1, 0, 2));
+            Quaternion rotation = v.ModelRoot.localRotation;
+            v.ModelRoot.localRotation = Quaternion.Euler(0f, GetUnitBaseYaw(v.Side), 0f);
+            v.ModelRoot.localScale = Vector3.one;
+            float source = v.BaseRenderer.bounds.size.x;
+            float nominal = ModelUnitFactory.GetUnitVisualScale(v.UnitDef) * ModelUnitFactory.RankScale(v.Tier);
+            float fit = Mathf.Min(nominal, target / Mathf.Max(0.01f, source));
+            v.BaseScale = fit;
+            v.ModelRoot.localScale = Vector3.one * fit;
+
+            // Do not shrink the whole bird/troop at T2/T3 to accommodate an oversized
+            // decorative flag/rim. Fit those ornaments independently, preserving ranks.
+            foreach (GameObject part in new[]{v.Tier2Rim, v.Tier3Crown})
+            {
+                if (part == null) continue;
+                Transform rt = part.transform;
+                if (!_paintedLegacyRankRestScale.TryGetValue(rt, out Vector3 rest))
+                {
+                    rest = rt.localScale;
+                    _paintedLegacyRankRestScale.Add(rt, rest);
+                }
+                rt.localScale = rest;
+                if (!part.activeSelf) continue;
+                float w = 0f;
+                foreach (Renderer rr in part.GetComponentsInChildren<Renderer>())
+                    w = Mathf.Max(w, rr.bounds.size.x);
+                rt.localScale = rest * Mathf.Min(1f, tileW * 0.92f / Mathf.Max(0.01f, w));
+            }
+            v.ModelRoot.localRotation = rotation;
+            v.LabelAnchorOffset = visualOffset + new Vector3(0f, 1.48f * fit, 0f);
+            v.FootAnchorOffset = visualOffset + new Vector3(0f, 0.04f, -0.44f * fit);
+            if (v.TeamRingRenderer != null)
+            {
+                Transform rt = v.TeamRingRenderer.transform;
+                rt.localScale = Vector3.one;
+                float ringWidth = Mathf.Max(0.01f, v.TeamRingRenderer.bounds.size.x);
+                rt.localScale = Vector3.one * Mathf.Min(Mathf.Max(0.96f, nominal), target / ringWidth);
             }
         }
 
@@ -1763,6 +1851,7 @@ namespace IMS.View
                     v.ModelRoot.localRotation = Quaternion.Euler(0f, GetUnitBaseYaw(side), 0f);
                 }
             }
+            FitPaintedLegacyFallback(v);
             if (v.TeamRingRenderer != null)
             {
                 v.TeamRingRenderer.enabled = !dead && !v.UsesPainted;
@@ -2130,7 +2219,7 @@ namespace IMS.View
             }
         }
 
-        public void TriggerMergePop(int targetId, Vector3 fromPos, UnitDef unit, int newTier, bool reducedMotion)
+        public void TriggerMergePop(int targetId, Vector3 fromPos, UnitDef unit, int newTier, bool reducedMotion, bool slide = true)
         {
             UnitVisual v;
             if (!_unitsById.TryGetValue(targetId, out v))
@@ -2145,36 +2234,58 @@ namespace IMS.View
             GetFactionFx(faction, out elemMain, out elemHot, out elemCell);
 
             Vector3 targetPos = v.Root.transform.position;
-            float big = newTier >= 3 ? 1.3f : 1.0f;
-
-            if (reducedMotion)
+            bool finalTier = newTier >= 3;
+            float radius = finalTier ? 0.40f : 0.28f;
+            float delay = reducedMotion || !slide ? 0f : MergeSlideSeconds;
+            Vector3 centre = targetPos + Vector3.up * 0.72f;
+            EmitGlow(centre, 0.86f, reducedMotion ? 0.86f : 1.16f, 0.20f, finalTier ? elemMain : elemHot, delay, 0.68f);
+            if (finalTier)
             {
-                EmitGlow(targetPos + Vector3.up * 0.72f, 2.2f * big, 2.4f * big, 0.22f, elemHot, 0f, 0.8f);
                 _fx.Emit(new FxParticle
                 {
                     Position = targetPos + Vector3.up * 0.05f,
                     Flat = true,
-                    StartSize = 1.8f * big,
-                    EndSize = 2.4f * big,
+                    StartSize = reducedMotion ? 1.2f : 0.48f,
+                    EndSize = 1.2f,
                     StartColor = elemMain,
                     EndColor = new Color(elemMain.r, elemMain.g, elemMain.b, 0f),
                     Cell = FxLayer.CellRing,
                     Additive = 0.7f,
-                    Life = 0.28f
+                    Delay = delay,
+                    Life = 0.32f
                 });
-                return;
             }
+            int stars = finalTier ? 3 : 2;
+            for (int i = 0; i < stars; i++)
+            {
+                float x = i - (stars - 1) * 0.5f;
+                Vector3 offset = new Vector3(x * radius, 0.34f - Mathf.Abs(x) * 0.14f, 0f);
+                _fx.Emit(new FxParticle
+                {
+                    Position = centre + (reducedMotion ? offset : offset * 0.55f),
+                    Velocity = reducedMotion ? Vector3.zero : offset,
+                    StartSize = 0.30f,
+                    EndSize = reducedMotion ? 0.30f : 0.18f,
+                    StartColor = GoldColor,
+                    EndColor = new Color(GoldColor.r, GoldColor.g, GoldColor.b, 0f),
+                    Cell = FxLayer.CellFourStar,
+                    Additive = 0.8f,
+                    Delay = delay,
+                    Life = 0.38f
+                });
+            }
+            if (reducedMotion) return;
 
-            float delay = MergeSlideSeconds;
             v.PopTimer = MergePopSeconds;
             _unitPopDelay[targetId] = delay;
 
             // Pull-in slide (0.12 s) with streak trail.
-            if (unit != null)
+            if (slide && unit != null)
             {
                 UnitVisual slideVis = RentUnit(unit.Id, unit, Mathf.Max(1, newTier - 1), TeamSide.Player);
                 slideVis.Root.SetActive(true);
                 slideVis.Root.transform.position = fromPos;
+                FitPaintedLegacyFallback(slideVis);
                 if (slideVis.ModelRoot != null)
                 {
                     if (slideVis.UsesPainted)
@@ -2203,126 +2314,6 @@ namespace IMS.View
                     Active = true
                 });
             }
-
-            // Additive flash (glow 2.6, 0.12 s).
-            EmitGlow(targetPos + Vector3.up * 0.72f, 2.6f * big, 3.0f * big, 0.12f, elemHot, delay, 1f);
-
-            // Flat ground ring growing 0.6 to 3.2 in 0.35 s in element colour.
-            _fx.Emit(new FxParticle
-            {
-                Position = targetPos + Vector3.up * 0.05f,
-                Flat = true,
-                StartSize = 0.6f * big,
-                EndSize = 3.2f * big,
-                StartColor = elemMain,
-                EndColor = new Color(elemMain.r, elemMain.g, elemMain.b, 0f),
-                Cell = FxLayer.CellRing,
-                Additive = 0.85f,
-                Curve = FxCurve.EaseOut,
-                Delay = delay,
-                Life = 0.35f
-            });
-
-            // Tier 3+: second ring in gold + shake 0.06.
-            if (newTier >= 3)
-            {
-                _fx.Emit(new FxParticle
-                {
-                    Position = targetPos + Vector3.up * 0.06f,
-                    Flat = true,
-                    StartSize = 0.5f * big,
-                    EndSize = 3.8f * big,
-                    StartColor = GoldColor,
-                    EndColor = new Color(GoldColor.r, GoldColor.g, GoldColor.b, 0f),
-                    Cell = FxLayer.CellRing,
-                    Additive = 0.9f,
-                    Curve = FxCurve.EaseOut,
-                    Delay = delay + 0.04f,
-                    Life = 0.42f
-                });
-                TriggerCameraShake(0.06f, 0.22f);
-            }
-
-            // Burst star behind the unit 2.0 rotating and fading 0.3 s.
-            _fx.Emit(new FxParticle
-            {
-                Position = targetPos + Vector3.up * 0.75f + _camera.transform.forward * 0.35f,
-                Angle = UnityEngine.Random.Range(0f, 360f),
-                Spin = 160f,
-                StartSize = 2.0f * big,
-                EndSize = 2.3f * big,
-                StartColor = elemHot,
-                EndColor = new Color(elemHot.r, elemHot.g, elemHot.b, 0f),
-                Cell = FxLayer.CellBurstStar,
-                Additive = 1f,
-                Delay = delay,
-                Life = 0.30f
-            });
-
-            // 14 element shapes flying out with gravity.
-            for (int i = 0; i < 14; i++)
-            {
-                float a = (i / 14f) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.2f, 0.2f);
-                float spd = UnityEngine.Random.Range(2.2f, 4.2f) * big;
-                Color c = (i % 2 == 0) ? elemMain : elemHot;
-                _fx.Emit(new FxParticle
-                {
-                    Position = targetPos + Vector3.up * 0.70f,
-                    Velocity = new Vector3(Mathf.Cos(a) * spd, UnityEngine.Random.Range(2.8f, 4.8f), Mathf.Sin(a) * spd),
-                    Gravity = 7.5f,
-                    Drag = 1.6f,
-                    Angle = UnityEngine.Random.Range(0f, 360f),
-                    Spin = UnityEngine.Random.Range(-300f, 300f),
-                    StartSize = 0.34f * big,
-                    EndSize = 0.14f * big,
-                    StartColor = c,
-                    EndColor = new Color(c.r, c.g, c.b, 0f),
-                    Cell = elemCell,
-                    Additive = 0.7f,
-                    Delay = delay,
-                    Life = UnityEngine.Random.Range(0.45f, 0.58f)
-                });
-            }
-
-            // 8 four-point stars.
-            for (int i = 0; i < 8; i++)
-            {
-                float a = (i / 8f) * Mathf.PI * 2f + UnityEngine.Random.Range(-0.25f, 0.25f);
-                float spd = UnityEngine.Random.Range(1.6f, 3.4f) * big;
-                Color c = (i % 2 == 0) ? elemHot : GoldColor;
-                _fx.Emit(new FxParticle
-                {
-                    Position = targetPos + Vector3.up * 0.85f,
-                    Velocity = new Vector3(Mathf.Cos(a) * spd, UnityEngine.Random.Range(2.4f, 4.4f), Mathf.Sin(a) * spd),
-                    Gravity = 4.5f,
-                    Drag = 1.4f,
-                    Angle = UnityEngine.Random.Range(0f, 360f),
-                    Spin = UnityEngine.Random.Range(-220f, 220f),
-                    StartSize = 0.38f * big,
-                    EndSize = 0.06f,
-                    StartColor = c,
-                    EndColor = new Color(c.r, c.g, c.b, 0f),
-                    Cell = FxLayer.CellFourStar,
-                    Additive = 1f,
-                    Delay = delay,
-                    Life = UnityEngine.Random.Range(0.38f, 0.52f)
-                });
-            }
-
-            // Crown stamped above head: 1.8 -> 1.0 with bounce, held 0.35 s, fades.
-            _fx.Emit(new FxParticle
-            {
-                Position = targetPos + Vector3.up * (1.78f * v.BaseScale),
-                StartSize = 1.8f * 0.55f * big,
-                EndSize = 1.0f * 0.55f * big,
-                StartColor = GoldColor,
-                EndColor = new Color(GoldColor.r, GoldColor.g, GoldColor.b, 0f),
-                Cell = FxLayer.CellCrown,
-                Additive = 0.25f,
-                Curve = FxCurve.Crown,
-                Delay = delay,
-                Life = 0.73f
-            });
         }
 
         public void TriggerHealEffect(Vector3 targetPos, bool reducedMotion)
@@ -2404,6 +2395,7 @@ namespace IMS.View
             _dragGhost.Lifted = true;
             _dragGhost.Root.SetActive(true);
             _dragGhost.Root.transform.position = worldPos;
+            FitPaintedLegacyFallback(_dragGhost);
             if (_dragGhost.ModelRoot != null)
             {
                 if (_dragGhost.UsesPainted)
@@ -3513,6 +3505,13 @@ namespace IMS.View
             if (_painted && _paintedField != null)
             {
                 if (openAmount >= 1f)
+                {
+                    // The painted field bakes the intact doors into the background.
+                    // Keep its existing broken-door overlays visible after capture.
+                    _paintedField.SetGateDamage(0, 2);
+                    _paintedField.SetGateDamage(1, 2);
+                }
+                else if (openAmount <= 0f && (fv == null || !fv.DoorsOpening))
                 {
                     _paintedField.SetGateDamage(0, 0);
                     _paintedField.SetGateDamage(1, 0);

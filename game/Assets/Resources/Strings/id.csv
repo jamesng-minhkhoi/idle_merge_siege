@@ -21,6 +21,7 @@ result.partial,Terus coba
 result.broken,{0}% selesai
 result.again,Main lagi
 result.map,Peta
+error.cell_closed,Petak masih terkunci
 error.full,Tidak ada tempat. Gabung atau pindahkan.
 error.credits,Jatah rekrut pertempuran ini habis.
 error.tier,Pasukan ini di tingkat tertinggi untuk saat ini.
@@ -135,3 +136,18 @@ chapter.7,Hutan Tenggelam
 chapter.8,Tangga Awan
 chapter.9,Kebun Rembulan
 chapter.10,Mahkota Fajar
+help.reset,"Bantuan bisa mengatur ulang formasi, tawaran, dan poin lalu bermain di papanmu. Lanjutkan?"
+help.apply,Lanjut
+bench.name,Cadangan
+bench.wait,Tidak ikut
+stars.1,Progres di atas 0%
+stars.2,Menangi pertempuran dan pengepungan
+stars.3,Menang tanpa kehilangan pasukan aktif
+draft.undo,Batalkan
+scout.pool,Rekrutmen
+scout.replace,Pilihan berikut mengganti {0}
+battle.clear,Kalahkan semua musuh
+battle.regen,"Ronde {0} · Segel pulih 1 pada 3, 6, 9"
+seal.left,Kiri
+seal.right,Kanan
+draft.points,{0} poin

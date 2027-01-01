@@ -21,6 +21,7 @@ result.partial,Keep trying
 result.broken,{0}% done
 result.again,Play again
 result.map,Map
+error.cell_closed,Tile not unlocked
 error.full,No free place. Merge or move a troop.
 error.credits,No recruits left for this battle.
 error.tier,This troop has the highest rank for now.
@@ -135,3 +136,18 @@ chapter.7,Sunken Glade
 chapter.8,Cloudstep
 chapter.9,Moon Orchard
 chapter.10,Crown of Dawn
+help.reset,"Show Me can reset your formation, recruits and points, then play on your board. Continue?"
+help.apply,Continue
+bench.name,Bench
+bench.wait,Won't fight
+stars.1,Any progress above 0%
+stars.2,Win the field battle and siege
+stars.3,Win with all deployed squads alive
+draft.undo,Undo recruit
+scout.pool,Recruit pool
+scout.replace,Next pick replaces {0}
+battle.clear,Defeat all enemies
+battle.regen,"Beat {0} · Seal regrows by 1 on 3, 6, 9"
+seal.left,Left seal
+seal.right,Right seal
+draft.points,{0} points
