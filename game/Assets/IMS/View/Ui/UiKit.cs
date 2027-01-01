@@ -689,4 +689,57 @@ namespace IMS.View
             if (_wrapAt > 0 && _t.preferredWidth > width) _t.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
     }
+    // V3 nine-slices. Decorative children must never own a board gesture.
+    internal static class SiegeFrame
+    {
+        private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
+
+        internal static Sprite Get(string name)
+        {
+            if (Cache.TryGetValue(name, out Sprite sprite) && sprite != null) return sprite;
+            Texture2D texture = Resources.Load<Texture2D>("UI3D/siege_" + name);
+            if (texture == null) throw new InvalidOperationException("Missing siege frame " + name);
+            float edge = name == "wood" || name == "rail" ? 64f : 23f;
+            if (name == "undo" || name == "lock" || name.StartsWith("node_")) edge = 0f;
+            sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, Vector4.one * edge);
+            Cache[name] = sprite;
+            return sprite;
+        }
+
+        internal static void Skin(Image image, string name)
+        {
+            image.sprite = Get(name);
+            image.color = Color.white;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 3f;
+        }
+
+        internal static void Button(UiButton button, string name)
+        {
+            Skin(button.Art, name);
+            button.Art.raycastPadding = Vector4.zero;
+            button.Rest = button.Pressed = button.Art.sprite;
+            button.Disabled = Get("grey");
+            button.DimWhenDisabled = false;
+        }
+
+        internal static void Bounds(RectTransform rect, float left, float bottom, float right, float top)
+        {
+            rect.anchorMin = new Vector2(left, bottom);
+            rect.anchorMax = new Vector2(right, top);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
+        internal static RectTransform Add(RectTransform parent, string name)
+        {
+            RectTransform rect = UiKit.Rect("Frame_" + name, parent);
+            UiKit.Stretch(rect);
+            Image image = rect.gameObject.AddComponent<Image>();
+            Skin(image, name);
+            image.raycastTarget = false;
+            rect.SetAsFirstSibling();
+            return rect;
+        }
+    }
 }

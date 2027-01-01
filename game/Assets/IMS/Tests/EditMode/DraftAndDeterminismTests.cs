@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using IMS.Domain;
+using IMS.App;
+using Newtonsoft.Json;
 using NUnit.Framework;
 
 namespace IMS.Tests.EditMode
@@ -8,6 +10,201 @@ namespace IMS.Tests.EditMode
     [TestFixture]
     public sealed class DraftAndDeterminismTests
     {
+        private static GameSession StartDraft(int level)
+        {
+            var progress = new ProgressState(0);
+            for (int i = 1; i < level; i++) progress.BestStars["L" + i.ToString("D3")] = 3;
+            var session = new GameSession(TestContentHelper.LoadCatalog(), new ManualClock(1700000000L), progress);
+            Assert.IsTrue(session.OpenScout("L" + level.ToString("D3")).Success);
+            Assert.IsTrue(session.EnterDraft().Success);
+            return session;
+        }
+
+        [TestCase(3)]
+        [TestCase(5)]
+        [TestCase(9)]
+        public void FinalPoint_KeepsDisplayedOffers_RejectsExtraBuy_AndReplaysExactly(int level)
+        {
+            GameSession session = StartDraft(level);
+            while (session.CurrentDraft.Credits > 1)
+                Assert.IsTrue(session.BuyOffer(0).Success);
+
+            DraftSnapshot before = session.CurrentDraft.Snapshot();
+            Assert.AreEqual(1, before.Credits);
+            Assert.AreEqual(3, before.Offers.Count);
+            DraftResult purchase = session.BuyOffer(1);
+            Assert.IsTrue(purchase.Success);
+            Assert.IsFalse(purchase.Merged);
+            var spent = session.CurrentDraft;
+            if (level == 9) Assert.IsNotNull(spent.GetSquadAt(CellRef.Reserve(1)));
+            Assert.AreEqual(0, spent.Credits);
+            Assert.IsTrue(spent.ShopClosed);
+            CollectionAssert.AreEqual(before.Offers, spent.Offers);
+            Assert.AreEqual(before.RngState, spent.RngState);
+            Assert.AreEqual(before.Drought, spent.Drought);
+            string after = JsonConvert.SerializeObject(spent.Snapshot());
+            Assert.AreEqual(DraftResultCode.ShopClosed, session.BuyOffer(2).Code);
+            Assert.AreEqual(after, JsonConvert.SerializeObject(session.CurrentDraft.Snapshot()));
+            Assert.IsTrue(session.CanUndoRecruit);
+            Assert.IsTrue(session.UndoRecruit());
+            Assert.IsFalse(session.UndoRecruit());
+            Assert.AreEqual(JsonConvert.SerializeObject(before),
+                JsonConvert.SerializeObject(session.CurrentDraft.Snapshot()));
+            Assert.IsTrue(session.BuyOffer(1).Success);
+            Assert.AreEqual(after, JsonConvert.SerializeObject(session.CurrentDraft.Snapshot()));
+
+            var reopened = GameSession.FromSaveData(session.Catalog, new ManualClock(1700000000L), session.ToSaveData());
+            Assert.AreEqual(after, JsonConvert.SerializeObject(reopened.CurrentDraft.Snapshot()));
+            Assert.IsFalse(reopened.CanUndoRecruit);
+            Assert.IsFalse(reopened.UndoRecruit());
+            Assert.AreEqual(DraftResultCode.ShopClosed, reopened.BuyOffer(1).Code);
+        }
+
+        [TestCase(3)]
+        [TestCase(9)]
+        [TestCase(21)]
+        public void UndoRecruit_ExactReplayIncludingPityAndLastPoint(int level)
+        {
+            GameSession session = StartDraft(level);
+            Assert.IsFalse(session.UndoRecruit());
+            while (!session.CurrentDraft.ShopClosed)
+            {
+                var draft = session.CurrentDraft;
+                int pick = draft.ShopIndex % draft.Offers.Count;
+                string before = JsonConvert.SerializeObject(draft.Snapshot());
+                DraftResult purchase = session.BuyOffer(pick);
+                if (!purchase.Success)
+                {
+                    Assert.AreEqual(DraftResultCode.NoSpace, purchase.Code);
+                    Assert.AreEqual(before, JsonConvert.SerializeObject(draft.Snapshot()));
+                    bool eligible = !draft.Purchases[draft.Purchases.Count - 1].Merged;
+                    Assert.AreEqual(eligible, session.CanUndoRecruit);
+                    Assert.AreEqual(eligible, session.UndoRecruit());
+                    Assert.IsFalse(session.UndoRecruit());
+                    return;
+                }
+                if (purchase.Merged)
+                {
+                    Assert.IsFalse(session.UndoRecruit());
+                    continue;
+                }
+                string after = JsonConvert.SerializeObject(session.CurrentDraft.Snapshot());
+                Assert.IsFalse(session.BuyOffer(-1).Success);
+                Assert.IsTrue(session.UndoRecruit());
+                Assert.IsFalse(session.UndoRecruit());
+                Assert.AreEqual(before, JsonConvert.SerializeObject(session.CurrentDraft.Snapshot()));
+                Assert.IsTrue(session.BuyOffer(pick).Success);
+                Assert.AreEqual(after, JsonConvert.SerializeObject(session.CurrentDraft.Snapshot()));
+            }
+            Assert.AreEqual(0, session.CurrentDraft.Credits);
+        }
+
+        private static void MergeFirstPair(GameSession session)
+        {
+            var squads = session.CurrentDraft.Squads;
+            for (int i = 1; i < squads.Count; i++)
+            {
+                if (squads[i].UnitId != squads[0].UnitId) continue;
+                Assert.IsTrue(session.MoveOrMerge(squads[i].Cell, squads[0].Cell).Merged);
+                return;
+            }
+            Assert.Fail("Expected a matching pair in the fixed L009 sequence.");
+        }
+
+        [TestCase("move")]
+        [TestCase("merge")]
+        [TestCase("battle")]
+        public void FinalPoint_IrreversibleActionEndsUndo(string action)
+        {
+            GameSession session = StartDraft(9);
+            var draft = session.CurrentDraft;
+            if (action == "move")
+            {
+                // Leave a reserve slot free for a move after the last purchase.
+                while (draft.Credits > 1) Assert.IsTrue(session.BuyOffer(0).Success);
+                MergeFirstPair(session);
+            }
+            while (draft.Credits > 0) Assert.IsTrue(session.BuyOffer(0).Success);
+            Assert.IsTrue(session.CanUndoRecruit);
+            if (action == "battle")
+            {
+                Assert.IsTrue(session.StartBattle().Success);
+            }
+            else if (action == "move")
+            {
+                var source = draft.Squads[0].Cell;
+                Assert.IsNull(draft.GetSquadAt(CellRef.Reserve(1)));
+                Assert.IsTrue(session.MoveOrMerge(source, CellRef.Reserve(1)).Success);
+            }
+            else
+            {
+                MergeFirstPair(session);
+            }
+            Assert.IsFalse(session.CanUndoRecruit);
+            Assert.IsFalse(session.UndoRecruit());
+            Assert.AreEqual(0, draft.Credits);
+        }
+
+        [Test]
+        public void UndoRecruit_ReopenRetainsPurchaseWithoutReplayingRefund()
+        {
+            GameSession session = StartDraft(9);
+            Assert.IsTrue(session.BuyOffer(1).Success);
+            var reopened = GameSession.FromSaveData(session.Catalog, new ManualClock(1700000000L), session.ToSaveData());
+            Assert.AreEqual(JsonConvert.SerializeObject(session.CurrentDraft.Snapshot()),
+                JsonConvert.SerializeObject(reopened.CurrentDraft.Snapshot()));
+            Assert.IsFalse(reopened.UndoRecruit());
+        }
+
+        [Test]
+        public void UndoRecruit_InvalidatedByMoveResetDemoFightAndRetry()
+        {
+            GameSession session = StartDraft(9);
+            Assert.IsTrue(session.BuyOffer(0).Success);
+            CellRef source = session.CurrentDraft.Squads[0].Cell;
+            Assert.IsFalse(session.MoveOrMerge(source, source).Success);
+            Assert.IsTrue(session.CanUndoRecruit);
+            Assert.IsTrue(session.MoveOrMerge(source, CellRef.Reserve(0)).Success);
+            Assert.IsFalse(session.UndoRecruit());
+            Assert.IsTrue(session.BuyOffer(0).Success);
+            Assert.IsTrue(session.RestartDraft().Success);
+            Assert.IsFalse(session.UndoRecruit());
+            Assert.IsTrue(session.BuyOffer(0, manual: false).Success);
+            Assert.IsFalse(session.UndoRecruit());
+            Assert.IsTrue(session.BuyOffer(0).Success);
+            Assert.IsTrue(session.StartBattle().Success);
+            Assert.IsFalse(session.UndoRecruit());
+            Assert.IsTrue(session.AdvanceFromField().Success);
+            if (session.State == GameState.Siege) Assert.IsTrue(session.AdvanceFromSiege().Success);
+            Assert.IsTrue(session.RetryCurrentNode().Success);
+            Assert.IsTrue(session.EnterDraft().Success);
+            Assert.IsFalse(session.UndoRecruit());
+        }
+
+        [Test]
+        public void UndoRecruit_MergeOrSwapEndsWindow()
+        {
+            GameSession session = StartDraft(9);
+            for (int i = 0; i < 5; i++)
+            {
+                Assert.IsTrue(session.BuyOffer(0).Success);
+                var squads = session.CurrentDraft.Squads;
+                for (int j = 0; j < i; j++)
+                {
+                    if (squads[j].UnitId != squads[i].UnitId) continue;
+                    Assert.IsTrue(session.MoveOrMerge(squads[i].Cell, squads[j].Cell).Merged);
+                    Assert.IsFalse(session.UndoRecruit());
+                    return;
+                }
+                if (i == 1)
+                {
+                    Assert.IsTrue(session.MoveOrMerge(squads[0].Cell, squads[1].Cell).Success);
+                    Assert.IsFalse(session.UndoRecruit());
+                }
+            }
+            Assert.Fail("Expected a pair from the four-unit pack.");
+        }
+
         [Test]
         public void Xorshift32_And_RejectionSampling_Exact()
         {
@@ -193,10 +390,17 @@ namespace IMS.Tests.EditMode
                 new Dictionary<int, int>());
 
             var d = new DraftSession(tightCatalog, tightNode, new Faction[] { Faction.Ember }, new string[] { "E01", "E02", "E03" });
-            // Fill 1 board slot + 2 reserve slots = 3 squads.
+            // Fill the board, then check each bench purchase and replay.
             Assert.IsTrue(d.Buy(0).Success);
-            Assert.IsTrue(d.Buy(0).Success);
-            Assert.IsTrue(d.Buy(0).Success);
+            for (int slot = 0; slot < 2; slot++)
+            {
+                string before = JsonConvert.SerializeObject(d.Snapshot());
+                Assert.IsTrue(d.Buy(0, rememberRecruit: true).Success);
+                Assert.IsNotNull(d.GetSquadAt(CellRef.Reserve(slot)));
+                d = d.UndoRecruit();
+                Assert.AreEqual(before, JsonConvert.SerializeObject(d.Snapshot()));
+                Assert.IsTrue(d.Buy(0, rememberRecruit: true).Success);
+            }
             Assert.AreEqual(3, d.Squads.Count);
             Assert.AreEqual(2, d.Credits);
 
@@ -214,14 +418,13 @@ namespace IMS.Tests.EditMode
                 }
                 if (matchIdx >= 0) break;
             }
-            if (matchIdx >= 0)
-            {
-                DraftResult res = d.Buy(matchIdx);
-                Assert.IsTrue(res.Success);
-                Assert.IsTrue(res.Merged);
-                Assert.AreEqual(3, d.Squads.Count);
-                Assert.AreEqual(1, d.Credits);
-            }
+            Assert.GreaterOrEqual(matchIdx, 0, "Fixture needs an immediate merge.");
+            DraftResult res = d.Buy(matchIdx, rememberRecruit: true);
+            Assert.IsFalse(d.CanUndoRecruit);
+            Assert.IsTrue(res.Success);
+            Assert.IsTrue(res.Merged);
+            Assert.AreEqual(3, d.Squads.Count);
+            Assert.AreEqual(1, d.Credits);
 
             // Now test invalid offer index leaves RNG and credits unchanged.
             uint rngBefore = d.RngState;
@@ -336,7 +539,14 @@ namespace IMS.Tests.EditMode
                 // Now credits == 4, drought == 2! Next buy MUST trigger pity replacing offer[2] and resetting drought to 0!
                 int nonMatch2 = FindNonMatchingOffer(d);
                 if (nonMatch2 < 0) continue;
-                Assert.IsTrue(d.Buy(nonMatch2).Success);
+                string before = JsonConvert.SerializeObject(d.Snapshot());
+                Assert.IsTrue(d.Buy(nonMatch2, rememberRecruit: true).Success);
+                string after = JsonConvert.SerializeObject(d.Snapshot());
+                d = d.UndoRecruit();
+                Assert.AreEqual(2, d.Drought);
+                Assert.AreEqual(before, JsonConvert.SerializeObject(d.Snapshot()));
+                Assert.IsTrue(d.Buy(nonMatch2, rememberRecruit: true).Success);
+                Assert.AreEqual(after, JsonConvert.SerializeObject(d.Snapshot()));
                 Assert.AreEqual(0, d.Drought);
                 List<string> eligible = d.GetEligiblePityTypes();
                 Assert.IsTrue(eligible.Contains(d.Offers[2]), "Offer[2] must be an eligible match after 2 misses.");

@@ -74,6 +74,236 @@ namespace IMS.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator QA07_ScoutSlotsReserveRailAndTutorialPortrait()
+        {
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            var rt = new RenderTexture(540, 1200, 24);
+            board.Camera.targetTexture = rt;
+            try
+            {
+                foreach (NodeDef n in session.Catalog.Nodes)
+                    if (n.Level < 5) session.Progress.BestStars[n.Id] = 3;
+                session.ReturnToMap();
+                Assert.IsTrue(session.OpenScout("L005").Success);
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 1200);
+                Transform[] all = router.Canvas.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < BoardGeometry.BoardSlotCount; i++)
+                {
+                    Transform empty = System.Array.Find(all, t => t.name == "EnemyEmpty_" + i);
+                    Assert.IsNotNull(empty, "Scout must show every slot");
+                    Assert.IsTrue(empty.gameObject.activeInHierarchy);
+                    Transform enemy = System.Array.Find(all, t => t.name == "Enemy_" + i);
+                    Assert.IsNotNull(enemy);
+                    bool expected = false;
+                    foreach (EnemySpawnDef e in session.CurrentNode.Enemies)
+                        if (e.Slot == i) expected = true;
+                    Assert.AreEqual(expected, enemy.gameObject.activeInHierarchy, "Scout must preserve actual enemy positions");
+                    if (expected) Assert.Less(Vector3.Distance(empty.position, enemy.position), .01f);
+                }
+                Transform front = System.Array.Find(all, t => t.name == "EnemyEmpty_0");
+                Transform back = System.Array.Find(all, t => t.name == "EnemyEmpty_4");
+                Assert.Greater(back.position.y, front.position.y, "Back row is above front row");
+
+                session.ReturnToMap();
+                Assert.IsTrue(session.OpenScout("L001").Success);
+                session.EnterDraft();
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 1200);
+                router.DraftHud.PlaceBench(board.Camera, board);
+                Transform rail = router.DraftHud.Root.Find("Frame_rail");
+                Assert.IsNotNull(rail);
+                Assert.IsFalse(rail.GetComponent<Image>().enabled, "Occupied units cannot be behind the full rail");
+                Assert.IsTrue(rail.Find("ReserveRailClip0").gameObject.activeSelf, "Bottom trim remains visible");
+                for (int i = 0; i < 2; i++)
+                    Assert.IsFalse(router.DraftHud.Root.Find("BenchSlot" + i).GetComponent<Image>().enabled);
+                session.MoveOrMerge(CellRef.Reserve(0), CellRef.Reserve(1));
+                session.MoveOrMerge(CellRef.Reserve(1), CellRef.Board(1));
+                router.RefreshAll();
+                router.DraftHud.PlaceBench(board.Camera, board);
+                Assert.IsTrue(rail.GetComponent<Image>().enabled, "Empty reserve uses original full rail");
+                for (int i = 0; i < 2; i++)
+                    Assert.IsTrue(router.DraftHud.Root.Find("BenchSlot" + i).GetComponent<Image>().enabled);
+
+                session.ReturnToMap();
+                OpenLevel3Draft(session);
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 1200);
+                router.Tick(12f);
+                Transform hand = System.Array.Find(all, t => t.name == "Hand");
+                Assert.IsNotNull(hand);
+                Assert.IsTrue(hand.gameObject.activeInHierarchy);
+                Vector2 tip = RectTransformUtility.WorldToScreenPoint(board.Camera, hand.position);
+                float nearest = float.PositiveInfinity;
+                for (int i = 0; i < 3; i++)
+                {
+                    RectTransform portrait = router.DraftHud.GetOfferPortraitRect(i);
+                    Vector2 center = RectTransformUtility.WorldToScreenPoint(board.Camera, portrait.TransformPoint(portrait.rect.center));
+                    nearest = Mathf.Min(nearest, Vector2.Distance(center, tip));
+                }
+                Assert.Less(nearest, 15f, "The tutorial fingertip targets the unit portrait");
+                yield return null;
+            }
+            finally
+            {
+                board.Camera.targetTexture = null;
+                Object.Destroy(rt);
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ScoutPackButtons_RespectUnlockLimitReplacementAndRecruitPool()
+        {
+            GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
+            try
+            {
+                foreach (NodeDef n in session.Catalog.Nodes)
+                    if(n.Level<=24) session.Progress.BestStars[n.Id]=3;
+                session.ReturnToMap();
+                Assert.IsTrue(session.OpenScout("L020").Success);
+                router.RefreshAll();
+                Assert.IsFalse(UnlockRules.IsPackUnlocked(Faction.Frost,20));
+                router.GetScoutPackButton(2).onClick.Invoke();
+                CollectionAssert.AreEquivalent(new[]{Faction.Ember},session.SelectedPacks);
+                session.ReturnToMap();
+                Assert.IsTrue(session.OpenScout("L021").Success);
+                Assert.AreEqual(2,session.CurrentNode.PackLimit);
+                router.RefreshAll();
+                router.GetScoutPackButton(1).onClick.Invoke();
+                CollectionAssert.AreEquivalent(new[]{Faction.Ember,Faction.Grove},session.SelectedPacks);
+                Faction replaced=session.SelectedPacks[0];
+                Faction kept=session.SelectedPacks[1];
+                router.GetScoutPackButton(2).onClick.Invoke();
+                CollectionAssert.AreEquivalent(new[]{kept,Faction.Frost},session.SelectedPacks);
+                Assert.IsFalse(new List<Faction>(session.SelectedPacks).Contains(replaced));
+                router.GetScoutPackButton(2).onClick.Invoke();
+                CollectionAssert.AreEquivalent(new[]{kept},session.SelectedPacks);
+                router.GetScoutPackButton((int)kept).onClick.Invoke();
+                CollectionAssert.AreEquivalent(new[]{kept},session.SelectedPacks,"Cannot deselect the last faction");
+                Assert.IsTrue(router.ScoutStartButton.interactable);
+                router.GetScoutPackButton(2).onClick.Invoke();
+                router.ScoutStartButton.onClick.Invoke();
+                Assert.AreEqual(GameState.Draft,session.State);
+                CollectionAssert.AreEquivalent(new[]{kept,Faction.Frost},session.CurrentDraft.ChosenPacks);
+                foreach(string id in session.CurrentDraft.Offers)
+                    Assert.Contains(session.Catalog.GetUnit(id).Faction,new List<Faction>(session.CurrentDraft.ChosenPacks));
+                foreach(string node in new[]{"L022","L023","L024"})
+                {
+                    session.ReturnToMap();
+                    Assert.IsTrue(session.OpenScout(node).Success);
+                    router.RefreshAll();
+                    router.GetScoutPackButton(0).onClick.Invoke();
+                    CollectionAssert.AreEquivalent(new[]{Faction.Ember},session.SelectedPacks);
+                    Assert.IsTrue(router.ScoutStartButton.interactable);
+                }
+                yield return null;
+            }
+            finally
+            {
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PaintedFortVictory_KeepsBrokenDoorsAndLossResets()
+        {
+            var rootGo = new GameObject("PaintedFortCaptureRegression");
+            var board = new BoardView3D(rootGo.transform);
+            try
+            {
+                board.SetPlayfieldVisible(true);
+                foreach(bool reduced in new[]{true,false})
+                {
+                    board.SetFort(FortRule.RUNE,10);
+                    board.SetGateProgress(10,12);
+                    Assert.AreEqual(2,board.PaintedField.GetGateStage(0));
+                    Assert.AreEqual(2,board.PaintedField.GetGateStage(1));
+                    board.TriggerSiegeVictory(reduced);
+                    if(!reduced)
+                        for(int i=0;i<100;i++) board.TickAnimations(.05f,false);
+                    Assert.AreEqual(1f,board.FortVisual.DoorOpenAmount,.001f);
+                    Assert.IsTrue(board.FortVisual.FlagCaptured);
+                    Assert.AreEqual(2,board.PaintedField.GetGateStage(0),"Captured painted fort must not visually close doors");
+                    Assert.AreEqual(2,board.PaintedField.GetGateStage(1));
+                    board.SetFortClosedForLoss();
+                    Assert.AreEqual(0f,board.FortVisual.DoorOpenAmount,.001f);
+                    Assert.IsFalse(board.FortVisual.FlagCaptured);
+                    Assert.AreEqual(0,board.PaintedField.GetGateStage(0));
+                    Assert.AreEqual(0,board.PaintedField.GetGateStage(1));
+                }
+                yield return null;
+            }
+            finally
+            {
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LegacyFallbackBases_CenterOnPaintedCellsAndScaleByRank()
+        {
+            var rootGo = new GameObject("PaintedFallbackAlignmentTest");
+            var board = new BoardView3D(rootGo.transform);
+            var catalog = Boot.LoadCatalogFromResources();
+            try
+            {
+                board.SetPlayfieldVisible(true);
+                int checkedCases = 0;
+                string[] ids = { "E04", "G04", "F03", "F04" };
+                foreach (float aspect in new[]{9f/21f,9f/19.5f,9f/16f,3f/4f})
+                {
+                    board.UpdateCameraFraming(aspect);
+                    PaintedField pf = board.PaintedField;
+                    foreach (string id in ids)
+                    foreach (TeamSide side in new[]{TeamSide.Player,TeamSide.Enemy})
+                    foreach (int slot in new[]{0,3,4,7})
+                    {
+                        float lastWidth=0f;
+                        for(int tier=1;tier<=3;tier++)
+                        {
+                            var cell=CellRef.Board(slot);
+                            Vector3 p=side==TeamSide.Player?board.GetPlayerCellPosition(cell):board.GetEnemySlotPosition(slot);
+                            var u=board.ShowUnit(991,catalog.GetUnit(id),tier,side,p);
+                            board.TickAnimations(.25f,true);
+                            if(u.UsesPainted || u.UsesIms3d) {board.ClearUnits();continue;}
+                            Assert.IsTrue(u.UsesModel,id+" must have real fallback model");
+                            var tile=side==TeamSide.Player?pf.GetPlayerTile(slot):pf.GetEnemyTile(slot);
+                            Vector3 centre=pf.ImageToGroundWorld(tile.Center());
+                            Bounds bb=u.BaseRenderer.bounds;
+                            float w=side==TeamSide.Player?pf.GetPlayerCellWorldWidth(cell):pf.GetEnemyTileWorldWidth(slot);
+                            Assert.Less(Vector3.Distance(u.Root.transform.position,p),.001f,id+" logical root shifted");
+                            Assert.Less(new Vector2(bb.center.x-centre.x,bb.center.z-centre.z).magnitude,.015f,id+" physical base off centre");
+                            Assert.LessOrEqual(bb.size.x,w*.91f,id+" base too wide");
+                            Assert.LessOrEqual(u.TeamRingRenderer.bounds.size.x,w*.91f,id+" team ring too wide");
+                            foreach(GameObject rank in new[]{u.Tier2Rim,u.Tier3Crown})
+                                if(rank!=null && rank.activeSelf)
+                                    foreach(Renderer rr in rank.GetComponentsInChildren<Renderer>())
+                                        Assert.LessOrEqual(rr.bounds.size.x,w*.95f,id+" rank ornament too wide");
+                            Assert.GreaterOrEqual(bb.size.x+0.001f,lastWidth,id+" higher rank shrinks");
+                            lastWidth=bb.size.x;
+                            Assert.Greater(u.GetWorldLabelPosition().y,u.GetWorldFootPosition().y,id+" invalid label anchor");
+                            checkedCases++;
+                            board.ClearUnits();
+                        }
+                    }
+                }
+                Assert.Greater(checkedCases,0,"Expected current build to exercise at least one legacy fallback.");
+                yield return null;
+            }
+            finally
+            {
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator TappingTileCenter_ReturnsThatCell()
         {
             var rootGo = new GameObject("PaintedHitTest");
@@ -621,6 +851,41 @@ namespace IMS.Tests.PlayMode
                 router.Dispose();
                 board.Dispose();
                 Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Book_BackFromBuyLook_PreservesChosenTabAndCoins()
+        {
+            GameRouter router = CreateTestRouter(out GameObject root, out BoardView3D board, out GameSession session);
+            try
+            {
+                router.Open(UiPage.Book, "troops");
+                yield return null;
+                Transform book = router.Canvas.transform.Find("SafeArea/BookScreen");
+                Transform looks = System.Array.Find(book.GetComponentsInChildren<Transform>(true),
+                    t => t.name == "LooksGroup");
+                Assert.IsFalse(looks.gameObject.activeInHierarchy);
+                string label = router.Localization.T("book.looks");
+                UiButton tab = System.Array.Find(book.GetComponentsInChildren<UiButton>(),
+                    b => b.Label != null && b.Label.text == label);
+                Assert.IsNotNull(tab);
+                tab.Button.onClick.Invoke();
+                Assert.IsTrue(looks.gameObject.activeInHierarchy);
+                int coins = session.Progress.Coins;
+                router.Open(UiPage.BuyLook, "fort_crystal");
+                router.Back();
+                Assert.IsTrue(looks.gameObject.activeInHierarchy);
+                Assert.AreEqual(coins, session.Progress.Coins);
+                router.CloseAll();
+                router.Open(UiPage.Book, "troops");
+                Assert.IsFalse(looks.gameObject.activeInHierarchy);
+            }
+            finally
+            {
+                router.Dispose();
+                board.Dispose();
+                Object.Destroy(root);
             }
         }
 

@@ -147,6 +147,19 @@ namespace IMS.Domain
         private readonly List<string> _offers;
         private readonly List<DraftSquad> _squads;
         private readonly List<PurchaseRecord> _purchases;
+        // Only manual recruits are reversible. Never serialize the undo window into a save.
+        private DraftSnapshot _beforeRecruit;
+        public bool CanUndoRecruit { get { return _beforeRecruit != null; } }
+
+        public void ForgetRecruit() { _beforeRecruit = null; }
+
+        public DraftSession UndoRecruit()
+        {
+            if (_beforeRecruit == null) return null;
+            var restored = new DraftSession(_catalog, _node, _beforeRecruit);
+            ForgetRecruit();
+            return restored;
+        }
 
         public NodeDef Node { get { return _node; } }
         public IReadOnlyList<Faction> ChosenPacks { get { return _chosenPacks.AsReadOnly(); } }
@@ -465,7 +478,7 @@ namespace IMS.Domain
             return list;
         }
 
-        public DraftResult Buy(int offerIndex)
+        public DraftResult Buy(int offerIndex, bool rememberRecruit = false)
         {
             if (_shopClosed || _credits <= 0 || _offers.Count == 0)
             {
@@ -500,6 +513,7 @@ namespace IMS.Domain
                 }
             }
 
+            _beforeRecruit = rememberRecruit && hasEmptyCell ? Snapshot() : null;
             int currentShopIdx = _shopIndex;
             _credits--;
             int allocatedId = _nextSquadId++;
@@ -527,7 +541,13 @@ namespace IMS.Domain
             _shopIndex++;
             _refreshCount++;
 
-            if (IsSeeded)
+            // Leave the last three cards on display without drawing a new shop.
+            // ShopClosed remains authoritative for buying and guide suggestions.
+            if (_credits == 0)
+            {
+                _shopClosed = true;
+            }
+            else if (IsSeeded)
             {
                 ShowSeededShop();
             }
@@ -567,6 +587,7 @@ namespace IMS.Domain
             DraftSquad dst = GetSquadAt(to);
             if (dst == null)
             {
+                ForgetRecruit();
                 src.Cell = to;
                 return DraftResult.Ok(src.Id, false);
             }
@@ -591,6 +612,7 @@ namespace IMS.Domain
                 DraftSquad survivor = src.Id == survivingId ? src : dst;
                 DraftSquad removed = src.Id == removedId ? src : dst;
 
+                ForgetRecruit();
                 survivor.Tier = newTier;
                 survivor.Hp = FixedMath.SquadHp(unit, tierDef);
                 survivor.Cell = to;
@@ -600,6 +622,7 @@ namespace IMS.Domain
             }
 
             // Different unit or different tier -> swap.
+            ForgetRecruit();
             CellRef srcOldCell = src.Cell;
             src.Cell = dst.Cell;
             dst.Cell = srcOldCell;

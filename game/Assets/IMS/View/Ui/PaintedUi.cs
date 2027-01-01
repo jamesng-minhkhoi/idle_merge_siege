@@ -124,13 +124,18 @@ namespace IMS.View
             }
 
             string mapName = MapNames[Mathf.Clamp(idx, 0, MapNames.Length - 1)];
-            Texture2D loaded = Resources.Load<Texture2D>("Painted/Ground/" + mapName);
+            Texture2D loaded = Resources.Load<Texture2D>("UI3D/siege_" + mapName);
+            if (loaded == null)
+            {
+                loaded = Resources.Load<Texture2D>("Painted/Ground/" + mapName);
+            }
             if (loaded == null)
             {
                 loaded = Resources.Load<Texture2D>("Painted/Ground/map_meadow");
             }
             if (loaded != null)
             {
+                loaded.wrapMode = TextureWrapMode.Repeat;
                 MapBgTexCache[idx] = loaded;
                 return loaded;
             }
@@ -300,6 +305,10 @@ namespace IMS.View
             {
                 return null;
             }
+
+            // UI only: Painted/Units also controls battlefield rendering.
+            if (unitId == "E04" || unitId == "G04" || unitId == "F03" || unitId == "F04")
+                return Ui3d.TryLoadPortrait(unitId);
 
             if (PaintedLook.World3D)
             {

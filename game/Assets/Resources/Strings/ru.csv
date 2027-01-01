@@ -21,6 +21,7 @@ result.partial,Попробуй ещё
 result.broken,Готово на {0}%
 result.again,Сыграть снова
 result.map,Карта
+error.cell_closed,Клетка ещё закрыта
 error.full,Нет места. Объедини или передвинь отряд.
 error.credits,Лимит найма в этой битве исчерпан.
 error.tier,У этого отряда пока высший ранг.
@@ -135,3 +136,18 @@ chapter.7,Затонувшая поляна
 chapter.8,Облачная ступень
 chapter.9,Лунный сад
 chapter.10,Венец зари
+help.reset,"Подсказка может сбросить строй, предложения и очки и начать играть на твоём поле. Продолжить?"
+help.apply,Продолжить
+bench.name,Резерв
+bench.wait,Вне боя
+stars.1,Прогресс выше 0%
+stars.2,Победи в бою и осаде
+stars.3,Победи без потерь среди выставленных
+draft.undo,Отменить
+scout.pool,Набор войск
+scout.replace,Следующий выбор заменит {0}
+battle.clear,Победи всех врагов
+battle.regen,"Ход {0} · Печать +1 на ходах 3, 6, 9"
+seal.left,Левая
+seal.right,Правая
+draft.points,{0} очк.

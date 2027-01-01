@@ -49,6 +49,7 @@ namespace IMS.View
         private string _coinLanguage;
         private BattleResult _lastResult;
 
+        private readonly StarCriteria _criteria;
         public Action Next;
         public Action Again;
         public Action Retry;
@@ -71,7 +72,9 @@ namespace IMS.View
                 _winTop = Kit.Block("WinTop", Root, UiEdge.Top);
                 _winBottom = Kit.Block("WinBottom", Root, UiEdge.Bottom);
 
+                SiegeFrame.Skin(Kit.PaintedImg(_winTop, "ResultFrame", "card", 12f, 39f, 336f, 506f), "wood");
                 Image winCardImg = Kit.PaintedImg(_winTop, "WinCard", "card", 22f, 50f, 316f, 376f);
+                SiegeFrame.Skin(winCardImg, "paper");
                 _winCardRect = (RectTransform)winCardImg.transform.parent;
 
                 Texture2D atlasP = Resources.Load<Texture2D>("Fx/fx_atlas");
@@ -143,22 +146,26 @@ namespace IMS.View
                 winTray.sizeDelta = new Vector2(0f, 156f);
                 winTray.anchoredPosition = Vector2.zero;
                 var winTrayImg = winTray.gameObject.AddComponent<Image>();
-                PaintedUi.ApplySliced(winTrayImg, "tray");
+                SiegeFrame.Skin(winTrayImg, "wood");
                 winTrayImg.raycastTarget = true;
                 winTray.SetSiblingIndex(_winBottom.GetSiblingIndex());
                 _winTray = winTray.gameObject;
 
                 NextButton = Kit.Main(_winBottom, "result.next", 60f, 642f, 240f, 56f, OnNextClicked);
+                SiegeFrame.Button(NextButton, "blue");
                 Kit.PaintedImg(NextButton.Content, "NextArrow", "ic_arrow_right", 14f, 16f, 24f, 24f, preserveAspect: true);
                 NextButton.Label.rectTransform.offsetMin = new Vector2(40f, 6f);
                 AgainButton = Kit.Secondary(_winBottom, "result.again", 24f, 710f, 150f, 48f, OnAgainClicked, 13.5f);
+                SiegeFrame.Button(AgainButton, "dark");
                 MapButton = Kit.Tag(_winBottom, "result.map", 186f, 710f, 150f, 48f, OnMapClicked, 13.5f);
+                SiegeFrame.Button(MapButton, "dark");
 
                 // ---- LOSS (broken shield + 8-block bar + enemy fort + dark header) ----
                 _lossTop = Kit.Block("LossTop", Root, UiEdge.Top);
                 _lossBottom = Kit.Block("LossBottom", Root, UiEdge.Bottom);
 
-                Kit.PaintedImg(_lossTop, "LossCard", "card", 22f, 66f, 316f, 348f);
+                SiegeFrame.Skin(Kit.PaintedImg(_lossTop, "ResultFrame", "card", 12f, 55f, 336f, 490f), "wood");
+                SiegeFrame.Skin(Kit.PaintedImg(_lossTop, "LossCard", "card", 22f, 66f, 316f, 348f), "paper");
 
                 // Distinct loss symbol: broken shield.
                 Kit.PaintedImg(_lossTop, "LossShield", "ic_shield_broken", 148f, 36f, 64f, 64f, preserveAspect: true);
@@ -190,15 +197,18 @@ namespace IMS.View
                 lossTray.sizeDelta = new Vector2(0f, 156f);
                 lossTray.anchoredPosition = Vector2.zero;
                 var lossTrayImg = lossTray.gameObject.AddComponent<Image>();
-                PaintedUi.ApplySliced(lossTrayImg, "tray");
+                SiegeFrame.Skin(lossTrayImg, "wood");
                 lossTrayImg.raycastTarget = true;
                 lossTray.SetSiblingIndex(_lossBottom.GetSiblingIndex());
                 _lossTray = lossTray.gameObject;
 
                 RetryButton = Kit.Main(_lossBottom, "result.retry", 60f, 642f, 240f, 56f, OnRetryClicked);
+                SiegeFrame.Button(RetryButton, "blue");
                 Kit.PaintedImg(RetryButton.Content, "RetryIcon", "ic_retry", 14f, 16f, 24f, 24f, preserveAspect: true);
                 RetryButton.Label.rectTransform.offsetMin = new Vector2(40f, 6f);
                 LossMapButton = Kit.Secondary(_lossBottom, "result.map", 96f, 710f, 168f, 48f, OnMapClicked, 14f);
+                SiegeFrame.Button(LossMapButton, "dark");
+                _criteria = new StarCriteria(Kit, Kit.Block("Breakdown", Root, UiEdge.Top), 434f);
                 return;
             }
 
@@ -303,6 +313,7 @@ namespace IMS.View
             BattleResult result = session != null ? session.LastBattleResult : null;
             if (node == null || result == null) return;
 
+            _criteria?.Show(result);
             bool won = result.Stars >= 2;
             _winTop.gameObject.SetActive(won);
             _winBottom.gameObject.SetActive(won);
@@ -569,6 +580,36 @@ namespace IMS.View
             const float c3 = c1 + 1f;
             float u = t - 1f;
             return 1f + c3 * u * u * u + c1 * u * u;
+        }
+    }
+
+    internal sealed class StarCriteria
+    {
+        private readonly UiKit _kit;
+        private readonly Text[] _rows = new Text[3];
+        private readonly Image[] _marks = new Image[3];
+
+        public StarCriteria(UiKit kit, RectTransform parent, float y)
+        {
+            _kit = kit;
+            SiegeFrame.Skin(kit.PaintedImg(parent, "StarCriteria", "card", 14f, y, 332f, 96f), "paper");
+            for (int i = 0; i < 3; i++)
+            {
+                float top = y + 9f + 26f * i;
+                _marks[i] = kit.PaintedImg(parent, "StarGoal" + i, "ic_star", 31f, top + 3f, 20f, 20f, preserveAspect: true);
+                kit.Label(parent, null, 52f, top, 16f, 26f, 13f, true, PaintedUi.InkDark).text = (i + 1).ToString();
+                _rows[i] = kit.Label(parent, "stars." + (i + 1), 73f, top, 254f, 26f, 13f, true, PaintedUi.InkDark, TextAnchor.MiddleLeft);
+            }
+        }
+
+        public void Show(BattleResult result)
+        {
+            for (int i = 0; i < 3; i++)
+                _marks[i].sprite = PaintedUi.Sprite(i < result.Stars ? "ic_star" : "ic_star_empty");
+            _rows[0].text = _kit.Loc.T("result.broken", _kit.Loc.FormatNumber(result.Percent));
+            _rows[1].text = result.Won ? _kit.Loc.T("result.complete") :
+                _kit.Loc.T(result.FieldWon ? "battle.siege" : "battle.field") + " · " + _kit.Loc.T("result.partial");
+            _rows[2].text = _kit.Loc.T("stars.3") + "  " + result.LivingPlayers + "/" + result.InitialPlayers;
         }
     }
 }

@@ -19,6 +19,7 @@ namespace IMS.View
             public Image Gold;
             public Image LikesIcon;
             public Text Count;
+            public Text Side;
             public RectTransform Plaque;
             public int Progress = -1;
             public int Goal;
@@ -42,10 +43,8 @@ namespace IMS.View
         private readonly RectTransform _trayRect;
         private readonly RectTransform _trayContent;
         private readonly RectTransform _trayGroup;
-        private readonly Text _phaseTitle;
-        private readonly GameObject _troopsRow;
-        private readonly Text _allyCountText;
-        private readonly Text _enemyCountText;
+        private readonly Text _objective;
+        private int _lastBeat = -1;
         private readonly GameObject _traySealRow;
         private readonly SealRing[] _traySeals = new SealRing[2];
         private readonly Image _speedIcon;
@@ -89,6 +88,18 @@ namespace IMS.View
             // Non-blocking root: NO raycast image.
             Root = UiKit.Rect("BattleHud", parent);
             UiKit.Stretch(Root);
+
+            if (_painted)
+            {
+                RectTransform ribbon = UiKit.Rect("Objective", Root);
+                ribbon.anchorMin = ribbon.anchorMax = ribbon.pivot = new Vector2(0.5f, 0f);
+                ribbon.anchoredPosition = new Vector2(0f, 84f);
+                ribbon.sizeDelta = new Vector2(336f, 54f);
+                Image plate = ribbon.gameObject.AddComponent<Image>();
+                SiegeFrame.Skin(plate, "paper");
+                plate.raycastTarget = false;
+                _objective = Kit.Label(ribbon, null, 12f, 5f, 312f, 44f, 14f, true, PaintedUi.InkDark);
+            }
 
             if (_world3D)
             {
@@ -154,7 +165,12 @@ namespace IMS.View
 
                 // No tray in Battle screen (3D look). Keep inactive placeholder so TrayRect stays readable.
                 _trayRect = UiKit.Rect("Tray", Root);
-                _trayRect.gameObject.SetActive(false);
+                _trayRect.anchorMin = Vector2.zero;
+                _trayRect.anchorMax = Vector2.right;
+                _trayRect.pivot = new Vector2(.5f, 0f);
+                _trayRect.sizeDelta = new Vector2(0f, 148f);
+                _trayRect.anchoredPosition = Vector2.zero;
+                SiegeFrame.Add(_trayRect, "wood");
 
                 // Compact speed toggle bottom-right, inside safe area (>= 120 px touch target).
                 SpeedButton = Make3dSpeedButton(Root, OnSpeedPressed);
@@ -198,7 +214,7 @@ namespace IMS.View
                 _sealLayer = UiKit.Rect("SealLayer", Root);
                 UiKit.Stretch(_sealLayer);
                 _sealLayer.gameObject.SetActive(false);
-
+                FrameBattle();
                 return;
             }
 
@@ -244,7 +260,7 @@ namespace IMS.View
                 _trayRect.sizeDelta = new Vector2(0f, PaintedField.TrayLogicalHeight);
                 _trayRect.anchoredPosition = Vector2.zero;
                 var trayImg = _trayRect.gameObject.AddComponent<Image>();
-                PaintedUi.ApplySliced(trayImg, "tray");
+                SiegeFrame.Skin(trayImg, "wood");
                 trayImg.raycastTarget = true;
 
                 _trayContent = UiKit.Rect("TrayContent", _trayRect);
@@ -264,67 +280,6 @@ namespace IMS.View
                 infoCol.offsetMin = Vector2.zero;
                 infoCol.offsetMax = new Vector2(-104f, 0f);
 
-                RectTransform titleRt = UiKit.Rect("PhaseTitle", infoCol);
-                titleRt.anchorMin = new Vector2(0f, 0.64f);
-                titleRt.anchorMax = new Vector2(1f, 1f);
-                titleRt.offsetMin = Vector2.zero;
-                titleRt.offsetMax = Vector2.zero;
-                _phaseTitle = Kit.LabelIn(titleRt, "battle.field", 22f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleLeft, wrap: false, minSize: 12);
-
-                RectTransform troopsRt = UiKit.Rect("TroopsRow", infoCol);
-                troopsRt.anchorMin = new Vector2(0f, 0.36f);
-                troopsRt.anchorMax = new Vector2(1f, 0.64f);
-                troopsRt.offsetMin = Vector2.zero;
-                troopsRt.offsetMax = Vector2.zero;
-                _troopsRow = troopsRt.gameObject;
-
-                var troopsBg = troopsRt.gameObject.AddComponent<Image>();
-                PaintedUi.ApplySliced(troopsBg, "pill_dark");
-                troopsBg.raycastTarget = false;
-
-                RectTransform allyDot = UiKit.Rect("AllyDot", troopsRt);
-                allyDot.anchorMin = allyDot.anchorMax = new Vector2(0f, 0.5f);
-                allyDot.pivot = new Vector2(0f, 0.5f);
-                allyDot.sizeDelta = new Vector2(12f, 12f);
-                allyDot.anchoredPosition = new Vector2(14f, 0f);
-                var allyDotImg = allyDot.gameObject.AddComponent<Image>();
-                allyDotImg.color = PaintedUi.HpAlly;
-                allyDotImg.raycastTarget = false;
-
-                RectTransform allyTxtRt = UiKit.Rect("AllyCount", troopsRt);
-                allyTxtRt.anchorMin = new Vector2(0f, 0f);
-                allyTxtRt.anchorMax = new Vector2(0.42f, 1f);
-                allyTxtRt.offsetMin = new Vector2(32f, 0f);
-                allyTxtRt.offsetMax = Vector2.zero;
-                _allyCountText = Kit.LabelIn(allyTxtRt, null, 18f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleLeft, wrap: false, minSize: 12);
-
-                RectTransform vsRt = UiKit.Rect("Swords", troopsRt);
-                vsRt.anchorMin = vsRt.anchorMax = new Vector2(0.5f, 0.5f);
-                vsRt.pivot = new Vector2(0.5f, 0.5f);
-                vsRt.sizeDelta = new Vector2(18f, 18f);
-                var vsImg = vsRt.gameObject.AddComponent<Image>();
-                vsImg.sprite = PaintedUi.Sprite("ic_swords");
-                vsImg.preserveAspect = true;
-                vsImg.raycastTarget = false;
-
-                RectTransform enemyTxtRt = UiKit.Rect("EnemyCount", troopsRt);
-                enemyTxtRt.anchorMin = new Vector2(0.58f, 0f);
-                enemyTxtRt.anchorMax = new Vector2(1f, 1f);
-                enemyTxtRt.offsetMin = Vector2.zero;
-                enemyTxtRt.offsetMax = new Vector2(-32f, 0f);
-                _enemyCountText = Kit.LabelIn(enemyTxtRt, null, 18f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleRight, wrap: false, minSize: 12);
-
-                RectTransform enemyDot = UiKit.Rect("EnemyDot", troopsRt);
-                enemyDot.anchorMin = enemyDot.anchorMax = new Vector2(1f, 0.5f);
-                enemyDot.pivot = new Vector2(1f, 0.5f);
-                enemyDot.sizeDelta = new Vector2(12f, 12f);
-                enemyDot.anchoredPosition = new Vector2(-14f, 0f);
-                var enemyDotImg = enemyDot.gameObject.AddComponent<Image>();
-                enemyDotImg.color = PaintedUi.HpEnemy;
-                enemyDotImg.raycastTarget = false;
-                _troopsRow.SetActive(false);
-
-                // Siege progress bar(s) inside the tray so the fort and gate stay visible.
                 RectTransform sealRowRt = UiKit.Rect("SiegeSealRow", infoCol);
                 sealRowRt.anchorMin = new Vector2(0f, 0.02f);
                 sealRowRt.anchorMax = new Vector2(1f, 0.30f);
@@ -369,6 +324,7 @@ namespace IMS.View
                 UiKit.Stretch(_sealLayer);
                 _sealLayer.gameObject.SetActive(false);
 
+                FrameBattle();
                 ApplySafeAreaOffsets();
                 return;
             }
@@ -418,11 +374,32 @@ namespace IMS.View
             ApplySafeAreaOffsets();
         }
 
+        private void FrameBattle()
+        {
+            SiegeFrame.Add(_topBar, "wood");
+            _trayRect.SetAsFirstSibling();
+            var row = (RectTransform)_traySealRow.transform;
+            row.SetParent(Root, false);
+            row.anchorMin = Vector2.zero;
+            row.anchorMax = Vector2.right;
+            row.offsetMin = new Vector2(12f, 11f);
+            row.offsetMax = new Vector2(-74f, 77f);
+            var speed = (RectTransform)SpeedButton.transform;
+            speed.SetParent(Root, false);
+            speed.anchorMin = speed.anchorMax = speed.pivot = Vector2.right;
+            speed.sizeDelta = new Vector2(54f, 66f);
+            speed.anchoredPosition = new Vector2(-12f, 11f);
+            SiegeFrame.Button(SpeedButton, "blue");
+            _speedIcon.gameObject.SetActive(false);
+            UiKit.Stretch(_speedText.rectTransform);
+            _speedText.resizeTextMaxSize = 17;
+        }
+
         private void ApplySafeAreaOffsets()
         {
             if (!_painted || _world3D) return;
             _trayRect.offsetMin = new Vector2(-_safeLeft, -_safeBottom);
-            _trayRect.offsetMax = new Vector2(_safeRight, PaintedField.TrayLogicalHeight - _safeBottom);
+            _trayRect.offsetMax = new Vector2(_safeRight, Mathf.Max(148f, PaintedField.TrayLogicalHeight - _safeBottom));
             _trayContent.offsetMin = new Vector2(_safeLeft, _safeBottom);
             _trayContent.offsetMax = new Vector2(-_safeRight, 0f);
             float padBot = _safeBottom >= 8f ? 4f : 10f;
@@ -437,19 +414,14 @@ namespace IMS.View
 
         public void SetTroopCounts(int allyAlive, int enemyAlive)
         {
-            if (!_painted || _troopsRow == null) return;
-            if (!_troopsRow.activeSelf) _troopsRow.SetActive(true);
-            if (_lastAllyAlive != allyAlive || _lastLang != Kit.Loc.Current)
+            if (_painted && Host.Session.State == GameState.Field &&
+                (allyAlive != _lastAllyAlive || enemyAlive != _lastEnemyAlive))
             {
                 _lastAllyAlive = allyAlive;
-                _allyCountText.text = Kit.Loc.FormatNumber(allyAlive);
-            }
-            if (_lastEnemyAlive != enemyAlive || _lastLang != Kit.Loc.Current)
-            {
                 _lastEnemyAlive = enemyAlive;
-                _enemyCountText.text = Kit.Loc.FormatNumber(enemyAlive);
+                _objective.text = Kit.Loc.T("battle.field") + "   " + allyAlive + " vs " + enemyAlive +
+                    "\n" + Kit.Loc.T("battle.clear");
             }
-            _lastLang = Kit.Loc.Current;
         }
 
         private UiButton Make3dPauseButton(RectTransform parent, Action onPress)
@@ -580,7 +552,7 @@ namespace IMS.View
             UiKit.Stretch(art);
 
             var bg = art.gameObject.AddComponent<Image>();
-            PaintedUi.ApplySliced(bg, "pill_dark");
+            SiegeFrame.Skin(bg, "dark");
             bg.raycastTarget = false;
 
             RectTransform iconRt = UiKit.Rect("Likes", art);
@@ -620,8 +592,11 @@ namespace IMS.View
             rim.effectColor = new Color32(0x2A, 0x20, 0x16, 0xFF);
             rim.effectDistance = new Vector2(1f, -1f);
 
+            RectTransform side = UiKit.Rect("Side", art);
+            SiegeFrame.Bounds(side, .20f, .50f, .93f, .91f);
             return new SealRing
             {
+                Side = Kit.LabelIn(side, null, 13f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false),
                 Root = rt,
                 RingArt = art,
                 Gold = goldImg,
@@ -735,12 +710,28 @@ namespace IMS.View
             }
         }
 
+        public void SetLivingBeat(int beat)
+        {
+            if (!_painted || _lastBeat == beat) return;
+            _lastBeat = beat;
+            _objective.text = Kit.Loc.T("battle.siege") + "\n" + Kit.Loc.T("battle.regen", beat);
+        }
+
         public void SetSeal(int index, int progress, int goal, Faction? likes)
         {
             SealRing ring = _painted ? _traySeals[index] : _rings[index];
             if (_painted)
             {
-                ring.LikesIcon.sprite = PaintedUi.Sprite(likes.HasValue ? PaintedUi.FactionIconName(likes.Value) : "ic_swords");
+                bool twin = Host.Session.CurrentNode.Fort == FortRule.TWIN;
+                ring.Side.gameObject.SetActive(twin);
+                if (twin) Kit.SetKey(ring.Side, index == 0 ? "seal.left" : "seal.right");
+                SiegeFrame.Bounds(ring.Gold.rectTransform.parent as RectTransform,
+                    twin ? .07f : .16f, twin ? .14f : .23f, .93f, twin ? .48f : .77f);
+                ring.LikesIcon.rectTransform.anchoredPosition = new Vector2(8f, twin ? 13f : 0f);
+                ring.LikesIcon.sprite = PaintedUi.Sprite(twin ? "ic_arrow_right" :
+                    likes.HasValue ? PaintedUi.FactionIconName(likes.Value) : "ic_swords");
+                ring.LikesIcon.rectTransform.localScale = new Vector3(twin && index == 0 ? -1f : 1f, 1f, 1f);
+                ring.Gold.color = twin && index == 1 ? new Color32(25, 101, 136, 255) : new Color32(163, 87, 35, 255);
             }
             else
             {
@@ -831,10 +822,11 @@ namespace IMS.View
                         _topCoinsText.text = Kit.Loc.FormatNumber(totalCoins);
                     }
                 }
-                if (_phaseTitle != null)
-                {
-                    Kit.SetKey(_phaseTitle, isSiege ? "battle.siege" : "battle.field");
-                }
+                _lastBeat = -1;
+                _lastAllyAlive = _lastEnemyAlive = -1;
+                if (node != null)
+                    _objective.text = isSiege ? Kit.Loc.T("battle.siege") + "\n" + Kit.Loc.T("rule." + node.Fort)
+                        : Kit.Loc.T("battle.clear");
                 _sealHidden = false;
                 _sealPopping = false;
                 _sealPopTimer = 0f;
@@ -932,11 +924,10 @@ namespace IMS.View
 
         private void UpdateSpeedVisual()
         {
-            // Show the speed the next tap selects.
-            _speedText.text = _speed == 2 ? "x1" : "x2";
+            _speedText.text = _speed == 2 ? "x2" : "x1";
             if (_painted && _speedIcon != null)
             {
-                _speedIcon.sprite = PaintedUi.Sprite(_speed == 2 ? "ic_speed1" : "ic_speed2");
+                _speedIcon.sprite = PaintedUi.Sprite(_speed == 2 ? "ic_speed2" : "ic_speed1");
             }
         }
 

@@ -21,6 +21,7 @@ result.partial,繼續加油
 result.broken,完成 {0}%
 result.again,再玩一次
 result.map,地圖
+error.cell_closed,此位置還沒開放。
 error.full,沒有空位，請合成或移動士兵。
 error.credits,這場戰鬥已無招募次數。
 error.tier,這名士兵目前已是最高階級。
@@ -135,3 +136,18 @@ chapter.7,沉沒林間
 chapter.8,雲階
 chapter.9,月光果園
 chapter.10,晨曦之冠
+help.reset,示範時，陣形，招募選項和點數會重置，示範會自動出兵。
+help.apply,繼續
+bench.name,留守
+bench.wait,不出戰
+stars.1,完成度 > 0%
+stars.2,完成野戰和攻城
+stars.3,攻下堡壘，出戰士兵都存活
+draft.undo,取消招募
+scout.pool,招募陣營
+scout.replace,再選將替換{0}
+battle.clear,敵軍存活 0
+battle.regen,"{0}輪：封印3, 6, 9輪回復1點"
+seal.left,左封印
+seal.right,右封印
+draft.points,{0} 點

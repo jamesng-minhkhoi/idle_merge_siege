@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using IMS.App;
 using IMS.Domain;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace IMS.View
@@ -35,12 +36,40 @@ namespace IMS.View
         private static readonly Color ActiveDashColor = new Color32(0xB8, 0x3E, 0x30, 0xFF);
         private static readonly Color LockedDashColor = new Color32(0x56, 0x48, 0x38, 0xEB);
 
+        private sealed class FortPressIndicator : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+        {
+            public GameObject Highlight;
+
+            public void OnPointerDown(PointerEventData eventData)
+            {
+                if (Highlight != null) Highlight.SetActive(true);
+            }
+
+            public void OnPointerUp(PointerEventData eventData)
+            {
+                if (Highlight != null) Highlight.SetActive(false);
+            }
+
+            public void OnPointerExit(PointerEventData eventData)
+            {
+                if (Highlight != null) Highlight.SetActive(false);
+            }
+
+            private void OnDisable()
+            {
+                if (Highlight != null) Highlight.SetActive(false);
+            }
+        }
+
         private sealed class FortNodeView
         {
             public RectTransform Root;
             public Button Hit;
             public Image Glow;
             public RectTransform GlowBox;
+            public Image FortModel;
+            public RectTransform FortModelBox;
+            public GameObject PressHighlight;
             public Image Art;
             public Text Number;
             public RectTransform ArtBox;
@@ -297,15 +326,15 @@ namespace IMS.View
                 BuildPools();
                 pathRt.SetAsFirstSibling();
 
-                // Locked feedback plate pinned above bottom tray.
-                _toastRoot = Kit.Box("LockedToast", mapArea, 34f, 0f, 292f, 46f);
-                _toastRoot.anchorMin = new Vector2(0.5f, 0f);
-                _toastRoot.anchorMax = new Vector2(0.5f, 0f);
-                _toastRoot.pivot = new Vector2(0.5f, 0f);
-                _toastRoot.sizeDelta = new Vector2(292f, 46f);
-                _toastRoot.anchoredPosition = new Vector2(0f, 10f);
-                Kit.PaintedImg(_toastRoot, "ToastBg", "plate_scout", 0f, 0f, 292f, 46f);
-                _toastText = Kit.Label(_toastRoot, null, 14f, 4f, 264f, 38f, 13.5f, false, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
+                // Locked feedback plate tucked into bottom-left above tray (V2 Map 03).
+                _toastRoot = Kit.Box("LockedToast", mapArea, 12f, 0f, 212f, 44f);
+                _toastRoot.anchorMin = new Vector2(0f, 0f);
+                _toastRoot.anchorMax = new Vector2(0f, 0f);
+                _toastRoot.pivot = new Vector2(0f, 0f);
+                _toastRoot.sizeDelta = new Vector2(212f, 44f);
+                _toastRoot.anchoredPosition = new Vector2(12f, 10f);
+                SiegeFrame.Add(_toastRoot, "dark");
+                _toastText = Kit.Label(_toastRoot, null, 12f, 4f, 188f, 36f, 12.5f, false, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
                 _toastRoot.gameObject.SetActive(false);
 
                 // Top header bar: soft dark shade strip, pills for stars/coins, square gear button, title pill.
@@ -561,6 +590,9 @@ namespace IMS.View
                 RectTransform rt = Kit.Box("FortSlot_" + i, _content, 0f, 0f, 84f, 94f);
                 Image glow = null;
                 RectTransform glowBox = null;
+                Image fortModel = null;
+                RectTransform fortModelBox = null;
+                GameObject pressHighlight = null;
                 Image art;
                 RectTransform artBox;
                 Image flag;
@@ -577,8 +609,26 @@ namespace IMS.View
                     glowBox = (RectTransform)glow.transform.parent;
                     glowBox.gameObject.SetActive(false);
 
-                    // Round bevelled grey stone base with small red flag and crisp number.
+                    // Miniature fort silhouette drawn above the current active stop (V2 Map 01).
+                    fortModelBox = Kit.Box("FortModel", rt, 4f, -26f, 76f, 44f);
+                    fortModel = fortModelBox.gameObject.AddComponent<Image>();
+                    fortModel.sprite = SiegeFrame.Get("node_fort");
+                    fortModel.preserveAspect = true;
+                    fortModel.raycastTarget = false;
+                    fortModelBox.gameObject.SetActive(false);
+
+                    // Four-corner press highlight shown while finger holds a stop (V2 Map 02).
+                    RectTransform pressRt = Kit.Box("PressHighlight", rt, 10f, 8f, 64f, 64f);
+                    Image pressImg = pressRt.gameObject.AddComponent<Image>();
+                    pressImg.sprite = SiegeFrame.Get("node_press");
+                    pressImg.preserveAspect = true;
+                    pressImg.raycastTarget = false;
+                    pressHighlight = pressRt.gameObject;
+                    pressHighlight.SetActive(false);
+
+                    // V2 stop medallion (completed circle / red next badge / locked octagon).
                     art = Kit.PaintedImg(rt, "StoneStop", "map_stop_stone", 16f, 15f, 52f, 52f, preserveAspect: true);
+                    art.sprite = SiegeFrame.Get("node_done");
                     artBox = (RectTransform)art.transform.parent;
 
                     flag = Kit.PaintedImg(rt, "Flag", "ic_flag", 41f, -6f, 24f, 28f, preserveAspect: true);
@@ -622,12 +672,20 @@ namespace IMS.View
                 }
 
                 Button hit = Kit.Hit(rt, "Hit", 6f, 2f, 72f, 74f, null, SfxCue.S09_Press);
+                if (pressHighlight != null)
+                {
+                    var pressIndicator = hit.gameObject.AddComponent<FortPressIndicator>();
+                    pressIndicator.Highlight = pressHighlight;
+                }
                 var view = new FortNodeView
                 {
                     Root = rt,
                     Hit = hit,
                     Glow = glow,
                     GlowBox = glowBox,
+                    FortModel = fortModel,
+                    FortModelBox = fortModelBox,
+                    PressHighlight = pressHighlight,
                     Art = art,
                     Number = number,
                     ArtBox = artBox,
@@ -897,7 +955,11 @@ namespace IMS.View
                     _shakingNode = null;
                     _shakeTimer = 0f;
                 }
-                if (v.Node != node) v.Number.text = Kit.Loc.FormatNumber(node.Level);
+                if (v.Node != node)
+                {
+                    v.Number.text = Kit.Loc.FormatNumber(node.Level);
+                    if (v.PressHighlight != null) v.PressHighlight.SetActive(false);
+                }
                 v.Node = node;
                 bool unlocked = session.Progress.IsNodeUnlocked(node);
                 bool isNext = !_allCaptured && string.Equals(node.Id, _nextNodeId, StringComparison.Ordinal);
@@ -918,12 +980,22 @@ namespace IMS.View
 
                 if (_painted)
                 {
-                    float sz = isNext ? 62f : 50f;
-                    UiKit.Place(v.ArtBox, (84f - sz) * 0.5f, 40f - sz * 0.5f, sz, sz);
-                    v.Art.sprite = PaintedUi.Sprite(unlocked ? "map_stop_stone" : "map_stop_locked");
+                    float sz = isNext ? 58f : 50f;
+                    UiKit.Place(v.ArtBox, (84f - sz) * 0.5f, isNext ? 20f : (40f - sz * 0.5f), sz, sz);
+                    string nodeSprite = !unlocked
+                        ? "node_locked"
+                        : (isNext ? "node_next" : (stars >= 2 ? "node_done" : "node_bridge"));
+                    v.Art.sprite = SiegeFrame.Get(nodeSprite);
                     v.Art.color = Color.white;
                     UiKit.Place(v.Number.rectTransform, 4f, 5f, sz - 8f, sz - 12f);
-                    v.Number.color = unlocked ? (Color)PaintedUi.InkDark : new Color32(0x2A, 0x21, 0x19, 0xB8);
+                    v.Number.color = isNext
+                        ? (Color)PaintedUi.InkLight
+                        : (unlocked ? (Color)PaintedUi.InkDark : new Color32(0x2A, 0x21, 0x19, 0xB8));
+
+                    if (v.FortModelBox != null)
+                    {
+                        v.FortModelBox.gameObject.SetActive(isNext);
+                    }
 
                     if (v.GlowBox != null)
                     {
@@ -942,7 +1014,7 @@ namespace IMS.View
                         if (isNext)
                         {
                             _currentFort = v;
-                            UiKit.Place(v.FlagBox, 44f, -10f, 26f, 30f);
+                            UiKit.Place(v.FlagBox, 46f, -32f, 26f, 30f);
                         }
                         else
                         {

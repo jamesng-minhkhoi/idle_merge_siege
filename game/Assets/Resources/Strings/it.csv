@@ -21,6 +21,7 @@ result.partial,Riprova ancora
 result.broken,{0}% fatto
 result.again,Gioca ancora
 result.map,Mappa
+error.cell_closed,Casella bloccata
 error.full,Nessuno spazio. Unisci o sposta una truppa.
 error.credits,Nessuna recluta rimasta per la battaglia.
 error.tier,Per ora questa truppa è al grado massimo.
@@ -135,3 +136,18 @@ chapter.7,Radura Sommersa
 chapter.8,Scala delle Nuvole
 chapter.9,Frutteto di Luna
 chapter.10,Corona dell'Aurora
+help.reset,"La guida può azzerare la formazione, le offerte e i punti e giocare sul tuo campo. Continuare?"
+help.apply,Continua
+bench.name,Riserva
+bench.wait,Non lotta
+stars.1,Progresso oltre lo 0%
+stars.2,Vinci la battaglia e l’assedio
+stars.3,Vinci senza perdere truppe schierate
+draft.undo,Annulla
+scout.pool,Reclutamento
+scout.replace,La prossima scelta sostituisce {0}
+battle.clear,Sconfiggi tutti i nemici
+battle.regen,"Turno {0} · Sigillo +1 ai turni 3, 6, 9"
+seal.left,Sinistro
+seal.right,Destro
+draft.points,{0} punti

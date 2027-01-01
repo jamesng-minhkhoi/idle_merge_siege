@@ -15,6 +15,8 @@ namespace IMS.View
         {
             public GameObject Root;
             public RectTransform SlotRect;
+            public Text Detail;
+            public Text Tier;
             public Image UnitArt;
             public Image FactionIcon;
         }
@@ -50,7 +52,7 @@ namespace IMS.View
         private readonly Text _weakFactionText;
         private readonly Text _weakChangesText;
         private readonly Text _ruleText;
-        private readonly List<EnemySpawnDef> _enemyOrderScratch = new List<EnemySpawnDef>(8);
+        private readonly Text _packSummary;
 
         private readonly EnemySlotView[] _enemySlots = new EnemySlotView[8];
         private readonly PackView[] _packs = new PackView[3];
@@ -97,7 +99,21 @@ namespace IMS.View
 
                 // Enemy group subtle backing (resized to 1 or 2 rows in Refresh()).
                 _enemyGridBg = Kit.Box("EnemyGridBg", top, 24f, 186f, 312f, 168f);
+                // Use the approved paper/frame art, with the same 4x2 cells as the actual formation.
+                Image gridSurface = _enemyGridBg.gameObject.AddComponent<Image>();
+                SiegeFrame.Skin(gridSurface, "paper");
+                gridSurface.color = new Color32(205, 180, 141, 255);
+                gridSurface.raycastTarget = false;
+                for (int slot = 0; slot < BoardGeometry.BoardSlotCount; slot++)
+                {
+                    float sx = 31f + BoardGeometry.ColOf(slot) * 76f;
+                    float sy = 186f + (1 - BoardGeometry.RowOf(slot)) * 82f;
+                    Image empty = Kit.PaintedImg(top, "EnemyEmpty_" + slot, "plate_scout", sx, sy, 70f, 78f);
+                    empty.color = new Color32(190, 166, 127, 255);
+                    empty.raycastTarget = false;
+                }
                 BuildPaintedEnemySlots(top);
+                new StarCriteria(Kit, top, 425f);
 
                 // Weakness row (RUNE / CRYSTAL) and rule sentence (other forts).
                 _weakRow = Kit.Box("WeaknessRow", top, 28f, 362f, 304f, 30f).gameObject;
@@ -143,6 +159,8 @@ namespace IMS.View
                     _packs[i] = BuildPaintedPackView(botP, AllPacks[i], Centers[i]);
                 }
 
+                Kit.PaintedImg(botP, "Pool", "pill_dark", 15f, 558f, 330f, 42f);
+                _packSummary = Kit.Label(botP, null, 28f, 560f, 304f, 38f, 13f, true, PaintedUi.InkLight);
                 MarchButton = Kit.Main(botP, "scout.go", 60f, 708f, 240f, 56f, OnMarchPressed);
                 return;
             }
@@ -216,7 +234,7 @@ namespace IMS.View
                 // Each enemy sits on its own light rounded square.
                 Kit.PaintedImg(slotRt, "SquareBg", "plate_scout", 0f, 0f, cellW, cellH);
 
-                RectTransform rt = Kit.Box("EnemySlot_" + slot, slotRt, 3f, 2f, cellW - 6f, cellH - 6f);
+                RectTransform rt = Kit.Box("EnemySlot_" + slot, slotRt, 3f, 2f, cellW - 6f, cellH - 22f);
                 var unitArt = rt.gameObject.AddComponent<Image>();
                 unitArt.preserveAspect = true;
                 unitArt.raycastTarget = false;
@@ -227,11 +245,16 @@ namespace IMS.View
                 discBg.raycastTarget = false;
                 Image fIcon = Kit.PaintedImg(disc, "FIcon", "ic_ember", 3f, 3f, 13f, 13f, preserveAspect: true);
 
+                UiKit.Place(disc, 2f, 2f, 19f, 19f);
+                Kit.PaintedImg(slotRt, "TierBadge", "pill_dark", 44f, 2f, 25f, 18f);
+                Kit.PaintedImg(slotRt, "RankRole", "pill_dark", 0f, 56f, cellW, 22f);
                 slotRt.gameObject.SetActive(false);
                 _enemySlots[slot] = new EnemySlotView
                 {
                     Root = slotRt.gameObject,
                     SlotRect = slotRt,
+                    Tier = Kit.Label(slotRt, null, 45f, 2f, 23f, 18f, 11f, true, PaintedUi.InkLight),
+                    Detail = Kit.Label(slotRt, null, 3f, 57f, 64f, 20f, 11.5f, true, PaintedUi.InkLight),
                     UnitArt = unitArt,
                     FactionIcon = fIcon
                 };
@@ -385,7 +408,7 @@ namespace IMS.View
         public override void Refresh(string arg = null)
         {
             float fit = _painted
-                ? Mathf.Clamp((Root.rect.height - 270f) / 436f, 0.78f, 1f)
+                ? Mathf.Clamp((Root.rect.height - 232f) / 521f, 0.60f, 1f)
                 : Mathf.Clamp((Root.rect.height - 260f) / 488f, 0.77f, 1f);
             _report.localScale = new Vector3(Mathf.Sqrt(fit), fit, 1f);
             GameSession session = Host.Session;
@@ -408,43 +431,19 @@ namespace IMS.View
             }
             if (_painted)
             {
-                // Pack active enemies tightly in centred rows of 4, larger, each on a light square.
-                _enemyOrderScratch.Clear();
-                for (int i = 0; i < node.Enemies.Count; i++)
+                // Match the board, including gaps. The enemy front faces the player.
+                const float cellW = 70f, cellH = 78f, gridTop = 186f;
+                for (int idx = 0; idx < node.Enemies.Count; idx++)
                 {
-                    EnemySpawnDef spawn = node.Enemies[i];
-                    if (spawn.Slot >= 0 && spawn.Slot < 8) _enemyOrderScratch.Add(spawn);
-                }
-                _enemyOrderScratch.Sort((a, b) =>
-                {
-                    int ra = BoardGeometry.RowOf(a.Slot);
-                    int rb = BoardGeometry.RowOf(b.Slot);
-                    if (ra != rb) return rb.CompareTo(ra); // rear row first (top)
-                    return BoardGeometry.ColOf(a.Slot).CompareTo(BoardGeometry.ColOf(b.Slot));
-                });
-
-                int count = _enemyOrderScratch.Count;
-                int numRows = count > 4 ? 2 : 1;
-                const float cellW = 70f;
-                const float cellH = 78f;
-                const float gapX = 6f;
-                const float gapY = 8f;
-                const float gridTop = 190f;
-
-                for (int idx = 0; idx < count; idx++)
-                {
-                    EnemySpawnDef es = _enemyOrderScratch[idx];
-                    int rIdx = idx / 4;
-                    int cIdx = idx % 4;
-                    int inThisRow = (rIdx == 0) ? Mathf.Min(4, count) : (count - 4);
-                    float rowW = inThisRow * cellW + Mathf.Max(0, inThisRow - 1) * gapX;
-                    float rowStartX = 180f - rowW * 0.5f;
-                    float sx = rowStartX + cIdx * (cellW + gapX);
-                    float sy = gridTop + rIdx * (cellH + gapY);
-
+                    EnemySpawnDef es = node.Enemies[idx];
+                    if (!BoardGeometry.IsValidBoardSlot(es.Slot)) continue;
+                    float sx = 31f + BoardGeometry.ColOf(es.Slot) * 76f;
+                    float sy = gridTop + (1 - BoardGeometry.RowOf(es.Slot)) * 82f;
                     UnitDef eu = session.Catalog.GetUnit(es.UnitId);
                     EnemySlotView esv = _enemySlots[es.Slot];
                     Faction ef = eu != null ? eu.Faction : Faction.Ember;
+                    esv.Tier.text = "T" + Kit.Loc.FormatNumber(es.Tier);
+                    esv.Detail.text = eu == null ? "" : Kit.Loc.T("role." + eu.Role);
                     esv.UnitArt.sprite = PaintedUi.UnitPortraitSprite(es.UnitId);
                     esv.UnitArt.enabled = esv.UnitArt.sprite != null;
                     esv.FactionIcon.sprite = PaintedUi.Sprite(PaintedUi.FactionIconName(ef));
@@ -452,14 +451,14 @@ namespace IMS.View
                     esv.Root.SetActive(true);
                 }
 
-                float gridBottom = gridTop + numRows * cellH + Mathf.Max(0, numRows - 1) * gapY;
-                float infoY = gridBottom + 12f;
+                float gridBottom = gridTop + 160f;
+                float infoY = gridBottom + 4f;
                 bool hasWeakRow = node.Fort == FortRule.RUNE || node.Fort == FortRule.CRYSTAL;
                 float extraInfoH = node.Fort == FortRule.CRYSTAL ? 62f : (hasWeakRow ? 34f : 44f);
                 UiKit.Place((RectTransform)_weakRow.transform, 28f, infoY, 304f, 30f);
                 UiKit.Place(_weakChangesText.rectTransform, 28f, infoY + 30f, 304f, 30f);
                 UiKit.Place(_ruleText.rectTransform, 28f, infoY, 304f, 44f);
-                if (_enemyGridBg != null) UiKit.Place(_enemyGridBg, 24f, gridTop, 312f, gridBottom - gridTop);
+                if (_enemyGridBg != null) UiKit.Place(_enemyGridBg, 22f, gridTop - 4f, 316f, gridBottom - gridTop + 8f);
                 if (_scoutCard != null)
                 {
                     float cardH = (infoY + extraInfoH + 14f) - 156f;
@@ -571,6 +570,13 @@ namespace IMS.View
                 pv.WasChosen = chosen;
             }
 
+            if (_painted)
+            {
+                int selected = session.SelectedPacks.Count;
+                _packSummary.text = Kit.Loc.T("scout.pool") + " " + selected + "/" + node.PackLimit;
+                if (node.PackLimit > 1 && selected == node.PackLimit && selected < AllPacks.Length)
+                    _packSummary.text += "\n" + Kit.Loc.T("scout.replace", Kit.Loc.T("faction." + session.SelectedPacks[0]));
+            }
             MarchButton.Interactable = session.SelectedPacks.Count >= 1;
         }
 
