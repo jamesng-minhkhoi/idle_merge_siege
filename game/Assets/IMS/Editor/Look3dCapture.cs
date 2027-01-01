@@ -80,8 +80,7 @@ namespace IMS.EditorTools
 
                 BoardView3D board = boot.Board;
                 ContentCatalog catalog = boot.Catalog;
-                UnitDef iceKnight = catalog.GetUnit("F01");
-                if (iceKnight == null) throw new InvalidOperationException("Missing F01 unit definition.");
+                if (catalog.GetUnit("F01") == null) throw new InvalidOperationException("Missing F01 unit definition.");
 
                 if (_stage == 0)
                 {
@@ -89,7 +88,7 @@ namespace IMS.EditorTools
                     {
                         boot.Router.Playback.Stop();
                         boot.ReplaceSessionForTour(PrepareLevel(catalog));
-                        PlaceIceKnights(board, iceKnight);
+                        PlaceTroops(board, catalog);
                         board.ResetPlayerHighlightsForBattle();
                         board.SetFort(FortRule.GATE, 8);
                         TickSeconds(board, 1.2f);
@@ -114,7 +113,7 @@ namespace IMS.EditorTools
                     {
                         board.SetBattleView(true, true);
                         board.ResetPlayerHighlightsForBattle();
-                        PlaceIceKnights(board, iceKnight);
+                        PlaceTroops(board, catalog);
                         board.TriggerUnitAttackLunge(9001, board.GetEnemySlotPosition(0), false);
                         board.TriggerUnitHit(9010, board.GetPlayerCellPosition(CellRef.Board(0)), false);
                         for (int i = 0; i < 6; i++) board.TickAnimations(1f / 60f, false);
@@ -305,16 +304,22 @@ namespace IMS.EditorTools
             throw new InvalidOperationException(LevelId);
         }
 
-        private static void PlaceIceKnights(BoardView3D board, UnitDef iceKnight)
+        // The troops that exist in 3D, arranged like the approved gameplay picture.
+        private static void PlaceTroops(BoardView3D board, ContentCatalog catalog)
         {
+            UnitDef knight = catalog.GetUnit("F01"), witch = catalog.GetUnit("F02"), golem = catalog.GetUnit("F03"), flame = catalog.GetUnit("E02");
             board.ClearUnits();
-            board.ShowUnit(9001, iceKnight, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(0)));
-            board.ShowUnit(9002, iceKnight, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(1)));
-            board.ShowUnit(9003, iceKnight, 3, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(2)));
-            board.ShowUnit(9004, iceKnight, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(3)));
-            board.ShowUnit(9005, iceKnight, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Reserve(0)));
-            board.ShowUnit(9010, iceKnight, 1, TeamSide.Enemy, board.GetEnemySlotPosition(0));
-            board.ShowUnit(9011, iceKnight, 1, TeamSide.Enemy, board.GetEnemySlotPosition(6));
+            board.ShowUnit(9001, knight, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(0)));
+            board.ShowUnit(9002, golem, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(1)));
+            board.ShowUnit(9003, knight, 3, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(2)));
+            board.ShowUnit(9004, golem, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(3)));
+            board.ShowUnit(9006, witch, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(5)));
+            board.ShowUnit(9007, witch, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(6)));
+            board.ShowUnit(9005, witch, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Reserve(0)));
+            board.ShowUnit(9010, flame, 1, TeamSide.Enemy, board.GetEnemySlotPosition(0));
+            board.ShowUnit(9011, flame, 2, TeamSide.Enemy, board.GetEnemySlotPosition(6));
+            board.ShowUnit(9012, flame, 1, TeamSide.Enemy, board.GetEnemySlotPosition(2));
+            board.ShowUnit(9013, flame, 1, TeamSide.Enemy, board.GetEnemySlotPosition(7));
         }
 
         private static float GetClipDuration(BoardView3D board, string clipName, float fallback)

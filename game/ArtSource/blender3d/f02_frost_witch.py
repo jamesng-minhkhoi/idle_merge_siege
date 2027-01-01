@@ -7,7 +7,7 @@ import kit3d
 kit3d.PAINT.update({
     'robe':         ('#1b3f8e', '#2f6fd0', '#5b9bf0', '#8ec4ff', 'cloth'),
     'robe_lt':      ('#4c8ad8', '#7fb6f4', '#b4d8ff', '#e4f2ff', 'clean'),
-    'fur':          ('#b8ab9a', '#efe6d6', '#f9f4eb', '#ffffff', 'clean'),
+    'fur':          ('#c4b294', '#f1e6d0', '#f9f4eb', '#ffffff', 'clean'),
     'hair':         ('#142544', '#223b68', '#35568d', '#587cb8', 'clean'),
     'ice_c':        ('#3c9be8', '#7cd0ff', '#c2ecff', '#f2fbff', 'clean'),
     'ice_hi':       ('#6cc4ff', '#a8e4ff', '#daf5ff', '#ffffff', 'clean'),
@@ -382,21 +382,22 @@ lathe('staff_collar', [(0.0, 0.335), (0.056, 0.345), (0.076, 0.385), (0.084, 0.4
 
 # Faceted six-armed snowflake crystal (~0.5 wide) in G's X-Z plane centered at z=.63
 SC = Vector((0.0, 0.0, 0.63))
+_c = Matrix.Translation(Vector(SC)); GS = G @ Matrix.Translation((0, 0, .10)) @ _c @ Matrix.Scale(1.5, 4) @ _c.inverted()
 crystal_spike('snow_core_u', SC + Vector((0, 0, -0.095)), SC + Vector((0, 0, 0.095)),
-              0.092, 0.068, 'ice_hi', 'handslot.r', M=G, bulge=0.50)
+              0.092, 0.068, 'ice_hi', 'handslot.r', M=GS, bulge=0.50)
 ARM_LEN = 0.268
 for i in range(6):
     th = radians(i * 60.0)
     dv = Vector((sin(th), 0.0, cos(th)))
     tip = SC + dv * ARM_LEN
-    crystal_spike('snow_arm', SC + dv * 0.025, tip, 0.048, 0.044, 'ice_c', 'handslot.r', M=G, bulge=0.44)
+    crystal_spike('snow_arm', SC + dv * 0.025, tip, 0.048, 0.044, 'ice_c', 'handslot.r', M=GS, bulge=0.44)
     # Angled V-chevrons sprouting along each crystal arm
     base_b = SC + dv * 0.145
     for sg in (-1, 1):
         bth = th + radians(sg * 50.0)
         bdv = Vector((sin(bth), 0.0, cos(bth)))
         crystal_spike('snow_twig', base_b, base_b + bdv * 0.092,
-                      0.028, 0.026, 'ice_c', 'handslot.r', M=G, bulge=0.38)
+                      0.028, 0.026, 'ice_c', 'handslot.r', M=GS, bulge=0.38)
 
 
 finish(

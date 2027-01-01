@@ -5,8 +5,8 @@ from troop import *
 kit3d.PAINT.update({
     'sg_dark':    ('#272d3c', '#4a5468', '#76839c', '#98a6bf', 'clean'),
     'sg_deep':    ('#1a1f2b', '#363f52', '#58647c', '#76839c', 'clean'),
-    'sg_pale':    ('#687386', '#a9b1bf', '#dfe4ea', '#f4f7fb', 'clean'),
-    'sg_steel':   ('#6d788b', '#b5becc', '#e5eaf0', '#ffffff', 'clean'),
+    'sg_pale':    ('#566072', '#8f98a7', '#c3cad4', '#e6ebf1', 'clean'),
+    'sg_steel':   ('#5f6a7c', '#a0a9b8', '#d3d9e1', '#f4f7fa', 'clean'),
     'sg_crys':    ('#1c63b8', '#4aa8f5', '#b9e6ff', '#e8f8ff', 'ice'),
     'sg_eye':     ('#4aa8f5', '#8ad8ff', '#d6f4ff', '#ffffff', 'glow'),
     'sg_slit':    ('#0f131c', '#181e2c', '#212838', '#2a3346', 'plain'),
@@ -270,7 +270,7 @@ for s, k in ((1, 'l'), (-1, 'r')):
     boulder('fore_a', (s * 0.62, 0.0, 1.107), (0.215, 0.230, 0.215), 'sg_dark', LA, seg=8, bevel=0.020, angle=25, seed=66 + s)
     boulder('fore_top', (s * 0.63, 0.08, 1.19), (0.145, 0.145, 0.120), 'sg_dark', LA, seg=7, bevel=0.014, angle=25, seed=68 + s)
     lathe('cuff', [(.165, .71), (.202, .735), (.202, .795), (.165, .82)], 'sg_pale', LA, 8, 1.0, 1.0, at=(0, 0, 1.107), rot=X, bevel=0.014, angle=25)
-    boulder('fist', (s * 0.87, -0.02, 1.095), (0.158, 0.168, 0.160), 'sg_dark', H, seg=8, bevel=0.016, angle=25, seed=70 + s)
+    boulder('fist', (s * 0.87, -0.02, 1.095), (0.205, 0.215, 0.205), "sg_dark", H, seg=8, bevel=0.016, angle=25, seed=70 + s)
     boulder('knuckle', (s * 0.92, -0.095, 1.055), (0.115, 0.105, 0.088), 'sg_dark', H, seg=7, bevel=0.0, angle=30, seed=72 + s)
     boulder('thumb', (s * 0.83, -0.145, 1.13), (0.075, 0.085, 0.075), 'sg_dark', H, seg=7, bevel=0.0, angle=30, seed=74 + s)
 
@@ -293,7 +293,9 @@ for s, k in ((1, 'l'), (-1, 'r')):
     ff = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     solid('foot', fv, ff, 'sg_dark', 'foot.' + k, bevel=0.024, angle=25)
 
-# ------------------------------------------------------------ large kite shield on left arm (bone 'handslot.l', T.SH space)
+# the whole shield stands .15 in front of the fist, so the fist never comes through it
+SH3 = T.SH @ Matrix.Translation((0, -.19, .04)) @ Matrix.Scale(1.14, 4)
+# ------------------------------------------------------------ large kite shield on left arm (bone 'handslot.l', SH3 space)
 SCX, SCZ = 0.09, -0.05
 SH_HALF = [
     (0.000,  0.480),
@@ -355,12 +357,12 @@ def shield_slab(name, sx, sz, z_off, dy_front, dy_back, mat, bevel=0.0, angle=28
     for j in range(m):
         jn = (j + 1) % m
         f.append((ring_f[j], ring_f[jn], ring_b[jn], ring_b[j]))
-    return solid(name, v, f, mat, 'handslot.l', T.SH, bevel=bevel, angle=angle)
+    return solid(name, v, f, mat, 'handslot.l', SH3, bevel=bevel, angle=angle)
 
 
 # Solid dark backing + stout grip connecting cleanly to hand.l
 shield_slab('sh_back', 0.995, 0.995, 0.0, 0.025, 0.095, 'sg_deep', bevel=0.012, angle=28)
-prism('sh_grip', [(-0.125, -0.055), (0.075, -0.055), (0.075, 0.125), (-0.125, 0.125)], 0.06, 0.18, 'sg_dark', 'handslot.l', T.SH, bevel=0.010)
+prism('sh_grip', [(-0.125, -0.055), (0.075, -0.055), (0.075, 0.125), (-0.125, 0.125)], 0.06, 0.33, 'sg_dark', 'handslot.l', SH3, bevel=0.010)
 
 # Thick pale steel bevelled rim (closed 4-loop ring framing the recessed blue field)
 rim_loops = [
@@ -379,7 +381,7 @@ for r in range(4):
     for j in range(N_RIM):
         jn = (j + 1) % N_RIM
         rf.append((a0 + j, a0 + jn, b0 + jn, b0 + j))
-solid('sh_rim', rv, rf, 'sg_steel', 'handslot.l', T.SH, bevel=0.0, angle=22)
+solid('sh_rim', rv, rf, 'sg_steel', 'handslot.l', SH3, bevel=0.0, angle=22)
 
 # Blue shield field tucked cleanly inside the inner steel rim lip
 shield_slab('sh_field', 0.800, 0.820, 0.005, -0.008, 0.030, 'sg_blue', bevel=0.0, angle=35)
@@ -397,7 +399,7 @@ for r in range(4):
     for j in range(4):
         jn = (j + 1) % 4
         df.append((a0 + j, a0 + jn, b0 + jn, b0 + j))
-solid('sh_diam_out', dv, df, 'sg_diam', 'handslot.l', T.SH, bevel=0.005, angle=25)
+solid('sh_diam_out', dv, df, 'sg_diam', 'handslot.l', SH3, bevel=0.005, angle=25)
 
 # Small bright ice-blue diamond in the middle (protected)
 d_mid = [(SCX, DCZ + 0.068), (SCX + 0.050, DCZ), (SCX, DCZ - 0.068), (SCX - 0.050, DCZ)]
@@ -406,14 +408,14 @@ for dy in (0.004, -0.042):
     for px, pz in d_mid:
         mv.append((px, sh_y(px) + dy, pz))
 mf = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
-solid('sh_diam_in', mv, mf, 'sg_diam_in', 'handslot.l', T.SH, bevel=0.004, angle=25)
+solid('sh_diam_in', mv, mf, 'sg_diam_in', 'handslot.l', SH3, bevel=0.004, angle=25)
 
 finish(
     T,
     'F03',
     pose=dict(
         drop=0.10,
-        legs=(30, -8, 8),
+        legs=(14, -5, 5),
         chest=10,
         head=-8,
         weapon=None,
