@@ -69,6 +69,10 @@ namespace IMS.View
         private readonly RectTransform _handRect;
         private readonly Image _handImage;
 
+        // Targeting trial: one schematic card per level on L1-L3
+        private readonly TargetingDemoCard _targetingDemo;
+        public TargetingDemoCard TargetingDemo { get { return _targetingDemo; } }
+
         // Solution playback state
         private List<SolutionMove> _solutionMoves;
         private int _solutionIndex;
@@ -259,6 +263,8 @@ namespace IMS.View
             _handImage.preserveAspect = true;
             _handImage.raycastTarget = false;
             _handOverlay.gameObject.SetActive(false);
+
+            _targetingDemo = new TargetingDemoCard(_kit, _safeAreaRect, DismissTargetingDemo);
 
             // Layer 4: overlay pages
             _pauseScreen = new PauseScreen(_kit, this, _safeAreaRect);
@@ -627,7 +633,7 @@ namespace IMS.View
             bool modalOpen = _pageStack.Count > 0;
             bool showBoard = ShouldShowBoard(session.State, TopPage);
 
-            if (!modalOpen && !_playingSolution)
+            if (!modalOpen && !_playingSolution && !_targetingDemo.IsVisible)
             {
                 _boardInput.TickHold(dt);
             }
@@ -643,7 +649,8 @@ namespace IMS.View
                     break;
                 case GameState.Draft:
                     _draftHud.Tick(dt);
-                    if (!modalOpen)
+                    _targetingDemo.Tick(dt, ReducedMotion);
+                    if (!modalOpen && !_targetingDemo.IsVisible)
                     {
                         if (_playingSolution)
                         {
@@ -723,7 +730,7 @@ namespace IMS.View
 
         private bool IsBoardInputBlocked()
         {
-            return _pageStack.Count > 0 || _playingSolution;
+            return _pageStack.Count > 0 || _playingSolution || (_targetingDemo != null && _targetingDemo.IsVisible);
         }
 
         private bool IsPageOnStack(UiPage page)
@@ -800,10 +807,25 @@ namespace IMS.View
             _unlockScreen.Show(top.Page == UiPage.Unlock);
             _helpOfferScreen.Show(top.Page == UiPage.HelpOffer);
 
+            bool showTargetingTutorial = _pageStack.Count == 0 && TargetingDemoCard.ShouldShow(session);
+            if (showTargetingTutorial)
+            {
+                _targetingDemo.Show(session.CurrentNode.Level);
+                _handOverlay.gameObject.SetActive(false);
+                _draftHud.SetTip(string.Empty);
+                _draftHud.SetShowMeAvailable(false);
+            }
+            else
+            {
+                _targetingDemo.Hide();
+            }
+
             // A board card lies on the battlefield, not on the controls of the moment below it.
             GameState below = session != null ? session.State : GameState.Map;
             _draftHud.ShowForState(below == GameState.Draft && _pageStack.Count == 0,
                 below == GameState.Field && _pageStack.Count == 0);
+            if (below == GameState.Draft && _pageStack.Count == 0)
+                _draftHud.SetTutorialLocked(showTargetingTutorial);
             _battleHud.Show((below == GameState.Field || below == GameState.Siege) && _pageStack.Count == 0);
             _resultScreen.Show(below == GameState.Result && _pageStack.Count == 0);
 
@@ -815,7 +837,7 @@ namespace IMS.View
 
             GameState state = session != null ? session.State : GameState.Map;
             bool showBoard = ShouldShowBoard(state, top.Page);
-            bool canTouchBoard = (state == GameState.Draft || state == GameState.Field || state == GameState.Siege) && _pageStack.Count == 0;
+            bool canTouchBoard = (state == GameState.Draft || state == GameState.Field || state == GameState.Siege) && _pageStack.Count == 0 && !showTargetingTutorial;
             _inputSurface.gameObject.SetActive(canTouchBoard);
 
             // Battle view camera glide stays identical; hide playfield behind full screens.
@@ -966,6 +988,16 @@ namespace IMS.View
             DraftSession draft = session.CurrentDraft;
             if (node == null || draft == null)
             {
+                return;
+            }
+
+            // Each informational card must be acknowledged before the action guide resumes.
+            if (TargetingDemoCard.ShouldShow(session))
+            {
+                _draftHud.SetTip(string.Empty);
+                _draftHud.SetShowMeAvailable(false);
+                _draftHud.Refresh();
+                _draftHud.SetTutorialLocked(true);
                 return;
             }
 
@@ -1170,7 +1202,7 @@ namespace IMS.View
 
         private void UpdateHand(float dt, GameSession session)
         {
-            if (session == null || session.State != GameState.Draft || _pageStack.Count > 0)
+            if (session == null || session.State != GameState.Draft || _pageStack.Count > 0 || _targetingDemo.IsVisible)
             {
                 _handOverlay.gameObject.SetActive(false);
                 return;
@@ -1260,8 +1292,25 @@ namespace IMS.View
             ApplyDraftMove(session, result, from, to);
         }
 
+        private void DismissTargetingDemo()
+        {
+            GameSession session = _getSession();
+            if (session == null || !_targetingDemo.IsVisible)
+            {
+                return;
+            }
+            session.TutorialState[TargetingDemoCard.SeenKey(_targetingDemo.Level)] = true;
+            _targetingDemo.Hide();
+            _guide.ResetIdleAndRefusals();
+            _save?.Invoke();
+            // Restore the action guide and input immediately, without changing the current draft.
+            RefreshDraftHud(session);
+            SyncPageAndBoardVisibility(session);
+        }
+
         private void ApplyDraftMove(GameSession session, DraftResult result, CellRef from, CellRef to)
         {
+
             Vector3 fromWorld = _board.GetPlayerCellPosition(from);
             int targetSquadId = -1;
             UnitDef mergedUnit = null;
@@ -1322,7 +1371,7 @@ namespace IMS.View
 
         private void OnBuyOfferClicked(int offerIndex)
         {
-            if (_playingSolution || _pageStack.Count > 0)
+            if (_playingSolution || _pageStack.Count > 0 || _targetingDemo.IsVisible)
             {
                 return;
             }
@@ -1337,7 +1386,7 @@ namespace IMS.View
 
         private void OnUndoRecruit()
         {
-            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging) return;
+            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging || _targetingDemo.IsVisible) return;
             GameSession session = _getSession();
             if (session == null || !session.UndoRecruit()) return;
             _boardInput.ClearSelection();
@@ -1352,6 +1401,7 @@ namespace IMS.View
             DraftResult res = session.BuyOffer(offerIndex, manual);
             if (res.Success)
             {
+
                 _draftErrorTipKey = string.Empty;
                 if (res.Merged)
                 {
@@ -1387,7 +1437,7 @@ namespace IMS.View
 
         private void OnStartBattleClicked()
         {
-            if (_playingSolution || _pageStack.Count > 0)
+            if (_playingSolution || _pageStack.Count > 0 || _targetingDemo.IsVisible)
             {
                 return;
             }
@@ -1408,6 +1458,7 @@ namespace IMS.View
             }
 
             AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
+
             _draftErrorTipKey = string.Empty;
             _guide.MarkL1Step(session, false, false, true);
             _save?.Invoke();
@@ -1416,7 +1467,7 @@ namespace IMS.View
 
         private void OnDraftShowMeClicked()
         {
-            if (_playingSolution || _pageStack.Count > 0)
+            if (_playingSolution || _pageStack.Count > 0 || _targetingDemo.IsVisible)
             {
                 return;
             }

@@ -9,6 +9,10 @@ tutorial.affinity,"Kształty pokazują, kto ma nad kim przewagę."
 tutorial.draft,Rekrutacja zmienia dostępne wybory.
 tutorial.pity,Jeden z nich pasuje do twoich oddziałów.
 tutorial.siege,Ocalałe oddziały kruszą pieczęć.
+tutorial.target1,"Później strzelcy celują w najbliższego wroga. Tylko przy remisie najpierw ten sam tor. Przedni utrudnia dosięgnięcie tego z tyłu."
+tutorial.target2,"Ta sama odległość, nikt na torze? Najpierw przedni rząd, potem tank."
+tutorial.target3,"Strzelec trzyma cel, aż ten padnie lub wyjdzie z zasięgu."
+tutorial.target_ok,Rozumiem
 battle.start,Walcz
 battle.pause,Pauza
 battle.field,Bitwa w polu

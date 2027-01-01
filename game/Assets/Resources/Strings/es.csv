@@ -9,6 +9,10 @@ tutorial.affinity,Las formas muestran quién vence a quién.
 tutorial.draft,Al reclutar una tropa cambian las opciones.
 tutorial.pity,Una de estas coincide con tus tropas.
 tutorial.siege,Las tropas en pie rompen el sello.
+tutorial.target1,"Más adelante, la tropa a distancia ataca al enemigo más cercano. Solo si empatan, primero su carril. El de delante hace más difícil llegar al de atrás."
+tutorial.target2,"¿Igual distancia y ninguno en tu carril? Primero la fila delantera, luego el tanque."
+tutorial.target3,La tropa a distancia mantiene su objetivo hasta que cae o sale de alcance.
+tutorial.target_ok,Entendido
 battle.start,Combatir
 battle.pause,Pausa
 battle.field,Batalla campal

@@ -9,6 +9,10 @@ tutorial.affinity,マークで強さの相性がわかります。
 tutorial.draft,1人招集すると候補が入れ替わります。
 tutorial.pity,この中の1人は今いる兵士と同じです。
 tutorial.siege,残った兵士で封印を破りましょう。
+tutorial.target1,"Later, ranged troops aim at the nearest enemy. Only on a tie: same lane first. A front troop makes the one behind harder to reach."
+tutorial.target2,"Same distance, no lane match? Front row first, then the tank."
+tutorial.target3,A ranged troop keeps its target until it falls or leaves range.
+tutorial.target_ok,OK
 battle.start,開戦
 battle.pause,一時停止
 battle.field,野戦

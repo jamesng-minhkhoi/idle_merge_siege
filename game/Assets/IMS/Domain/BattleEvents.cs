@@ -95,6 +95,8 @@ namespace IMS.Domain
         public bool Alive { get; set; }
         public bool Chilled { get; set; }
         public int ActionCount { get; set; }
+        /// <summary>Enemy a ranged squad is holding (0 = none).</summary>
+        public int LockedTargetId { get; set; }
 
         // Per-phase flags
         public bool GuardAuraUsed { get; set; }

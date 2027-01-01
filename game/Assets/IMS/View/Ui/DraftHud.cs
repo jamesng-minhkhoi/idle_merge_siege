@@ -1380,6 +1380,18 @@ namespace IMS.View
             clip.gameObject.SetActive(true);
         }
 
+        // Keep the draft visible but inert until the preceding informational tutorial is acknowledged.
+        public void SetTutorialLocked(bool locked)
+        {
+            _drawerGroup.interactable = !locked;
+            if (!locked) return;
+            FightButton.Interactable = false;
+            UndoButton.Interactable = false;
+            for (int i = 0; i < _slots.Length; i++)
+                _slots[i].Button.Interactable = false;
+            ApplyFightButtonTint();
+        }
+
         public void SetTip(string key)
         {
             string normalized = key ?? string.Empty;

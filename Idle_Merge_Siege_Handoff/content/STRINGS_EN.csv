@@ -9,6 +9,10 @@ tutorial.affinity,Shapes show who is strong against whom.,54,each faction has a 
 tutorial.draft,Recruiting one troop changes the choices.,54,the three offers are renewed after each recruit
 tutorial.pity,One of these matches your troops.,44,
 tutorial.siege,Troops still standing break the seal.,50,seal = magic seal on the fort gate
+tutorial.target1,"Later, ranged troops aim at the nearest enemy. Only on a tie: same lane first. A front troop makes the one behind harder to reach.",135,targeting trial card on level 1
+tutorial.target2,"Same distance, no lane match? Front row first, then the tank.",70,targeting trial card on level 2
+tutorial.target3,A ranged troop keeps its target until it falls or leaves range.,70,targeting trial card on level 3
+tutorial.target_ok,Got it,12,closes the targeting card
 battle.start,Fight,14,"button, starts the battle"
 battle.pause,Pause,14,name read by screen readers
 battle.field,Field battle,22,short banner: first half of a battle

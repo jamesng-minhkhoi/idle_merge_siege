@@ -9,6 +9,10 @@ tutorial.affinity,Shapes show who is strong against whom.
 tutorial.draft,Recruiting one troop changes the choices.
 tutorial.pity,One of these matches your troops.
 tutorial.siege,Troops still standing break the seal.
+tutorial.target1,"Later, ranged troops aim at the nearest enemy. Only on a tie: same lane first. A front troop makes the one behind harder to reach."
+tutorial.target2,"Same distance, no lane match? Front row first, then the tank."
+tutorial.target3,A ranged troop keeps its target until it falls or leaves range.
+tutorial.target_ok,Got it
 battle.start,Fight
 battle.pause,Pause
 battle.field,Field battle

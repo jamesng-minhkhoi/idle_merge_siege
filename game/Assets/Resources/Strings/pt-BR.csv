@@ -9,6 +9,10 @@ tutorial.affinity,As formas mostram quem vence quem.
 tutorial.draft,Recrutar uma tropa muda as opções.
 tutorial.pity,Uma destas combina com suas tropas.
 tutorial.siege,As tropas de pé quebram o selo.
+tutorial.target1,"Mais adiante, tropas de longo alcance miram o inimigo mais próximo. Só no empate, primeiro a mesma faixa. O da frente dificulta alcançar o de trás."
+tutorial.target2,"Mesma distância e nenhum na sua faixa? Primeiro a fileira da frente, depois o tanque."
+tutorial.target3,A tropa de longo alcance mantém o alvo até ele cair ou sair do alcance.
+tutorial.target_ok,Entendi
 battle.start,Batalhar
 battle.pause,Pausa
 battle.field,Batalha campal

@@ -96,6 +96,7 @@ namespace IMS.Domain
             public UnitDef Unit;
             public int Tier;
             public int Attack;
+            public int LockedTargetId;
         }
 
         public static FieldResult Run(
@@ -232,6 +233,17 @@ namespace IMS.Domain
                     snapById[snapshot[i].Id] = snapshot[i];
                 }
 
+                // A ranged lock is dropped as soon as its target is dead or out of range, even while chilled.
+                for (int i = 0; i < snapshot.Count; i++)
+                {
+                    UnitSnapshot actor = snapshot[i];
+                    if (actor.Alive && actor.LockedTargetId != 0 && FindLockedTarget(snapshot, actor) == null)
+                    {
+                        actor.LockedTargetId = 0;
+                        byId[actor.Id].LockedTargetId = 0;
+                    }
+                }
+
                 var intents = new List<SquadIntent>(snapshot.Count);
                 for (int i = 0; i < snapshot.Count; i++)
                 {
@@ -240,7 +252,12 @@ namespace IMS.Domain
                     {
                         continue;
                     }
-                    intents.Add(DecideIntent(actor, snapshot));
+                    SquadIntent decided = DecideIntent(actor, snapshot);
+                    if (decided.Kind == IntentKind.Attack && UsesRangedTargeting(actor))
+                    {
+                        byId[actor.Id].LockedTargetId = decided.TargetId;
+                    }
+                    intents.Add(decided);
                 }
 
                 // 3. Resolve steps in ascending squad ID order.
@@ -520,7 +537,8 @@ namespace IMS.Domain
                     ActionCount = c.ActionCount,
                     Unit = c.Unit,
                     Tier = c.Tier,
-                    Attack = c.Attack
+                    Attack = c.Attack,
+                    LockedTargetId = c.LockedTargetId
                 });
             }
             return snap;
@@ -569,7 +587,9 @@ namespace IMS.Domain
 
             // Target selection.
             bool furthest = string.Equals(actor.UnitId, "E04", StringComparison.Ordinal);
-            UnitSnapshot target = FindTargetInRange(snapshot, actor, furthest);
+            UnitSnapshot target = UsesRangedTargeting(actor)
+                ? FindLockedTarget(snapshot, actor) ?? FindRangedTarget(snapshot, actor, actor.Unit.Range)
+                : FindTargetInRange(snapshot, actor, furthest);
             if (target != null)
             {
                 return new SquadIntent
@@ -581,7 +601,10 @@ namespace IMS.Domain
             }
 
             // Step: only if nobody is in range.
-            UnitSnapshot nearestEnemy = FindNearestLivingEnemy(snapshot, actor);
+            // Ranged pursuit uses the same ID-free order as its targeting; it does not lock anything.
+            UnitSnapshot nearestEnemy = UsesRangedTargeting(actor)
+                ? FindRangedTarget(snapshot, actor, int.MaxValue)
+                : FindNearestLivingEnemy(snapshot, actor);
             if (nearestEnemy != null)
             {
                 int currentDist = ComputeDistance(snapshot, actor.Side, actor.Slot, nearestEnemy, actor.Id);
@@ -695,6 +718,72 @@ namespace IMS.Domain
             }
 
             return best;
+        }
+
+        // Targeting trial: normal attacks of ranged squads. Melee and Phoenix (E04) keep their own rules.
+        private static bool UsesRangedTargeting(UnitSnapshot actor)
+        {
+            return actor.Unit.Range > 1 && !string.Equals(actor.UnitId, "E04", StringComparison.Ordinal);
+        }
+
+        private static UnitSnapshot FindLockedTarget(List<UnitSnapshot> snapshot, UnitSnapshot actor)
+        {
+            if (actor.LockedTargetId == 0)
+            {
+                return null;
+            }
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                UnitSnapshot other = snapshot[i];
+                if (other.Id != actor.LockedTargetId)
+                {
+                    continue;
+                }
+                bool eligible = other.Alive && other.Side != actor.Side
+                    && ComputeDistance(snapshot, actor.Side, actor.Slot, other, actor.Id) <= actor.Unit.Range;
+                return eligible ? other : null;
+            }
+            return null;
+        }
+
+        private static UnitSnapshot FindRangedTarget(List<UnitSnapshot> snapshot, UnitSnapshot actor, int maxDist)
+        {
+            UnitSnapshot best = null;
+            int bestDist = int.MaxValue;
+
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                UnitSnapshot other = snapshot[i];
+                if (!other.Alive || other.Side == actor.Side)
+                {
+                    continue;
+                }
+                int dist = ComputeDistance(snapshot, actor.Side, actor.Slot, other, actor.Id);
+                if (dist > maxDist)
+                {
+                    continue;
+                }
+                if (best == null || dist < bestDist
+                    ||(dist == bestDist && RangedTieRank(actor, other) < RangedTieRank(actor, best)))
+                {
+                    best = other;
+                    bestDist = dist;
+                }
+            }
+
+            return best;
+        }
+
+        // Lower wins: same column, front row, tank, then screen-left to right, then row. Never the squad ID.
+        private static int RangedTieRank(UnitSnapshot actor, UnitSnapshot other)
+        {
+            int col = BoardGeometry.ColOf(other.Slot);
+            int row = BoardGeometry.RowOf(other.Slot);
+            int rank = col == BoardGeometry.ColOf(actor.Slot) ? 0 : 1;
+            rank = rank * 2 + (row == 0 ? 0 : 1);
+            rank = rank * 2 + (other.Unit.Role == UnitRole.Tank ? 0 : 1);
+            rank = rank * BoardGeometry.ColumnCount + col;
+            return rank * BoardGeometry.RowCount + row;
         }
 
         private static UnitSnapshot FindNearestLivingEnemy(List<UnitSnapshot> snapshot, UnitSnapshot actor)

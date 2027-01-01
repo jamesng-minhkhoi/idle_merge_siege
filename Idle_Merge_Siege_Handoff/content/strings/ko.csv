@@ -9,6 +9,10 @@ tutorial.affinity,모양이 상성을 보여 줘요.
 tutorial.draft,하나 모집하면 선택지가 바뀌어요.
 tutorial.pity,하나는 내 병사와 맞아요.
 tutorial.siege,남은 병사가 봉인을 깨요.
+tutorial.target1,"Later, ranged troops aim at the nearest enemy. Only on a tie: same lane first. A front troop makes the one behind harder to reach."
+tutorial.target2,"Same distance, no lane match? Front row first, then the tank."
+tutorial.target3,A ranged troop keeps its target until it falls or leaves range.
+tutorial.target_ok,OK
 battle.start,전투 시작
 battle.pause,일시 정지
 battle.field,들판 전투

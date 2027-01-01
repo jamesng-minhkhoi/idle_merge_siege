@@ -9,6 +9,10 @@ tutorial.affinity,Bentuk menunjukkan siapa unggul atas siapa.
 tutorial.draft,Merekrut satu pasukan mengganti pilihan.
 tutorial.pity,Salah satunya cocok dengan pasukanmu.
 tutorial.siege,Pasukan yang tersisa memecah segel.
+tutorial.target1,"Nanti, pasukan jarak jauh membidik musuh terdekat. Hanya jika seri, jalur yang sama dulu. Yang di depan membuat yang di belakang lebih sulit dijangkau."
+tutorial.target2,"Jarak sama, tak ada di jalurmu? Barisan depan dulu, lalu tank."
+tutorial.target3,Pasukan jarak jauh menahan target sampai ia tumbang atau keluar jangkauan.
+tutorial.target_ok,Mengerti
 battle.start,Tempur
 battle.pause,Jeda
 battle.field,Perang terbuka

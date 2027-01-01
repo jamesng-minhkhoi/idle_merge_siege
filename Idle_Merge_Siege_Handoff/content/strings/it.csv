@@ -9,6 +9,10 @@ tutorial.affinity,Le forme mostrano chi vince contro chi.
 tutorial.draft,Reclutare una truppa cambia le scelte.
 tutorial.pity,Una di queste si abbina alle tue truppe.
 tutorial.siege,Le truppe rimaste in piedi spezzano il sigillo.
+tutorial.target1,"Più avanti, le truppe a distanza mirano al nemico più vicino. Solo a parità, prima la stessa corsia. Chi è davanti rende più difficile raggiungere chi è dietro."
+tutorial.target2,"Stessa distanza, nessuno in corsia? Prima la fila davanti, poi il tank."
+tutorial.target3,La truppa a distanza tiene il bersaglio finché cade o esce dalla gittata.
+tutorial.target_ok,Capito
 battle.start,Combatti
 battle.pause,Pausa
 battle.field,Battaglia campale

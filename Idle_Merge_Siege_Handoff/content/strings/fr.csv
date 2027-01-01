@@ -9,6 +9,10 @@ tutorial.affinity,Les formes montrent qui bat qui.
 tutorial.draft,Recruter une troupe renouvelle les choix.
 tutorial.pity,L'une d'elles va avec tes troupes.
 tutorial.siege,Les troupes debout brisent le sceau.
+tutorial.target1,"Plus tard, les tireurs visent l'ennemi le plus proche. À égalité seulement, leur couloir d'abord. Une troupe devant rend celle de derrière plus dure à atteindre."
+tutorial.target2,"Même distance, personne dans le couloir ? D'abord la première ligne, puis le tank."
+tutorial.target3,Un tireur garde sa cible jusqu'à sa chute ou sa sortie de portée.
+tutorial.target_ok,Compris
 battle.start,Combattre
 battle.pause,Pause
 battle.field,Bataille ouverte

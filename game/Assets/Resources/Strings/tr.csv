@@ -9,6 +9,10 @@ tutorial.affinity,Şekiller kimin kime karşı güçlü olduğunu gösterir.
 tutorial.draft,Bir birlik çağırınca seçenekler yenilenir.
 tutorial.pity,Bunlardan biri birliklerinle aynı.
 tutorial.siege,Ayakta kalan birlikler mührü kırar.
+tutorial.target1,"İleride menzilli birlikler en yakın düşmanı hedefler. Yalnız eşitlikte önce aynı şerit. Öndeki, arkadakine ulaşmayı zorlaştırır."
+tutorial.target2,"Aynı uzaklık, şeritte kimse yok mu? Önce ön sıra, sonra tank."
+tutorial.target3,"Menzilli birlik, hedefi düşene ya da menzilden çıkana dek onu bırakmaz."
+tutorial.target_ok,Anladım
 battle.start,Savaş
 battle.pause,Duraklat
 battle.field,Meydan savaşı

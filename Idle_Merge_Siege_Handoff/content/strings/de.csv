@@ -9,6 +9,10 @@ tutorial.affinity,"Formen zeigen, wer gegen wen stark ist."
 tutorial.draft,Rekrutieren erneuert die Auswahl.
 tutorial.pity,Eine davon passt zu deinen Truppen.
 tutorial.siege,Verbliebene Truppen brechen das Siegel.
+tutorial.target1,"Später zielen Fernkämpfer auf den nächsten Feind. Nur bei Gleichstand zuerst die eigene Spur. Wer vorne steht, macht den dahinter schwerer erreichbar."
+tutorial.target2,"Gleich weit, keiner in der Spur? Erst die vordere Reihe, dann der Tank."
+tutorial.target3,"Ein Fernkämpfer behält sein Ziel, bis es fällt oder außer Reichweite ist."
+tutorial.target_ok,Verstanden
 battle.start,Kämpfen
 battle.pause,Pause
 battle.field,Feldschlacht

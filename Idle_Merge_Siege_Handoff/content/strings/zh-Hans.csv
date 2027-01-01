@@ -9,6 +9,10 @@ tutorial.affinity,形状代表彼此的克制关系。
 tutorial.draft,每招募一名士兵就会更新选项。
 tutorial.pity,其中一个与你的士兵相同。
 tutorial.siege,幸存的士兵会打破封印。
+tutorial.target1,"Later, ranged troops aim at the nearest enemy. Only on a tie: same lane first. A front troop makes the one behind harder to reach."
+tutorial.target2,"Same distance, no lane match? Front row first, then the tank."
+tutorial.target3,A ranged troop keeps its target until it falls or leaves range.
+tutorial.target_ok,OK
 battle.start,开战
 battle.pause,暂停
 battle.field,野战

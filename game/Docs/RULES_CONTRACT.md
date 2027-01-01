@@ -50,6 +50,10 @@ Depth of a front squad = 0. Depth of a rear squad = 1 only while a living squad 
 Player squad IDs are 1..n; enemy IDs are 1001.. in the order of the node's list. "Stable order" = ascending ID.
 
 **Targets.** Nearest living enemy with distance <= range; tie: lowest ID. Phoenix (E04): furthest eligible; tie: lowest ID.
+**Targeting trial (test build only, branch `io/targeting-test-20270102`; a proposal, not a locked design).** It replaces the line above for the normal attacks of ranged squads (range > 1, except E04), both sides. Melee, E04, step choice, support actions, splash and chill are unchanged.
+- Pick the nearest living enemy in range. Ties, in order: same column as the attacker; enemy front row; Tank role; screen-left to right (column 0 first); front row before rear. Squad IDs are not used.
+- Hold that target while it is alive and within range, through chilled and support actions. Retarget only when it is dead or out of range.
+- Note: with the distance formula above, a same-column enemy can only tie with another column when a same-column squad stands in front of it, and that squad is nearer. So the same-column tie step does not decide a pick today.
 **Step.** Only if nobody is in range: move to the empty cell of the own board that is one orthogonal neighbour away and lowers the distance to the nearest enemy; tie: lowest slot. If none lowers it, stay. **[C]**
 **Damage.** `round(attack * affinity)`, min 1, then flat bonuses, then reductions (result min 1), then shield absorbs. Affinity permille 1250 / 800 / 1000.
 

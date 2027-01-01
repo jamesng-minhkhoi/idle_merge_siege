@@ -9,6 +9,10 @@ tutorial.affinity,Hình dạng cho biết tộc nào khắc chế tộc nào.
 tutorial.draft,Chiêu mộ một lính sẽ đổi lựa chọn mới.
 tutorial.pity,Có một lựa chọn hợp với lính của bạn.
 tutorial.siege,Lính còn trụ lại sẽ phá phong ấn.
+tutorial.target1,"Sau này, lính tầm xa bắn địch gần nhất. Chỉ khi xa bằng nhau mới ưu tiên cùng làn. Lính đứng trước khiến lính sau khó với tới hơn."
+tutorial.target2,"Xa bằng nhau, không ai cùng làn? Ưu tiên hàng trước, rồi lính đỡ đòn."
+tutorial.target3,Lính tầm xa giữ mục tiêu đến khi nó gục hoặc ra khỏi tầm.
+tutorial.target_ok,Đã hiểu
 battle.start,Chiến đấu
 battle.pause,Tạm dừng
 battle.field,Giao chiến
