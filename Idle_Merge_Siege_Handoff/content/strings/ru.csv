@@ -155,3 +155,9 @@ battle.regen,"Ход {0} · Печать +1 на ходах 3, 6, 9"
 seal.left,Левая
 seal.right,Правая
 draft.points,{0} очк.
+draft.single_type,Здесь только один вид войск
+reroll.ready,Сменить войска · 1/1
+reroll.free,Бесплатно
+reroll.used,Потрачено · 0/1
+reroll.none,Нет новых войск
+reroll.closed,Набор окончен

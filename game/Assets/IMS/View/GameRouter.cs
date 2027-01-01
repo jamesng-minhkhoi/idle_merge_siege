@@ -235,6 +235,7 @@ namespace IMS.View
 
             _draftHud.BuyOffer = OnBuyOfferClicked;
             _draftHud.UndoRecruit = OnUndoRecruit;
+            _draftHud.Reroll = OnRerollClicked;
             _draftHud.Fight = OnStartBattleClicked;
             _draftHud.Pause = OpenPause;
             _draftHud.ShowMe = OnDraftShowMeClicked;
@@ -1382,6 +1383,17 @@ namespace IMS.View
             }
             _guide.ResetIdleAndRefusals();
             ApplyBuyOffer(session, offerIndex, manual: true);
+        }
+
+        private void OnRerollClicked()
+        {
+            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging || _targetingDemo.IsVisible) return;
+            GameSession session = _getSession();
+            if (session == null || !session.RerollShop().Success) return;
+            _draftErrorTipKey = string.Empty;
+            _guide.ResetIdleAndRefusals();
+            _save?.Invoke();
+            RefreshDraftHud(session);
         }
 
         private void OnUndoRecruit()

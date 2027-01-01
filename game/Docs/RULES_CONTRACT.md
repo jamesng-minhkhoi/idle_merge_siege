@@ -22,7 +22,14 @@ Values come from `content/*.json`. Never copy a stat, budget or goal into code.
 - L1-L2: two E02 T1 start in the reserve, no shop, credits 0. L3-L8: fixed offers from `fixed_offers.json`. L9+: seeded.
 - Seed = first 4 bytes, little-endian, of SHA256 of UTF-8 `contentVersion|nodeID|sortedPacks|sortedUnlocked|node.seed`; lists joined with `,`; 0 becomes 1.
 - RNG = xorshift32 (13, 17, 5). `Next(n)` uses rejection sampling: reject values >= floor(2^32 / n) * n.
-- Three offers, each an independent uniform draw from the pool. Buying one costs 1 credit, creates a tier 1 squad with the next squad ID, then refreshes all three offers.
+- Three offers, each an independent uniform draw from the pool, subject to shop variety below. Buying one costs 1 credit, creates a tier 1 squad with the next squad ID, then refreshes the shop.
+- **Recruit-shop A+B (approved QA prototype; replaces the "no manual reroll" and "redraw after L20" wording in `spec/DRAFT_AND_SIEGE.md` for this build).** No change to pool, packs, tiers, stars, budgets, prices, targeting or combat. Where the rules here and below differ, this block wins.
+  - **One-type pool** (e.g. L3-L4): one real offer is shown, with a note, never three copies. Purchases are unchanged.
+  - **A, variety (seeded shops):** with 2 or more types in the pool, a shop never shows three of one type; two of a kind are allowed. One card of a triple is redrawn from the other types, in a random position; a pity card keeps its place. L5-L8 fixed shops are unchanged.
+  - **B, free reroll:** once per match from L9; no credit, ad or extra recruit. The new shop holds at least one type that was not displayed and can be bought now (empty board/reserve cell, or an immediate T1 merge). Drought, shop index, credits and purchases do not change. If a merge is owed (pity shop, or last credit with an eligible T1), the new shop keeps a match.
+  - **Refusal:** with no such new type, the shop closed, no credits, or the reroll already used, nothing changes: no offers, RNG or reroll spent.
+  - **Undo and save:** a reroll ends the current Undo window, and Undo never refunds it. Used state and pity flag are saved; reload gives the same shop. Restarting the attempt restores the reroll and repeats the same draws for the same actions.
+  - **Old saves:** an open L9+ shop of three identical types gets one card replaced on load, the same way each time; credits, drought, squads and later draws are unchanged. Other old shops load as saved.
 - A bought squad goes to the first empty open board cell in the opening order, else the first empty reserve cell. **[C]** If there is no space, buying is refused with nothing spent, unless the bought unit can merge at once with an existing T1 of the same type, in which case it merges. **[C]**
 - Offers are still generated at 0 credits only if a purchase could follow; at 0 credits the shop is closed and no RNG is consumed. **[C]**
 - Pity (seeded only). "Match" = an offer whose unit has a living T1 squad of the same type on board or reserve, and max tier >= 2.

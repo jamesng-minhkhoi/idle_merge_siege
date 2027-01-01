@@ -155,3 +155,9 @@ battle.regen,"Beat {0} · Seal regrows by 1 on 3, 6, 9",60,
 seal.left,Left seal,24,
 seal.right,Right seal,24,
 draft.points,{0} points,24,
+draft.single_type,Only one troop type here,34,shown beside the only recruit card
+reroll.ready,Swap troops · 1/1,24,free shop reroll button
+reroll.free,Free,12,second line of the reroll button
+reroll.used,Used · 0/1,18,reroll already spent
+reroll.none,No new troops,24,reroll would bring nothing new
+reroll.closed,No recruits left,24,shop is closed

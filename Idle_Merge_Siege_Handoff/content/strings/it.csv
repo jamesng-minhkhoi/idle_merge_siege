@@ -155,3 +155,9 @@ battle.regen,"Turno {0} · Sigillo +1 ai turni 3, 6, 9"
 seal.left,Sinistro
 seal.right,Destro
 draft.points,{0} punti
+draft.single_type,Qui c'è un solo tipo di truppa
+reroll.ready,Cambia truppe · 1/1
+reroll.free,Gratis
+reroll.used,Usato · 0/1
+reroll.none,Nessuna nuova truppa
+reroll.closed,Reclute finite

@@ -262,6 +262,15 @@ namespace IMS.App
             return _currentDraft.Buy(offerIndex, rememberRecruit: manual);
         }
 
+        public DraftResult RerollShop()
+        {
+            if (_state != GameState.Draft || _currentDraft == null)
+            {
+                return new DraftResult(DraftResultCode.ShopClosed, "Not in Draft state.");
+            }
+            return _currentDraft.Reroll();
+        }
+
         public DraftResult MoveOrMerge(CellRef from, CellRef to)
         {
             if (_state != GameState.Draft || _currentDraft == null)

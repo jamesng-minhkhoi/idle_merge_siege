@@ -155,3 +155,9 @@ battle.regen,"Beat {0} · Seal regrows by 1 on 3, 6, 9"
 seal.left,Left seal
 seal.right,Right seal
 draft.points,{0} points
+draft.single_type,Only one troop type here
+reroll.ready,Swap troops · 1/1
+reroll.free,Free
+reroll.used,Used · 0/1
+reroll.none,No new troops
+reroll.closed,No recruits left

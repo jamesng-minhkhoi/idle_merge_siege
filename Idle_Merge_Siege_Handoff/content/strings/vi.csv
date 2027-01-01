@@ -155,3 +155,9 @@ battle.regen,"Nhịp {0} · Ấn hồi 1 ở nhịp 3, 6, 9"
 seal.left,Ấn trái
 seal.right,Ấn phải
 draft.points,{0} điểm
+draft.single_type,Ải này chỉ có 1 loại lính
+reroll.ready,Đổi lính · 1/1
+reroll.free,Miễn phí
+reroll.used,Đã dùng · 0/1
+reroll.none,Không có lính mới
+reroll.closed,Hết lượt tuyển

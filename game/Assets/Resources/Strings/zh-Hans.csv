@@ -155,3 +155,9 @@ battle.regen,"{0}轮：封印3, 6, 9轮回复1点"
 seal.left,左封印
 seal.right,右封印
 draft.points,{0} 点
+draft.single_type,Only one troop type here
+reroll.ready,Swap troops · 1/1
+reroll.free,Free
+reroll.used,Used · 0/1
+reroll.none,No new troops
+reroll.closed,No recruits left

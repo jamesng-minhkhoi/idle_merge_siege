@@ -155,3 +155,9 @@ battle.regen,"Turno {0} · El sello recupera 1 en 3, 6 y 9"
 seal.left,Izquierdo
 seal.right,Derecho
 draft.points,{0} puntos
+draft.single_type,Aquí solo hay un tipo de tropa
+reroll.ready,Cambiar tropas · 1/1
+reroll.free,Gratis
+reroll.used,Usado · 0/1
+reroll.none,No hay tropas nuevas
+reroll.closed,Sin reclutas

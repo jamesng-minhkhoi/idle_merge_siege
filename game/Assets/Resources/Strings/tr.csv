@@ -155,3 +155,9 @@ battle.regen,"Tur {0} · Mühür 3, 6 ve 9. turda 1 yeniler"
 seal.left,Sol
 seal.right,Sağ
 draft.points,{0} puan
+draft.single_type,Burada tek bir birlik türü var
+reroll.ready,Birlik değiştir · 1/1
+reroll.free,Ücretsiz
+reroll.used,Kullanıldı · 0/1
+reroll.none,Yeni birlik yok
+reroll.closed,Acemi hakkı bitti

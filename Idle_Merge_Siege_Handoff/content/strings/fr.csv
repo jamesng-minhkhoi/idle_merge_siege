@@ -155,3 +155,9 @@ battle.regen,"Tour {0} · Sceau +1 aux tours 3, 6, 9"
 seal.left,Gauche
 seal.right,Droite
 draft.points,{0} points
+draft.single_type,Un seul type de troupe ici
+reroll.ready,Changer · 1/1
+reroll.free,Gratuit
+reroll.used,Utilisé · 0/1
+reroll.none,Aucune nouvelle troupe
+reroll.closed,Plus de recrues

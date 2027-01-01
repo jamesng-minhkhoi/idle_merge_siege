@@ -155,3 +155,9 @@ battle.regen,"Tura {0} · Pieczęć odzyskuje 1 w 3, 6, 9"
 seal.left,Lewa
 seal.right,Prawa
 draft.points,{0} pkt
+draft.single_type,Tu jest tylko jeden rodzaj wojsk
+reroll.ready,Nowe wojska · 1/1
+reroll.free,Za darmo
+reroll.used,Użyte · 0/1
+reroll.none,Brak nowych wojsk
+reroll.closed,Koniec rekrutów

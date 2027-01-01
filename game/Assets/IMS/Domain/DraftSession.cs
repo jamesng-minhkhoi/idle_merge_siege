@@ -17,7 +17,19 @@ namespace IMS.Domain
         MaxTierReached,
         FixedOffersExhausted,
         EmptyPool,
-        InvalidConfiguration
+        InvalidConfiguration,
+        RerollUnavailable
+    }
+
+    public enum RerollState
+    {
+        /// <summary>Levels 1-8 have authored shops: no reroll button.</summary>
+        Hidden = 0,
+        Ready,
+        Used,
+        /// <summary>Nothing new could be bought right now. The free reroll is kept.</summary>
+        NoNewUnit,
+        NoRecruits
     }
 
     public sealed class DraftResult
@@ -123,6 +135,9 @@ namespace IMS.Domain
         public List<string> Offers { get; set; }
         public List<DraftSquadSnapshot> Squads { get; set; }
         public List<PurchaseRecord> Purchases { get; set; }
+        // Saves written before the free reroll load both as false.
+        public bool RerollUsed { get; set; }
+        public bool PityShop { get; set; }
     }
 
     public sealed class DraftSession
@@ -144,6 +159,9 @@ namespace IMS.Domain
         private int _refreshCount;
         private int _drought;
         private bool _shopClosed;
+        private bool _rerollUsed;
+        // The shown shop owes the player a merge (pity), so a reroll must keep one.
+        private bool _pityShop;
         private readonly List<string> _offers;
         private readonly List<DraftSquad> _squads;
         private readonly List<PurchaseRecord> _purchases;
@@ -349,6 +367,10 @@ namespace IMS.Domain
             _drought = snapshot.Drought;
             _shopClosed = snapshot.ShopClosed;
             _offers = snapshot.Offers != null ? new List<string>(snapshot.Offers) : new List<string>();
+            // An older save of a one-type shop holds three copies of the same card.
+            if (_pool.Count == 1 && _offers.Count > 1) _offers.RemoveRange(1, _offers.Count - 1);
+            _rerollUsed = snapshot.RerollUsed;
+            _pityShop = snapshot.PityShop;
             _squads = new List<DraftSquad>();
             if (snapshot.Squads != null)
             {
@@ -371,6 +393,7 @@ namespace IMS.Domain
                     _purchases.Add(snapshot.Purchases[i].Clone());
                 }
             }
+            MigrateTripleShop(); // needs the squads above
         }
 
         public static DraftSession Restore(ContentCatalog catalog, DraftSnapshot snapshot)
@@ -436,7 +459,9 @@ namespace IMS.Domain
                 ShopClosed = _shopClosed,
                 Offers = new List<string>(_offers),
                 Squads = squads,
-                Purchases = purchases
+                Purchases = purchases,
+                RerollUsed = _rerollUsed,
+                PityShop = _pityShop
             };
         }
 
@@ -559,6 +584,100 @@ namespace IMS.Domain
             return DraftResult.Ok(survivingId, merged);
         }
 
+        public bool RerollUsed { get { return _rerollUsed; } }
+
+        public RerollState RerollStatus
+        {
+            get
+            {
+                if (!IsSeeded) return RerollState.Hidden;
+                if (_shopClosed || _credits <= 0) return RerollState.NoRecruits;
+                if (_rerollUsed) return RerollState.Used;
+                return GetNewLegalUnits().Count > 0 ? RerollState.Ready : RerollState.NoNewUnit;
+            }
+        }
+
+        /// <summary>Pool units that are not on display and could be bought right now.</summary>
+        private List<string> GetNewLegalUnits()
+        {
+            CellRef unused;
+            bool hasEmptyCell = TryFindEmptyPlacementCell(out unused);
+            var result = new List<string>();
+            for (int i = 0; i < _pool.Count; i++)
+            {
+                if (_offers.Contains(_pool[i])) continue;
+                if (hasEmptyCell || (_node.MaxTier >= 2 && FindLowestIdTier1Squad(_pool[i]) != null))
+                {
+                    result.Add(_pool[i]);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// One free new shop per match from level 9. Costs no credit and leaves drought, shop index
+        /// and purchases alone. A refusal changes nothing, including the RNG.
+        /// </summary>
+        public DraftResult Reroll()
+        {
+            RerollState state = RerollStatus;
+            if (state == RerollState.NoRecruits)
+            {
+                return new DraftResult(DraftResultCode.ShopClosed, "Shop is closed.");
+            }
+            if (state != RerollState.Ready)
+            {
+                return new DraftResult(DraftResultCode.RerollUnavailable, "Reroll unavailable: " + state);
+            }
+
+            List<string> fresh = GetNewLegalUnits();
+            List<string> eligible = GetEligiblePityTypes();
+            bool keepMerge = eligible.Count > 0 && (_pityShop || _credits == 1);
+
+            var shop = new string[3];
+            shop[0] = fresh[_rng.Next(fresh.Count)];
+            shop[1] = _pool[_rng.Next(_pool.Count)];
+            shop[2] = keepMerge ? eligible[_rng.Next(eligible.Count)] : _pool[_rng.Next(_pool.Count)];
+            BreakTriple(shop, ref _rng, 3);
+
+            // Rotate so the guaranteed new unit is not always the first card.
+            int shift = _rng.Next(3);
+            _offers.Clear();
+            for (int i = 0; i < 3; i++) _offers.Add(shop[(i + shift) % 3]);
+
+            _rerollUsed = true;
+            ForgetRecruit(); // Undo must not bring the old shop back.
+            return DraftResult.Ok();
+        }
+
+        // Never three of one unit when the pool has another. Replaces one of the first
+        // `slots` cards (2 keeps a pity card in the last one). Two copies always remain,
+        // so any merge the triple offered survives. Two draws, no rejection loop.
+        private void BreakTriple(IList<string> shop, ref Xorshift32 rng, int slots)
+        {
+            if (_pool.Count < 2 || shop[0] != shop[1] || shop[1] != shop[2]) return;
+            int skip = _pool.IndexOf(shop[0]);
+            int slot = rng.Next(slots);
+            int pick = rng.Next(_pool.Count - 1);
+            shop[slot] = _pool[pick >= skip ? pick + 1 : pick];
+        }
+
+        // Migration for saves made before shops had variety: an open L9+ shop showing three
+        // of one unit gets one card replaced. The draw comes from a copy of the saved RNG
+        // state, so the same save always gives the same shop and later shops do not move.
+        // Credits, drought, squads and the reroll are left as saved.
+        private void MigrateTripleShop()
+        {
+            if (!IsSeeded || _shopClosed || _pool.Count < 2 || _offers.Count != 3) return;
+            string unit = _offers[0];
+            if (_offers[1] != unit || _offers[2] != unit) return;
+            // The old save cannot say whether this shop owed a merge, so assume it did:
+            // a reroll must then keep one.
+            if (GetEligiblePityTypes().Contains(unit)) _pityShop = true;
+            var rng = new Xorshift32(_rng.State ^ 0x9E3779B9u);
+            BreakTriple(_offers, ref rng, 3);
+        }
+
         public DraftResult MoveOrMerge(CellRef from, CellRef to)
         {
             if (!BoardGeometry.IsValidCell(from) || !BoardGeometry.IsValidCell(to))
@@ -666,7 +785,9 @@ namespace IMS.Domain
             }
 
             IReadOnlyList<string> shop = _fixedShops[_shopIndex];
-            for (int i = 0; i < shop.Count; i++)
+            // With a single unit type there is no choice to fake: show one card.
+            int shown = _pool.Count == 1 ? Math.Min(1, shop.Count) : shop.Count;
+            for (int i = 0; i < shown; i++)
             {
                 _offers.Add(shop[i]);
             }
@@ -687,34 +808,40 @@ namespace IMS.Domain
             string o2 = _pool[_rng.Next(_pool.Count)];
 
             List<string> eligible = GetEligiblePityTypes();
+            _pityShop = eligible.Count > 0 && (_drought >= 2 || _credits == 1);
+            bool pityCard = false;
+            if (eligible.Count > 0)
+            {
+                bool hasMatch = eligible.Contains(o0) || eligible.Contains(o1) || eligible.Contains(o2);
+                if (_drought >= 2 || (_credits == 1 && !hasMatch))
+                {
+                    o2 = eligible[_rng.Next(eligible.Count)];
+                    pityCard = true;
+                }
+            }
+
+            var shop = new[] { o0, o1, o2 };
+            BreakTriple(shop, ref _rng, pityCard ? 2 : 3);
+
+            // Drought counts what the player actually sees.
             if (eligible.Count == 0)
             {
                 _drought = 0;
             }
             else
             {
-                var eligibleSet = new HashSet<string>(eligible, StringComparer.Ordinal);
-                bool hasMatch = eligibleSet.Contains(o0) || eligibleSet.Contains(o1) || eligibleSet.Contains(o2);
-
-                if (_drought >= 2 || (_credits == 1 && !hasMatch))
-                {
-                    o2 = eligible[_rng.Next(eligible.Count)];
-                    hasMatch = true;
-                }
-
-                if (hasMatch)
-                {
-                    _drought = 0;
-                }
-                else
-                {
-                    _drought++;
-                }
+                bool shown = eligible.Contains(shop[0]) || eligible.Contains(shop[1]) || eligible.Contains(shop[2]);
+                _drought = shown ? 0 : _drought + 1;
             }
 
-            _offers.Add(o0);
-            _offers.Add(o1);
-            _offers.Add(o2);
+            if (_pool.Count == 1)
+            {
+                _offers.Add(shop[0]);
+            }
+            else
+            {
+                _offers.AddRange(shop);
+            }
             _shopClosed = false;
         }
 

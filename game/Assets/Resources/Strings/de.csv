@@ -155,3 +155,9 @@ battle.regen,"Runde {0} · Siegel heilt 1 in 3, 6, 9"
 seal.left,Links
 seal.right,Rechts
 draft.points,{0} Punkte
+draft.single_type,Hier gibt es nur eine Truppenart
+reroll.ready,Neue Truppen · 1/1
+reroll.free,Gratis
+reroll.used,Genutzt · 0/1
+reroll.none,Keine neuen Truppen
+reroll.closed,Keine Rekruten mehr

@@ -155,3 +155,9 @@ battle.regen,"{0}회: 3, 6, 9회에 봉인 1 회복"
 seal.left,왼쪽 봉인
 seal.right,오른쪽 봉인
 draft.points,{0} 포인트
+draft.single_type,Only one troop type here
+reroll.ready,Swap troops · 1/1
+reroll.free,Free
+reroll.used,Used · 0/1
+reroll.none,No new troops
+reroll.closed,No recruits left

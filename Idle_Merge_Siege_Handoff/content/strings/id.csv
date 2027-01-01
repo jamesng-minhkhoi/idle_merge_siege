@@ -155,3 +155,9 @@ battle.regen,"Ronde {0} · Segel pulih 1 pada 3, 6, 9"
 seal.left,Kiri
 seal.right,Kanan
 draft.points,{0} poin
+draft.single_type,Di sini hanya ada satu jenis pasukan
+reroll.ready,Ganti pasukan · 1/1
+reroll.free,Gratis
+reroll.used,Terpakai · 0/1
+reroll.none,Tidak ada pasukan baru
+reroll.closed,Rekrutan habis

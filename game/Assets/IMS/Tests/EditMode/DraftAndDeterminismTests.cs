@@ -31,8 +31,9 @@ namespace IMS.Tests.EditMode
 
             DraftSnapshot before = session.CurrentDraft.Snapshot();
             Assert.AreEqual(1, before.Credits);
-            Assert.AreEqual(3, before.Offers.Count);
-            DraftResult purchase = session.BuyOffer(1);
+            Assert.AreEqual(level == 3 ? 1 : 3, before.Offers.Count); // L3 has one unit type.
+            int pick = before.Offers.Count > 1 ? 1 : 0;
+            DraftResult purchase = session.BuyOffer(pick);
             Assert.IsTrue(purchase.Success);
             Assert.IsFalse(purchase.Merged);
             var spent = session.CurrentDraft;
@@ -50,7 +51,7 @@ namespace IMS.Tests.EditMode
             Assert.IsFalse(session.UndoRecruit());
             Assert.AreEqual(JsonConvert.SerializeObject(before),
                 JsonConvert.SerializeObject(session.CurrentDraft.Snapshot()));
-            Assert.IsTrue(session.BuyOffer(1).Success);
+            Assert.IsTrue(session.BuyOffer(pick).Success);
             Assert.AreEqual(after, JsonConvert.SerializeObject(session.CurrentDraft.Snapshot()));
 
             var reopened = GameSession.FromSaveData(session.Catalog, new ManualClock(1700000000L), session.ToSaveData());
@@ -102,13 +103,16 @@ namespace IMS.Tests.EditMode
         private static void MergeFirstPair(GameSession session)
         {
             var squads = session.CurrentDraft.Squads;
-            for (int i = 1; i < squads.Count; i++)
+            // Any legal pair will do: which units repeat depends on the shop rules.
+            for (int i = 0; i < squads.Count; i++)
+            for (int j = i + 1; j < squads.Count; j++)
             {
-                if (squads[i].UnitId != squads[0].UnitId) continue;
-                Assert.IsTrue(session.MoveOrMerge(squads[i].Cell, squads[0].Cell).Merged);
+                if (squads[i].UnitId != squads[j].UnitId || squads[i].Tier != squads[j].Tier
+                    || squads[i].Tier >= session.CurrentNode.MaxTier) continue;
+                Assert.IsTrue(session.MoveOrMerge(squads[j].Cell, squads[i].Cell).Merged);
                 return;
             }
-            Assert.Fail("Expected a matching pair in the fixed L009 sequence.");
+            Assert.Fail("Expected a legal merge among the L009 recruits.");
         }
 
         [TestCase("move")]

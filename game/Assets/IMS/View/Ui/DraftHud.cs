@@ -74,6 +74,11 @@ namespace IMS.View
         private readonly Text _tipText;
         private readonly OfferSlot[] _slots = new OfferSlot[3];
 
+        private readonly Text _rerollText;
+        private readonly RectTransform _rerollIcon;
+        private readonly Text _singleTypeText;
+        private bool _beigeFight;
+
         private string _tipKey = string.Empty;
         private bool _hasShop;
         private float _pulseClock;
@@ -94,6 +99,9 @@ namespace IMS.View
         public Action ShowMe;
         public Action UndoRecruit;
         public UiButton UndoButton { get; private set; }
+        public Action Reroll;
+        /// <summary>Only built for the shipping 3D tray; null in the older looks.</summary>
+        public UiButton RerollButton { get; private set; }
 
         public RectTransform TrayRect { get { return _trayRect; } }
         public RectTransform TipStripRect { get { return _tipStrip; } }
@@ -326,6 +334,33 @@ namespace IMS.View
                 fight3LblRt.offsetMin = fight3LblRt.offsetMax = Vector2.zero;
                 FightButton.Label = Kit.LabelIn(fight3LblRt, "battle.start", 20f, title: true, colour: SiegePlate.Cream, align: TextAnchor.MiddleCenter, wrap: true, minSize: 12);
                 SiegePlate.Action(FightButton, true);
+
+                // Free reroll (level 9+), between the credits and Fight. No raycast padding, so the two never overlap.
+                RerollButton = Make3dSlicedButton(right3Col, "reroll", "btn_green", "btn_green", 92f, 48f, () => Reroll?.Invoke());
+                _rerollIcon = UiKit.Rect("Icon", RerollButton.Content);
+                var rerollImg = _rerollIcon.gameObject.AddComponent<Image>();
+                rerollImg.sprite = Ui3d.SpriteOrPainted("icon_retry", "ic_retry");
+                rerollImg.preserveAspect = true;
+                rerollImg.raycastTarget = false;
+                _rerollIcon.anchorMin = new Vector2(0.05f, 0.3f);
+                _rerollIcon.anchorMax = new Vector2(0.23f, 0.7f);
+                _rerollIcon.offsetMin = _rerollIcon.offsetMax = Vector2.zero;
+                RectTransform rerollLblRt = UiKit.Rect("Label", RerollButton.Content);
+                rerollLblRt.anchorMin = new Vector2(0.25f, 0.08f);
+                rerollLblRt.anchorMax = new Vector2(0.95f, 0.92f);
+                rerollLblRt.offsetMin = rerollLblRt.offsetMax = Vector2.zero;
+                _rerollText = Kit.LabelIn(rerollLblRt, null, 12f, title: true, colour: SiegePlate.Cream, align: TextAnchor.MiddleCenter, wrap: true, minSize: 8);
+                RerollButton.Label = _rerollText;
+                SiegePlate.Action(RerollButton);
+                RerollButton.gameObject.SetActive(false);
+
+                // One-type levels show a single real card; this says why, in the space beside it.
+                RectTransform singleRt = UiKit.Rect("SingleType", _offersGroup);
+                singleRt.anchorMin = new Vector2(0.36f, 0.1f);
+                singleRt.anchorMax = new Vector2(0.98f, 0.9f);
+                singleRt.offsetMin = singleRt.offsetMax = Vector2.zero;
+                _singleTypeText = Kit.LabelIn(singleRt, null, 13f, title: false, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true, minSize: 10);
+                _singleTypeText.gameObject.SetActive(false);
 
                 // Keep the hint anchored above the expanded tray even when the shop closes.
                 _tipStrip = UiKit.Rect("TipStrip", _bottomBlock);
@@ -1389,6 +1424,72 @@ namespace IMS.View
             UndoButton.Interactable = false;
             for (int i = 0; i < _slots.Length; i++)
                 _slots[i].Button.Interactable = false;
+            if (RerollButton != null) RerollButton.Interactable = false;
+        }
+
+        // Right column: credits, then the reroll, then Fight. With no recruits left the tray is
+        // low, so the disabled reroll sits beside Fight instead of above it.
+        private void LayoutShopColumn(DraftSession draft)
+        {
+            RerollState state = draft != null ? draft.RerollStatus : RerollState.Hidden;
+            bool reroll = state != RerollState.Hidden;
+            bool stacked = reroll && _hasShop;
+            bool beside = reroll && !_hasShop;
+
+            var column = (RectTransform)FightButton.transform.parent;
+            column.anchorMin = new Vector2(_hasShop ? .72f : reroll ? .08f : .2f, 0f);
+            column.anchorMax = new Vector2(_hasShop ? 1f : reroll ? .92f : .8f, 1f);
+
+            _creditsPill.sizeDelta = new Vector2(0f, stacked ? 24f : 30f);
+            var fight = (RectTransform)FightButton.transform;
+            fight.anchorMin = new Vector2(beside ? .52f : 0f, 0f);
+            fight.anchorMax = Vector2.one;
+            fight.offsetMin = Vector2.zero;
+            fight.offsetMax = new Vector2(0f, stacked ? -82f : _hasShop ? -35f : 0f);
+            bool swords = _hasShop && !reroll;
+            FightButton.Content.Find("Swords").gameObject.SetActive(swords);
+            FightButton.Label.rectTransform.anchorMax = new Vector2(.94f, swords ? .45f : .93f);
+
+            if (_beigeFight != reroll)
+            {
+                _beigeFight = reroll;
+                if (reroll)
+                {
+                    SiegePlate.Apply(FightButton.Art, SiegePlate.Paper);
+                    FightButton.Rest = FightButton.Pressed = FightButton.Art.sprite;
+                    FightButton.LabelRest = PaintedUi.InkDark;
+                    FightButton.Show();
+                }
+                else
+                {
+                    SiegePlate.Action(FightButton, true);
+                }
+            }
+
+            RerollButton.gameObject.SetActive(reroll);
+            if (!reroll) return;
+
+            var rect = (RectTransform)RerollButton.transform;
+            rect.anchorMin = new Vector2(0f, stacked ? 1f : 0f);
+            rect.anchorMax = new Vector2(stacked ? 1f : .48f, 1f);
+            rect.offsetMin = new Vector2(0f, stacked ? -75f : 0f);
+            rect.offsetMax = new Vector2(0f, stacked ? -27f : 0f);
+            RerollButton.Interactable = state == RerollState.Ready;
+            switch (state)
+            {
+                case RerollState.Ready:
+                    _rerollText.text = Kit.Loc.T("reroll.ready") + "\n" + Kit.Loc.T("reroll.free");
+                    break;
+                case RerollState.Used:
+                    _rerollText.text = Kit.Loc.T("reroll.used");
+                    break;
+                case RerollState.NoNewUnit:
+                    _rerollText.text = Kit.Loc.T("reroll.none");
+                    break;
+                default:
+                    _rerollText.text = Kit.Loc.T("reroll.closed");
+                    break;
+            }
         }
 
         public void SetTip(string key)
@@ -1426,12 +1527,10 @@ namespace IMS.View
             if (_world3D)
             {
                 ApplySafeAreaOffsets();
-                var column = (RectTransform)FightButton.transform.parent;
-                column.anchorMin = new Vector2(_hasShop ? .72f : .2f, 0f);
-                column.anchorMax = new Vector2(_hasShop ? 1f : .8f, 1f);
-                ((RectTransform)FightButton.transform).offsetMax = new Vector2(0f, _hasShop ? -35f : 0f);
-                FightButton.Content.Find("Swords").gameObject.SetActive(_hasShop);
-                FightButton.Label.rectTransform.anchorMax = new Vector2(.94f, _hasShop ? .45f : .93f);
+                LayoutShopColumn(draft);
+                bool single = _hasShop && draft.Pool.Count == 1;
+                _singleTypeText.gameObject.SetActive(single);
+                if (single) _singleTypeText.text = Kit.Loc.T("draft.single_type");
             }
             if (_painted && draft != null)
             {
