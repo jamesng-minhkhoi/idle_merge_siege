@@ -16,7 +16,7 @@ namespace IMS.View
             public GameObject Root;
             public RectTransform SlotRect;
             public Text Detail;
-            public Text Tier;
+            public Image[] Stars;
             public Image UnitArt;
             public Image FactionIcon;
         }
@@ -43,7 +43,7 @@ namespace IMS.View
         private readonly bool _painted;
         private readonly RectTransform _report;
         private readonly RectTransform _scoutCard;
-        private readonly RectTransform _enemyGridBg;
+
         private readonly Image _fortArt;
         private readonly Image _sealCircle;
         private readonly Text _titleText;
@@ -72,48 +72,39 @@ namespace IMS.View
             RectTransform top = Kit.Block("Top", Root, UiEdge.Top);
             if (_painted)
             {
-                BackButton = Kit.PartButton(top, "btn_back", 12f, 10f, 44f, 44f, OnBackPressed, Shade.Hud, SfxCue.S09_Press);
-                SettingsButton = Kit.PaintedButton(top, "btn_settings", "btn_settings", null, 304f, 10f, 44f, 44f, () => Host.Open(UiPage.Settings));
+                BackButton = Kit.PartButton(top, "btn_back", 16f, 8f, 48f, 48f, OnBackPressed, Shade.Hud, SfxCue.S09_Press);
+                SettingsButton = Kit.PaintedButton(top, "btn_settings", "btn_settings", null, 296f, 8f, 48f, 48f, () => Host.Open(UiPage.Settings));
 
                 _report = Kit.Block("Report", Root, UiEdge.Top);
                 top = _report;
 
-                // Soft warm glow behind the fort picture on top.
-                Image fortGlow = Kit.PaintedImg(top, "FortGlow", "map_stop_glow", 108f, 4f, 144f, 144f, preserveAspect: true);
-                fortGlow.color = Color.clear;
+                _scoutCard = UiKit.Rect("ScoutCard", Root);
+                UiKit.Stretch(_scoutCard);
+                _scoutCard.SetSiblingIndex(1);
+                var paper = _scoutCard.gameObject.AddComponent<Image>();
+                paper.color = SiegePlate.Cream;
+                paper.raycastTarget = false;
+                SiegePlate.Apply(Kit.PaintedImg(top, "TitlePlate", "pill_dark", 70f, 134f, 220f, 42f), SiegePlate.Banner);
+                _titleText = Kit.Label(top, null, 84f, 136f, 192f, 38f, 22f, true, SiegePlate.Cream);
 
-                // Fort miniature prominently on top.
-                _fortArt = Kit.Img(top, "fort_gate", 104f, 16f, 152f, 128f, Shade.None, true);
-                _fortArt.enabled = false; // the painted fort behind the page is the picture
-                _sealCircle = Kit.PaintedImg(top, "SealCircle", "pill_gold", 104f, 16f, 152f, 128f, preserveAspect: true);
-                _sealCircle.color = Color.clear;
-                _sealCircle.transform.SetSiblingIndex(_fortArt.transform.parent.GetSiblingIndex());
-
-                // Tight paper card directly under the fort, sized to content in Refresh().
-                Image cardImg = Kit.PaintedImg(top, "ScoutCard", "card", 14f, 156f, 332f, 290f);
-                _scoutCard = (RectTransform)cardImg.transform.parent;
-
-                // Red plate with the existing fort title.
-                Kit.PaintedImg(top, "TitlePlate", "btn_red", 56f, 134f, 248f, 42f);
-                _titleText = Kit.Label(top, null, 72f, 136f, 216f, 38f, 19.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
-
-                // Enemy group subtle backing (resized to 1 or 2 rows in Refresh()).
-                _enemyGridBg = Kit.Box("EnemyGridBg", top, 24f, 186f, 312f, 168f);
-                // Use the approved paper/frame art, with the same 4x2 cells as the actual formation.
-                Image gridSurface = _enemyGridBg.gameObject.AddComponent<Image>();
-                SiegeFrame.Skin(gridSurface, "paper");
-                gridSurface.color = new Color32(205, 180, 141, 255);
-                gridSurface.raycastTarget = false;
                 for (int slot = 0; slot < BoardGeometry.BoardSlotCount; slot++)
                 {
                     float sx = 31f + BoardGeometry.ColOf(slot) * 76f;
                     float sy = 186f + (1 - BoardGeometry.RowOf(slot)) * 82f;
                     Image empty = Kit.PaintedImg(top, "EnemyEmpty_" + slot, "plate_scout", sx, sy, 70f, 78f);
-                    empty.color = new Color32(190, 166, 127, 255);
+                    SiegePlate.Apply(empty, SiegePlate.Tile);
+                    empty.color = new Color(1f, 1f, 1f, .58f);
                     empty.raycastTarget = false;
                 }
                 BuildPaintedEnemySlots(top);
-                new StarCriteria(Kit, top, 425f);
+                for (int goal = 1; goal <= 3; goal++)
+                {
+                    float x = 18f + (goal - 1) * 108f;
+                    for (int star = 0; star < goal; star++)
+                        Kit.PaintedImg(top, "StarGoal" + goal, "ic_star", x + 54f - goal * 10f + star * 20f, 414f, 20f, 20f, true);
+                    Text description = Kit.Label(top, "stars." + goal, x + 2f, 435f, 104f, 68f, 14f, true, PaintedUi.InkDark, TextAnchor.UpperCenter);
+                    description.resizeTextMinSize = 12;
+                }
 
                 // Weakness row (RUNE / CRYSTAL) and rule sentence (other forts).
                 _weakRow = Kit.Box("WeaknessRow", top, 28f, 362f, 304f, 30f).gameObject;
@@ -142,26 +133,15 @@ namespace IMS.View
                 _weakChangesText = Kit.Label(top, "scout.changes", 28f, 394f, 304f, 32f, 12.5f, false, PaintedUi.Tray, TextAnchor.MiddleCenter, true);
                 _ruleText = Kit.Label(top, null, 28f, 362f, 304f, 52f, 13.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
 
-                // Full-width bottom tray for faction-coloured pack buttons + main Go button.
-                RectTransform trayBg = UiKit.Rect("BottomPanel", Root);
-                trayBg.anchorMin = new Vector2(0f, 0f);
-                trayBg.anchorMax = new Vector2(1f, 0f);
-                trayBg.pivot = new Vector2(0.5f, 0f);
-                trayBg.sizeDelta = new Vector2(0f, 182f);
-                trayBg.anchoredPosition = Vector2.zero;
-                var trayImg = trayBg.gameObject.AddComponent<Image>();
-                PaintedUi.ApplySliced(trayImg, "tray");
-                trayImg.raycastTarget = true;
-
                 RectTransform botP = Kit.Block("Bottom", Root, UiEdge.Bottom);
                 for (int i = 0; i < 3; i++)
                 {
                     _packs[i] = BuildPaintedPackView(botP, AllPacks[i], Centers[i]);
                 }
 
-                Kit.PaintedImg(botP, "Pool", "pill_dark", 15f, 558f, 330f, 42f);
-                _packSummary = Kit.Label(botP, null, 28f, 560f, 304f, 38f, 13f, true, PaintedUi.InkLight);
-                MarchButton = Kit.Main(botP, "scout.go", 60f, 708f, 240f, 56f, OnMarchPressed);
+                _packSummary = Kit.Label(botP, null, 16f, 568f, 328f, 38f, 15f, true, PaintedUi.InkDark);
+                MarchButton = Kit.Main(botP, "scout.go", 16f, 708f, 328f, 56f, OnMarchPressed);
+                LayoutReport();
                 return;
             }
 
@@ -232,29 +212,24 @@ namespace IMS.View
                 RectTransform slotRt = Kit.Box("Enemy_" + slot, top, 0f, 0f, cellW, cellH);
 
                 // Each enemy sits on its own light rounded square.
-                Kit.PaintedImg(slotRt, "SquareBg", "plate_scout", 0f, 0f, cellW, cellH);
+                SiegePlate.Apply(Kit.PaintedImg(slotRt, "SquareBg", "plate_scout", 0f, 0f, cellW, cellH), SiegePlate.Tile);
 
                 RectTransform rt = Kit.Box("EnemySlot_" + slot, slotRt, 3f, 2f, cellW - 6f, cellH - 22f);
                 var unitArt = rt.gameObject.AddComponent<Image>();
                 unitArt.preserveAspect = true;
                 unitArt.raycastTarget = false;
 
-                RectTransform disc = Kit.Box("Disc", slotRt, 3f, cellH - 22f, 19f, 19f);
-                var discBg = disc.gameObject.AddComponent<Image>();
-                discBg.sprite = PaintedUi.Sprite("pill_dark");
-                discBg.raycastTarget = false;
-                Image fIcon = Kit.PaintedImg(disc, "FIcon", "ic_ember", 3f, 3f, 13f, 13f, preserveAspect: true);
-
-                UiKit.Place(disc, 2f, 2f, 19f, 19f);
-                Kit.PaintedImg(slotRt, "TierBadge", "pill_dark", 44f, 2f, 25f, 18f);
-                Kit.PaintedImg(slotRt, "RankRole", "pill_dark", 0f, 56f, cellW, 22f);
+                Image fIcon = Kit.PaintedImg(slotRt, "FIcon", "ic_ember", 1f, 1f, 20f, 20f, true);
+                var stars = new Image[5];
+                for (int i = 0; i < stars.Length; i++)
+                    stars[i] = Kit.PaintedImg(slotRt, "TierStar" + i, "ic_star", 0f, 42f, 13f, 13f, true);
                 slotRt.gameObject.SetActive(false);
                 _enemySlots[slot] = new EnemySlotView
                 {
                     Root = slotRt.gameObject,
                     SlotRect = slotRt,
-                    Tier = Kit.Label(slotRt, null, 45f, 2f, 23f, 18f, 11f, true, PaintedUi.InkLight),
-                    Detail = Kit.Label(slotRt, null, 3f, 57f, 64f, 20f, 11.5f, true, PaintedUi.InkLight),
+                    Stars = stars,
+                    Detail = Kit.Label(slotRt, null, 3f, 57f, 64f, 20f, 12f, true, PaintedUi.InkDark),
                     UnitArt = unitArt,
                     FactionIcon = fIcon
                 };
@@ -285,9 +260,9 @@ namespace IMS.View
 
             RectTransform checkBadge = Kit.Box("CheckBadge", bannerBox, cw - 24f, -6f, 24f, 24f);
             var cbBg = checkBadge.gameObject.AddComponent<Image>();
-            cbBg.sprite = PaintedUi.Sprite("pill_gold");
+            SiegePlate.Apply(cbBg, SiegePlate.Paper);
             cbBg.raycastTarget = false;
-            Kit.PaintedImg(checkBadge, "Check", "ic_check", 5f, 5f, 14f, 14f, preserveAspect: true);
+            Kit.PaintedImg(checkBadge, "Check", "ic_check", 5f, 5f, 14f, 14f, preserveAspect: true).color = SiegePlate.Green;
             checkBadge.gameObject.SetActive(false);
 
             // Dummy lockedTag kept non-null; locked text renders cleanly inside the grey card below the padlock.
@@ -296,7 +271,8 @@ namespace IMS.View
             lockedTag.gameObject.SetActive(false);
 
             Image padlock = Kit.PaintedImg(bannerBox, "Lock", "ic_lock", 35f, 11f, 28f, 28f, preserveAspect: true);
-            Text lockedText = Kit.Label(bannerBox, null, 6f, 43f, cw - 12f, 34f, 11.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
+            padlock.color = PaintedUi.InkDark;
+            Text lockedText = Kit.Label(bannerBox, null, 6f, 43f, cw - 12f, 34f, 12f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
             lockedText.gameObject.SetActive(false);
 
             Faction captured = faction;
@@ -405,12 +381,23 @@ namespace IMS.View
             };
         }
 
+        internal void LayoutReport()
+        {
+            if (_painted)
+            {
+                // Short screens give up header art first. Keep formation and type at native size.
+                float shift = Mathf.Clamp(720f - Root.rect.height, 0f, 126f);
+                _report.anchoredPosition = Vector2.up * shift;
+                _scoutCard.offsetMax = new Vector2(0f, shift - 155f);
+                return;
+            }
+            float fit = Mathf.Clamp((Root.rect.height - 260f) / 488f, 0.77f, 1f);
+            _report.localScale = new Vector3(Mathf.Sqrt(fit), fit, 1f);
+        }
+
         public override void Refresh(string arg = null)
         {
-            float fit = _painted
-                ? Mathf.Clamp((Root.rect.height - 232f) / 521f, 0.60f, 1f)
-                : Mathf.Clamp((Root.rect.height - 260f) / 488f, 0.77f, 1f);
-            _report.localScale = new Vector3(Mathf.Sqrt(fit), fit, 1f);
+            LayoutReport();
             GameSession session = Host.Session;
             if (session == null || session.CurrentNode == null) return;
 
@@ -421,8 +408,11 @@ namespace IMS.View
             }
             _titleText.text = Kit.Loc.T("fort.level", Kit.Loc.FormatNumber(node.Level));
 
-            Kit.SetPart(_fortArt, MapScreen.FortPartName(node.Fort));
-            _sealCircle.transform.parent.gameObject.SetActive(node.Fort == FortRule.GATE);
+            if (!_painted)
+            {
+                Kit.SetPart(_fortArt, MapScreen.FortPartName(node.Fort));
+                _sealCircle.transform.parent.gameObject.SetActive(node.Fort == FortRule.GATE);
+            }
 
             // Reset all 8 enemy places.
             for (int i = 0; i < 8; i++)
@@ -442,28 +432,25 @@ namespace IMS.View
                     UnitDef eu = session.Catalog.GetUnit(es.UnitId);
                     EnemySlotView esv = _enemySlots[es.Slot];
                     Faction ef = eu != null ? eu.Faction : Faction.Ember;
-                    esv.Tier.text = "T" + Kit.Loc.FormatNumber(es.Tier);
+                    for (int i = 0; i < esv.Stars.Length; i++)
+                    {
+                        var star = (RectTransform)esv.Stars[i].transform.parent;
+                        star.gameObject.SetActive(i < es.Tier);
+                        UiKit.Place(star, 35f + (i - es.Tier * .5f) * 13f, 42f, 13f, 13f);
+                    }
                     esv.Detail.text = eu == null ? "" : Kit.Loc.T("role." + eu.Role);
                     esv.UnitArt.sprite = PaintedUi.UnitPortraitSprite(es.UnitId);
                     esv.UnitArt.enabled = esv.UnitArt.sprite != null;
-                    esv.FactionIcon.sprite = PaintedUi.Sprite(PaintedUi.FactionIconName(ef));
+                    esv.FactionIcon.sprite = Ui3d.FactionBadge(ef);
                     UiKit.Place(esv.SlotRect, sx, sy, cellW, cellH);
                     esv.Root.SetActive(true);
                 }
 
                 float gridBottom = gridTop + 160f;
                 float infoY = gridBottom + 4f;
-                bool hasWeakRow = node.Fort == FortRule.RUNE || node.Fort == FortRule.CRYSTAL;
-                float extraInfoH = node.Fort == FortRule.CRYSTAL ? 62f : (hasWeakRow ? 34f : 44f);
                 UiKit.Place((RectTransform)_weakRow.transform, 28f, infoY, 304f, 30f);
                 UiKit.Place(_weakChangesText.rectTransform, 28f, infoY + 30f, 304f, 30f);
                 UiKit.Place(_ruleText.rectTransform, 28f, infoY, 304f, 44f);
-                if (_enemyGridBg != null) UiKit.Place(_enemyGridBg, 22f, gridTop - 4f, 316f, gridBottom - gridTop + 8f);
-                if (_scoutCard != null)
-                {
-                    float cardH = (infoY + extraInfoH + 14f) - 156f;
-                    UiKit.Place(_scoutCard, 14f, 156f, 332f, cardH);
-                }
             }
             else
             {
@@ -484,7 +471,7 @@ namespace IMS.View
             if (node.Fort == FortRule.RUNE)
             {
                 Faction pref = SeedDeriver.GetRunePreferredFaction(node.Seed);
-                _weakIcon.sprite = _painted ? PaintedUi.Sprite(PaintedUi.FactionIconName(pref)) : UiKit.Sprite(FactionIconPart(pref));
+                _weakIcon.sprite = _painted ? Ui3d.FactionBadge(pref) : UiKit.Sprite(FactionIconPart(pref));
                 _weakFactionText.text = Kit.Loc.T("faction." + pref);
                 _weakRow.SetActive(true);
                 _weakChangesText.gameObject.SetActive(false);
@@ -493,7 +480,7 @@ namespace IMS.View
             else if (node.Fort == FortRule.CRYSTAL)
             {
                 Faction pref = SeedDeriver.GetCrystalPreferredFaction(node.Seed, 1);
-                _weakIcon.sprite = _painted ? PaintedUi.Sprite(PaintedUi.FactionIconName(pref)) : UiKit.Sprite(FactionIconPart(pref));
+                _weakIcon.sprite = _painted ? Ui3d.FactionBadge(pref) : UiKit.Sprite(FactionIconPart(pref));
                 _weakFactionText.text = Kit.Loc.T("faction." + pref);
                 _weakRow.SetActive(true);
                 _weakChangesText.gameObject.SetActive(true);
@@ -524,9 +511,9 @@ namespace IMS.View
                 if (_painted)
                 {
                     pv.LockedTag.gameObject.SetActive(false);
-                    string spName = !unlocked ? "pack_locked" : FactionPackSprite(pv.Faction, chosen);
-                    PaintedUi.ApplySliced(pv.BannerArt, spName);
-                    pv.BannerArt.color = Color.white;
+                    SiegePlate.Apply(pv.BannerArt, chosen ? SiegePlate.Pine : unlocked ? SiegePlate.Tile : SiegePlate.Stone);
+                    pv.FactionLabel.color = chosen ? SiegePlate.Cream : PaintedUi.InkDark;
+                    pv.FactionIcon.sprite = Ui3d.FactionBadge(pv.Faction);
                     if (pv.FactionIcon != null) pv.FactionIcon.transform.parent.gameObject.SetActive(unlocked);
                     if (pv.FactionLabel != null) pv.FactionLabel.gameObject.SetActive(unlocked);
                     if (pv.LockedText != null)
@@ -573,7 +560,7 @@ namespace IMS.View
             if (_painted)
             {
                 int selected = session.SelectedPacks.Count;
-                _packSummary.text = Kit.Loc.T("scout.pool") + " " + selected + "/" + node.PackLimit;
+                _packSummary.text = Kit.Loc.T("scout.pool") + " " + Kit.Loc.FormatNumber(selected) + "/" + Kit.Loc.FormatNumber(node.PackLimit);
                 if (node.PackLimit > 1 && selected == node.PackLimit && selected < AllPacks.Length)
                     _packSummary.text += "\n" + Kit.Loc.T("scout.replace", Kit.Loc.T("faction." + session.SelectedPacks[0]));
             }

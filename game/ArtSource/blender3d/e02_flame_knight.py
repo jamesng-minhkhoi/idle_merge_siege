@@ -3,6 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from troop import *
 
 kit3d.PAINT.update({
+    'blade':     ('#8d97a8', '#d5dce5', '#f6f9fc', '#ffffff', 'clean'),
     'red':       ('#6e1a14', '#b8321f', '#e05a38', '#f8a882', 'clean'),
     'red_cloth': ('#5b1510', '#a62c1b', '#d44f32', '#f09474', 'clean'),
     'horn_mid':  ('#55140f', '#922518', '#be3f28', '#df7658', 'clean'),
@@ -219,7 +220,7 @@ for i in range(len(st) - 1):
     bf += [(a+j, a+(j+1)%4, a+4+(j+1)%4, a+4+j) for j in range(4)]
 tip = len(bv); bv.append((0, 0, 1.06)); a = 4 * (len(st) - 1)
 bf += [(a+j, a+(j+1)%4, tip) for j in range(4)]
-solid('blade', bv, bf + [(3, 2, 1, 0)], 'silver', 'handslot.r', G, .0, 16)
+solid('blade', bv, bf + [(3, 2, 1, 0)], 'blade', 'handslot.r', G, .0, 16)
 
 finish(T, 'E02',
        pose=dict(weapon=(-.62, -.28, .73)),

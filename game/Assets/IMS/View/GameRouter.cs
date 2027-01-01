@@ -900,6 +900,7 @@ namespace IMS.View
             }
             _safeAreaRect.offsetMin = Vector2.zero;
             _safeAreaRect.offsetMax = Vector2.zero;
+            _board?.SetDraftSafeBottom(_safeAreaRect.anchorMin.y);
 
             if (PaintedLook.PaintedInterface && _canvasRect != null && (_draftHud != null || _battleHud != null))
             {
@@ -912,6 +913,7 @@ namespace IMS.View
                     float right = (1f - _safeAreaRect.anchorMax.x) * cw;
                     float bottom = _safeAreaRect.anchorMin.y * ch;
                     float top = (1f - _safeAreaRect.anchorMax.y) * ch;
+                    _scoutScreen?.LayoutReport();
                     if (_draftHud != null) _draftHud.SetSafeAreaInsets(left, right, top, bottom);
                     if (_battleHud != null) _battleHud.SetSafeAreaInsets(left, right, top, bottom);
                 }
@@ -1066,7 +1068,7 @@ namespace IMS.View
             if (session.State == GameState.Draft && node != null && session.CurrentDraft != null)
             {
                 _draftHud.PlaceBench(cam, _board);
-                if (painted)
+                if (painted || PaintedLook.World3D)
                 {
                     _draftHud.UpdateEmptyTileSigns(cam, _board, node, session.CurrentDraft);
                 }
@@ -1080,7 +1082,7 @@ namespace IMS.View
                     TierDef t = session.Catalog.GetTier(e.Tier);
                     int hp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : 0;
                     Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
-                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true, tileLogicalWidth: tileLogicalWidth);
+                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy);
                     if (inspectedId.HasValue && inspectedId.Value == uid)
                     {
                         _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u, e.Tier, hp, hp, 0), darkStyle: true, width: 108f, height: 32f);
@@ -1095,7 +1097,7 @@ namespace IMS.View
                     TierDef t = session.Catalog.GetTier(s.Tier);
                     int maxHp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : s.Hp;
                     Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
-                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false, tileLogicalWidth: tileLogicalWidth);
+                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy);
                     if (inspectedId.HasValue && inspectedId.Value == s.Id)
                     {
                         _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u, s.Tier, s.Hp, maxHp, 0), darkStyle: false, width: 108f, height: 32f);
@@ -1104,7 +1106,7 @@ namespace IMS.View
             }
             else if ((session.State == GameState.Field || session.State == GameState.Siege) && _playback != null)
             {
-                if (painted)
+                if (painted || PaintedLook.World3D)
                 {
                     _draftHud.UpdateEmptyTileSigns(null, null, null, null);
                 }
@@ -1122,7 +1124,7 @@ namespace IMS.View
                         UnitVisual v;
                         if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
                         Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
-                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth);
+                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy);
                         if (inspectedId.HasValue && inspectedId.Value == u.Id)
                         {
                             _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 108f, height: 32f);
@@ -1140,7 +1142,7 @@ namespace IMS.View
                         UnitVisual v;
                         if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
                         Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
-                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth);
+                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy);
                         if (inspectedId.HasValue && inspectedId.Value == u.Id)
                         {
                             _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 108f, height: 32f);

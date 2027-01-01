@@ -21,6 +21,8 @@ namespace IMS.View
         private const float StepY = 58f;
         private const float PaintedStepY = 74f;
         private const float ChapterGapY = 102f;
+        private const float HeaderHeight = 62f;
+        private const float ChapterHeight = FortsPerChapter * PaintedStepY + ChapterGapY + 18f;
         private const float BottomPadY = 16f;
         private const float PaintedBottomPadY = 72f;
         private const float TopPadY = 74f;
@@ -65,8 +67,6 @@ namespace IMS.View
         {
             public RectTransform Root;
             public Button Hit;
-            public Image Glow;
-            public RectTransform GlowBox;
             public Image FortModel;
             public RectTransform FortModelBox;
             public GameObject PressHighlight;
@@ -146,6 +146,25 @@ namespace IMS.View
 
                 AddRibbon(vh, BorderWidth * 0.5f, PaintedUi.MapPathEdge);
                 AddRibbon(vh, SandWidth * 0.5f, PaintedUi.MapPathSand);
+
+                // The four regional textures share river crossings at the same heights.
+                for (int i = 1; i < _samples.Count; i++)
+                {
+                    float y = Mathf.Repeat(-_samples[i].y, ChapterHeight);
+                    const float spacing = PaintedStepY * 5f;
+                    float crossing = 301f + Mathf.Clamp(Mathf.Round((y - 301f) / spacing), 0f, 3f) * spacing;
+                    if (Mathf.Abs(y - crossing) > 32f) continue;
+                    int first = vh.currentVertCount;
+                    Color32 plank = i % 2 == 0 ? new Color32(163, 99, 53, 255) : new Color32(199, 139, 78, 255);
+                    for (int j = i - 1; j <= i; j++)
+                    {
+                        Vector2 side = _normals[j] * 16f;
+                        vh.AddVert(_samples[j] - side, plank, Vector2.zero);
+                        vh.AddVert(_samples[j] + side, plank, Vector2.zero);
+                    }
+                    vh.AddTriangle(first, first + 1, first + 3);
+                    vh.AddTriangle(first, first + 3, first + 2);
+                }
             }
 
             private void AddRibbon(VertexHelper vh, float halfWidth, Color32 col)
@@ -208,6 +227,7 @@ namespace IMS.View
         private readonly ScrollRect _scroll;
         private readonly RectTransform _viewport;
         private readonly RectTransform _content;
+        private readonly Text _chapterText;
         private readonly Text _starsText;
         private readonly Text _coinsText;
         private readonly Text _finishedText;
@@ -281,12 +301,12 @@ namespace IMS.View
                 _mapBgTiled.raycastTarget = false;
                 _lastMapLand = 0;
 
-                // Full-height scrolling meadow map between top bar and bottom tray.
+                // The artwork extends behind the controls. Only the road and nodes are clipped.
                 RectTransform mapArea = UiKit.Rect("ClothArea", Root);
                 mapArea.anchorMin = new Vector2(0f, 0f);
                 mapArea.anchorMax = new Vector2(1f, 1f);
-                mapArea.offsetMin = new Vector2(0f, 144f);
-                mapArea.offsetMax = new Vector2(0f, -92f);
+                mapArea.offsetMin = new Vector2(0f, 72f);
+                mapArea.offsetMax = new Vector2(0f, -HeaderHeight);
 
                 _viewport = UiKit.Rect("MapViewport", mapArea);
                 UiKit.Stretch(_viewport);
@@ -333,78 +353,38 @@ namespace IMS.View
                 _toastRoot.pivot = new Vector2(0f, 0f);
                 _toastRoot.sizeDelta = new Vector2(212f, 44f);
                 _toastRoot.anchoredPosition = new Vector2(12f, 10f);
-                SiegeFrame.Add(_toastRoot, "dark");
+                var toast = _toastRoot.gameObject.AddComponent<Image>();
+                SiegePlate.Apply(toast, SiegePlate.Pine);
+                toast.raycastTarget = false;
                 _toastText = Kit.Label(_toastRoot, null, 12f, 4f, 188f, 36f, 12.5f, false, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
                 _toastRoot.gameObject.SetActive(false);
 
-                // Top header bar: soft dark shade strip, pills for stars/coins, square gear button, title pill.
-                RectTransform topShade = UiKit.Rect("TopHeaderShade", Root);
-                topShade.anchorMin = new Vector2(0f, 1f);
-                topShade.anchorMax = new Vector2(1f, 1f);
-                topShade.pivot = new Vector2(0.5f, 1f);
-                topShade.sizeDelta = new Vector2(0f, 94f);
-                topShade.anchoredPosition = Vector2.zero;
-                var topShadeImg = topShade.gameObject.AddComponent<Image>();
-                topShadeImg.color = new Color(0.11f, 0.18f, 0.10f, 0.48f);
-                topShadeImg.raycastTarget = false;
-
                 RectTransform topBar = Kit.Block("Top", Root, UiEdge.Top);
-                Kit.PaintedImg(topBar, "StarsPill", "pill_dark", 12f, 12f, 96f, 38f);
-                Kit.PaintedImg(topBar, "StarsIcon", "ic_star", 20f, 20f, 22f, 22f, preserveAspect: true);
-                _starsText = Kit.Label(topBar, null, 45f, 12f, 54f, 38f, 16.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
-
-                Kit.PaintedImg(topBar, "CoinsPill", "pill_dark", 116f, 12f, 114f, 38f);
-                Kit.PaintedImg(topBar, "CoinsIcon", "ic_coin", 124f, 20f, 22f, 22f, preserveAspect: true);
-                _coinsText = Kit.Label(topBar, null, 149f, 12f, 72f, 38f, 16.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
-
-                SettingsButton = Kit.PaintedButton(topBar, "btn_settings", "btn_settings", null, 304f, 10f, 44f, 44f, () => Host.Open(UiPage.Settings));
-
-                Kit.PaintedImg(topBar, "TitlePill", "pill_dark", 60f, 56f, 240f, 34f);
-                Kit.Label(topBar, "map.title", 74f, 56f, 212f, 34f, 17.5f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
-
-                // Full-width bottom tray.
-                RectTransform trayBg = UiKit.Rect("BottomPanel", Root);
-                trayBg.anchorMin = new Vector2(0f, 0f);
-                trayBg.anchorMax = new Vector2(1f, 0f);
-                trayBg.pivot = new Vector2(0.5f, 0f);
-                trayBg.sizeDelta = new Vector2(0f, 144f);
-                trayBg.anchoredPosition = Vector2.zero;
-                var trayImg = trayBg.gameObject.AddComponent<Image>();
-                PaintedUi.ApplySliced(trayImg, "tray");
-                trayImg.raycastTarget = true;
+                SiegePlate.Apply(Kit.PaintedImg(topBar, "Chapter", "pill_dark", 16f, 8f, 168f, 48f), SiegePlate.Pine);
+                _chapterText = Kit.Label(topBar, null, 24f, 10f, 152f, 44f, 18f, true, SiegePlate.Cream);
+                SiegePlate.Apply(Kit.PaintedImg(topBar, "StarsPill", "pill_dark", 188f, 12f, 100f, 40f), SiegePlate.Pine);
+                Kit.PaintedImg(topBar, "StarsIcon", "ic_star", 194f, 22f, 20f, 20f, preserveAspect: true);
+                _starsText = Kit.Label(topBar, null, 215f, 12f, 66f, 40f, 15f, true, SiegePlate.Cream, TextAnchor.MiddleCenter, false);
+                SettingsButton = Kit.PaintedButton(topBar, "btn_settings", "btn_settings", null, 296f, 8f, 48f, 48f, () => Host.Open(UiPage.Settings));
 
                 RectTransform bottomBar = Kit.Block("Bottom", Root, UiEdge.Bottom);
-
-                // Idle coins button (keeps container_purse_1 name for tests; shows coin pile, no purse).
                 _purseGroup = UiKit.Rect("PurseGroup", bottomBar);
                 UiKit.Stretch(_purseGroup);
-                _incomeBadge = Kit.Box("Income", _purseGroup, 12f, 643f, 94f, 20f);
-                Kit.PaintedImg(_incomeBadge, "IncomeBg", "pill_dark", 0f, 0f, 94f, 20f);
-                Kit.PaintedImg(_incomeBadge, "IncomeCoin", "ic_coin", 8f, 2f, 16f, 16f, preserveAspect: true);
-                _incomeText = Kit.Label(_incomeBadge, null, 28f, 0f, 58f, 20f, 12f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, false);
-                _purseButton = Kit.PaintedButton(_purseGroup, "container_purse_1", "pill_dark", "pill_dark_pressed", 12f, 666f, 94f, 50f, () => Host.Open(UiPage.IdleClaim), SfxCue.S12_ClothOpen);
-                _purseArt = Kit.PaintedImg(_purseButton.Content, "CoinsPile", "ic_coins_pile", 27f, 5f, 40f, 40f, preserveAspect: true);
-                _collectButton = Kit.Tag(_purseGroup, "idle.claim", 12f, 722f, 94f, 46f, () => Host.Open(UiPage.IdleClaim), 12.5f);
+                _purseButton = _collectButton = Kit.Secondary(_purseGroup, "idle.claim", 16f, 716f, 96f, 52f, () => Host.Open(UiPage.IdleClaim), 13f);
+                SiegeFrame.Bounds(_purseButton.Label.rectTransform, .05f, .04f, .95f, .56f);
+                RectTransform balance = Kit.Box("Balance", bottomBar, 16f, 719f, 96f, 22f);
+                Kit.PaintedImg(balance, "CoinsIcon", "ic_coin", 10f, 2f, 18f, 18f, preserveAspect: true);
+                _coinsText = Kit.Label(balance, null, 29f, 0f, 60f, 22f, 14f, true, SiegePlate.Cream);
+                _incomeBadge = Kit.Box("Income", _purseGroup, 20f, 696f, 88f, 22f);
+                Kit.PaintedImg(_incomeBadge, "IncomeBg", "pill_dark", 0f, 0f, 88f, 22f);
+                _incomeText = Kit.Label(_incomeBadge, null, 4f, 0f, 80f, 22f, 12f, true, SiegePlate.Cream);
 
-                // Roster card button (keeps container_mini_case name for tests; uses painted portraits).
-                BookCaseButton = Kit.PaintedButton(bottomBar, "container_mini_case", "card", null, 254f, 664f, 94f, 52f, () => Host.Open(UiPage.Book, "troops"), SfxCue.S12_ClothOpen);
-                for (int i = 0; i < 12; i++)
-                {
-                    float mx = 8f + (i % 6) * 13.5f;
-                    float my = 5f + (i / 6) * 21f;
-                    RectTransform prt = Kit.Box("Mini_" + MiniUnits[i], BookCaseButton.Content, mx, my, 12f, 19f);
-                    var pImg = prt.gameObject.AddComponent<Image>();
-                    pImg.sprite = PaintedUi.UnitPortraitSprite(MiniUnits[i]);
-                    pImg.preserveAspect = true;
-                    pImg.raycastTarget = false;
-                    _miniRoster[i] = pImg;
-                }
-                BookButton = Kit.Tag(bottomBar, "book.title", 254f, 722f, 94f, 46f, () => Host.Open(UiPage.Book, "troops"), 12.5f);
-
-                // Main button (Next) centered in tray.
-                NextButton = Kit.Main(bottomBar, "map.next", 114f, 678f, 132f, 72f, OnNextPressed);
-                _finishedText = Kit.Label(bottomBar, "map.finished", 114f, 678f, 132f, 72f, 14f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
-                _finishedText.gameObject.SetActive(false);
+                BookCaseButton = BookButton = Kit.Secondary(bottomBar, "book.title", 120f, 716f, 96f, 52f, () => Host.Open(UiPage.Book, "troops"), 15f);
+                NextButton = Kit.Main(bottomBar, "map.next", 224f, 716f, 120f, 52f, OnNextPressed);
+                RectTransform finished = Kit.Box("FinishedPlate", bottomBar, 224f, 716f, 120f, 52f);
+                SiegePlate.Apply(finished.gameObject.AddComponent<Image>(), SiegePlate.Pine);
+                _finishedText = Kit.Label(finished, "map.finished", 0f, 0f, 120f, 52f, 14f, true, SiegePlate.Cream);
+                finished.gameObject.SetActive(false);
 
                 RebuildLayout(Host.Session);
                 UpdateMapBgScroll();
@@ -588,8 +568,6 @@ namespace IMS.View
             for (int i = 0; i < MaxFortPool; i++)
             {
                 RectTransform rt = Kit.Box("FortSlot_" + i, _content, 0f, 0f, 84f, 94f);
-                Image glow = null;
-                RectTransform glowBox = null;
                 Image fortModel = null;
                 RectTransform fortModelBox = null;
                 GameObject pressHighlight = null;
@@ -604,31 +582,24 @@ namespace IMS.View
 
                 if (_painted)
                 {
-                    // Gold ring glow drawn behind the active "next" stop.
-                    glow = Kit.PaintedImg(rt, "NextGlow", "map_stop_glow", -4f, -2f, 92f, 88f, preserveAspect: true);
-                    glowBox = (RectTransform)glow.transform.parent;
-                    glowBox.gameObject.SetActive(false);
-
-                    // Miniature fort silhouette drawn above the current active stop (V2 Map 01).
                     fortModelBox = Kit.Box("FortModel", rt, 4f, -26f, 76f, 44f);
                     fortModel = fortModelBox.gameObject.AddComponent<Image>();
-                    fortModel.sprite = SiegeFrame.Get("node_fort");
+
                     fortModel.preserveAspect = true;
                     fortModel.raycastTarget = false;
                     fortModelBox.gameObject.SetActive(false);
 
-                    // Four-corner press highlight shown while finger holds a stop (V2 Map 02).
+                    // Translucent press feedback leaves the fort silhouette visible.
                     RectTransform pressRt = Kit.Box("PressHighlight", rt, 10f, 8f, 64f, 64f);
                     Image pressImg = pressRt.gameObject.AddComponent<Image>();
-                    pressImg.sprite = SiegeFrame.Get("node_press");
-                    pressImg.preserveAspect = true;
+                    SiegePlate.Apply(pressImg, SiegePlate.Pine);
+                    pressImg.color = new Color(1f, 1f, 1f, .32f);
                     pressImg.raycastTarget = false;
                     pressHighlight = pressRt.gameObject;
                     pressHighlight.SetActive(false);
 
-                    // V2 stop medallion (completed circle / red next badge / locked octagon).
-                    art = Kit.PaintedImg(rt, "StoneStop", "map_stop_stone", 16f, 15f, 52f, 52f, preserveAspect: true);
-                    art.sprite = SiegeFrame.Get("node_done");
+                    // Level tag below the miniature.
+                    art = Kit.PaintedImg(rt, "StoneStop", "pill_dark", 21f, 46f, 42f, 22f);
                     artBox = (RectTransform)art.transform.parent;
 
                     flag = Kit.PaintedImg(rt, "Flag", "ic_flag", 41f, -6f, 24f, 28f, preserveAspect: true);
@@ -638,7 +609,7 @@ namespace IMS.View
                     number = Kit.Label(artBox, null, 4f, 8f, 44f, 34f, 18f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false);
 
                     // Padlock badge on locked stops.
-                    RectTransform lRt = Kit.Box("LockBadge", rt, 50f, 52f, 22f, 22f);
+                    RectTransform lRt = Kit.Box("LockBadge", rt, 60f, 46f, 22f, 22f);
                     Kit.PaintedImg(lRt, "LockPill", "pill_dark", 0f, 0f, 22f, 22f);
                     Kit.PaintedImg(lRt, "LockIcon", "ic_lock", 4f, 4f, 14f, 14f, preserveAspect: true);
                     lockBadge = lRt.gameObject;
@@ -681,8 +652,6 @@ namespace IMS.View
                 {
                     Root = rt,
                     Hit = hit,
-                    Glow = glow,
-                    GlowBox = glowBox,
                     FortModel = fortModel,
                     FortModelBox = fortModelBox,
                     PressHighlight = pressHighlight,
@@ -785,6 +754,25 @@ namespace IMS.View
             // Purse visibility and fill stage.
             bool idleUnlocked = session.Progress.IsIdleUnlocked(session.Catalog.Economy);
             _purseGroup.gameObject.SetActive(idleUnlocked);
+            if (_painted && _nodes.Count > 0)
+            {
+                // Before idle unlock the balance shares the Collection button.
+                _coinsText.transform.parent.SetAsLastSibling();
+                UiKit.Place((RectTransform)_coinsText.transform.parent, idleUnlocked ? 16f : 34f, 719f, 96f, 22f);
+                SiegeFrame.Bounds(BookButton.Label.rectTransform, .05f, .04f, .95f, idleUnlocked ? .96f : .56f);
+                int chapter = (FindNodeById(_nextNodeId) ?? _nodes[_nodes.Count - 1]).Chapter;
+                _chapterText.text = Kit.Loc.T("chapter." + chapter);
+                int earned = 0, possible = 0;
+                foreach (NodeDef fort in _nodes)
+                {
+                    if (fort.Chapter != chapter) continue;
+                    earned += session.Progress.GetBestStars(fort.Id);
+                    possible += 3;
+                }
+                _starsText.text = Kit.Loc.FormatNumber(earned) + " / " + Kit.Loc.FormatNumber(possible);
+                UiKit.Place((RectTransform)BookButton.transform, idleUnlocked ? 120f : 16f, 716f, idleUnlocked ? 96f : 132f, 52f);
+                UiKit.Place((RectTransform)NextButton.transform, idleUnlocked ? 224f : 156f, 716f, idleUnlocked ? 120f : 188f, 52f);
+            }
             if (idleUnlocked)
             {
                 _incomeRate = IdleClaimScreen.Rate(session);
@@ -811,17 +799,20 @@ namespace IMS.View
                 UpdateMapBgScroll();
             }
 
-            // Mini collection roster silhouettes.
-            int highestLevel = session.Progress.GetHighestUnlockedLevel(session.Catalog);
-            List<string> unlockedUnits = UnlockRules.GetUnlockedUnits(highestLevel);
-            for (int i = 0; i < MiniUnits.Length; i++)
+            if (!_painted)
             {
-                bool has = unlockedUnits.Contains(MiniUnits[i]);
-                _miniRoster[i].color = has ? Color.white : (_painted ? new Color(0.18f, 0.18f, 0.18f, 0.45f) : new Color(0.85f, 0.89f, 0.82f, 0.50f));
+                // Mini collection roster silhouettes.
+                int highestLevel = session.Progress.GetHighestUnlockedLevel(session.Catalog);
+                List<string> unlockedUnits = UnlockRules.GetUnlockedUnits(highestLevel);
+                for (int i = 0; i < MiniUnits.Length; i++)
+                {
+                    bool has = unlockedUnits.Contains(MiniUnits[i]);
+                    _miniRoster[i].color = has ? Color.white : new Color(0.85f, 0.89f, 0.82f, 0.50f);
+                }
             }
-
             NextButton.gameObject.SetActive(!_allCaptured);
-            _finishedText.gameObject.SetActive(_allCaptured);
+            if (_painted) _finishedText.transform.parent.gameObject.SetActive(_allCaptured);
+            else _finishedText.gameObject.SetActive(_allCaptured);
 
             if (_needsCenter)
             {
@@ -957,10 +948,10 @@ namespace IMS.View
                 }
                 if (v.Node != node)
                 {
-                    v.Number.text = Kit.Loc.FormatNumber(node.Level);
                     if (v.PressHighlight != null) v.PressHighlight.SetActive(false);
                 }
                 v.Node = node;
+                v.Number.text = Kit.Loc.FormatNumber(node.Level);
                 bool unlocked = session.Progress.IsNodeUnlocked(node);
                 bool isNext = !_allCaptured && string.Equals(node.Id, _nextNodeId, StringComparison.Ordinal);
                 int stars = session.Progress.GetBestStars(node.Id);
@@ -980,46 +971,21 @@ namespace IMS.View
 
                 if (_painted)
                 {
-                    float sz = isNext ? 58f : 50f;
-                    UiKit.Place(v.ArtBox, (84f - sz) * 0.5f, isNext ? 20f : (40f - sz * 0.5f), sz, sz);
-                    string nodeSprite = !unlocked
-                        ? "node_locked"
-                        : (isNext ? "node_next" : (stars >= 2 ? "node_done" : "node_bridge"));
-                    v.Art.sprite = SiegeFrame.Get(nodeSprite);
-                    v.Art.color = Color.white;
-                    UiKit.Place(v.Number.rectTransform, 4f, 5f, sz - 8f, sz - 12f);
-                    v.Number.color = isNext
-                        ? (Color)PaintedUi.InkLight
-                        : (unlocked ? (Color)PaintedUi.InkDark : new Color32(0x2A, 0x21, 0x19, 0xB8));
-
-                    if (v.FortModelBox != null)
+                    v.FortModelBox.gameObject.SetActive(true);
+                    v.FortModel.sprite = UiKit.Sprite(stars >= 2 && node.Fort == FortRule.GATE
+                        ? "fort_gate_captured" : FortPartName(node.Fort));
+                    v.FortModel.color = unlocked ? Color.white : LockedFortTint;
+                    UiKit.Place(v.FortModelBox, isNext ? -4f : 8f, isNext ? -12f : 0f, isNext ? 92f : 68f, isNext ? 70f : 52f);
+                    UiKit.Place(v.ArtBox, 21f, 46f, 42f, 22f);
+                    SiegePlate.Apply(v.Art, isNext ? SiegePlate.Paper : unlocked ? SiegePlate.Pine : SiegePlate.Stone);
+                    UiKit.Place(v.Number.rectTransform, 1f, 0f, 40f, 22f);
+                    v.Number.color = unlocked && !isNext ? SiegePlate.Cream : PaintedUi.InkDark;
+                    v.LockBadge.SetActive(!unlocked);
+                    v.FlagBox.gameObject.SetActive(isNext);
+                    if (isNext)
                     {
-                        v.FortModelBox.gameObject.SetActive(isNext);
-                    }
-
-                    if (v.GlowBox != null)
-                    {
-                        v.GlowBox.gameObject.SetActive(isNext);
-                        if (isNext) UiKit.Place(v.GlowBox, -4f, -4f, 92f, 88f);
-                    }
-
-                    if (v.LockBadge != null)
-                    {
-                        v.LockBadge.SetActive(!unlocked);
-                    }
-
-                    v.FlagBox.gameObject.SetActive(unlocked);
-                    if (unlocked)
-                    {
-                        if (isNext)
-                        {
-                            _currentFort = v;
-                            UiKit.Place(v.FlagBox, 46f, -32f, 26f, 30f);
-                        }
-                        else
-                        {
-                            UiKit.Place(v.FlagBox, 44f, 0f, 19f, 22f);
-                        }
+                        _currentFort = v;
+                        UiKit.Place(v.FlagBox, 45f, -26f, 26f, 30f);
                     }
 
                     bool showStars = unlocked && !isNext && stars > 0;
@@ -1190,14 +1156,11 @@ namespace IMS.View
         private void UpdateMapBgScroll()
         {
             if (!_painted || _mapBgTiled == null || _mapBgTiled.texture == null) return;
-            float viewW = Mathf.Max(360f, _mapBgTiled.rectTransform.rect.width);
-            float viewH = Mathf.Max(640f, _mapBgTiled.rectTransform.rect.height);
-            float texAspect = (float)_mapBgTiled.texture.width / Mathf.Max(1, _mapBgTiled.texture.height);
-            float tileH = viewW / Mathf.Max(0.2f, texAspect);
-            float vScale = viewH / Mathf.Max(1f, tileH);
-            float scrollY = _content != null ? _content.anchoredPosition.y : 0f;
-            float vOffset = -scrollY / Mathf.Max(1f, tileH);
-            _mapBgTiled.uvRect = new Rect(0f, vOffset, 1f, vScale);
+            float viewH = _mapBgTiled.rectTransform.rect.height;
+            float scrollY = _content.anchoredPosition.y;
+            // Pin the texture origin to the path, independent of safe height.
+            float top = 1f + (HeaderHeight - scrollY) / ChapterHeight;
+            _mapBgTiled.uvRect = new Rect(0f, top - viewH / ChapterHeight, 1f, viewH / ChapterHeight);
         }
 
         private NodeDef FindNodeById(string id)

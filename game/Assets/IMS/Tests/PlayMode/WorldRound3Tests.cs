@@ -148,9 +148,11 @@ namespace IMS.Tests.PlayMode
             if (visual.UsesModel && visual.AllRenderers != null && visual.AllRenderers.Length > 0)
             {
                 var block = new MaterialPropertyBlock();
-                visual.AllRenderers[0].GetPropertyBlock(block);
+                // The 3D troops keep their colour in _BaseColor of the first submesh; the older models use _Tint.
+                if (visual.UsesIms3d) visual.AllRenderers[0].GetPropertyBlock(block, 0);
+                else visual.AllRenderers[0].GetPropertyBlock(block);
                 Assert.AreEqual(0f, block.GetFloat(ToyMaterialLibrary.FlashId), 0.001f, "Hit feedback must not flash pure white.");
-                Color tint = block.GetColor(ToyMaterialLibrary.TintId);
+                Color tint = block.GetColor(visual.UsesIms3d ? Shader.PropertyToID("_BaseColor") : ToyMaterialLibrary.TintId);
                 Assert.LessOrEqual(Mathf.Abs(tint.r - 1f), 0.125f);
                 Assert.LessOrEqual(Mathf.Abs(tint.b - 1f), 0.125f);
             }

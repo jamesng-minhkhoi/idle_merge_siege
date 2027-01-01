@@ -53,6 +53,8 @@ namespace IMS.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
+        private static double _from;
+
         private static void Watch()
         {
             _deadline = EditorApplication.timeSinceStartup + 180;
@@ -80,8 +82,7 @@ namespace IMS.EditorTools
 
                 BoardView3D board = boot.Board;
                 ContentCatalog catalog = boot.Catalog;
-                UnitDef iceKnight = catalog.GetUnit("F01");
-                if (iceKnight == null) throw new InvalidOperationException("Missing F01 unit definition.");
+                if (catalog.GetUnit("F01") == null) throw new InvalidOperationException("Missing F01 unit definition.");
 
                 if (_stage == 0)
                 {
@@ -89,7 +90,7 @@ namespace IMS.EditorTools
                     {
                         boot.Router.Playback.Stop();
                         boot.ReplaceSessionForTour(PrepareLevel(catalog));
-                        PlaceIceKnights(board, iceKnight);
+                        PlaceTroops(board, catalog);
                         board.ResetPlayerHighlightsForBattle();
                         board.SetFort(FortRule.GATE, 8);
                         TickSeconds(board, 1.2f);
@@ -102,6 +103,8 @@ namespace IMS.EditorTools
                     board.ResetPlayerHighlightsForBattle();
                     Capture(boot, Path.Combine(_outputDir, "draft.png"), keepCanvas: true, CaptureWidth, CaptureHeight);
                     Capture(boot, Path.Combine(_outputDir, "draft_16x9.png"), keepCanvas: true, 1080, 1920);
+                    // iPhone 11 Pro with its notch and home bar.
+                    Capture(boot, Path.Combine(_outputDir, "draft_iphone.png"), keepCanvas: true, 1125, 2436, new Rect(0f, 34f / 812f, 1f, 734f / 812f));
                     Time.timeScale = 1f;
                     _stage = 1;
                     _wait = 0;
@@ -114,7 +117,7 @@ namespace IMS.EditorTools
                     {
                         board.SetBattleView(true, true);
                         board.ResetPlayerHighlightsForBattle();
-                        PlaceIceKnights(board, iceKnight);
+                        PlaceTroops(board, catalog);
                         board.TriggerUnitAttackLunge(9001, board.GetEnemySlotPosition(0), false);
                         board.TriggerUnitHit(9010, board.GetPlayerCellPosition(CellRef.Board(0)), false);
                         for (int i = 0; i < 6; i++) board.TickAnimations(1f / 60f, false);
@@ -225,13 +228,45 @@ namespace IMS.EditorTools
                     Time.timeScale = 1f;
                     if (Environment.GetEnvironmentVariable("IMS_LOOK_FILM") != "1")
                     {
-                        Finish(0);
+                        _stage = 8;
+                        _wait = 0;
                         return;
                     }
                     Directory.CreateDirectory(Path.Combine(_outputDir, "film"));
                     _stage = 7;
                     _wait = 0;
                     _frame = 0;
+                    return;
+                }
+
+                // The real battle screen with its interface: stage 8 starts it, 9 shows the field, 10 the siege.
+                if (_stage == 8)
+                {
+                    GameSession battle = PrepareLevel(catalog);
+                    foreach (var move in new SolutionBook(Resources.Load<TextAsset>("Content/solutions").text).Find(LevelId, battle.SelectedPacks))
+                    {
+                        var moved = move.IsBuy ? battle.BuyOffer(move.OfferIndex) : battle.MoveOrMerge(move.From, move.To);
+                        if (!moved.Success) throw new InvalidOperationException(LevelId);
+                    }
+                    board.SetBattleView(false, true);
+                    boot.ReplaceSessionForTour(battle);
+                    boot.Router.DraftBattleButton.onClick.Invoke();
+                    _from = Time.timeAsDouble;
+                    _stage = 9;
+                    return;
+                }
+                if (_stage == 9 || _stage == 10)
+                {
+                    if (EditorApplication.timeSinceStartup > _deadline) throw new TimeoutException("Battle screen");
+                    if (_stage == 10 && boot.Router.Playback.Phase != BattlePhase.Siege)
+                    {
+                        _from = Time.timeAsDouble;
+                        return;
+                    }
+                    if (Time.timeAsDouble - _from < (_stage == 9 ? 2.0 : 0.6)) return;
+                    Capture(boot, Path.Combine(_outputDir, _stage == 9 ? "battle_hud.png" : "siege_hud.png"), keepCanvas: true);
+                    _from = Time.timeAsDouble;
+                    if (++_stage > 10) Finish(0);
                     return;
                 }
 
@@ -305,16 +340,22 @@ namespace IMS.EditorTools
             throw new InvalidOperationException(LevelId);
         }
 
-        private static void PlaceIceKnights(BoardView3D board, UnitDef iceKnight)
+        // The troops that exist in 3D, arranged like the approved gameplay picture.
+        private static void PlaceTroops(BoardView3D board, ContentCatalog catalog)
         {
+            UnitDef knight = catalog.GetUnit("F01"), witch = catalog.GetUnit("F02"), golem = catalog.GetUnit("F03"), flame = catalog.GetUnit("E02");
             board.ClearUnits();
-            board.ShowUnit(9001, iceKnight, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(0)));
-            board.ShowUnit(9002, iceKnight, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(1)));
-            board.ShowUnit(9003, iceKnight, 3, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(2)));
-            board.ShowUnit(9004, iceKnight, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(3)));
-            board.ShowUnit(9005, iceKnight, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Reserve(0)));
-            board.ShowUnit(9010, iceKnight, 1, TeamSide.Enemy, board.GetEnemySlotPosition(0));
-            board.ShowUnit(9011, iceKnight, 1, TeamSide.Enemy, board.GetEnemySlotPosition(6));
+            board.ShowUnit(9001, knight, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(0)));
+            board.ShowUnit(9002, golem, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(1)));
+            board.ShowUnit(9003, knight, 3, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(2)));
+            board.ShowUnit(9004, golem, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(3)));
+            board.ShowUnit(9006, witch, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(5)));
+            board.ShowUnit(9007, witch, 2, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Board(6)));
+            board.ShowUnit(9005, witch, 1, TeamSide.Player, board.GetPlayerCellPosition(CellRef.Reserve(0)));
+            board.ShowUnit(9010, flame, 1, TeamSide.Enemy, board.GetEnemySlotPosition(0));
+            board.ShowUnit(9011, flame, 2, TeamSide.Enemy, board.GetEnemySlotPosition(6));
+            board.ShowUnit(9012, flame, 1, TeamSide.Enemy, board.GetEnemySlotPosition(2));
+            board.ShowUnit(9013, flame, 1, TeamSide.Enemy, board.GetEnemySlotPosition(7));
         }
 
         private static float GetClipDuration(BoardView3D board, string clipName, float fallback)
@@ -398,6 +439,8 @@ namespace IMS.EditorTools
                 pImg.sprite = f01;
                 pImg.enabled = true;
             }
+            Text name = offer.Find("Content/Name")?.GetComponent<Text>();
+            if (name != null) name.text = Boot.Instance.Router.Localization.T("unit.F01");
             Transform fTr = offer.Find("Content/Faction");
             Image fImg = fTr != null ? fTr.GetComponent<Image>() : null;
             if (fImg != null)
@@ -406,7 +449,7 @@ namespace IMS.EditorTools
             }
         }
 
-        private static void Capture(Boot boot, string path, bool keepCanvas, int width = CaptureWidth, int height = CaptureHeight)
+        private static void Capture(Boot boot, string path, bool keepCanvas, int width = CaptureWidth, int height = CaptureHeight, Rect? safeArea = null)
         {
             Camera cam = boot.WorldCamera;
             RenderTexture previous = cam.targetTexture;
@@ -421,7 +464,7 @@ namespace IMS.EditorTools
                 cam.aspect = (float)width / height;
                 boot.UpdateCameraFramingForAspect(cam.aspect);
                 boot.Board.SnapCamera();
-                boot.Router.SetSafeAreaOverride(new Rect(0, 0, 1, 1));
+                boot.Router.SetSafeAreaOverride(safeArea ?? new Rect(0, 0, 1, 1));
                 boot.Router.Canvas.enabled = keepCanvas;
                 if (keepCanvas)
                 {

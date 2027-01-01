@@ -96,9 +96,23 @@ namespace IMS.View
                 ribbon.anchoredPosition = new Vector2(0f, 84f);
                 ribbon.sizeDelta = new Vector2(336f, 54f);
                 Image plate = ribbon.gameObject.AddComponent<Image>();
-                SiegeFrame.Skin(plate, "paper");
+                if (_world3D)
+                {
+                    // Same quiet strip as the draft tip; the battle screen has no frame in the 3D look (D40).
+                    plate.sprite = Ui3d.PlainRoundedPill();
+                    plate.type = Image.Type.Sliced;
+                    plate.pixelsPerUnitMultiplier = 2.4f;
+                    plate.color = SiegePlate.Cream;
+                    ribbon.anchoredPosition = new Vector2(0f, 68f);
+                    ribbon.sizeDelta = new Vector2(336f, 40f);
+                }
+                else
+                {
+                    SiegeFrame.Skin(plate, "paper");
+                }
                 plate.raycastTarget = false;
-                _objective = Kit.Label(ribbon, null, 12f, 5f, 312f, 44f, 14f, true, PaintedUi.InkDark);
+                _objective = Kit.Label(ribbon, null, 12f, _world3D ? 2f : 5f, 312f, _world3D ? 36f : 44f, _world3D ? 13f : 14f, true,
+                    PaintedUi.InkDark);
             }
 
             if (_world3D)
@@ -121,7 +135,7 @@ namespace IMS.View
                 _levelPill.sizeDelta = new Vector2(114f, 38f);
                 _levelPill.anchoredPosition = new Vector2(8f, 0f);
                 var stagePillImg = _levelPill.gameObject.AddComponent<Image>();
-                Ui3d.ApplySliced(stagePillImg, "pill", "pill_dark");
+                SiegePlate.Apply(stagePillImg, SiegePlate.Pine);
                 stagePillImg.raycastTarget = false;
 
                 RectTransform stageTxtRt = UiKit.Rect("LevelText", _levelPill);
@@ -131,6 +145,7 @@ namespace IMS.View
                 _levelText = Kit.LabelIn(stageTxtRt, null, 16f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
 
                 PauseButton = Make3dPauseButton(_topBlock, () => Pause?.Invoke());
+                if (PauseButton.Content.childCount > 0) SiegePlate.Action(PauseButton);
                 var p3Rt = (RectTransform)PauseButton.transform;
                 p3Rt.anchorMin = p3Rt.anchorMax = new Vector2(1f, 0.5f);
                 p3Rt.pivot = new Vector2(1f, 0.5f);
@@ -143,7 +158,7 @@ namespace IMS.View
                 _topCoinsPill.sizeDelta = new Vector2(86f, 38f);
                 _topCoinsPill.anchoredPosition = new Vector2(-60f, 0f);
                 var topCoinBg = _topCoinsPill.gameObject.AddComponent<Image>();
-                Ui3d.ApplySliced(topCoinBg, "pill", "pill_dark");
+                SiegePlate.Apply(topCoinBg, SiegePlate.Pine);
                 topCoinBg.raycastTarget = false;
 
                 RectTransform topCoinIconRt = UiKit.Rect("Icon", _topCoinsPill);
@@ -165,15 +180,11 @@ namespace IMS.View
 
                 // No tray in Battle screen (3D look). Keep inactive placeholder so TrayRect stays readable.
                 _trayRect = UiKit.Rect("Tray", Root);
-                _trayRect.anchorMin = Vector2.zero;
-                _trayRect.anchorMax = Vector2.right;
-                _trayRect.pivot = new Vector2(.5f, 0f);
-                _trayRect.sizeDelta = new Vector2(0f, 148f);
-                _trayRect.anchoredPosition = Vector2.zero;
-                SiegeFrame.Add(_trayRect, "wood");
+                _trayRect.gameObject.SetActive(false);
 
                 // Compact speed toggle bottom-right, inside safe area (>= 120 px touch target).
                 SpeedButton = Make3dSpeedButton(Root, OnSpeedPressed);
+                SiegePlate.Action(SpeedButton);
                 var sp3Rt = (RectTransform)SpeedButton.transform;
                 sp3Rt.anchorMin = sp3Rt.anchorMax = new Vector2(1f, 0f);
                 sp3Rt.pivot = new Vector2(1f, 0f);
@@ -199,8 +210,8 @@ namespace IMS.View
                 RectTransform sealRow3Rt = UiKit.Rect("SiegeSealRow", Root);
                 sealRow3Rt.anchorMin = new Vector2(0f, 0f);
                 sealRow3Rt.anchorMax = new Vector2(1f, 0f);
-                sealRow3Rt.offsetMin = new Vector2(12f, 21f);
-                sealRow3Rt.offsetMax = new Vector2(-70f, 51f);
+                sealRow3Rt.offsetMin = new Vector2(12f, 15f);
+                sealRow3Rt.offsetMax = new Vector2(-70f, 59f);
                 _traySealRow = sealRow3Rt.gameObject;
                 _traySeals[0] = BuildTraySealBar("SiegeBar_0", sealRow3Rt);
                 _traySeals[1] = BuildTraySealBar("SiegeBar_1", sealRow3Rt);
@@ -214,7 +225,6 @@ namespace IMS.View
                 _sealLayer = UiKit.Rect("SealLayer", Root);
                 UiKit.Stretch(_sealLayer);
                 _sealLayer.gameObject.SetActive(false);
-                FrameBattle();
                 return;
             }
 
@@ -426,7 +436,7 @@ namespace IMS.View
 
         private UiButton Make3dPauseButton(RectTransform parent, Action onPress)
         {
-            const float size = 44f;
+            const float size = 48f;
             RectTransform rt = UiKit.Rect("btn_pause", parent);
             rt.sizeDelta = new Vector2(size, size);
             var ui = rt.gameObject.AddComponent<UiButton>();
@@ -552,7 +562,7 @@ namespace IMS.View
             UiKit.Stretch(art);
 
             var bg = art.gameObject.AddComponent<Image>();
-            SiegeFrame.Skin(bg, "dark");
+            if (_world3D) PaintedUi.ApplySliced(bg, "pill_dark"); else SiegeFrame.Skin(bg, "dark");
             bg.raycastTarget = false;
 
             RectTransform iconRt = UiKit.Rect("Likes", art);

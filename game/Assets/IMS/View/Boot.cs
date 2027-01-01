@@ -12,6 +12,7 @@ namespace IMS.View
         public const string SaveFileName = "ims_save.json";
 
         private static Boot _instance;
+        private bool _previousPainted, _previousWorld3D;
         private static IFileSystem _overrideFs;
         private static IClock _overrideClock;
         private static bool? _overrideUsePlayerPrefs;
@@ -68,6 +69,8 @@ namespace IMS.View
                 return;
             }
             _instance = this;
+            _previousPainted = PaintedLook.Enabled;
+            _previousWorld3D = PaintedLook.World3D;
             Initialize();
         }
 
@@ -141,6 +144,8 @@ namespace IMS.View
                 SaveNow();
             }
 
+            // D38–D41: select the model world before either the board or HUD snapshots the look.
+            PaintedLook.Use3D(true);
             _board = new BoardView3D(transform);
             _router = new GameRouter(
                 transform,
@@ -223,6 +228,8 @@ namespace IMS.View
             }
             if (_instance == this)
             {
+                PaintedLook.Enabled = _previousPainted;
+                PaintedLook.World3D = _previousWorld3D;
                 _instance = null;
             }
         }
