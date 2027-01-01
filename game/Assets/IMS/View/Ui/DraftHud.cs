@@ -1389,7 +1389,6 @@ namespace IMS.View
             UndoButton.Interactable = false;
             for (int i = 0; i < _slots.Length; i++)
                 _slots[i].Button.Interactable = false;
-            ApplyFightButtonTint();
         }
 
         public void SetTip(string key)
