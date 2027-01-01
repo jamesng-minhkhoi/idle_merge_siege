@@ -102,7 +102,7 @@ namespace IMS.View
                     plate.sprite = Ui3d.PlainRoundedPill();
                     plate.type = Image.Type.Sliced;
                     plate.pixelsPerUnitMultiplier = 2.4f;
-                    plate.color = new Color(0.10f, 0.09f, 0.07f, 0.55f);
+                    plate.color = SiegePlate.Cream;
                     ribbon.anchoredPosition = new Vector2(0f, 68f);
                     ribbon.sizeDelta = new Vector2(336f, 40f);
                 }
@@ -112,7 +112,7 @@ namespace IMS.View
                 }
                 plate.raycastTarget = false;
                 _objective = Kit.Label(ribbon, null, 12f, _world3D ? 2f : 5f, 312f, _world3D ? 36f : 44f, _world3D ? 13f : 14f, true,
-                    _world3D ? PaintedUi.InkLight : PaintedUi.InkDark);
+                    PaintedUi.InkDark);
             }
 
             if (_world3D)
@@ -135,7 +135,7 @@ namespace IMS.View
                 _levelPill.sizeDelta = new Vector2(114f, 38f);
                 _levelPill.anchoredPosition = new Vector2(8f, 0f);
                 var stagePillImg = _levelPill.gameObject.AddComponent<Image>();
-                Ui3d.ApplySliced(stagePillImg, "pill", "pill_dark");
+                SiegePlate.Apply(stagePillImg, SiegePlate.Pine);
                 stagePillImg.raycastTarget = false;
 
                 RectTransform stageTxtRt = UiKit.Rect("LevelText", _levelPill);
@@ -145,6 +145,7 @@ namespace IMS.View
                 _levelText = Kit.LabelIn(stageTxtRt, null, 16f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
 
                 PauseButton = Make3dPauseButton(_topBlock, () => Pause?.Invoke());
+                if (PauseButton.Content.childCount > 0) SiegePlate.Action(PauseButton);
                 var p3Rt = (RectTransform)PauseButton.transform;
                 p3Rt.anchorMin = p3Rt.anchorMax = new Vector2(1f, 0.5f);
                 p3Rt.pivot = new Vector2(1f, 0.5f);
@@ -157,7 +158,7 @@ namespace IMS.View
                 _topCoinsPill.sizeDelta = new Vector2(86f, 38f);
                 _topCoinsPill.anchoredPosition = new Vector2(-60f, 0f);
                 var topCoinBg = _topCoinsPill.gameObject.AddComponent<Image>();
-                Ui3d.ApplySliced(topCoinBg, "pill", "pill_dark");
+                SiegePlate.Apply(topCoinBg, SiegePlate.Pine);
                 topCoinBg.raycastTarget = false;
 
                 RectTransform topCoinIconRt = UiKit.Rect("Icon", _topCoinsPill);
@@ -183,6 +184,7 @@ namespace IMS.View
 
                 // Compact speed toggle bottom-right, inside safe area (>= 120 px touch target).
                 SpeedButton = Make3dSpeedButton(Root, OnSpeedPressed);
+                SiegePlate.Action(SpeedButton);
                 var sp3Rt = (RectTransform)SpeedButton.transform;
                 sp3Rt.anchorMin = sp3Rt.anchorMax = new Vector2(1f, 0f);
                 sp3Rt.pivot = new Vector2(1f, 0f);
@@ -434,7 +436,7 @@ namespace IMS.View
 
         private UiButton Make3dPauseButton(RectTransform parent, Action onPress)
         {
-            const float size = 44f;
+            const float size = 48f;
             RectTransform rt = UiKit.Rect("btn_pause", parent);
             rt.sizeDelta = new Vector2(size, size);
             var ui = rt.gameObject.AddComponent<UiButton>();

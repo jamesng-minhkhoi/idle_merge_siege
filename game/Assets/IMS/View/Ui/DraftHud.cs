@@ -43,10 +43,6 @@ namespace IMS.View
         private RectTransform _benchRail;
         private readonly RectTransform[] _benchRailCuts = new RectTransform[4];
         private RectTransform _undoLock;
-        private CanvasGroup _undoFade;
-        private static readonly Color32 FightCream = new Color32(0xFF, 0xF1, 0xD0, 0xFF);
-        private static readonly Color FightDisabledTint = new Color(0.75f, 0.75f, 0.75f, 1f);
-        private static readonly Color TipStripDarkTint = new Color(0.06f, 0.08f, 0.06f, 0.68f);
         private static Sprite _clearSprite;
 
         private readonly bool _painted;
@@ -69,7 +65,7 @@ namespace IMS.View
         private readonly Text[] _benchRanks = new Text[BoardGeometry.ReserveSlotCount];
         private readonly Text _capacity;
         private readonly Text _waiting;
-        private readonly Image[] _emptyPluses = new Image[BoardGeometry.BoardSlotCount];
+        private readonly Image[] _tileSigns = new Image[BoardGeometry.BoardSlotCount];
         private readonly Image _drawer;
         private static Sprite _linen;
         private readonly RectTransform _creditsPill;
@@ -140,6 +136,23 @@ namespace IMS.View
                     rank.anchorMin = rank.anchorMax = new Vector2(0.5f, 0f);
                     rank.pivot = new Vector2(0.5f, 0f);
                 }
+                _tileSignLayer = UiKit.Rect("EmptyTileSigns", Root);
+                UiKit.Stretch(_tileSignLayer);
+                Sprite plusSp = PaintedUi.Sprite("ic_plus");
+                for (int i = 0; i < _tileSigns.Length; i++)
+                {
+                    RectTransform prt = UiKit.Rect("Plus_" + i, _tileSignLayer);
+                    prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
+                    prt.sizeDelta = new Vector2(22f, 22f);
+                    var pImg = prt.gameObject.AddComponent<Image>();
+                    pImg.sprite = plusSp;
+                    pImg.color = _world3D ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+                    pImg.preserveAspect = true;
+                    pImg.raycastTarget = false;
+                    prt.gameObject.SetActive(false);
+                    _tileSigns[i] = pImg;
+                }
+
                 _capacity = BenchLabel(Root, "Bench", 72f, 40f);
                 _waiting = BenchLabel(Root, "Waiting", 72f, 48f);
                 Kit.SetKey(_waiting, "bench.wait");
@@ -165,7 +178,7 @@ namespace IMS.View
                 _levelPill.sizeDelta = new Vector2(114f, 38f);
                 _levelPill.anchoredPosition = new Vector2(8f, 0f);
                 var stagePillImg = _levelPill.gameObject.AddComponent<Image>();
-                Ui3d.ApplySliced(stagePillImg, "pill", "pill_dark");
+                SiegePlate.Apply(stagePillImg, SiegePlate.Pine);
                 stagePillImg.raycastTarget = false;
 
                 RectTransform stageTxtRt = UiKit.Rect("LevelText", _levelPill);
@@ -174,8 +187,9 @@ namespace IMS.View
                 stageTxtRt.offsetMax = new Vector2(-9f, -2f);
                 _levelText = Kit.LabelIn(stageTxtRt, null, 16f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
 
-                // Top-right square dark green pause button (>= 120 px hit area at 1080 wide).
+                // Pause stays inside the safe area.
                 PauseButton = Make3dPauseButton(_topBlock, () => Pause?.Invoke());
+                if (PauseButton.Content.childCount > 0) SiegePlate.Action(PauseButton);
                 var p3Rt = (RectTransform)PauseButton.transform;
                 p3Rt.anchorMin = p3Rt.anchorMax = new Vector2(1f, 0.5f);
                 p3Rt.pivot = new Vector2(1f, 0.5f);
@@ -189,7 +203,7 @@ namespace IMS.View
                 _topCoinsPill.sizeDelta = new Vector2(86f, 38f);
                 _topCoinsPill.anchoredPosition = new Vector2(-60f, 0f);
                 var topCoinBg = _topCoinsPill.gameObject.AddComponent<Image>();
-                Ui3d.ApplySliced(topCoinBg, "pill", "pill_dark");
+                SiegePlate.Apply(topCoinBg, SiegePlate.Pine);
                 topCoinBg.raycastTarget = false;
 
                 RectTransform topCoinIconRt = UiKit.Rect("Icon", _topCoinsPill);
@@ -221,7 +235,7 @@ namespace IMS.View
                 show3LblRt.offsetMin = new Vector2(6f, 3f);
                 show3LblRt.offsetMax = new Vector2(-6f, -3f);
                 ShowMeButton.Label = Kit.LabelIn(show3LblRt, "help.show", 12f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true, minSize: 10);
-                ShowMeButton.LabelRest = PaintedUi.InkLight;
+                SiegePlate.Action(ShowMeButton);
                 ShowMeButton.gameObject.SetActive(false);
 
                 // Bottom full-width dark brown tray with light rim (no side bands).
@@ -256,7 +270,7 @@ namespace IMS.View
                 _offersGroup.offsetMax = new Vector2(-4f, 0f);
                 Build3dOfferSlots();
 
-                // Right column: dark coin pill above big red octagon PLAY/BATTLE button.
+                // Keep the D41 credits and Fight column beside the three cards.
                 RectTransform right3Col = UiKit.Rect("RightColumn", _trayGroup);
                 right3Col.anchorMin = new Vector2(0.72f, 0f);
                 right3Col.anchorMax = new Vector2(1f, 1f);
@@ -291,7 +305,6 @@ namespace IMS.View
                 _creditsText = Kit.LabelIn(cred3TxtRt, null, 18f, title: true, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
 
                 FightButton = Make3dSlicedButton(right3Col, "battle.start", "btn_red", "btn_play", 94f, 92f, () => Fight?.Invoke());
-                FightButton.DimWhenDisabled = true;
                 var fight3Rt = (RectTransform)FightButton.transform;
                 fight3Rt.anchorMin = new Vector2(0f, 0f);
                 fight3Rt.anchorMax = new Vector2(1f, 1f);
@@ -311,13 +324,10 @@ namespace IMS.View
                 fight3LblRt.anchorMin = new Vector2(0.06f, 0.07f);
                 fight3LblRt.anchorMax = new Vector2(0.94f, 0.45f);
                 fight3LblRt.offsetMin = fight3LblRt.offsetMax = Vector2.zero;
-                FightButton.Label = Kit.LabelIn(fight3LblRt, "battle.start", 24f, title: true, colour: FightCream, align: TextAnchor.MiddleCenter, wrap: true, minSize: 10);
-                var fightOutline = FightButton.Label.gameObject.AddComponent<Outline>();
-                fightOutline.effectColor = PaintedUi.InkDark;
-                fightOutline.effectDistance = new Vector2(1.4f, -1.4f);
-                FightButton.LabelRest = FightCream;
+                FightButton.Label = Kit.LabelIn(fight3LblRt, "battle.start", 20f, title: true, colour: SiegePlate.Cream, align: TextAnchor.MiddleCenter, wrap: true, minSize: 12);
+                SiegePlate.Action(FightButton, true);
 
-                // Plain dark translucent rounded strip, one line, 26 logical px high, no rim.
+                // Keep the hint anchored above the expanded tray even when the shop closes.
                 _tipStrip = UiKit.Rect("TipStrip", _bottomBlock);
                 _tipStrip.anchorMin = new Vector2(0.04f, 0f);
                 _tipStrip.anchorMax = new Vector2(0.96f, 0f);
@@ -328,7 +338,7 @@ namespace IMS.View
                 tip3Bg.sprite = Ui3d.PlainRoundedPill();
                 tip3Bg.type = Image.Type.Sliced;
                 tip3Bg.pixelsPerUnitMultiplier = 2.4f;
-                tip3Bg.color = TipStripDarkTint;
+                tip3Bg.color = SiegePlate.Green;
                 tip3Bg.raycastTarget = false;
 
                 RectTransform tip3TxtRt = UiKit.Rect("TipText", _tipStrip);
@@ -345,23 +355,6 @@ namespace IMS.View
 
             if (_painted)
             {
-                _tileSignLayer = UiKit.Rect("EmptyTileSigns", Root);
-                UiKit.Stretch(_tileSignLayer);
-                Sprite plusSp = PaintedUi.Sprite("ic_plus");
-                for (int i = 0; i < _emptyPluses.Length; i++)
-                {
-                    RectTransform prt = UiKit.Rect("Plus_" + i, _tileSignLayer);
-                    prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
-                    prt.sizeDelta = new Vector2(22f, 22f);
-                    var pImg = prt.gameObject.AddComponent<Image>();
-                    pImg.sprite = plusSp;
-                    pImg.color = new Color(1f, 1f, 1f, 0.35f);
-                    pImg.preserveAspect = true;
-                    pImg.raycastTarget = false;
-                    prt.gameObject.SetActive(false);
-                    _emptyPluses[i] = pImg;
-                }
-
                 _topBar = UiKit.Rect("TopBar", Root);
                 _topBar.anchorMin = new Vector2(0f, 1f);
                 _topBar.anchorMax = new Vector2(1f, 1f);
@@ -588,7 +581,7 @@ namespace IMS.View
         // Both painted paths create one visible, wrapping name at its final size.
         private Text CreateOfferName(RectTransform content)
         {
-            const int size = 11;
+            int size = _world3D ? 12 : 11;
             RectTransform label = UiKit.Rect("Name", content);
             SiegeFrame.Bounds(label, .06f, .045f, .94f, .32f);
             Text name = Kit.LabelIn(label, null, size, title: true, colour: PaintedUi.InkDark,
@@ -619,7 +612,7 @@ namespace IMS.View
             }
             foreach (Text label in new[] { _capacity, _waiting })
             {
-                Ui3d.ApplySliced(label.transform.parent.GetComponent<Image>(), "pill", "pill_dark");
+                SiegePlate.Apply(label.transform.parent.GetComponent<Image>(), SiegePlate.Pine);
             }
             ((RectTransform)_capacity.transform.parent).sizeDelta = new Vector2(Bench3dWidth, 46f);
             _waiting.transform.parent.gameObject.SetActive(false); // joined with the bench count
@@ -627,10 +620,7 @@ namespace IMS.View
             var undo = (RectTransform)UndoButton.transform;
             undo.anchorMin = undo.anchorMax = undo.pivot = new Vector2(0.5f, 0.5f);
             undo.sizeDelta = new Vector2(Bench3dWidth, 48f);
-            Ui3d.ApplySliced(UndoButton.Art, "pill", "pill_dark");
-            UndoButton.Rest = UndoButton.Pressed = UndoButton.Art.sprite;
-            UndoButton.DimWhenDisabled = false; // the whole button fades instead
-            _undoFade = undo.gameObject.AddComponent<CanvasGroup>();
+            SiegePlate.Action(UndoButton);
         }
 
         private void BuildRecruitFrame()
@@ -715,7 +705,7 @@ namespace IMS.View
             if (_world3D)
             {
                 _trayRect.offsetMin = new Vector2(-_safeLeft, -_safeBottom);
-                _trayRect.offsetMax = new Vector2(_safeRight, TrayHeight3D);
+                _trayRect.offsetMax = new Vector2(_safeRight, _hasShop ? TrayHeight3D : 76f);
                 _trayContent.offsetMin = new Vector2(_safeLeft, _safeBottom);
                 _trayContent.offsetMax = new Vector2(-_safeRight, 0f);
                 _trayGroup.offsetMin = new Vector2(8f, 8f);
@@ -750,12 +740,12 @@ namespace IMS.View
         public void UpdateEmptyTileSigns(Camera cam, BoardView3D board, NodeDef node, DraftSession draft)
         {
             if (!_painted || _tileSignLayer == null) return;
-            bool canShow = cam != null && board != null && board.IsPainted && board.PaintedField != null && node != null && draft != null;
+            bool canShow = cam != null && board != null && (_world3D || board.PaintedField != null) && node != null && draft != null;
             if (!canShow)
             {
-                for (int i = 0; i < _emptyPluses.Length; i++)
+                for (int i = 0; i < _tileSigns.Length; i++)
                 {
-                    if (_emptyPluses[i].gameObject.activeSelf) _emptyPluses[i].gameObject.SetActive(false);
+                    if (_tileSigns[i].gameObject.activeSelf) _tileSigns[i].gameObject.SetActive(false);
                 }
                 return;
             }
@@ -763,11 +753,22 @@ namespace IMS.View
             PaintedField pf = board.PaintedField;
             for (int s = 0; s < BoardGeometry.BoardSlotCount; s++)
             {
-                Image img = _emptyPluses[s];
-                bool show = BoardGeometry.IsSlotOpen(node.Level, node.Slots, s) && draft.GetSquadAt(CellRef.Board(s)) == null;
+                Image img = _tileSigns[s];
+                bool open = BoardGeometry.IsSlotOpen(node.Level, node.Slots, s);
+                bool show = (_world3D || open) && draft.GetSquadAt(CellRef.Board(s)) == null;
                 if (img.gameObject.activeSelf != show) img.gameObject.SetActive(show);
                 if (!show) continue;
 
+                if (_world3D)
+                {
+                    img.sprite = PaintedUi.Sprite(open ? "ic_plus" : "ic_lock");
+                    img.color = open ? Color.white : new Color(.34f, .32f, .29f, .85f);
+                    Vector3 world = board.GetPlayerCellPosition(CellRef.Board(s));
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(_tileSignLayer,
+                        cam.WorldToScreenPoint(world), cam, out Vector2 point);
+                    img.rectTransform.anchoredPosition = point;
+                    continue;
+                }
                 PaintedField.TileQuad q = pf.GetPlayerTile(s);
                 Vector3 centerWorld = pf.ImageToGroundWorld(q.Center());
                 Vector3 leftWorld = pf.ImageToGroundWorld(Vector2.Lerp(q.TL, q.BL, 0.5f));
@@ -853,7 +854,7 @@ namespace IMS.View
 
         private UiButton Make3dPauseButton(RectTransform parent, Action onPress)
         {
-            const float size = 44f;
+            const float size = 48f;
             RectTransform rt = UiKit.Rect("btn_pause", parent);
             rt.sizeDelta = new Vector2(size, size);
             var ui = rt.gameObject.AddComponent<UiButton>();
@@ -1409,9 +1410,18 @@ namespace IMS.View
             bool canUndo = session != null && session.CanUndoRecruit;
             UndoButton.gameObject.SetActive(_painted || canUndo);
             UndoButton.Interactable = canUndo;
-            if (_undoFade != null) _undoFade.alpha = canUndo ? 1f : 0.45f;
             if (_undoLock != null) _undoLock.gameObject.SetActive(!canUndo);
-            _hasShop = node != null && node.Level >= 3 && draft != null;
+            _hasShop = draft != null && (_world3D ? !draft.ShopClosed : node != null && node.Level >= 3);
+            if (_world3D)
+            {
+                ApplySafeAreaOffsets();
+                var column = (RectTransform)FightButton.transform.parent;
+                column.anchorMin = new Vector2(_hasShop ? .72f : .2f, 0f);
+                column.anchorMax = new Vector2(_hasShop ? 1f : .8f, 1f);
+                ((RectTransform)FightButton.transform).offsetMax = new Vector2(0f, _hasShop ? -35f : 0f);
+                FightButton.Content.Find("Swords").gameObject.SetActive(_hasShop);
+                FightButton.Label.rectTransform.anchorMax = new Vector2(.94f, _hasShop ? .45f : .93f);
+            }
             if (_painted && draft != null)
             {
                 int occupied = 0;
@@ -1421,10 +1431,11 @@ namespace IMS.View
                     if (squad != null) occupied++;
                     _benchRanks[i].text = squad == null ? "+" : "T" + squad.Tier;
                 }
-                _capacity.text = Kit.Loc.T("bench.name") + "\n" + occupied + "/" + _benchSlots.Length;
+                string count = Kit.Loc.FormatNumber(occupied) + "/" + Kit.Loc.FormatNumber(_benchSlots.Length);
+                _capacity.text = Kit.Loc.T("bench.name") + "\n" + count;
                 UpdateReserveRail(draft);
                 if (_world3D)
-                    _capacity.text = Kit.Loc.T("bench.name") + " " + occupied + "/" + _benchSlots.Length + "\n" + Kit.Loc.T("bench.wait");
+                    _capacity.text = Kit.Loc.T("bench.name") + " " + count + "\n" + Kit.Loc.T("bench.wait");
                 else
                     _waiting.transform.parent.gameObject.SetActive(true);
             }
@@ -1470,10 +1481,10 @@ namespace IMS.View
                 else
                 {
                     _lastCredits = -1;
+                    foreach (OfferSlot slot in _slots) slot.Button.Interactable = false;
                 }
 
                 FightButton.Interactable = draft != null && draft.CanStartBattle;
-                ApplyFightButtonTint();
 
                 if (!string.IsNullOrEmpty(_tipKey))
                 {
@@ -1548,7 +1559,6 @@ namespace IMS.View
 
         public override void Tick(float dt)
         {
-            ApplyFightButtonTint();
             if (_painted && _creditsPopTimer > 0f)
             {
                 _creditsPopTimer = Mathf.Max(0f, _creditsPopTimer - dt);
@@ -1565,14 +1575,6 @@ namespace IMS.View
                 OfferSlot slot = _slots[i];
                 if (!slot.IsMatch) continue;
                 slot.Frame.alpha = pulse;
-            }
-        }
-
-        private void ApplyFightButtonTint()
-        {
-            if (_world3D && FightButton != null && !FightButton.Interactable && FightButton.Art != null)
-            {
-                FightButton.Art.color = FightDisabledTint;
             }
         }
 

@@ -97,7 +97,14 @@ namespace IMS.Tests.PlayMode
                     Assert.IsNotNull(enemy);
                     bool expected = false;
                     foreach (EnemySpawnDef e in session.CurrentNode.Enemies)
-                        if (e.Slot == i) expected = true;
+                        if (e.Slot == i)
+                        {
+                            expected = true;
+                            int stars = 0;
+                            foreach (Transform child in enemy)
+                                if (child.name.StartsWith("TierStar") && child.gameObject.activeSelf) stars++;
+                            Assert.AreEqual(e.Tier, stars);
+                        }
                     Assert.AreEqual(expected, enemy.gameObject.activeInHierarchy, "Scout must preserve actual enemy positions");
                     if (expected) Assert.Less(Vector3.Distance(empty.position, enemy.position), .01f);
                 }
@@ -650,6 +657,17 @@ namespace IMS.Tests.PlayMode
                 Assert.AreEqual(2, bars.GetActiveStarCount(0));
                 Assert.IsTrue(bars.IsActiveHpBarVisible(0));
                 Assert.AreEqual(36f, bars.GetActiveHpBarRect(0).sizeDelta.x, 0.5f);
+
+                // Reuse the same entry and tier across a model with a plate and one without.
+                foreach (bool modelPlate in new[] { true, false })
+                {
+                    bars.BeginFrame(draft: false);
+                    bars.PlaceUnitBar(cam, lower, Faction.Frost, 2, 70, 100, 3, false, hasRankPlate: modelPlate);
+                    bars.EndFrame();
+                    Assert.AreEqual(modelPlate ? 0 : 2, bars.GetActiveStarCount(0));
+                    Assert.IsTrue(bars.GetActiveHpBarRect(0).gameObject.activeInHierarchy);
+                    Assert.IsTrue(bars.GetActiveHpBarRect(0).Find("ShieldStrip").gameObject.activeInHierarchy);
+                }
                 yield return null;
             }
             finally
@@ -1368,7 +1386,9 @@ namespace IMS.Tests.PlayMode
                 router.ForceRebuildForRender(540, 960);
                 yield return null;
 
-                RectTransform trayRt = (RectTransform)mapRoot.Find("BottomPanel");
+                Assert.IsNull(mapRoot.Find("Top/map.title"));
+                RectTransform trayRt = (RectTransform)mapRoot.Find("Bottom/btn_main_rest");
+                Assert.LessOrEqual(trayRt.rect.height, 56f);
                 Rect trayBounds = GetLocalBounds(trayRt, canvasRt);
                 Rect stopBounds = GetLocalBounds((RectTransform)stop0, canvasRt);
                 Assert.GreaterOrEqual(stopBounds.yMin, trayBounds.yMax - 2f,
@@ -1385,7 +1405,7 @@ namespace IMS.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator PaintedSettingsButtons_AreSquare44x44GearPlate()
+        public IEnumerator PaintedSettingsButtons_AreSquare48x48GearPlate()
         {
             GameRouter router = CreateTestRouter(out GameObject rootGo, out BoardView3D board, out GameSession session);
             var rt = new RenderTexture(540, 960, 16);
@@ -1552,8 +1572,8 @@ namespace IMS.Tests.PlayMode
             Assert.IsNotNull(btnTr, label + " must have square Top/btn_settings button.");
             Assert.IsTrue(btnTr.gameObject.activeInHierarchy);
             Rect r = GetLocalBounds((RectTransform)btnTr, canvasRt);
-            Assert.AreEqual(44f, r.width, 1.5f, label + " settings button width must match pause plate (44).");
-            Assert.AreEqual(44f, r.height, 1.5f, label + " settings button height must match pause plate (44).");
+            Assert.AreEqual(48f, r.width, 1.5f, label + " settings button width must match pause plate (48).");
+            Assert.AreEqual(48f, r.height, 1.5f, label + " settings button height must match pause plate (48).");
             Text txt = btnTr.GetComponentInChildren<Text>(false);
             Assert.IsNull(txt, label + " settings button must show gear icon, not word pill.");
         }

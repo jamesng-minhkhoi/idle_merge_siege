@@ -94,7 +94,7 @@ namespace IMS.Tests.PlayMode
         public IEnumerator ZeroPoints_PaintedCardsStayVisible() => CheckFinalPoint(false);
 
         [UnityTest]
-        public IEnumerator ZeroPoints_World3DCardsStayVisible() => CheckFinalPoint(true);
+        public IEnumerator ZeroPoints_World3DCollapsesAndUndoReopens() => CheckFinalPoint(true);
 
         private IEnumerator CheckFinalPoint(bool world3D)
         {
@@ -122,6 +122,8 @@ namespace IMS.Tests.PlayMode
             _router.RefreshAll();
             yield return null;
             Assert.AreEqual(1, _session.CurrentDraft.Credits);
+            Assert.IsTrue(hud.CreditsPillRect.gameObject.activeInHierarchy);
+            Assert.IsTrue(_router.GetOfferButton(0).gameObject.activeInHierarchy);
             Assert.AreEqual(before.RngState, _session.CurrentDraft.RngState);
             Assert.AreEqual(before.Drought, _session.CurrentDraft.Drought);
             CollectionAssert.AreEqual(before.Offers, _session.CurrentDraft.Offers);
@@ -148,6 +150,15 @@ namespace IMS.Tests.PlayMode
                 for (int i = 0; i < 3; i++)
                 {
                     var card = _router.GetOfferButton(i);
+                    if (PaintedLook.World3D)
+                    {
+                        Assert.IsFalse(card.gameObject.activeInHierarchy);
+                        Assert.IsFalse(hud.CreditsPillRect.gameObject.activeInHierarchy);
+                        Assert.IsTrue(hud.FightButton.gameObject.activeInHierarchy);
+                        AssertMinTouchTarget(hud.FightButton, 48f, "Fight", "closed");
+                        Assert.Less(hud.TrayRect.offsetMax.y, 100f);
+                        continue;
+                    }
                     Assert.IsTrue(card.gameObject.activeInHierarchy);
                     Assert.IsFalse(card.IsInteractable());
                     var portrait = card.transform.Find("Content/Portrait").GetComponent<Image>();
@@ -182,14 +193,9 @@ namespace IMS.Tests.PlayMode
 
             int credits = _session.CurrentDraft.Credits;
             _router.GetOfferButton(0).onClick.Invoke();
-            var languages = new List<string> { "en", "de", "ja", "vi", "it" };
-            if (Localization.IsSupportedLanguage("ar"))
+            foreach (LanguageOption language in Localization.Languages)
             {
-                languages.Add("ar");
-            }
-
-            foreach (string lang in languages)
-            {
+                string lang = language.Code;
                 Assert.IsTrue(_loc.SetChoice(lang), "Language failed: " + lang);
                 _router.RefreshAll();
                 yield return null;
@@ -244,8 +250,10 @@ namespace IMS.Tests.PlayMode
                     foreach (Graphic graphic in bench.GetComponentsInChildren<Graphic>())
                         Assert.IsFalse(graphic.raycastTarget);
                 }
-                AssertMinTouchTarget(draft.PauseButton, 40f, "PauseButton", lang);
-                AssertMinTouchTarget(draft.FightButton, 40f, "FightButton", lang);
+                AssertMinTouchTarget(draft.PauseButton, 48f, "PauseButton", lang);
+                Assert.Greater(draft.FightButton.Label.color.r, .9f);
+                Assert.Greater(draft.UndoButton.Label.color.r, .9f);
+                AssertMinTouchTarget(draft.FightButton, 48f, "FightButton", lang);
 
                 Rect fightBounds = GetLocalBounds((RectTransform)draft.FightButton.transform, safeAreaRt);
                 Rect undoBounds = GetLocalBounds((RectTransform)draft.UndoButton.transform, safeAreaRt);

@@ -70,7 +70,7 @@ namespace IMS.View
         {
             if (index < 0 || index >= _used || index >= _entries.Count) return 0;
             BarEntry e = _entries[index];
-            if (e.Stars == null) return 0;
+            if (e.Stars == null || !e.StarPill.gameObject.activeSelf) return 0;
             int count = 0;
             for (int i = 0; i < e.Stars.Length; i++)
             {
@@ -127,7 +127,7 @@ namespace IMS.View
             int maxHp,
             int shield,
             bool isEnemy,
-            float tileLogicalWidth = 44f)
+            float tileLogicalWidth = 44f, bool hasRankPlate = false)
         {
             if (cam == null) return;
 
@@ -152,6 +152,7 @@ namespace IMS.View
 
             if (_painted)
             {
+                entry.StarPill.gameObject.SetActive(!hasRankPlate);
                 PlacePaintedEntry(cam, entry, labelWorldPos, tier, hp, maxHp, shield, isEnemy, tileLogicalWidth);
                 return;
             }
@@ -397,7 +398,7 @@ namespace IMS.View
             }
 
             // Slim health bar directly above the star pill's top edge (hidden in draft when full).
-            RectTransform hpBarRt = UiKit.Rect("HpBar", pillRt);
+            RectTransform hpBarRt = UiKit.Rect("HpBar", root);
             hpBarRt.anchorMin = new Vector2(0.5f, 1f);
             hpBarRt.anchorMax = new Vector2(0.5f, 1f);
             hpBarRt.pivot = new Vector2(0.5f, 0f);

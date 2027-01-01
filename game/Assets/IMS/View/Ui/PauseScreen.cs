@@ -23,7 +23,7 @@ namespace IMS.View
             if (painted)
             {
                 RectTransform topP = Kit.Block("Top", Root, UiEdge.Top);
-                SettingsButton = Kit.PaintedButton(topP, "btn_settings", "btn_settings", null, 304f, 12f, 44f, 44f, () => Host.Open(UiPage.Settings));
+                SettingsButton = Kit.PaintedButton(topP, "btn_settings", "btn_settings", null, 296f, 10f, 48f, 48f, () => Host.Open(UiPage.Settings));
 
                 RectTransform middleP = Kit.Block("Middle", Root, UiEdge.Middle);
                 Kit.PaintedImg(middleP, "PauseCard", "card", 48f, 266f, 264f, 166f);

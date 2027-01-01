@@ -68,6 +68,10 @@ namespace IMS.Tests.PlayMode
             yield return null;
 
             Assert.IsTrue(boot.IsReady);
+            Assert.IsTrue(PaintedLook.World3D);
+            Assert.IsFalse(boot.Board.IsPainted);
+            Assert.IsFalse(boot.Router.DraftHud.CreditsPillRect.gameObject.activeInHierarchy);
+            Assert.IsTrue(boot.Router.DraftHud.UndoButton.gameObject.activeInHierarchy);
             Assert.AreEqual(GameState.Draft, boot.Session.State);
             Assert.IsNotNull(boot.Session.CurrentNode);
             Assert.AreEqual("L001", boot.Session.CurrentNode.Id);

@@ -987,9 +987,9 @@ namespace IMS.View
             var tex = NewIconTex(name, size);
             var px = new Color32[size * size];
             float half = size * 0.5f;
-            float r = size * 0.19f;
+            float cut = size * .16f;
             float boxHalf = half - size * 0.03f;
-            float rimW = size * 0.055f;
+            float rimW = size * .032f;
 
             for (int y = 0; y < size; y++)
             {
@@ -997,14 +997,13 @@ namespace IMS.View
                 {
                     float fx = x + 0.5f;
                     float fy = y + 0.5f;
-                    float dx = Mathf.Abs(fx - half) - (boxHalf - r);
-                    float dy = Mathf.Abs(fy - half) - (boxHalf - r);
-                    float d = Mathf.Sqrt(Mathf.Max(dx, 0f) * Mathf.Max(dx, 0f) + Mathf.Max(dy, 0f) * Mathf.Max(dy, 0f))
-                              + Mathf.Min(Mathf.Max(dx, dy), 0f) - r;
+                    float dx = Mathf.Abs(half - fx) - boxHalf;
+                    float dy = Mathf.Abs(half - fy) - boxHalf;
+                    float d = Mathf.Max(Mathf.Max(dx, dy), (dx + dy + cut) * .7071f);
                     float alpha = Mathf.Clamp01(0.5f - d);
                     if (alpha <= 0f) continue;
 
-                    Color col = d > -rimW ? Color.Lerp(Pill, GoldRim, Mathf.Clamp01((d + rimW) * 0.8f)) : (Color)Pill;
+                    Color col = d > -rimW ? (Color)SiegePlate.Cream : SiegePlate.Green;
                     float nx = (fx - half) / (size * 0.30f);
                     float ny = (fy - half) / (size * 0.30f);
                     float dShaft = RoundedBoxSdf(nx - 0.14f, ny, 0.56f, 0.18f, 0.06f);
@@ -1025,9 +1024,9 @@ namespace IMS.View
             var tex = NewIconTex(name, size);
             var px = new Color32[size * size];
             float half = size * 0.5f;
-            float r = size * 0.19f;
+            float cut = size * .16f;
             float boxHalf = half - size * 0.03f;
-            float rimW = size * 0.055f;
+            float rimW = size * .032f;
 
             for (int y = 0; y < size; y++)
             {
@@ -1035,14 +1034,13 @@ namespace IMS.View
                 {
                     float fx = x + 0.5f;
                     float fy = y + 0.5f;
-                    float dx = Mathf.Abs(fx - half) - (boxHalf - r);
-                    float dy = Mathf.Abs(fy - half) - (boxHalf - r);
-                    float d = Mathf.Sqrt(Mathf.Max(dx, 0f) * Mathf.Max(dx, 0f) + Mathf.Max(dy, 0f) * Mathf.Max(dy, 0f))
-                              + Mathf.Min(Mathf.Max(dx, dy), 0f) - r;
+                    float dx = Mathf.Abs(half - fx) - boxHalf;
+                    float dy = Mathf.Abs(half - fy) - boxHalf;
+                    float d = Mathf.Max(Mathf.Max(dx, dy), (dx + dy + cut) * .7071f);
                     float alpha = Mathf.Clamp01(0.5f - d);
                     if (alpha <= 0f) continue;
 
-                    Color col = d > -rimW ? Color.Lerp(Pill, GoldRim, Mathf.Clamp01((d + rimW) * 0.8f)) : (Color)Pill;
+                    Color col = d > -rimW ? (Color)SiegePlate.Cream : SiegePlate.Green;
                     float nx = (fx - half) / (size * 0.31f);
                     float ny = (fy - half) / (size * 0.31f);
                     float rad = Mathf.Sqrt(nx * nx + ny * ny);

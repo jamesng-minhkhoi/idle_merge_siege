@@ -62,7 +62,12 @@ namespace IMS.View
             if (Button == null || Art == null) return;
             bool on = Button.interactable;
             Art.sprite = !on && Disabled != null ? Disabled : _down && Pressed != null ? Pressed : Rest;
-            if (Pressed == null)
+            if (Disabled != null && Disabled == SiegePlate.Stone)
+            {
+                Art.color = on && _down ? new Color(.78f, .78f, .78f) : Color.white;
+                Content.anchoredPosition = on && _down ? Vector2.down * 2f : Vector2.zero;
+            }
+            else if (Pressed == null)
             {
                 transform.localScale = _down ? new Vector3(0.96f, 0.96f, 1f) : Vector3.one;
                 Art.color = on ? RestTint : new Color(0.74f, 0.70f, 0.66f, 1f);
@@ -81,7 +86,7 @@ namespace IMS.View
             if (Shadow != null) Shadow.enabled = !(_down && Pressed != null);
             if (Label != null)
             {
-                if (!on && Disabled != null) Label.color = Ink.Dark;
+                if (!on && Disabled != null) Label.color = PaintedUi.InkDark;
                 else if (!on && DimWhenDisabled) Label.color = new Color(LabelRest.r, LabelRest.g, LabelRest.b, 0.62f);
                 else Label.color = LabelRest;
             }
@@ -397,18 +402,13 @@ namespace IMS.View
         {
             if (PaintedLook.PaintedInterface)
             {
-                bool nearlySquare = Mathf.Abs(w - h) <= Mathf.Min(w, h) * 0.25f;
-                string rest = nearlySquare ? "btn_play" : "btn_red";
-                string pressed = nearlySquare ? "btn_play_pressed" : "btn_red_pressed";
-                UiButton pb = MakePaintedButton(parent, "btn_main_rest", rest, pressed, x, y, w, h, onPress, SfxCue.S09_Press);
-                pb.Disabled = PaintedUi.Sprite("pill_dark");
-                pb.DimWhenDisabled = true;
+                UiButton pb = MakePaintedButton(parent, "btn_main_rest", null, null, x, y, w, h, onPress, SfxCue.S09_Press);
                 RectTransform pt = Child("Label", pb.Content);
                 pt.offsetMin = new Vector2(10f, 6f);
                 pt.offsetMax = new Vector2(-10f, -6f);
                 pb.Label = AddText(pt, key, 19f, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
-                pb.Label.resizeTextMinSize = 11;
-                pb.LabelRest = PaintedUi.InkLight;
+                pb.Label.resizeTextMinSize = 12;
+                SiegePlate.Action(pb, true);
                 return pb;
             }
             UiButton b = MakeButton(parent, "btn_main_rest", x, y, w, h, Shade.Hud, onPress, SfxCue.S09_Press);
@@ -427,33 +427,30 @@ namespace IMS.View
         {
             if (PaintedLook.PaintedInterface)
             {
-                UiButton pb = MakePaintedButton(parent, "btn_tag_linen", "btn_green", "btn_green_pressed", x, y, w, h, onPress, SfxCue.S09_Press);
-                pb.Disabled = PaintedUi.Sprite("pill_dark");
-                pb.DimWhenDisabled = true;
+                UiButton pb = MakePaintedButton(parent, "btn_tag_linen", null, null, x, y, w, h, onPress, SfxCue.S09_Press);
                 RectTransform pt = Child("Label", pb.Content);
                 pt.offsetMin = new Vector2(10f, 5f);
                 pt.offsetMax = new Vector2(-10f, -5f);
                 pb.Label = AddText(pt, key, size, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
-                pb.Label.resizeTextMinSize = 10;
-                pb.LabelRest = PaintedUi.InkLight;
+                pb.Label.resizeTextMinSize = Mathf.Min(12, pb.Label.fontSize);
+                SiegePlate.Action(pb);
                 return pb;
             }
             return Tag(parent, key, x, y, w, h, onPress, size);
         }
 
-        /// <summary>Quiet action pill button (dark pill in painted look, linen tag in legacy look).</summary>
+        /// <summary>Quiet secondary action in the painted interface, linen tag in the legacy look.</summary>
         public UiButton Tag(RectTransform parent, string key, float x, float y, float w, float h, Action onPress, float size = 15f)
         {
             if (PaintedLook.PaintedInterface)
             {
-                UiButton pb = MakePaintedButton(parent, "btn_tag_linen", "pill_dark", "pill_dark_pressed", x, y, w, h, onPress, SfxCue.S09_Press);
-                pb.DimWhenDisabled = true;
+                UiButton pb = MakePaintedButton(parent, "btn_tag_linen", null, null, x, y, w, h, onPress, SfxCue.S09_Press);
                 RectTransform pt = Child("Label", pb.Content);
                 pt.offsetMin = new Vector2(8f, 4f);
                 pt.offsetMax = new Vector2(-8f, -4f);
                 pb.Label = AddText(pt, key, size, true, PaintedUi.InkLight, TextAnchor.MiddleCenter, true);
-                pb.Label.resizeTextMinSize = 10;
-                pb.LabelRest = PaintedUi.InkLight;
+                pb.Label.resizeTextMinSize = Mathf.Min(12, pb.Label.fontSize);
+                SiegePlate.Action(pb);
                 return pb;
             }
             UiButton b = MakeButton(parent, "btn_tag_linen", x, y, w, h, Shade.Soft, onPress, SfxCue.S09_Press);
@@ -689,7 +686,60 @@ namespace IMS.View
             if (_wrapAt > 0 && _t.preferredWidth > width) _t.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
     }
-    // V3 nine-slices. Decorative children must never own a board gesture.
+
+    internal static class SiegePlate
+    {
+        internal static readonly Color32 Cream = new Color32(243, 232, 210, 255);
+        internal static readonly Color32 Green = new Color32(47, 91, 69, 255);
+        internal static readonly Sprite Stone = Cut(new Color32(201, 191, 170, 255));
+        internal static readonly Sprite Tile = Cut(new Color32(228, 212, 182, 255));
+        internal static readonly Sprite Paper = Cut(Cream);
+        internal static readonly Sprite Pine = Cut(Green);
+        internal static readonly Sprite Banner = Cut(Green, true);
+        private static readonly Sprite Red = Cut(new Color32(165, 52, 43, 255));
+
+        // Nine-slice keeps the rim and clipped corners constant at any label width.
+        private static Sprite Cut(Color32 fill, bool banner = false)
+        {
+            const int size = 48;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                int dx = Mathf.Min(x, size - 1 - x), dy = Mathf.Min(y, size - 1 - y);
+                if (banner)
+                {
+                    if (dx >= dy / 2) pixels[y * size + x] = fill;
+                    continue;
+                }
+                if (dx + dy < 16) continue;
+                pixels[y * size + x] = dx + dy < 20 || Mathf.Min(dx, dy) < 3 ? Cream : fill;
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, 100f, 0,
+                SpriteMeshType.FullRect, banner ? new Vector4(14f, 0f, 14f, 0f) : Vector4.one * 21f);
+        }
+
+        internal static void Apply(Image image, Sprite sprite)
+        {
+            image.sprite = sprite;
+            image.color = Color.white;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 2f;
+        }
+
+        internal static void Action(UiButton button, bool primary = false)
+        {
+            Apply(button.Art, primary ? Red : Pine);
+            button.Rest = button.Pressed = button.Art.sprite;
+            button.Disabled = Stone;
+            button.LabelRest = Cream;
+            button.Show();
+        }
+    }
+
     internal static class SiegeFrame
     {
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
