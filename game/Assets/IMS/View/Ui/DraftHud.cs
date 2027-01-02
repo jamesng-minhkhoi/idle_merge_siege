@@ -40,6 +40,8 @@ namespace IMS.View
 
         private const float TrayHeight3D = 148f;
         private const float Bench3dWidth = 90f;
+        private const float ShopColumnRightInset = 8f;
+        private const float ShopColumnBottomInset = 6f;
         private RectTransform _benchRail;
         private readonly RectTransform[] _benchRailCuts = new RectTransform[4];
         private RectTransform _undoLock;
@@ -1439,13 +1441,16 @@ namespace IMS.View
             var column = (RectTransform)FightButton.transform.parent;
             column.anchorMin = new Vector2(_hasShop ? .72f : reroll ? .08f : .2f, 0f);
             column.anchorMax = new Vector2(_hasShop ? 1f : reroll ? .92f : .8f, 1f);
+            // Keep the open-shop column inside the tray's cream border (right and bottom).
+            column.offsetMin = new Vector2(4f, _hasShop ? ShopColumnBottomInset : 0f);
+            column.offsetMax = new Vector2(_hasShop ? -ShopColumnRightInset : 0f, 0f);
 
-            _creditsPill.sizeDelta = new Vector2(0f, stacked ? 24f : 30f);
+            _creditsPill.sizeDelta = new Vector2(0f, stacked ? 22f : 30f);
             var fight = (RectTransform)FightButton.transform;
             fight.anchorMin = new Vector2(beside ? .52f : 0f, 0f);
             fight.anchorMax = Vector2.one;
             fight.offsetMin = Vector2.zero;
-            fight.offsetMax = new Vector2(0f, stacked ? -82f : _hasShop ? -35f : 0f);
+            fight.offsetMax = new Vector2(0f, stacked ? -75f : _hasShop ? -35f : 0f);
             bool swords = _hasShop && !reroll;
             FightButton.Content.Find("Swords").gameObject.SetActive(swords);
             FightButton.Label.rectTransform.anchorMax = new Vector2(.94f, swords ? .45f : .93f);
@@ -1472,8 +1477,8 @@ namespace IMS.View
             var rect = (RectTransform)RerollButton.transform;
             rect.anchorMin = new Vector2(0f, stacked ? 1f : 0f);
             rect.anchorMax = new Vector2(stacked ? 1f : .48f, 1f);
-            rect.offsetMin = new Vector2(0f, stacked ? -75f : 0f);
-            rect.offsetMax = new Vector2(0f, stacked ? -27f : 0f);
+            rect.offsetMin = new Vector2(0f, stacked ? -72f : 0f);
+            rect.offsetMax = new Vector2(0f, stacked ? -24f : 0f);
             RerollButton.Interactable = state == RerollState.Ready;
             switch (state)
             {

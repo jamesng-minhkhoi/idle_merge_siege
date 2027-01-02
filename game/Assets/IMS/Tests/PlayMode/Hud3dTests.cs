@@ -261,6 +261,18 @@ namespace IMS.Tests.PlayMode
                 Assert.IsFalse(undoBounds.Overlaps(fightBounds) || undoBounds.Overlaps(creditsBounds));
                 Assert.IsFalse(fightBounds.Overlaps(creditsBounds), "FightButton overlaps CreditsPill for " + lang);
 
+                // The open-shop column stays inside the tray's cream border.
+                Assert.LessOrEqual(fightBounds.xMax, safeBounds.xMax - 15f, "Fight crosses the right border, " + lang);
+                Assert.LessOrEqual(creditsBounds.xMax, safeBounds.xMax - 15f, "Credits cross the right border, " + lang);
+                Assert.GreaterOrEqual(fightBounds.yMin, safeBounds.yMin + 13f, "Fight crosses the bottom border, " + lang);
+                if (draft.RerollButton != null && draft.RerollButton.gameObject.activeInHierarchy)
+                {
+                    Rect rerollBounds = GetLocalBounds((RectTransform)draft.RerollButton.transform, safeAreaRt);
+                    Assert.LessOrEqual(rerollBounds.xMax, safeBounds.xMax - 15f, "Reroll crosses the right border, " + lang);
+                    Assert.IsFalse(rerollBounds.Overlaps(fightBounds) || rerollBounds.Overlaps(creditsBounds), "Reroll overlaps, " + lang);
+                    AssertMinTouchTarget(draft.RerollButton, 48f, "Reroll", lang);
+                }
+
                 var cardBounds = new Rect[3];
                 for (int i = 0; i < 3; i++)
                 {

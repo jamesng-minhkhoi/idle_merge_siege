@@ -38,6 +38,10 @@ namespace IMS.View
             public int Tier;
             public Vector3 WorldPos;
             public bool Active;
+            // Where the rank sits on the troop base, when that differs from the bar's anchor.
+            public bool HasRankAnchor;
+            public Vector3 RankWorldPos;
+            public Vector2 RankLocal;
         }
 
         private const float BarW = 36f;
@@ -99,6 +103,13 @@ namespace IMS.View
             return _entries[index].HpBarRect;
         }
 
+        /// <summary>The star pill. Also positioned (while hidden) under a model's own rank plate.</summary>
+        public RectTransform GetActiveRankRect(int index)
+        {
+            if (index < 0 || index >= _used || index >= _entries.Count) return null;
+            return _entries[index].StarPill;
+        }
+
         public int GetActiveTier(int index)
         {
             if (index < 0 || index >= _used || index >= _entries.Count) return 0;
@@ -127,7 +138,7 @@ namespace IMS.View
             int maxHp,
             int shield,
             bool isEnemy,
-            float tileLogicalWidth = 44f, bool hasRankPlate = false)
+            float tileLogicalWidth = 44f, bool hasRankPlate = false, Vector3? rankWorldPos = null)
         {
             if (cam == null) return;
 
@@ -153,7 +164,10 @@ namespace IMS.View
             if (_painted)
             {
                 entry.StarPill.gameObject.SetActive(!hasRankPlate);
+                entry.HasRankAnchor = rankWorldPos.HasValue;
+                entry.RankWorldPos = rankWorldPos ?? labelWorldPos;
                 PlacePaintedEntry(cam, entry, labelWorldPos, tier, hp, maxHp, shield, isEnemy, tileLogicalWidth);
+                PlaceRank(cam, entry);
                 return;
             }
 
@@ -284,6 +298,56 @@ namespace IMS.View
             entry.Rect.localPosition = localPos;
         }
 
+        private void PlaceRank(Camera cam, BarEntry entry)
+        {
+            Vector2 local = entry.Rect.localPosition;
+            entry.RankLocal = local;
+            if (entry.HasRankAnchor)
+            {
+                Vector3 screen = cam.WorldToScreenPoint(entry.RankWorldPos);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screen, cam, out entry.RankLocal);
+            }
+            entry.StarPill.anchoredPosition = entry.RankLocal - local;
+        }
+
+        // A front troop's health bar can reach the rank on the base of the troop behind it.
+        // Lift such a bar just clear of that rank; the rank itself stays on its own base.
+        private void ClearBarsOfRanks()
+        {
+            const float barRest = 1.5f;
+            for (int i = 0; i < _used && i < _entries.Count; i++)
+            {
+                BarEntry bar = _entries[i];
+                bar.HpBarRect.anchoredPosition = new Vector2(0f, barRest);
+                if (!bar.HasRankAnchor || !bar.HpBarGroup.activeSelf) continue;
+
+                Vector2 root = bar.Rect.localPosition;
+                float halfW = bar.HpBarRect.sizeDelta.x * 0.5f + 3.5f; // includes the side cues
+                float height = PaintedBarHeight + (bar.ShieldGroup.activeSelf ? 3.5f : 0f);
+                float rest = root.y + PillHeight * 0.5f + barRest;
+                float bottom = rest;
+
+                // Each lift clears one rank for good, so this ends.
+                bool moved = true;
+                while (moved)
+                {
+                    moved = false;
+                    for (int j = 0; j < _used && j < _entries.Count; j++)
+                    {
+                        BarEntry rank = _entries[j];
+                        if (j == i || !rank.HasRankAnchor) continue;
+                        if (Mathf.Abs(rank.RankLocal.x - root.x) >= halfW + rank.StarPill.sizeDelta.x * 0.5f) continue;
+                        float low = rank.RankLocal.y - PillHeight * 0.5f;
+                        float high = rank.RankLocal.y + PillHeight * 0.5f;
+                        if (bottom >= high || bottom + height <= low) continue;
+                        bottom = high + 1f;
+                        moved = true;
+                    }
+                }
+                bar.HpBarRect.anchoredPosition = new Vector2(0f, barRest + bottom - rest);
+            }
+        }
+
         /// <summary>Sorts active painted unit labels so lower rows draw above upper rows (zero allocation).</summary>
         public void SortPaintedByDepth()
         {
@@ -327,6 +391,7 @@ namespace IMS.View
             }
             if (_painted)
             {
+                ClearBarsOfRanks();
                 SortPaintedByDepth();
             }
         }
@@ -351,6 +416,7 @@ namespace IMS.View
                         RectTransformUtility.ScreenPointToLocalPointInRectangle(_container, screenPos, cam, out localPos);
                         _entries[i].ScreenY = localPos.y;
                         _entries[i].Rect.localPosition = localPos;
+                        PlaceRank(cam, _entries[i]);
                     }
                     else
                     {
@@ -358,7 +424,11 @@ namespace IMS.View
                     }
                 }
             }
-            if (_painted) SortPaintedByDepth();
+            if (_painted)
+            {
+                ClearBarsOfRanks();
+                SortPaintedByDepth();
+            }
         }
 
         private BarEntry CreatePaintedEntry(int index)

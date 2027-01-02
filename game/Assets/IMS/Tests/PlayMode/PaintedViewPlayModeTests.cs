@@ -134,21 +134,40 @@ namespace IMS.Tests.PlayMode
 
                 session.ReturnToMap();
                 OpenLevel3Draft(session);
-                router.RefreshAll();
-                router.ForceRebuildForRender(540, 1200);
-                router.Tick(12f);
                 Transform hand = System.Array.Find(all, t => t.name == "Hand");
                 Assert.IsNotNull(hand);
+
+                // Replay of a completed L3 whose one-time card was already confirmed: nothing
+                // repeats on entry. (The separate idle hint may still appear after its delay.)
+                Assert.AreEqual(3, session.Progress.BestStars[session.CurrentNode.Id]);
+                session.TutorialState[TargetingDemoCard.SeenKey(3)] = true;
+                router.RefreshAll();
+                router.ForceRebuildForRender(540, 1200);
+                router.Tick(1f);
+                Assert.IsFalse(router.TargetingDemo.IsVisible, "A confirmed card does not repeat");
+                Assert.IsFalse(hand.gameObject.activeInHierarchy, "No tutorial hand on entering a replay");
+
+                // First time at L3 (only this tutorial flag is reset): the card comes first, then the hand.
+                session.TutorialState.Remove(TargetingDemoCard.SeenKey(3));
+                router.RefreshAll();
+                router.Tick(12f);
+                Assert.IsTrue(router.TargetingDemo.IsVisible);
+                Assert.IsFalse(hand.gameObject.activeInHierarchy, "The hand waits for the card");
+                router.TargetingDemo.DismissButton.onClick.Invoke();
+                Assert.IsFalse(router.TargetingDemo.IsVisible);
+                router.ForceRebuildForRender(540, 1200);
+                router.Tick(12f);
                 Assert.IsTrue(hand.gameObject.activeInHierarchy);
+
+                // L3 has one unit type, so exactly one real card is on show.
+                Assert.AreEqual(1, session.CurrentDraft.Offers.Count);
+                Assert.IsTrue(router.DraftHud.GetOfferRect(0).gameObject.activeInHierarchy);
+                for (int i = 1; i < 3; i++)
+                    Assert.IsFalse(router.DraftHud.GetOfferRect(i).gameObject.activeInHierarchy);
+                RectTransform portrait = router.DraftHud.GetOfferPortraitRect(0);
                 Vector2 tip = RectTransformUtility.WorldToScreenPoint(board.Camera, hand.position);
-                float nearest = float.PositiveInfinity;
-                for (int i = 0; i < 3; i++)
-                {
-                    RectTransform portrait = router.DraftHud.GetOfferPortraitRect(i);
-                    Vector2 center = RectTransformUtility.WorldToScreenPoint(board.Camera, portrait.TransformPoint(portrait.rect.center));
-                    nearest = Mathf.Min(nearest, Vector2.Distance(center, tip));
-                }
-                Assert.Less(nearest, 15f, "The tutorial fingertip targets the unit portrait");
+                Vector2 center = RectTransformUtility.WorldToScreenPoint(board.Camera, portrait.TransformPoint(portrait.rect.center));
+                Assert.Less(Vector2.Distance(center, tip), 15f, "The tutorial fingertip targets the unit portrait");
                 yield return null;
             }
             finally
@@ -669,6 +688,61 @@ namespace IMS.Tests.PlayMode
                     Assert.IsTrue(bars.GetActiveHpBarRect(0).Find("ShieldStrip").gameObject.activeInHierarchy);
                 }
                 yield return null;
+            }
+            finally
+            {
+                board.Dispose();
+                Object.Destroy(rootGo);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator UnitBars_FrontAndBackRanks_DoNotCollide()
+        {
+            var rootGo = new GameObject("UnitBarsRankTest");
+            var board = new BoardView3D(rootGo.transform);
+            var canvasGo = new GameObject("TestCanvas");
+            canvasGo.transform.SetParent(rootGo.transform, false);
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = board.Camera;
+            var bars = new UnitBars(canvasGo.transform);
+            try
+            {
+                Camera cam = board.Camera;
+                yield return null;
+                // Screen-space offsets in canvas units, so the case holds at any test resolution.
+                System.Func<Vector3, float, Vector3> up = (world, units) =>
+                {
+                    Vector3 s = cam.WorldToScreenPoint(world);
+                    s.y += units * canvas.scaleFactor;
+                    return cam.ScreenToWorldPoint(s);
+                };
+                Vector3 frontFoot = board.GetPlayerCellPosition(CellRef.Board(5));
+                Vector3 frontHead = up(frontFoot, 40f);
+                Vector3 backFoot = up(frontFoot, 52f); // right where the front troop's bar would be
+
+                foreach (bool backHasPlate in new[] { true, false })
+                {
+                    foreach (bool enemy in new[] { true, false })
+                    {
+                        bars.BeginFrame(draft: false);
+                        bars.PlaceUnitBar(cam, frontHead, Faction.Frost, 3, 70, 100, 3, enemy, 60f, false, frontFoot);
+                        bars.PlaceUnitBar(cam, up(backFoot, 40f), Faction.Ember, 2, 70, 100, 0, enemy, 60f, backHasPlate, backFoot);
+                        bars.EndFrame();
+                        bars.ReprojectAll(cam);
+
+                        var space = (RectTransform)bars.Container;
+                        Rect frontBar = GetLocalBounds(bars.GetActiveHpBarRect(0), space);
+                        Rect frontRank = GetLocalBounds(bars.GetActiveRankRect(0), space);
+                        Rect backRank = GetLocalBounds(bars.GetActiveRankRect(1), space);
+                        Assert.IsFalse(frontRank.Overlaps(backRank), "ranks collide");
+                        Assert.IsFalse(frontBar.Overlaps(backRank), "front health bar covers the rank behind");
+                        Assert.Less(frontRank.center.y, frontBar.center.y, "rank stays on the base, bar above the head");
+                        Assert.AreEqual(3, bars.GetActiveStarCount(0));
+                        Assert.AreEqual(backHasPlate ? 0 : 2, bars.GetActiveStarCount(1));
+                    }
+                }
             }
             finally
             {
