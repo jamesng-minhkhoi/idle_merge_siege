@@ -36,6 +36,7 @@ namespace IMS.View
     {
         private const float Width = 328f;
         private const float TextWidth = 304f;
+        private const float InfoVisualScale = 0.85f;
 
         private readonly UiKit _kit;
         private readonly Func<GameSession> _session;
@@ -402,11 +403,20 @@ namespace IMS.View
         {
             RectTransform rt = UiKit.Rect("InfoButton", parent);
             rt.sizeDelta = new Vector2(22f, 22f);
-            var plate = rt.gameObject.AddComponent<Image>();
+            // The press area is invisible and keeps the full square (and each caller's padding around it); the
+            // drawn octagon and letter are a smaller child that catches nothing.
+            var press = rt.gameObject.AddComponent<Image>();
+            press.color = new Color(0f, 0f, 0f, 0f);
+            press.raycastPadding = new Vector4(-6f, -6f, -6f, -6f);
+            RectTransform visual = UiKit.Rect("Visual", rt);
+            UiKit.Stretch(visual);
+            visual.localScale = new Vector3(InfoVisualScale, InfoVisualScale, 1f);
+            var plate = visual.gameObject.AddComponent<Image>();
             SiegePlate.Apply(plate, SiegePlate.InfoPlate);
-            plate.raycastPadding = new Vector4(-6f, -6f, -6f, -6f);
-            Text mark = kit.LabelIn(Full("I", rt), null, 14f, true, SiegePlate.Cream);
+            plate.raycastTarget = false;
+            Text mark = kit.LabelIn(Full("I", visual), null, 14f, true, SiegePlate.Cream);
             mark.rectTransform.offsetMin = mark.rectTransform.offsetMax = Vector2.zero;
+            mark.raycastTarget = false;
             mark.text = "i";
             var button = rt.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;

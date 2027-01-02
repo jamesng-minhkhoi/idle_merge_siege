@@ -127,6 +127,20 @@ namespace IMS.Tests.PlayMode
             yield return OpenDraft(11);
             Button info = Router.DraftHud.GetOfferInfoButton(0);
             var plate = (Image)info.targetGraphic;
+
+            // Drawn smaller than it is pressed: the root keeps its square and the shop's padding.
+            var root = (RectTransform)info.transform;
+            var press = info.GetComponent<Image>();
+            Assert.AreEqual(new Vector2(22f, 22f), root.rect.size);
+            Assert.AreEqual(Vector3.one, root.localScale);
+            Assert.AreEqual(new Vector4(-12f, -11f, -4f, -11f), press.raycastPadding);
+            Assert.IsTrue(press.raycastTarget);
+            Assert.AreEqual(0f, press.color.a);
+            Assert.AreNotSame(press, plate);
+            Assert.IsFalse(plate.raycastTarget);
+            Assert.AreEqual(0.85f, plate.rectTransform.localScale.x, 0.001f);
+            Assert.AreEqual(0.85f, plate.rectTransform.localScale.y, 0.001f);
+
             Sprite sprite = plate.sprite;
             Assert.AreEqual("pill_dark_info", sprite.name);
             // The fill, read from the middle of the drawn plate.
