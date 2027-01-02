@@ -59,6 +59,11 @@ namespace IMS.View
         private readonly bool _painted;
         private readonly RectTransform _trayBg;
         private BookTab _tab = BookTab.Troops;
+        /// <summary>Set by the router once the troop card exists.</summary>
+        public UnitInfoCard Info;
+        private readonly System.Collections.Generic.Dictionary<string, Button> _infoButtons = new System.Collections.Generic.Dictionary<string, Button>();
+        public Button GetUnitInfoButton(string unitId) { return _infoButtons.TryGetValue(unitId, out Button b) ? b : null; }
+
         private string _selectedUnitId = "E01";
         private string _selectedLookId = "frame_amber";
 
@@ -190,10 +195,19 @@ namespace IMS.View
                     badge.gameObject.SetActive(false);
 
                     string captured = uid;
-                    UiButton hit = Kit.PartButton(tgP, "unit_" + uid, cx - 45f, cy - 48f, 90f, 96f, () => { _selectedUnitId = captured; Refresh(); }, Shade.None, SfxCue.S13_Strap);
+                    HoldInspect hold = null;
+                    UiButton hit = Kit.PartButton(tgP, "unit_" + uid, cx - 45f, cy - 48f, 90f, 96f, () => { if (hold != null && hold.Consumed) return; _selectedUnitId = captured; Refresh(); }, Shade.None, SfxCue.S13_Strap);
                     hit.Art.sprite = null;
                     hit.Art.color = new Color(0f, 0f, 0f, 0f);
                     hit.Art = null;
+
+                    Func<UnitInfo?> subject = () => UnitInfo.Unit(captured);
+                    hold = UnitInfoCard.AddHold(hit.gameObject, () => Info, subject);
+                    Button infoButton = UnitInfoCard.AddButton(Kit, tgP, () => Info, subject);
+                    UiKit.Place((RectTransform)infoButton.transform, cx + 21f, cy - 45f, 21f, 21f);
+                    // About 44x44, inside this nest and clear of its middle.
+                    infoButton.GetComponent<Image>().raycastPadding = new Vector4(-20f, -20f, -3f, -3f);
+                    _infoButtons[uid] = infoButton;
 
                     _nests[i] = new UnitNestView
                     {

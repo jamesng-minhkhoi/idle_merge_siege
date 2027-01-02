@@ -9,6 +9,10 @@ tutorial.affinity,形状代表彼此的克制关系。
 tutorial.draft,每招募一名士兵就会更新选项。
 tutorial.pity,其中一个与你的士兵相同。
 tutorial.siege,幸存的士兵会打破封印。
+tutorial.target1,远程部队攻击最近的敌人。距离相同先攻同列。有前排部队时，攻击后排更费力。
+tutorial.target2,距离相同，没有同列敌人时，先前排，再坦克。
+tutorial.target3,目标倒下或出射程前不换。
+tutorial.target_ok,OK
 battle.start,开战
 battle.pause,暂停
 battle.field,野战
@@ -104,18 +108,18 @@ unit.F01,寒冰骑士
 unit.F02,冰霜女巫
 unit.F03,雪魔像
 unit.F04,凛冬之灵
-ability.E01,减轻最近友军受到的首次伤害。
+ability.E01,减轻身后友军（否则最近友军）首次受到的伤害。
 ability.E02,首次攻击更强。
 ability.E03,火焰还会灼伤目标旁边的敌人。
 ability.E04,飞向最远处的敌人。
-ability.G01,战斗每个阶段开始时获得护盾。
+ability.G01,生命低于一半时自我治疗一次。
 ability.G02,远距离强力攻击。
 ability.G03,治疗受伤最重的友军。
 ability.G04,减轻自己受到的首次伤害。
-ability.F01,野战开始时获得护盾。
-ability.F02,首次命中使敌人跳过一回合。
-ability.F03,同列没有友军时更强。
-ability.F04,为最虚弱的友军套上护盾。
+ability.F01,开场带护盾，可抵抗第一次寒冻。
+ability.F02,第1、5、9次攻击使敌人跳过一回合。
+ability.F03,开场时独占一列则更强。
+ability.F04,将最虚弱友军的护盾补到自身阶级+1。
 fort.GATE,琥珀之门
 fort.RUNE,符文要塞
 fort.TWIN,双子尖塔
@@ -151,3 +155,62 @@ battle.regen,"{0}轮：封印3, 6, 9轮回复1点"
 seal.left,左封印
 seal.right,右封印
 draft.points,{0} 点
+draft.single_type,只有一种部队
+reroll.ready,换部队 · 1/1
+reroll.free,免费
+reroll.used,已使用 · 0/1
+reroll.none,无新部队
+reroll.closed,招募已结束
+battle.shield_gain,+{0}
+battle.blocked,格挡
+battle.resisted,抵抗
+info.hp,生命 {0}
+info.atk,攻击 {0}
+info.range,射程 {0}
+info.shield,护盾 {0}
+info.skill,技能
+info.troops,部队
+info.later,稍后加入
+info.strong,{0} ×1.25
+info.weak,{0} ×0.80
+info.same,按该部队的攻击计算。同阵营×1.00。
+info.legend,部队攻击：顺向×1.25 · 逆向×0.80 · 同阵营×1.00
+info.synergy,同阵营2种部队：各护盾+1。3种定位：首次攻城+1。
+info.close,点外部或×关闭
+info.release,松开手指关闭
+info.hint,长按部队或点i查看详情。
+info.fort_prefers,堡垒偏好
+info.fort_changes,堡垒偏好每回合改变
+info.detail.E01,每阶段一次：首次伤害-2。
+info.detail.E02,首击：伤害+1。
+info.detail.E03,溅射：35%伤害。
+info.detail.G01,生命低于一半时一次：回复最大生命15%。
+info.detail.G03,每第3次行动：回复{0}。
+info.detail.G04,每阶段首次受击：伤害-2。
+info.detail.F01,开场护盾+2。仅在有护盾时抵挡首次冰冻。
+info.detail.F04,每第3次行动：护盾补至{0}，只补缺额。
+ftue.merge,拖动相同部队进行合并。
+ftue.deploy,把部队拖到亮起的格子。
+ftue.battle,点击战斗。
+ftue.recruit,点击部队招募（1点）。
+ftue.recruit_more,再招一个，然后合并。
+ftue.ready,队伍就绪，开战！
+ftue.claim,领地产出了金币，领取吧。
+ftue.formation,盾兵在前，法师在后。
+ftue.rule1,远程部队攻击最近的敌人。
+ftue.rule2,距离相同：同列优先，再前排，再坦克。
+ftue.rule3,目标倒下或出射程前不换。
+ftue.near,最近
+ftue.lane,同一列
+ftue.held,锁定
+ftue.scout,点 i 查看，点阵营选择。
+ftue.two_packs,现在选择两个阵营。
+ftue.reroll,可免费换一次部队。
+ftue.reroll_done,新的候选，点数不变。
+ftue.fort_double,堡垒偏好的阵营破印翻倍。
+ftue.synergy,同阵营两种部队：护盾+1。
+ftue.phoenix,凤凰攻击射程内最远的敌人。
+scout.counter_title,推荐克制
+scout.counter_chip,{0} · 敌人{1}
+scout.counter_none,尚无可用的克制阵营。
+scout.counter_locked,{0}在第{1}关解锁

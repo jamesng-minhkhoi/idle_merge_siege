@@ -9,6 +9,10 @@ tutorial.affinity,Les formes montrent qui bat qui.
 tutorial.draft,Recruter une troupe renouvelle les choix.
 tutorial.pity,L'une d'elles va avec tes troupes.
 tutorial.siege,Les troupes debout brisent le sceau.
+tutorial.target1,"Les tireurs visent l'ennemi le plus proche. À égalité, leur couloir d'abord. La troupe devant rend celle de derrière plus dure à viser."
+tutorial.target2,"Même distance, hors du couloir ? Première ligne, puis le tank."
+tutorial.target3,Un tireur garde sa cible jusqu'à sa chute ou sa sortie de portée.
+tutorial.target_ok,Compris
 battle.start,Combattre
 battle.pause,Pause
 battle.field,Bataille ouverte
@@ -104,18 +108,18 @@ unit.F01,Chevalier de Glace
 unit.F02,Sorcière de Givre
 unit.F03,Golem de Neige
 unit.F04,Esprit d'Hiver
-ability.E01,Adoucit le premier coup sur l'allié le plus proche.
+ability.E01,"Adoucit le 1er coup sur l'allié derrière, sinon le proche."
 ability.E02,Son premier coup est plus fort.
 ability.E03,Son feu touche aussi un voisin de la cible.
 ability.E04,Vole vers l'ennemi le plus éloigné.
-ability.G01,Commence chaque moitié du combat avec un bouclier.
+ability.G01,Se soigne une fois sous la moitié de sa vie.
 ability.G02,Frappe fort de loin.
 ability.G03,Soigne l'allié le plus blessé.
 ability.G04,Adoucit le premier coup subi.
-ability.F01,Commence la bataille ouverte avec un bouclier.
-ability.F02,Son premier coup fait passer un tour à l'ennemi.
-ability.F03,Plus fort sans allié dans sa colonne.
-ability.F04,Protège l'allié le plus faible avec un bouclier.
+ability.F01,Commence avec un bouclier qui peut résister au 1er gel.
+ability.F02,"Ses coups 1, 5, 9 font passer un tour à l'ennemi."
+ability.F03,Plus fort s'il commence seul dans sa colonne.
+ability.F04,Bouclier du plus faible rechargé : rang de l'Esprit + 1.
 fort.GATE,Porte d'Ambre
 fort.RUNE,Citadelle des Runes
 fort.TWIN,Flèches Jumelles
@@ -151,3 +155,62 @@ battle.regen,"Tour {0} · Sceau +1 aux tours 3, 6, 9"
 seal.left,Gauche
 seal.right,Droite
 draft.points,{0} points
+draft.single_type,Un seul type de troupe ici
+reroll.ready,Changer · 1/1
+reroll.free,Gratuit
+reroll.used,Utilisé · 0/1
+reroll.none,Aucune nouvelle troupe
+reroll.closed,Plus de recrues
+battle.shield_gain,+{0}
+battle.blocked,Bloqué
+battle.resisted,Résisté
+info.hp,PV {0}
+info.atk,ATQ {0}
+info.range,Portée {0}
+info.shield,Bouclier {0}
+info.skill,Talent
+info.troops,Troupes
+info.later,plus tard
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Ses propres coups. Même faction ×1,00."
+info.legend,"Coups : sens ×1,25 · inverse ×0,80 · même ×1,00"
+info.synergy,2 types d'une faction : +1 bouclier chacun. 3 rôles : +1 au 1er coup de siège.
+info.close,Touchez dehors ou × pour fermer
+info.release,Levez le doigt pour fermer
+info.hint,Maintenez une troupe ou touchez i.
+info.fort_prefers,Fort sensible à
+info.fort_changes,La préférence du fort change à chaque tour
+info.detail.E01,Une fois par phase : ce 1er coup fait 2 de moins.
+info.detail.E02,Premier coup : +1 dégât.
+info.detail.E03,Éclat : 35 % des dégâts.
+info.detail.G01,"Une fois, sous la moitié : soigne 15 % du max."
+info.detail.G03,Toutes les 3 actions : soigne {0}.
+info.detail.G04,1er coup de chaque phase : 2 de moins.
+info.detail.F01,+2 bouclier au début. Résiste au 1er gel seulement avec un bouclier.
+info.detail.F04,"Toutes les 3 actions : remplit un bouclier jusqu'à {0}, le manque seul."
+ftue.merge,Réunissez deux troupes pareilles.
+ftue.deploy,Glissez la troupe sur la case.
+ftue.battle,Touchez Combat.
+ftue.recruit,Touchez pour recruter (1 point).
+ftue.recruit_more,Recrutez-en une autre et fusionnez.
+ftue.ready,Armée prête. Au combat !
+ftue.claim,Vos terres rapportent. Récoltez.
+ftue.formation,"Garde devant, mage derrière."
+ftue.rule1,À distance : l'ennemi le plus proche.
+ftue.rule2,"Égalité ? Même couloir, sinon 1er rang, puis tank."
+ftue.rule3,La cible reste jusqu'à sa chute ou hors de portée.
+ftue.near,Le plus proche
+ftue.lane,Même couloir
+ftue.held,Maintenue
+ftue.scout,i pour lire. Touchez un clan pour choisir.
+ftue.two_packs,Choisissez maintenant deux clans.
+ftue.reroll,"Changez les troupes, 1 fois gratuit."
+ftue.reroll_done,"Nouvelles offres, mêmes points."
+ftue.fort_double,La faction voulue brise deux fois plus.
+ftue.synergy,Deux types d'une faction : +1 bouclier.
+ftue.phoenix,Le phénix vise le plus lointain à portée.
+scout.counter_title,Contres conseillés
+scout.counter_chip,{0} · ennemis : {1}
+scout.counter_none,Aucun clan ouvert ne les contre.
+scout.counter_locked,{0} : niveau {1}

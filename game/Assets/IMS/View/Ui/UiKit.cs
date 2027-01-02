@@ -696,6 +696,19 @@ namespace IMS.View
         internal static readonly Sprite Paper = Cut(Cream);
         internal static readonly Sprite Pine = Cut(Green);
         internal static readonly Sprite Banner = Cut(Green, true);
+        // Pine again, under the small "i". The name says it is a dark plate, so that the contrast check reads the
+        // letter against what is really behind it and not against the paper card further down.
+        internal static readonly Sprite InfoPlate = Named(Cut(Green), "pill_dark_info");
+
+        // Tutorial paper and its green ordinal. Named for the same contrast check as above.
+        internal static readonly Sprite TipPlate = Named(Cut(Cream), "card_tip");
+        internal static readonly Sprite BadgePlate = Named(Cut(Green), "pill_dark_badge");
+
+        private static Sprite Named(Sprite sprite, string name)
+        {
+            sprite.name = name;
+            return sprite;
+        }
         private static readonly Sprite Red = Cut(new Color32(165, 52, 43, 255));
 
         // Nine-slice keeps the rim and clipped corners constant at any label width.

@@ -9,6 +9,10 @@ tutorial.affinity,Le forme mostrano chi vince contro chi.
 tutorial.draft,Reclutare una truppa cambia le scelte.
 tutorial.pity,Una di queste si abbina alle tue truppe.
 tutorial.siege,Le truppe rimaste in piedi spezzano il sigillo.
+tutorial.target1,"Le truppe a distanza mirano al nemico più vicino. A parità, prima la propria corsia. La truppa davanti ostacola il bersaglio dietro."
+tutorial.target2,"Stessa distanza, fuori corsia? Fila davanti, poi il tank."
+tutorial.target3,Tiene il bersaglio finché cade o esce dalla gittata.
+tutorial.target_ok,Capito
 battle.start,Combatti
 battle.pause,Pausa
 battle.field,Battaglia campale
@@ -104,18 +108,18 @@ unit.F01,Cavaliere di Ghiaccio
 unit.F02,Strega del Gelo
 unit.F03,Golem di Neve
 unit.F04,Spirito d'Inverno
-ability.E01,Attenua il primo colpo sull'alleato più vicino.
+ability.E01,"Attenua il 1° colpo sull'alleato dietro, o sul più vicino."
 ability.E02,Il suo primo colpo è più forte.
 ability.E03,Il suo fuoco colpisce anche un vicino del bersaglio.
 ability.E04,Vola verso il nemico più lontano.
-ability.G01,Inizia ogni metà dello scontro con uno scudo.
+ability.G01,Si cura una volta sotto metà salute.
 ability.G02,Colpisce forte da lontano.
 ability.G03,Cura l'alleato più ferito.
 ability.G04,Attenua il primo colpo che subisce.
-ability.F01,Inizia la battaglia campale con uno scudo.
-ability.F02,Il suo primo colpo fa saltare il turno al nemico.
-ability.F03,Più forte senza alleati nella sua colonna.
-ability.F04,Protegge con uno scudo l'alleato più debole.
+ability.F01,Inizia con uno scudo che può resistere al primo gelo.
+ability.F02,"I colpi 1, 5 e 9 fanno saltare il turno al nemico."
+ability.F03,Più forte se inizia solo nella sua colonna.
+ability.F04,Ricarica lo scudo del più debole: grado dello Spirito + 1.
 fort.GATE,Porta d'Ambra
 fort.RUNE,Cittadella delle Rune
 fort.TWIN,Guglie Gemelle
@@ -151,3 +155,62 @@ battle.regen,"Turno {0} · Sigillo +1 ai turni 3, 6, 9"
 seal.left,Sinistro
 seal.right,Destro
 draft.points,{0} punti
+draft.single_type,Qui c'è un solo tipo di truppa
+reroll.ready,Cambia truppe · 1/1
+reroll.free,Gratis
+reroll.used,Usato · 0/1
+reroll.none,Nessuna nuova truppa
+reroll.closed,Reclute finite
+battle.shield_gain,+{0}
+battle.blocked,Bloccato
+battle.resisted,Resistito
+info.hp,PS {0}
+info.atk,ATT {0}
+info.range,Gittata {0}
+info.shield,Scudo {0}
+info.skill,Abilità
+info.troops,Truppe
+info.later,più avanti
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"I suoi colpi. Stessa fazione ×1,00."
+info.legend,"Colpi: avanti ×1,25 · indietro ×0,80 · uguale ×1,00"
+info.synergy,2 tipi di una fazione: +1 scudo ciascuno. 3 ruoli: +1 primo colpo d'assedio.
+info.close,Tocca fuori o × per chiudere
+info.release,Alza il dito per chiudere
+info.hint,Tieni premuta una truppa o tocca i.
+info.fort_prefers,Il forte teme
+info.fort_changes,La preferenza del forte cambia ogni turno
+info.detail.E01,Una volta per fase: il primo colpo fa 2 in meno.
+info.detail.E02,Primo colpo: +1 danno.
+info.detail.E03,Colpo ad area: 35% del danno.
+info.detail.G01,"Una volta, sotto metà PS: cura il 15% del max."
+info.detail.G03,Ogni 3ª azione: cura {0}.
+info.detail.G04,Primo colpo di ogni fase: 2 in meno.
+info.detail.F01,+2 scudo all'inizio. Resiste al primo gelo solo con lo scudo.
+info.detail.F04,"Ogni 3ª azione: riempie uno scudo fino a {0}, solo il mancante."
+ftue.merge,Unisci due truppe uguali.
+ftue.deploy,Porta la truppa sulla casella.
+ftue.battle,Tocca Battaglia.
+ftue.recruit,Tocca per reclutare (1 punto).
+ftue.recruit_more,Reclutane un'altra e unisci.
+ftue.ready,Esercito pronto. In battaglia!
+ftue.claim,Le tue terre rendono. Raccogli.
+ftue.formation,"Guardia davanti, mago dietro."
+ftue.rule1,Da lontano: colpiscono il più vicino.
+ftue.rule2,"Pari? Stessa corsia, poi prima fila, poi tank."
+ftue.rule3,Tiene il bersaglio finché cade o esce dal raggio.
+ftue.near,Più vicino
+ftue.lane,Stessa corsia
+ftue.held,Mantenuto
+ftue.scout,i per leggere. Tocca un gruppo per sceglierlo.
+ftue.two_packs,Ora scegli due gruppi.
+ftue.reroll,Cambia le truppe gratis una volta.
+ftue.reroll_done,"Nuove offerte, stessi punti."
+ftue.fort_double,La fazione richiesta rompe il doppio.
+ftue.synergy,"Due tipi, una fazione: +1 scudo."
+ftue.phoenix,La fenice colpisce il più lontano a tiro.
+scout.counter_title,Contromosse consigliate
+scout.counter_chip,{0} · nemici: {1}
+scout.counter_none,Nessun gruppo aperto li contrasta.
+scout.counter_locked,{0}: dal livello {1}

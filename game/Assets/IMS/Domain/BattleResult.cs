@@ -117,9 +117,10 @@ namespace IMS.Domain
         public static BattleResult Run(
             ContentCatalog catalog,
             NodeDef node,
-            IReadOnlyList<SquadInit> playerSquads)
+            IReadOnlyList<SquadInit> playerSquads,
+            CombatProfile profile = null)
         {
-            FieldResult field = FieldSim.Run(catalog, node, playerSquads);
+            FieldResult field = FieldSim.Run(catalog, node, playerSquads, profile);
             var combinedEvents = new List<BattleEvent>(field.Events);
 
             bool siegeWon = false;
@@ -139,7 +140,8 @@ namespace IMS.Domain
                     node.Seed,
                     survivors,
                     field.PlayerRoleSynergyActive,
-                    catalog.FortPhase2TickCap);
+                    catalog.FortPhase2TickCap,
+                    profile);
 
                 siegeWon = siege.Won;
                 siegeBeats = siege.BeatsElapsed;
@@ -193,7 +195,7 @@ namespace IMS.Domain
                 combinedEvents);
         }
 
-        public static BattleResult RunFromDraft(ContentCatalog catalog, DraftSession draft)
+        public static BattleResult RunFromDraft(ContentCatalog catalog, DraftSession draft, CombatProfile profile = null)
         {
             List<DraftSquad> deployed = draft.GetDeployedBoardSquads();
             var init = new List<SquadInit>(deployed.Count);
@@ -202,7 +204,7 @@ namespace IMS.Domain
                 DraftSquad s = deployed[i];
                 init.Add(new SquadInit(s.Id, s.UnitId, s.Tier, s.Cell.Index));
             }
-            return Run(catalog, draft.Node, init);
+            return Run(catalog, draft.Node, init, profile);
         }
     }
 }

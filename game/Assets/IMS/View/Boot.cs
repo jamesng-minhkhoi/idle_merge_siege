@@ -155,7 +155,11 @@ namespace IMS.View
                 _guide,
                 () => _session,
                 SaveNow,
-                labels => new BattlePlaybackController(_board, labels, _text));
+                labels => new BattlePlaybackController(_board, labels, _text)
+                {
+                    CueText = (key, amount) => _localization.T(key, amount),
+                    PrefersReducedMotion = () => _settings.ReducedMotion
+                });
             _router.SetMapBanner(_bootBanner);
             _router.RefreshAll();
 

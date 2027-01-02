@@ -145,6 +145,8 @@ namespace IMS.Tests.PlayMode
                 }
 
                 Assert.AreEqual(GameState.Draft, boot.Session.State, "Expected Draft on " + nodeId);
+                // The rule card never blocks; before fort 6 it is never there at all.
+                if (level < TargetingDemoCard.FirstLevel) Assert.IsFalse(boot.Router.TargetingDemo.IsVisible, nodeId);
 
                 int attempt = 0;
                 while (attempt < 4)
@@ -280,6 +282,7 @@ namespace IMS.Tests.PlayMode
             Assert.AreEqual("L001", boot.Session.CurrentNode.Id);
 
             // 2. Field mid-tick
+            Assert.IsFalse(boot.Router.TargetingDemo.IsVisible, "fort 1 starts straight on the merge lesson");
             DragCellViaPointer(boot, CellRef.Reserve(1), CellRef.Reserve(0));
             DragCellViaPointer(boot, CellRef.Reserve(0), CellRef.Board(1));
             boot.Router.DraftBattleButton.onClick.Invoke();
@@ -371,6 +374,7 @@ namespace IMS.Tests.PlayMode
             {
                 if (battle == 1)
                 {
+                    Assert.IsFalse(boot.Router.TargetingDemo.IsVisible, "fort 1 starts straight on the merge lesson");
                     DragCellViaPointer(boot, CellRef.Reserve(1), CellRef.Reserve(0));
                     DragCellViaPointer(boot, CellRef.Reserve(0), CellRef.Board(1));
                 }

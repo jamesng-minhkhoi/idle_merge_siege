@@ -49,7 +49,8 @@ namespace IMS.Domain
             long nodeSeed,
             IReadOnlyList<Combatant> survivors,
             bool roleSynergyActive,
-            int maxBeats = MaxBeats)
+            int maxBeats = MaxBeats,
+            CombatProfile profile = null)
         {
             var events = new List<BattleEvent>();
             var ordered = new List<Combatant>();
@@ -86,7 +87,8 @@ namespace IMS.Domain
             {
                 Combatant c = ordered[i];
                 c.ResetPhaseFlags();
-                if (string.Equals(c.Unit.Id, "G01", StringComparison.Ordinal))
+                if (string.Equals(c.Unit.Id, "G01", StringComparison.Ordinal)
+                    && (profile == null || profile.TreantHealPermille == 0))
                 {
                     c.Shield += 2;
                     events.Add(new BattleEvent(BattleEventType.Shield, BattlePhase.Siege, 0, c.Id, c.Id, 2, c.Hp, "Roots"));

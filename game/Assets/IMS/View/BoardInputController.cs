@@ -93,6 +93,7 @@ namespace IMS.View
         public int ActivePointerId { get { return _activePointerId; } }
         public CellRef? SelectedCell { get { return _selectedCell; } }
         public int? InspectedUnitId { get { return _inspectedUnitId; } }
+        public Vector2 DownScreenPos { get { return _downScreenPos; } }
 
         public void SetInspectedUnitForTour(int? unitId)
         {
@@ -217,8 +218,18 @@ namespace IMS.View
             {
                 return;
             }
+            // Once a press has become a hold it stays one: no drag, and the release does nothing.
+            if (_inspectedUnitId.HasValue)
+            {
+                return;
+            }
             if (!_hasSquadOnDown)
             {
+                float moveScale = _getCanvasScale != null ? Mathf.Max(0.5f, _getCanvasScale()) : 1f;
+                if ((screenPos - _downScreenPos).magnitude >= Mathf.Max(DragThresholdPixels, 10f * moveScale))
+                {
+                    _holdCandidateUnitId = -1;
+                }
                 return;
             }
             if (_isBlockedByModal != null && _isBlockedByModal())

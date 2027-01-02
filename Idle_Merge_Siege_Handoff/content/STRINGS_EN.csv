@@ -9,6 +9,10 @@ tutorial.affinity,Shapes show who is strong against whom.,54,each faction has a 
 tutorial.draft,Recruiting one troop changes the choices.,54,the three offers are renewed after each recruit
 tutorial.pity,One of these matches your troops.,44,
 tutorial.siege,Troops still standing break the seal.,50,seal = magic seal on the fort gate
+tutorial.target1,"Later, ranged troops aim at the nearest enemy. Only on a tie: same lane first. A front troop makes the one behind harder to reach.",135,targeting trial card on level 1
+tutorial.target2,"Same distance, no lane match? Front row first, then the tank.",70,targeting trial card on level 2
+tutorial.target3,A ranged troop keeps its target until it falls or leaves range.,70,targeting trial card on level 3
+tutorial.target_ok,Got it,12,closes the targeting card
 battle.start,Fight,14,"button, starts the battle"
 battle.pause,Pause,14,name read by screen readers
 battle.field,Field battle,22,short banner: first half of a battle
@@ -104,18 +108,18 @@ unit.F01,Ice Knight,22,
 unit.F02,Frost Witch,22,
 unit.F03,Snow Golem,22,
 unit.F04,Winter Spirit,22,
-ability.E01,Softens the first hit on the nearest friend.,60,once in each half of the battle
+ability.E01,"Softens a first hit on the friend behind, or the nearest.",60,once in each half of the battle
 ability.E02,Its first hit is stronger.,60,
 ability.E03,Its fire also hurts a neighbour of the target.,60,
 ability.E04,Flies at the enemy furthest back.,60,
-ability.G01,Starts each part of the battle with a shield.,60,
+ability.G01,Heals itself once when below half health.,60,
 ability.G02,Hits hard from a distance.,60,
 ability.G03,Heals the friend who is hurt most.,60,every third action
 ability.G04,Softens the first hit it takes.,60,
-ability.F01,Starts the field battle with a shield.,60,
-ability.F02,Its first hit makes the enemy miss a turn.,60,
-ability.F03,Stronger with no friend in its column.,60,
-ability.F04,Shields the weakest friend.,60,every third action
+ability.F01,Starts with a shield that can stop the first chill.,60,
+ability.F02,"Its hits 1, 5, 9 and so on make the enemy miss a turn.",60,
+ability.F03,Stronger if it starts the battle alone in its column.,60,
+ability.F04,Refills the weakest friend's shield to Spirit rank + 1.,60,every third action
 fort.GATE,Amber Gate,24,
 fort.RUNE,Rune Citadel,24,
 fort.TWIN,Twin Spires,24,
@@ -151,3 +155,62 @@ battle.regen,"Beat {0} · Seal regrows by 1 on 3, 6, 9",60,
 seal.left,Left seal,24,
 seal.right,Right seal,24,
 draft.points,{0} points,24,
+draft.single_type,Only one troop type here,34,shown beside the only recruit card
+reroll.ready,Swap troops · 1/1,24,free shop reroll button
+reroll.free,Free,12,second line of the reroll button
+reroll.used,Used · 0/1,18,reroll already spent
+reroll.none,No new troops,24,reroll would bring nothing new
+reroll.closed,No recruits left,24,shop is closed
+battle.shield_gain,+{0},12,floater when a troop gains shield
+battle.blocked,Blocked,16,floater when a one-hit armour or guard cut damage
+battle.resisted,Resisted,16,floater when a chill is resisted
+info.hp,HP {0},12,troop card
+info.atk,ATK {0},12,troop card
+info.range,Range {0},14,"troop card, in squares"
+info.shield,Shield {0},16,troop card
+info.skill,Skill,18,heading
+info.troops,Troops,18,heading on a pack card
+info.later,later,18,after a troop name: not joined yet
+info.strong,{0} ×1.25,30,shown troop hits this faction harder
+info.weak,{0} ×0.80,30,shown troop hits this faction softer
+info.same,Its own hits. Same faction ×1.00.,60,troop card matchup caption
+info.legend,Troop hits: forward ×1.25 · back ×0.80 · same ×1.00,60,under the affinity chain
+info.synergy,2 troop types of one faction: +1 shield each. 3 roles: +1 first siege hit.,100,from fort 12
+info.close,Tap outside or × to close,40,pinned card
+info.release,Lift your finger to close,40,held preview
+info.hint,Hold a troop or tap i to read about it.,46,one-time shop tip
+info.fort_prefers,Fort prefers,22,"RUNE / CRYSTAL, followed by a faction and ×2"
+info.fort_changes,The fort's preference changes every round,50,CRYSTAL
+info.detail.E01,Once each phase: that first hit does 2 less.,70,exact rule
+info.detail.E02,First hit: +1 damage.,60,exact rule
+info.detail.E03,Splash: 35% damage.,60,exact rule
+info.detail.G01,"Once, below half HP: heals 15% of max HP.",70,exact rule
+info.detail.G03,Every 3rd action: heals {0}.,60,{0} = heal at this rank
+info.detail.G04,First hit each phase: 2 less.,60,exact rule
+info.detail.F01,+2 shield at start. Resists the first chill only if shielded when hit.,80,exact rule
+info.detail.F04,Every 3rd action: fills a shield up to {0}; only the missing amount.,80,{0} = shield cap at this rank
+ftue.merge,Drag matching troops together.,60,fort 1 strip
+ftue.deploy,Drag the troop to the lit tile.,60,fort 1 strip
+ftue.battle,Tap Battle.,60,fort 1 strip
+ftue.recruit,Tap a troop to recruit (1 credit).,60,fort 3 strip
+ftue.recruit_more,"Recruit another, then merge.",60,fort 3 strip
+ftue.ready,Army ready. Start the battle!,60,fort 3 strip
+ftue.claim,Your land earned coins. Collect them.,60,"map note, fort 4"
+ftue.formation,"Guard in front, mage behind.",60,fort 6 strip
+ftue.rule1,Ranged troops hit the nearest enemy.,90,rule card
+ftue.rule2,"Equal distance? Same lane, else front row, then tank.",90,rule card
+ftue.rule3,It keeps that target until it falls or leaves range.,90,rule card
+ftue.near,Nearest,20,rule card diagram
+ftue.lane,Same lane,20,rule card diagram
+ftue.held,Held,20,rule card diagram
+ftue.scout,Tap i to read. Tap a pack to choose.,60,"scout note, fort 8"
+ftue.two_packs,Now choose two packs.,60,"scout note, fort 11"
+ftue.reroll,Swap troops once for free.,60,fort 9 strip
+ftue.reroll_done,"New offers, same credits.",60,after the free reroll
+ftue.fort_double,The fort's faction breaks the seal twice as fast.,60,rune fort note
+ftue.synergy,"Two troop types, one faction: +1 shield.",60,synergy note
+ftue.phoenix,Phoenix strikes the farthest enemy in reach.,60,Phoenix note
+scout.counter_title,Suggested counters,28,scout strip heading
+scout.counter_chip,{0} · foes: {1},32,"faction, then number of enemy squads it counters"
+scout.counter_none,No open pack counters these foes.,50,no open pack counters these enemies
+scout.counter_locked,{0} unlocks at level {1},40,"locked faction, then its unlock level"

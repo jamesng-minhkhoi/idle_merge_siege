@@ -454,6 +454,166 @@ namespace IMS.Tests.EditMode
             Assert.AreEqual(0, BattleResult.ComputeStars(false, false, 0, 0, 4));
         }
 
+        // --- Targeting trial: normal ranged attacks ----------------------------------------------------------------
+
+        // Level 1 has no synergy. G02 has range 3 and attack 5.
+        private static FieldResult Duel(SquadInit[] players, SquadInit[] enemies)
+        {
+            return FieldSim.Run(TestContentHelper.LoadCatalog(), 1, players, enemies);
+        }
+
+        private static int FirstTarget(FieldResult field, int sourceId)
+        {
+            for (int i = 0; i < field.Events.Count; i++)
+            {
+                BattleEvent e = field.Events[i];
+                if (e.Type == BattleEventType.Attack && e.SourceId == sourceId) return e.TargetId;
+            }
+            return 0;
+        }
+
+        private static int SlotHit(string unitA, int slotA, string unitB, int slotB, int shooterSlot, bool swapIds)
+        {
+            var enemies = new[]
+            {
+                new SquadInit(swapIds ? 1002 : 1001, unitA, 1, slotA),
+                new SquadInit(swapIds ? 1001 : 1002, unitB, 1, slotB)
+            };
+            int id = FirstTarget(Duel(new[] { new SquadInit(1, "G02", 1, shooterSlot) }, enemies), 1);
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (enemies[i].Id == id) return enemies[i].Slot;
+            }
+            return -1;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RangedTie_FrontRow_Tank_ThenScreenLeft_IgnoresIds(bool swapIds)
+        {
+            // Shooter in lane 1; every pair below is at distance 2.
+            Assert.AreEqual(0, SlotHit("G04", 0, "G04", 2, 1, swapIds), "screen-left column");
+            Assert.AreEqual(2, SlotHit("G04", 0, "G01", 2, 1, swapIds), "tank before column order");
+            Assert.AreEqual(2, SlotHit("G01", 4, "G04", 2, 1, swapIds), "front row before tank role");
+        }
+
+        [Test]
+        public void Ranged_NearestWins_AndAFrontSquadShieldsTheOneBehind()
+        {
+            var enemies = new[]
+            {
+                new SquadInit(1001, "G04", 1, 5), // lane 1 rear, shielded: dist 2
+                new SquadInit(1002, "G04", 1, 1)  // lane 1 front: dist 1
+            };
+            Assert.AreEqual(1002, FirstTarget(Duel(new[] { new SquadInit(1, "G02", 1, 1) }, enemies), 1));
+        }
+
+        // Synthetic squads (100 HP, 1 attack) so that nobody dies and positions alone decide.
+        private static ContentCatalog LockCatalog()
+        {
+            ContentCatalog catalog = TestContentHelper.LoadCatalog();
+            var units = new List<UnitDef>(catalog.Units);
+            units.Add(new UnitDef("T_SHOOT", Faction.Ember, "Shooter", UnitRole.Ranged, 100, 1, 3, "", ""));
+            units.Add(new UnitDef("T_WALK", Faction.Ember, "Walker", UnitRole.Melee, 100, 1, 1, "", ""));
+            units.Add(new UnitDef("T_WEAK", Faction.Ember, "Weak", UnitRole.Ranged, 1, 1, 3, "", ""));
+            units.Add(new UnitDef("T_SHORT", Faction.Ember, "Short", UnitRole.Ranged, 100, 1, 2, "", ""));
+            return new ContentCatalog(
+                catalog.ContentVersion, units, new List<TierDef>(catalog.Tiers), catalog.Affinity,
+                new List<FortDef>(catalog.Forts), catalog.FortPhase2TickCap, new List<NodeDef>(catalog.Nodes),
+                catalog.Economy, catalog.FixedOffers, catalog.PlayerTierMaxAtLaunch, new Dictionary<int, int>());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RangedLock_HoldsWhenAnotherEnemyBecomesCloser(bool shooterIsEnemy)
+        {
+            int shooter = shooterIsEnemy ? 1001 : 1;
+            int held = shooterIsEnemy ? 1 : 1001;
+            int walker = held + 1;
+            var one = new[] { new SquadInit(shooter, "T_SHOOT", 1, 0) };
+            // The walker moves from lane 3 in front of the held squad, which is then farther (3) than the walker (2).
+            var two = new[] { new SquadInit(held, "T_SHOOT", 1, 5), new SquadInit(walker, "T_WALK", 1, 3) };
+            FieldResult field = FieldSim.Run(LockCatalog(), 1, shooterIsEnemy ? two : one, shooterIsEnemy ? one : two);
+
+            for (int tick = 1; tick <= FieldSim.MaxTicks; tick++)
+            {
+                Assert.IsNotNull(FindEvent(field.Events, BattleEventType.Attack, tick, shooter, held), "tick " + tick);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RangedPursuit_OutOfRangeTie_IgnoresIds(bool swapIds)
+        {
+            // The shooter stands behind its own front squad, so lanes 0 and 2 are both at distance 3 > range 2.
+            // It must walk toward screen-left (slot 4), whichever enemy has the lower ID.
+            FieldResult field = FieldSim.Run(
+                LockCatalog(),
+                1,
+                new[] { new SquadInit(1, "T_SHORT", 1, 5), new SquadInit(2, "T_WALK", 1, 1) },
+                new[]
+                {
+                    new SquadInit(swapIds ? 1002 : 1001, "T_SHOOT", 1, 0),
+                    new SquadInit(swapIds ? 1001 : 1002, "T_SHOOT", 1, 2)
+                });
+            BattleEvent step = FindEvent(field.Events, BattleEventType.Step, 1, 1, 1);
+            Assert.IsNotNull(step);
+            Assert.AreEqual(4, step.Amount);
+        }
+
+        [Test]
+        public void RangedLock_HoldsThroughChill()
+        {
+            // F02 chills the shooter on tick 1. By tick 3 the walker is closer (2) than the held squad (3).
+            FieldResult field = FieldSim.Run(
+                LockCatalog(),
+                1,
+                new[] { new SquadInit(1, "T_SHOOT", 1, 0) },
+                new[]
+                {
+                    new SquadInit(1001, "T_SHOOT", 1, 5),
+                    new SquadInit(1002, "T_WALK", 1, 3),
+                    new SquadInit(1003, "F02", 1, 6)
+                });
+            Assert.IsNotNull(FindEvent(field.Events, BattleEventType.Attack, 1, 1, 1001));
+            Assert.IsNotNull(FindEvent(field.Events, BattleEventType.Skip, 2, 1, 1));
+            Assert.IsNotNull(FindEvent(field.Events, BattleEventType.Attack, 3, 1, 1001));
+        }
+
+        [Test]
+        public void RangedLock_RetargetsWhenOutOfRange()
+        {
+            // The walker steps in front of the held rear squad, which moves out of reach (distance 4 > range 3).
+            FieldResult field = FieldSim.Run(
+                LockCatalog(),
+                1,
+                new[] { new SquadInit(1, "T_SHOOT", 1, 0) },
+                new[] { new SquadInit(1001, "T_SHOOT", 1, 6), new SquadInit(1002, "T_WALK", 1, 3) });
+            Assert.IsNotNull(FindEvent(field.Events, BattleEventType.Attack, 1, 1, 1001));
+            Assert.IsNotNull(FindEvent(field.Events, BattleEventType.Attack, 2, 1, 1002));
+        }
+
+        [Test]
+        public void RangedLock_RetargetsWhenTargetDies()
+        {
+            FieldResult field = FieldSim.Run(
+                LockCatalog(),
+                1,
+                new[] { new SquadInit(1, "T_SHOOT", 1, 1) },
+                new[] { new SquadInit(1001, "T_SHOOT", 1, 2), new SquadInit(1002, "T_WEAK", 1, 0) });
+            Assert.IsNotNull(FindEvent(field.Events, BattleEventType.Attack, 1, 1, 1002));
+            Assert.IsNotNull(FindEvent(field.Events, BattleEventType.Attack, 2, 1, 1001));
+        }
+
+        [Test]
+        public void Targeting_MeleeAndPhoenix_KeepLowestIdTie()
+        {
+            // Equal distance, IDs opposite to screen order: the old rule still picks the lowest ID.
+            var enemies = new[] { new SquadInit(1001, "G04", 1, 2), new SquadInit(1002, "G04", 1, 0) };
+            Assert.AreEqual(1001, FirstTarget(Duel(new[] { new SquadInit(1, "E04", 1, 1) }, enemies), 1));
+            Assert.AreEqual(1002, FirstTarget(Duel(new[] { new SquadInit(1, "G02", 1, 1) }, enemies), 1));
+        }
+
         private static BattleEvent FindEvent(
             IReadOnlyList<BattleEvent> events,
             BattleEventType type,

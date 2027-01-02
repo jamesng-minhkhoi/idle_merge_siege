@@ -9,6 +9,10 @@ tutorial.affinity,"Kształty pokazują, kto ma nad kim przewagę."
 tutorial.draft,Rekrutacja zmienia dostępne wybory.
 tutorial.pity,Jeden z nich pasuje do twoich oddziałów.
 tutorial.siege,Ocalałe oddziały kruszą pieczęć.
+tutorial.target1,"Później strzelcy celują w najbliższego wroga. Tylko przy remisie najpierw ten sam tor. Przedni utrudnia dosięgnięcie tego z tyłu."
+tutorial.target2,"Ta sama odległość, nikt na torze? Najpierw przedni rząd, potem tank."
+tutorial.target3,"Strzelec trzyma cel, aż ten padnie lub wyjdzie z zasięgu."
+tutorial.target_ok,Rozumiem
 battle.start,Walcz
 battle.pause,Pauza
 battle.field,Bitwa w polu
@@ -104,18 +108,18 @@ unit.F01,Lodowy Rycerz
 unit.F02,Wiedźma Mrozu
 unit.F03,Śnieżny Golem
 unit.F04,Duch Zimy
-ability.E01,Osłabia pierwszy cios w najbliższego sojusznika.
+ability.E01,"Osłabia 1. cios w sojusznika z tyłu, inaczej najbliższego."
 ability.E02,Jego pierwszy cios jest silniejszy.
 ability.E03,Jego ogień rani też sąsiada celu.
 ability.E04,Leci do najdalszego wroga.
-ability.G01,Zaczyna każdą część bitwy z tarczą.
+ability.G01,"Raz leczy się, gdy ma mniej niż pół zdrowia."
 ability.G02,Bije mocno z daleka.
 ability.G03,Leczy najbardziej rannego sojusznika.
 ability.G04,Osłabia pierwszy otrzymany cios.
-ability.F01,Zaczyna bitwę w polu z tarczą.
-ability.F02,Pierwszy cios zabiera wrogowi turę.
-ability.F03,Silniejszy bez sojusznika w kolumnie.
-ability.F04,Daje tarczę najsłabszemu sojusznikowi.
+ability.F01,"Zaczyna z tarczą, która może odeprzeć pierwszy chłód."
+ability.F02,"Ciosy 1, 5 i 9 zabierają wrogowi turę."
+ability.F03,"Silniejszy, gdy zaczyna sam w kolumnie."
+ability.F04,Uzupełnia tarczę najsłabszego do: ranga Ducha + 1.
 fort.GATE,Bursztynowa Brama
 fort.RUNE,Cytadela Run
 fort.TWIN,Bliźniacze Iglice
@@ -151,3 +155,62 @@ battle.regen,"Tura {0} · Pieczęć odzyskuje 1 w 3, 6, 9"
 seal.left,Lewa
 seal.right,Prawa
 draft.points,{0} pkt
+draft.single_type,Tu jest tylko jeden rodzaj wojsk
+reroll.ready,Nowe wojska · 1/1
+reroll.free,Za darmo
+reroll.used,Użyte · 0/1
+reroll.none,Brak nowych wojsk
+reroll.closed,Koniec rekrutów
+battle.shield_gain,+{0}
+battle.blocked,Blok
+battle.resisted,Odparte
+info.hp,PŻ {0}
+info.atk,ATK {0}
+info.range,Zasięg {0}
+info.shield,Tarcza {0}
+info.skill,Umiejętność
+info.troops,Oddziały
+info.later,później
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Jej ciosy. Ta sama frakcja ×1,00."
+info.legend,"Ciosy: zgodnie ×1,25 · wstecz ×0,80 · równe ×1,00"
+info.synergy,2 typy jednej frakcji: +1 tarczy każdy. 3 role: +1 pierwszy cios oblężenia.
+info.close,"Dotknij obok lub ×, by zamknąć"
+info.release,"Unieś palec, aby zamknąć"
+info.hint,Przytrzymaj oddział lub dotknij i.
+info.fort_prefers,Twierdza: słabość
+info.fort_changes,Słabość twierdzy zmienia się co rundę
+info.detail.E01,Raz na etap: pierwszy cios słabszy o 2.
+info.detail.E02,Pierwszy cios: +1 obrażeń.
+info.detail.E03,Rozprysk: 35% obrażeń.
+info.detail.G01,"Raz, poniżej połowy: leczy 15% maks. PŻ."
+info.detail.G03,Co 3. akcję: leczy {0}.
+info.detail.G04,Pierwszy cios etapu: o 2 mniej.
+info.detail.F01,+2 tarczy na start. Opiera się 1. zmrożeniu tylko z tarczą.
+info.detail.F04,"Co 3. akcję: uzupełnia tarczę do {0}, tylko brakujące."
+ftue.merge,Połącz dwa takie same oddziały.
+ftue.deploy,Przeciągnij oddział na pole.
+ftue.battle,Dotknij przycisku walki.
+ftue.recruit,"Dotknij, by zwerbować (1 punkt)."
+ftue.recruit_more,Zwerbuj drugi i połącz.
+ftue.ready,Armia gotowa. Do walki!
+ftue.claim,Twoje ziemie dały monety. Zbierz.
+ftue.formation,"Tarcza z przodu, mag z tyłu."
+ftue.rule1,Dystansowi biją najbliższego wroga.
+ftue.rule2,"Remis? Ten sam tor, potem przód, potem tank."
+ftue.rule3,"Trzyma cel, aż padnie lub wyjdzie z zasięgu."
+ftue.near,Najbliższy
+ftue.lane,Ten sam tor
+ftue.held,Trzymany
+ftue.scout,"i: czytaj. Dotknij grupy, by wybrać."
+ftue.two_packs,Teraz wybierz dwie grupy.
+ftue.reroll,Raz za darmo wymień oddziały.
+ftue.reroll_done,"Nowe oferty, te same punkty."
+ftue.fort_double,Wybrana frakcja łamie pieczęć podwójnie.
+ftue.synergy,Dwa typy jednej frakcji: +1 tarczy.
+ftue.phoenix,Feniks bije najdalszego w zasięgu.
+scout.counter_title,Polecane kontry
+scout.counter_chip,{0} · wrogów: {1}
+scout.counter_none,Otwarte grupy ich nie kontrują.
+scout.counter_locked,{0}: od poziomu {1}

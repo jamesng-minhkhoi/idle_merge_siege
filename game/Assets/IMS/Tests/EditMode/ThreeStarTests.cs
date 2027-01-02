@@ -43,7 +43,7 @@ namespace IMS.Tests.EditMode
                     var result = move.IsBuy ? draft.Buy(move.OfferIndex) : draft.MoveOrMerge(move.From, move.To);
                     Assert.IsTrue(result.Success, node.Id + " " + result.Message);
                 }
-                if (BattleRunner.RunFromDraft(catalog, draft).Stars == 3) return true;
+                if (BattleRunner.RunFromDraft(catalog, draft, CombatProfile.QaV1).Stars == 3) return true;
             }
             return false;
         }
