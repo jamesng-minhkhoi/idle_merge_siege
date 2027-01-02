@@ -164,3 +164,28 @@ reroll.closed,Rekrutan habis
 battle.shield_gain,+{0}
 battle.blocked,Ditahan
 battle.resisted,Kebal
+info.hp,HP {0}
+info.atk,ATK {0}
+info.range,Jarak {0}
+info.shield,Perisai {0}
+info.skill,Keahlian
+info.troops,Pasukan
+info.later,nanti
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Serangannya. Faksi sama ×1,00."
+info.legend,"Serangan: maju ×1,25 · balik ×0,80 · sama ×1,00"
+info.synergy,2 jenis satu faksi: +1 perisai masing-masing. 3 peran: +1 serangan kepung pertama.
+info.close,Ketuk luar atau × untuk tutup
+info.release,Angkat jari untuk menutup
+info.hint,Tahan pasukan atau ketuk i.
+info.fort_prefers,Benteng memilih
+info.fort_changes,Pilihan benteng berubah tiap ronde
+info.detail.E01,Sekali tiap fase: pukulan pertama -2.
+info.detail.E02,Pukulan pertama: +1.
+info.detail.E03,Percikan: 35% kerusakan.
+info.detail.G01,"Sekali, di bawah separuh: pulih 15% HP maks."
+info.detail.G03,Tiap aksi ke-3: memulihkan {0}.
+info.detail.G04,Pukulan pertama tiap fase: -2.
+info.detail.F01,+2 perisai di awal. Tahan dingin pertama hanya bila berperisai.
+info.detail.F04,"Tiap aksi ke-3: isi perisai sampai {0}, hanya kekurangannya."

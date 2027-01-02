@@ -164,3 +164,28 @@ reroll.closed,Keine Rekruten mehr
 battle.shield_gain,+{0}
 battle.blocked,Geblockt
 battle.resisted,Abgewehrt
+info.hp,LP {0}
+info.atk,ANG {0}
+info.range,Weite {0}
+info.shield,Schild {0}
+info.skill,Fähigkeit
+info.troops,Truppen
+info.later,später
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Eigene Treffer. Gleiche Fraktion ×1,00."
+info.legend,"Treffer: vorwärts ×1,25 · zurück ×0,80 · gleich ×1,00"
+info.synergy,2 Typen einer Fraktion: je +1 Schild. 3 Rollen: +1 erster Belagerungstreffer.
+info.close,Daneben oder × tippen: schließen
+info.release,Finger heben zum Schließen
+info.hint,Truppe halten oder i antippen.
+info.fort_prefers,Festung: Vorzug
+info.fort_changes,Der Vorzug der Festung wechselt jede Runde
+info.detail.E01,Einmal je Phase: erster Treffer 2 weniger.
+info.detail.E02,Erster Treffer: +1 Schaden.
+info.detail.E03,Flächentreffer: 35 % Schaden.
+info.detail.G01,Einmal unter halben LP: heilt 15 % der max. LP.
+info.detail.G03,Jede 3. Aktion: heilt {0}.
+info.detail.G04,Erster Treffer je Phase: 2 weniger.
+info.detail.F01,+2 Schild zu Beginn. Erste Kälte prallt nur mit Schild ab.
+info.detail.F04,"Jede 3. Aktion: füllt einen Schild bis {0}, nur das Fehlende."

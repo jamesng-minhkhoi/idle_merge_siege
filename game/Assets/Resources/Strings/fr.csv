@@ -164,3 +164,28 @@ reroll.closed,Plus de recrues
 battle.shield_gain,+{0}
 battle.blocked,Bloqué
 battle.resisted,Résisté
+info.hp,PV {0}
+info.atk,ATQ {0}
+info.range,Portée {0}
+info.shield,Bouclier {0}
+info.skill,Talent
+info.troops,Troupes
+info.later,plus tard
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Ses propres coups. Même faction ×1,00."
+info.legend,"Coups : sens ×1,25 · inverse ×0,80 · même ×1,00"
+info.synergy,2 types d'une faction : +1 bouclier chacun. 3 rôles : +1 au 1er coup de siège.
+info.close,Touchez dehors ou × pour fermer
+info.release,Levez le doigt pour fermer
+info.hint,Maintenez une troupe ou touchez i.
+info.fort_prefers,Fort sensible à
+info.fort_changes,La préférence du fort change à chaque tour
+info.detail.E01,Une fois par phase : ce 1er coup fait 2 de moins.
+info.detail.E02,Premier coup : +1 dégât.
+info.detail.E03,Éclat : 35 % des dégâts.
+info.detail.G01,"Une fois, sous la moitié : soigne 15 % du max."
+info.detail.G03,Toutes les 3 actions : soigne {0}.
+info.detail.G04,1er coup de chaque phase : 2 de moins.
+info.detail.F01,+2 bouclier au début. Résiste au 1er gel seulement avec un bouclier.
+info.detail.F04,"Toutes les 3 actions : remplit un bouclier jusqu'à {0}, le manque seul."

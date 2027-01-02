@@ -164,3 +164,28 @@ reroll.closed,Reclute finite
 battle.shield_gain,+{0}
 battle.blocked,Bloccato
 battle.resisted,Resistito
+info.hp,PS {0}
+info.atk,ATT {0}
+info.range,Gittata {0}
+info.shield,Scudo {0}
+info.skill,Abilità
+info.troops,Truppe
+info.later,più avanti
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"I suoi colpi. Stessa fazione ×1,00."
+info.legend,"Colpi: avanti ×1,25 · indietro ×0,80 · uguale ×1,00"
+info.synergy,2 tipi di una fazione: +1 scudo ciascuno. 3 ruoli: +1 primo colpo d'assedio.
+info.close,Tocca fuori o × per chiudere
+info.release,Alza il dito per chiudere
+info.hint,Tieni premuta una truppa o tocca i.
+info.fort_prefers,Il forte teme
+info.fort_changes,La preferenza del forte cambia ogni turno
+info.detail.E01,Una volta per fase: il primo colpo fa 2 in meno.
+info.detail.E02,Primo colpo: +1 danno.
+info.detail.E03,Colpo ad area: 35% del danno.
+info.detail.G01,"Una volta, sotto metà PS: cura il 15% del max."
+info.detail.G03,Ogni 3ª azione: cura {0}.
+info.detail.G04,Primo colpo di ogni fase: 2 in meno.
+info.detail.F01,+2 scudo all'inizio. Resiste al primo gelo solo con lo scudo.
+info.detail.F04,"Ogni 3ª azione: riempie uno scudo fino a {0}, solo il mancante."

@@ -164,3 +164,28 @@ reroll.closed,Hết lượt tuyển
 battle.shield_gain,+{0}
 battle.blocked,Đã đỡ
 battle.resisted,Kháng
+info.hp,HP {0}
+info.atk,ATK {0}
+info.range,Tầm {0}
+info.shield,Khiên {0}
+info.skill,Kỹ năng
+info.troops,Lính
+info.later,mở sau
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Đòn của lính này. Cùng phe ×1,00."
+info.legend,"Đòn lính: thuận ×1,25 · ngược ×0,80 · cùng ×1,00"
+info.synergy,2 loại lính cùng phe: mỗi đội +1 khiên. 3 vai trò: +1 đòn công thành đầu.
+info.close,Chạm ngoài hoặc × để đóng
+info.release,Nhấc ngón tay để đóng
+info.hint,Giữ một lính hoặc chạm i để xem.
+info.fort_prefers,Pháo đài chuộng
+info.fort_changes,Phe pháo đài chuộng đổi mỗi lượt
+info.detail.E01,Mỗi giai đoạn một lần: đòn đầu giảm 2.
+info.detail.E02,Đòn đầu: +1 sát thương.
+info.detail.E03,Lan sang: 35% sát thương.
+info.detail.G01,"Một lần, khi dưới nửa máu: hồi 15% máu tối đa."
+info.detail.G03,Mỗi hành động thứ 3: hồi {0}.
+info.detail.G04,Đòn đầu mỗi giai đoạn: giảm 2.
+info.detail.F01,+2 khiên lúc đầu. Chỉ chặn đòn lạnh đầu nếu còn khiên khi trúng.
+info.detail.F04,"Mỗi hành động thứ 3: bù khiên tới {0}, chỉ phần còn thiếu."

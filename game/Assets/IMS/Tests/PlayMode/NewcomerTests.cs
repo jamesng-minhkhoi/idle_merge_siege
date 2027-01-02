@@ -66,6 +66,16 @@ namespace IMS.Tests.PlayMode
                     cards++;
                     continue;
                 }
+                // A slip onto a small "i" leaves a troop card over the game, with its x in plain sight.
+                // The random newcomer is again left to find a way out by touching anywhere.
+                UnitInfoCard info = Boot.Instance.Router.UnitInfoView;
+                if (who != "random" && info.IsPinned && CanTouch(info.CloseButton.Button, out at))
+                {
+                    yield return Tap(at);
+                    yield return Wait(0.6f);
+                    Assert.IsFalse(info.IsOpen, who + ": x did not close the troop card");
+                    continue;
+                }
                 if (FindMainPlate(out at))
                 {
                     // One big painted plate that can be pressed. While the board waits for a move the hand counts more.

@@ -164,3 +164,28 @@ reroll.closed,No recruits left
 battle.shield_gain,+{0}
 battle.blocked,Blocked
 battle.resisted,Resisted
+info.hp,HP {0}
+info.atk,ATK {0}
+info.range,Range {0}
+info.shield,Shield {0}
+info.skill,Skill
+info.troops,Troops
+info.later,later
+info.strong,{0} ×1.25
+info.weak,{0} ×0.80
+info.same,Its own hits. Same faction ×1.00.
+info.legend,Troop hits: forward ×1.25 · back ×0.80 · same ×1.00
+info.synergy,2 troop types of one faction: +1 shield each. 3 roles: +1 first siege hit.
+info.close,Tap outside or × to close
+info.release,Lift your finger to close
+info.hint,Hold a troop or tap i to read about it.
+info.fort_prefers,Fort prefers
+info.fort_changes,The fort's preference changes every round
+info.detail.E01,Once each phase: that first hit does 2 less.
+info.detail.E02,First hit: +1 damage.
+info.detail.E03,Splash: 35% damage.
+info.detail.G01,"Once, below half HP: heals 15% of max HP."
+info.detail.G03,Every 3rd action: heals {0}.
+info.detail.G04,First hit each phase: 2 less.
+info.detail.F01,+2 shield at start. Resists the first chill only if shielded when hit.
+info.detail.F04,Every 3rd action: fills a shield up to {0}; only the missing amount.

@@ -164,3 +164,28 @@ reroll.closed,No recruits left
 battle.shield_gain,+{0}
 battle.blocked,막음
 battle.resisted,저항
+info.hp,HP {0}
+info.atk,공격 {0}
+info.range,사거리 {0}
+info.shield,보호막 {0}
+info.skill,기술
+info.troops,부대
+info.later,나중에 합류
+info.strong,{0} ×1.25
+info.weak,{0} ×0.80
+info.same,이 부대의 공격 기준. 같은 진영 ×1.00.
+info.legend,공격: 순방향 ×1.25 · 역방향 ×0.80 · 동일 ×1.00
+info.synergy,같은 진영 2종: 각 보호막 +1. 역할 3개: 첫 공성 타격 +1.
+info.close,바깥이나 ×를 눌러 닫기
+info.release,손가락을 떼면 닫힘
+info.hint,부대를 길게 누르거나 i를 탭하세요.
+info.fort_prefers,요새 선호
+info.fort_changes,요새 선호는 라운드마다 바뀜
+info.detail.E01,단계마다 한 번: 첫 타격 피해 -2.
+info.detail.E02,첫 타격: 피해 +1.
+info.detail.E03,광역 피해: 35%.
+info.detail.G01,HP 절반 미만 시 1회: 최대 HP의 15% 회복.
+info.detail.G03,3번째 행동마다: {0} 회복.
+info.detail.G04,단계별 첫 타격 피해 -2.
+info.detail.F01,시작 시 보호막 +2. 보호막이 있을 때만 첫 냉기를 막음.
+info.detail.F04,3번째 행동마다: 보호막을 {0}까지 부족분만 보충.

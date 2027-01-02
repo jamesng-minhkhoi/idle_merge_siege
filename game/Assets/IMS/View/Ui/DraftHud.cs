@@ -27,6 +27,27 @@ namespace IMS.View
             public Text PriceText;
             public string LastUnitId;
             public bool IsMatch;
+            public HoldInspect Hold;
+        }
+
+        /// <summary>Set by the router once the troop card exists.</summary>
+        public UnitInfoCard Info;
+        public Button GetOfferInfoButton(int index) { return _slots[index].Rect.Find("InfoButton").GetComponent<Button>(); }
+
+        private void AddOfferInfo()
+        {
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                OfferSlot slot = _slots[i];
+                Func<UnitInfo?> subject = () => slot.LastUnitId == null ? (UnitInfo?)null : UnitInfo.Unit(slot.LastUnitId);
+                slot.Hold = UnitInfoCard.AddHold(slot.Rect.gameObject, () => Info, subject);
+                var rt = (RectTransform)UnitInfoCard.AddButton(Kit, slot.Rect, () => Info, subject).transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.4f);
+                rt.pivot = new Vector2(1f, 0f);
+                rt.anchoredPosition = new Vector2(-2f, 0f);
+                // 38x44: any wider would take the middle of the offer, which is its buy.
+                rt.GetComponent<Image>().raycastPadding = new Vector4(-12f, -11f, -4f, -11f);
+            }
         }
 
         private const float TrayX = -2f;
@@ -386,6 +407,7 @@ namespace IMS.View
                 _tipStrip.gameObject.SetActive(false);
 
                 Build3dBench();
+                AddOfferInfo();
                 ApplySafeAreaOffsets();
                 return;
             }
@@ -555,6 +577,7 @@ namespace IMS.View
                 _tipStrip.gameObject.SetActive(false);
 
                 BuildRecruitFrame();
+                AddOfferInfo();
                 ApplySafeAreaOffsets();
                 return;
             }
@@ -597,6 +620,7 @@ namespace IMS.View
             _drawer = Kit.Img(_trayRect, "container_tray_drawer", 0f, 0f, TrayW, TrayH, Shade.Pop, contain: false);
 
             BuildOfferSlots();
+            AddOfferInfo();
 
             // Main action: Fight plate below tray
             FightButton = Kit.Main(_bottomBlock, "battle.start", 72f, 702f, 216f, 54f, () => Fight?.Invoke());
@@ -980,6 +1004,7 @@ namespace IMS.View
                 btn.targetGraphic = artImg;
                 btn.onClick.AddListener(() =>
                 {
+                    if (_slots[idx].Hold != null && _slots[idx].Hold.Consumed) return;
                     AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
                     BuyOffer?.Invoke(idx);
                 });
@@ -1123,6 +1148,7 @@ namespace IMS.View
                 btn.targetGraphic = artImg;
                 btn.onClick.AddListener(() =>
                 {
+                    if (_slots[idx].Hold != null && _slots[idx].Hold.Consumed) return;
                     AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
                     BuyOffer?.Invoke(idx);
                 });
@@ -1261,6 +1287,7 @@ namespace IMS.View
                 btn.targetGraphic = artImg;
                 btn.onClick.AddListener(() =>
                 {
+                    if (_slots[idx].Hold != null && _slots[idx].Hold.Consumed) return;
                     AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
                     BuyOffer?.Invoke(idx);
                 });

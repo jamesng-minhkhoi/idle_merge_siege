@@ -164,3 +164,28 @@ reroll.closed,Acemi hakkı bitti
 battle.shield_gain,+{0}
 battle.blocked,Engellendi
 battle.resisted,Direndi
+info.hp,Can {0}
+info.atk,Saldırı {0}
+info.range,Menzil {0}
+info.shield,Kalkan {0}
+info.skill,Yetenek
+info.troops,Birlikler
+info.later,sonra
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Kendi vuruşları. Aynı taraf ×1,00."
+info.legend,"Vuruş: ileri ×1,25 · geri ×0,80 · aynı ×1,00"
+info.synergy,Bir taraftan 2 tür: her birine +1 kalkan. 3 rol: ilk kuşatma vuruşu +1.
+info.close,Kapatmak için dışına veya × dokun
+info.release,Kapatmak için parmağını kaldır
+info.hint,Birliği basılı tut veya i'ye dokun.
+info.fort_prefers,Kale tercihi
+info.fort_changes,Kalenin tercihi her turda değişir
+info.detail.E01,Her aşamada bir kez: ilk vuruş 2 az.
+info.detail.E02,İlk vuruş: +1 hasar.
+info.detail.E03,Sıçrama: hasarın %35'i.
+info.detail.G01,"Bir kez, can yarının altında: %15 iyileşir."
+info.detail.G03,Her 3. eylemde: {0} iyileştirir.
+info.detail.G04,Her aşamada ilk vuruş: 2 az.
+info.detail.F01,Başta +2 kalkan. İlk donmaya yalnızca kalkanlıyken direnir.
+info.detail.F04,"Her 3. eylemde: kalkanı {0} olana dek doldurur, yalnız eksiği."

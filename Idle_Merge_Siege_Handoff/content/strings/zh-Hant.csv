@@ -164,3 +164,28 @@ reroll.closed,No recruits left
 battle.shield_gain,+{0}
 battle.blocked,格擋
 battle.resisted,抵抗
+info.hp,生命 {0}
+info.atk,攻擊 {0}
+info.range,射程 {0}
+info.shield,護盾 {0}
+info.skill,技能
+info.troops,部隊
+info.later,稍後加入
+info.strong,{0} ×1.25
+info.weak,{0} ×0.80
+info.same,以該部隊的攻擊計算。同陣營×1.00。
+info.legend,部隊攻擊：順向×1.25 · 逆向×0.80 · 同陣營×1.00
+info.synergy,同陣營2種部隊：各護盾+1。3種定位：首次攻城+1。
+info.close,點外部或×關閉
+info.release,放開手指關閉
+info.hint,長按部隊或點i查看詳情。
+info.fort_prefers,堡壘偏好
+info.fort_changes,堡壘偏好每回合改變
+info.detail.E01,每階段一次：首次傷害-2。
+info.detail.E02,首擊：傷害+1。
+info.detail.E03,濺射：35%傷害。
+info.detail.G01,生命低於一半時一次：回復最大生命15%。
+info.detail.G03,每第3次行動：回復{0}。
+info.detail.G04,每階段首次受擊：傷害-2。
+info.detail.F01,開場護盾+2。僅在有護盾時抵擋首次冰凍。
+info.detail.F04,每第3次行動：護盾補至{0}，只補缺額。

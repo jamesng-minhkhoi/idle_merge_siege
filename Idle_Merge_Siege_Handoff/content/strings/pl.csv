@@ -164,3 +164,28 @@ reroll.closed,Koniec rekrutów
 battle.shield_gain,+{0}
 battle.blocked,Blok
 battle.resisted,Odparte
+info.hp,PŻ {0}
+info.atk,ATK {0}
+info.range,Zasięg {0}
+info.shield,Tarcza {0}
+info.skill,Umiejętność
+info.troops,Oddziały
+info.later,później
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Jej ciosy. Ta sama frakcja ×1,00."
+info.legend,"Ciosy: zgodnie ×1,25 · wstecz ×0,80 · równe ×1,00"
+info.synergy,2 typy jednej frakcji: +1 tarczy każdy. 3 role: +1 pierwszy cios oblężenia.
+info.close,"Dotknij obok lub ×, by zamknąć"
+info.release,"Unieś palec, aby zamknąć"
+info.hint,Przytrzymaj oddział lub dotknij i.
+info.fort_prefers,Twierdza: słabość
+info.fort_changes,Słabość twierdzy zmienia się co rundę
+info.detail.E01,Raz na etap: pierwszy cios słabszy o 2.
+info.detail.E02,Pierwszy cios: +1 obrażeń.
+info.detail.E03,Rozprysk: 35% obrażeń.
+info.detail.G01,"Raz, poniżej połowy: leczy 15% maks. PŻ."
+info.detail.G03,Co 3. akcję: leczy {0}.
+info.detail.G04,Pierwszy cios etapu: o 2 mniej.
+info.detail.F01,+2 tarczy na start. Opiera się 1. zmrożeniu tylko z tarczą.
+info.detail.F04,"Co 3. akcję: uzupełnia tarczę do {0}, tylko brakujące."

@@ -164,3 +164,28 @@ reroll.closed,No recruits left
 battle.shield_gain,+{0}
 battle.blocked,格挡
 battle.resisted,抵抗
+info.hp,生命 {0}
+info.atk,攻击 {0}
+info.range,射程 {0}
+info.shield,护盾 {0}
+info.skill,技能
+info.troops,部队
+info.later,稍后加入
+info.strong,{0} ×1.25
+info.weak,{0} ×0.80
+info.same,按该部队的攻击计算。同阵营×1.00。
+info.legend,部队攻击：顺向×1.25 · 逆向×0.80 · 同阵营×1.00
+info.synergy,同阵营2种部队：各护盾+1。3种定位：首次攻城+1。
+info.close,点外部或×关闭
+info.release,松开手指关闭
+info.hint,长按部队或点i查看详情。
+info.fort_prefers,堡垒偏好
+info.fort_changes,堡垒偏好每回合改变
+info.detail.E01,每阶段一次：首次伤害-2。
+info.detail.E02,首击：伤害+1。
+info.detail.E03,溅射：35%伤害。
+info.detail.G01,生命低于一半时一次：回复最大生命15%。
+info.detail.G03,每第3次行动：回复{0}。
+info.detail.G04,每阶段首次受击：伤害-2。
+info.detail.F01,开场护盾+2。仅在有护盾时抵挡首次冰冻。
+info.detail.F04,每第3次行动：护盾补至{0}，只补缺额。

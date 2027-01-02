@@ -164,3 +164,28 @@ reroll.closed,Sin reclutas
 battle.shield_gain,+{0}
 battle.blocked,Bloqueado
 battle.resisted,Resistido
+info.hp,PV {0}
+info.atk,ATQ {0}
+info.range,Alcance {0}
+info.shield,Escudo {0}
+info.skill,Habilidad
+info.troops,Tropas
+info.later,más tarde
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Sus propios golpes. Misma facción ×1,00."
+info.legend,"Golpes: a favor ×1,25 · en contra ×0,80 · igual ×1,00"
+info.synergy,2 tipos de una facción: +1 escudo cada uno. 3 roles: +1 primer golpe de asedio.
+info.close,Toca fuera o × para cerrar
+info.release,Levanta el dedo para cerrar
+info.hint,Mantén una tropa o toca i para ver más.
+info.fort_prefers,El fuerte prefiere
+info.fort_changes,La preferencia del fuerte cambia cada ronda
+info.detail.E01,Una vez por fase: ese primer golpe hace 2 menos.
+info.detail.E02,Primer golpe: +1 de daño.
+info.detail.E03,Salpicadura: 35 % del daño.
+info.detail.G01,"Una vez, bajo media vida: cura 15 % de la máxima."
+info.detail.G03,Cada 3.ª acción: cura {0}.
+info.detail.G04,Primer golpe de cada fase: 2 menos.
+info.detail.F01,+2 de escudo al empezar. Resiste el primer frío solo si tiene escudo.
+info.detail.F04,Cada 3.ª acción: rellena el escudo hasta {0}; solo lo que falta.

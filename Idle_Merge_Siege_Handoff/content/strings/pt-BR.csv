@@ -164,3 +164,28 @@ reroll.closed,Sem recrutas
 battle.shield_gain,+{0}
 battle.blocked,Bloqueado
 battle.resisted,Resistiu
+info.hp,PV {0}
+info.atk,ATQ {0}
+info.range,Alcance {0}
+info.shield,Escudo {0}
+info.skill,Habilidade
+info.troops,Tropas
+info.later,depois
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Os golpes dela. Mesma facção ×1,00."
+info.legend,"Golpes: a favor ×1,25 · contra ×0,80 · igual ×1,00"
+info.synergy,2 tipos de uma facção: +1 escudo cada. 3 funções: +1 no 1º golpe do cerco.
+info.close,Toque fora ou × para fechar
+info.release,Solte o dedo para fechar
+info.hint,Segure uma tropa ou toque em i.
+info.fort_prefers,Forte prefere
+info.fort_changes,A preferência do forte muda a cada rodada
+info.detail.E01,Uma vez por fase: o 1º golpe causa 2 a menos.
+info.detail.E02,1º golpe: +1 de dano.
+info.detail.E03,Respingo: 35% do dano.
+info.detail.G01,"Uma vez, abaixo da metade: cura 15% do máximo."
+info.detail.G03,A cada 3ª ação: cura {0}.
+info.detail.G04,1º golpe de cada fase: 2 a menos.
+info.detail.F01,+2 de escudo no início. Resiste ao 1º gelo só se tiver escudo.
+info.detail.F04,A cada 3ª ação: completa o escudo até {0}; só o que falta.

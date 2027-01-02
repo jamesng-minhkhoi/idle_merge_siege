@@ -164,3 +164,28 @@ reroll.closed,No recruits left
 battle.shield_gain,+{0}
 battle.blocked,ガード
 battle.resisted,抵抗
+info.hp,HP {0}
+info.atk,攻撃 {0}
+info.range,射程 {0}
+info.shield,シールド {0}
+info.skill,スキル
+info.troops,部隊
+info.later,後で加入
+info.strong,{0} ×1.25
+info.weak,{0} ×0.80
+info.same,この部隊の攻撃。同じ勢力は×1.00。
+info.legend,部隊の攻撃：順×1.25 · 逆×0.80 · 同×1.00
+info.synergy,同じ勢力の2種類：各シールド+1。3つの役割：最初の攻城+1。
+info.close,外側か×をタップで閉じる
+info.release,指を離すと閉じる
+info.hint,部隊を長押しかiをタップで詳細。
+info.fort_prefers,砦が弱い勢力
+info.fort_changes,砦の弱点は毎ラウンド変化
+info.detail.E01,各フェーズ1回：最初の一撃を2軽減。
+info.detail.E02,最初の一撃：ダメージ+1。
+info.detail.E03,範囲ダメージ：35%。
+info.detail.G01,HP半分未満で1回：最大HPの15%回復。
+info.detail.G03,3回目の行動ごと：{0}回復。
+info.detail.G04,各フェーズの最初の一撃を2軽減。
+info.detail.F01,開始時シールド+2。シールドがある時のみ最初の冷気を防ぐ。
+info.detail.F04,3回目の行動ごと：シールドを{0}まで不足分だけ補充。
