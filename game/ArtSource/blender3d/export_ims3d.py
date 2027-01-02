@@ -37,14 +37,16 @@ MIRROR = False   # troops only: flips left and right so the weapon is seen in th
 # candidate and approved original. Preserve the board pedestal footprint, rig rotations,
 # animation timings and the root transform. Scale body vertices and child-local translations
 # together; only separately textured, portrait-rebuilt units opt into this export transform.
-def e02_portrait_base(unit_id, sc):
-    return unit_id == 'E02' and sc.get('ims_base_tex') == 'Base_E02'
+PORTRAIT_BODY_SCALE = {'E02': .79, 'G01': .77}
+
+def approved_portrait_base(unit_id, sc):
+    return unit_id in PORTRAIT_BODY_SCALE and sc.get('ims_base_tex') == 'Base_' + unit_id
 
 
 def portrait_body_scale(unit_id, sc, bones, meshes, clips):
-    # This opt-in is deliberately limited to owner-approved E02 V33d.
-    if not e02_portrait_base(unit_id, sc): return bones, meshes, clips
-    factor = .79
+    # Only approved portrait assets opt into separate base and body scaling.
+    if not approved_portrait_base(unit_id, sc): return bones, meshes, clips
+    factor = PORTRAIT_BODY_SCALE[unit_id]
     def scaled(p): return tuple(v * factor for v in p)
     assert len(bones) > 1 and bones[0][0] == 'root' and all(abs(v) < 1e-5 for v in bones[0][2])
     rest = [(name, parent, scaled(pos) if parent >= 0 else pos, quat) for name,parent,pos,quat in bones]
@@ -324,7 +326,7 @@ def export_unit(unit_id, outdir):
 
     meshes = [
         build_mesh('Body', unit_id, body_outline, [(knight, knight_mw, knight_weights)]),
-        build_mesh('Base', 'Base_E02' if e02_portrait_base(unit_id, sc) else 'Base', base_outline, [(base, base_mw, base_weights)]),
+        build_mesh('Base', 'Base_' + unit_id if approved_portrait_base(unit_id, sc) else 'Base', base_outline, [(base, base_mw, base_weights)]),
     ]
 
     # Sample clips at 30 fps by time in local bone space
@@ -394,7 +396,7 @@ def export_unit(unit_id, outdir):
     bones, meshes, clips = portrait_body_scale(unit_id, sc, bones, meshes, clips)
     write_ims3d(out_path, bones, meshes, clips)
     copy_texture(blend_dir, sc.get('ims_tex', 'IceKnight.png'), f'{unit_id}.png', outdir, knight)
-    base_texture = 'Base_E02.png' if e02_portrait_base(unit_id, sc) else 'Base.png'
+    base_texture = 'Base_' + unit_id + '.png' if approved_portrait_base(unit_id, sc) else 'Base.png'
     copy_texture(blend_dir, base_texture, base_texture, outdir, base)
 
 
