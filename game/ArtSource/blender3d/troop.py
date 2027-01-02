@@ -22,7 +22,33 @@ def start(seed=4):
         if o.type != 'ARMATURE': bpy.data.objects.remove(o)
     random.seed(seed); return T
 
-def stone_base():
+def _g01_portrait_stone_base():
+    random.seed(4)
+    lathe('soil', [(.55,-.02),(.58,-.02),(.59,.055),(.55,.075),(.28,.078),(0,.078)], 'grass', None, 24, angle=80, wob=lambda a, z: 1+.015*sin(6*a))
+    N = 10; edge = [2*pi*(i+.10*random.uniform(-1,1))/N for i in range(N)]
+    for i in range(N):
+        a0, a1 = edge[i]+.026, (edge[(i+1)%N]+(2*pi if i == N-1 else 0))-.026; h = .108+.035*random.random(); r1 = .73+.012*random.random(); v = []; q = 4
+        for t in range(q+1):
+            a = mixf(a0, a1, t/q)
+            for r, z in ((.54,-.105),(r1,-.105),(r1-.015,h-.022),(.55,h)): v.append((r*cos(a), r*sin(a), z))
+        f = [(0,1,2,3), (4*q+3,4*q+2,4*q+1,4*q)]
+        for t in range(q):
+            for j in range(4): f.append((4*t+j, 4*t+4+j, 4*t+4+(j+1)%4, 4*t+(j+1)%4))
+        solid('stone', v, f, 'portraitStone', None, bevel=.025, angle=25)
+    for a in (-2.58, -1.05, .4, 2.0):
+        for j in range(3):
+            angle = a + (j-1)*.23
+            root = Vector((.44*cos(a),.44*sin(a),.08))
+            end = Vector((.59*cos(angle),.59*sin(angle),.16+.06*(j%2)))
+            side = (end-root).cross(Vector((0,0,1))).normalized()*.043
+            mid = (root+end)*.5 + Vector((0,0,.025))
+            verts=[root,mid+side,end,mid-side,mid+Vector((0,0,.025)),mid-Vector((0,0,.015))]
+            faces=[(0,1,4),(1,2,4),(2,3,4),(3,0,4),(0,5,1),(1,5,2),(2,5,3),(3,5,0)]
+            solid('base_leaf',verts,faces,'bush2' if j==1 else 'bush',None,angle=45)
+    return join('Base', max_tris=950 if LITE else None)
+
+def stone_base(portrait=False):
+    if portrait: return _g01_portrait_stone_base()
     random.seed(4)
     lathe('soil', [(.55,-.02),(.58,-.02),(.59,.055),(.55,.075),(.28,.078),(0,.078)], 'grass', None, 24, angle=80, wob=lambda a, z: 1+.015*sin(6*a))
     N = 6; edge = [2*pi*(i+.10*random.uniform(-1,1))/N for i in range(N)]

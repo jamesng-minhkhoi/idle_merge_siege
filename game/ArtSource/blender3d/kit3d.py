@@ -139,6 +139,7 @@ PAINT = {
  'ice':    ('#3f8cc4','#7cc4ea','#c4ecff','#ffffff','ice'),
  'emblem': ('#2f8fe0','#5cc0ff','#8fdcff','#d4f4ff','plain'),
  'stone':  ('#5d5148','#97897b','#b8aa99','#d9ccb9','stone'),
+ 'portraitStone': ('#665747','#a4907b','#c3ad96','#edddc8','stone'),
  'soil':   ('#33421a','#4c6424','#5f7a2c','#7d9a3a','grass'),
  'grass':  ('#4b651b','#758f2b','#97b03c','#c3d868','grass'),
  'leaf':   ('#4b7a1f','#7eaf36','#a6d150','#d3ee86','plain'),
