@@ -210,3 +210,7 @@ ftue.reroll_done,新的候选，点数不变。
 ftue.fort_double,堡垒偏好的阵营破印翻倍。
 ftue.synergy,同阵营两种部队：护盾+1。
 ftue.phoenix,凤凰攻击射程内最远的敌人。
+scout.counter_title,推荐克制
+scout.counter_chip,{0} · 敌人{1}
+scout.counter_none,尚无可用的克制阵营。
+scout.counter_locked,{0}在第{1}关解锁

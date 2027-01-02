@@ -210,3 +210,7 @@ ftue.reroll_done,"Nuevas ofertas, mismos puntos."
 ftue.fort_double,La facción preferida rompe el doble.
 ftue.synergy,Dos tipos de una facción: +1 escudo.
 ftue.phoenix,El fénix ataca al más lejano a su alcance.
+scout.counter_title,Contras sugeridos
+scout.counter_chip,{0} · enemigos: {1}
+scout.counter_none,Ningún grupo abierto los supera.
+scout.counter_locked,{0}: se abre en el nivel {1}

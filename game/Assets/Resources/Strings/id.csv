@@ -210,3 +210,7 @@ ftue.reroll_done,"Tawaran baru, poin tetap."
 ftue.fort_double,Faksi pilihan memecah segel dua kali.
 ftue.synergy,Dua jenis satu faksi: +1 perisai.
 ftue.phoenix,Phoenix menyerang yang terjauh.
+scout.counter_title,Saran penangkal
+scout.counter_chip,{0} · musuh: {1}
+scout.counter_none,Belum ada kelompok penangkal.
+scout.counter_locked,{0} terbuka di level {1}

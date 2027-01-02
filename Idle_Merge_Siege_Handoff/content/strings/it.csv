@@ -210,3 +210,7 @@ ftue.reroll_done,"Nuove offerte, stessi punti."
 ftue.fort_double,La fazione richiesta rompe il doppio.
 ftue.synergy,"Due tipi, una fazione: +1 scudo."
 ftue.phoenix,La fenice colpisce il più lontano a tiro.
+scout.counter_title,Contromosse consigliate
+scout.counter_chip,{0} · nemici: {1}
+scout.counter_none,Nessun gruppo aperto li contrasta.
+scout.counter_locked,{0}: dal livello {1}

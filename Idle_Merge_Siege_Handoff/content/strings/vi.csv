@@ -210,3 +210,7 @@ ftue.reroll_done,"Khay mới, điểm tuyển không đổi."
 ftue.fort_double,Phe pháo đài chuộng phá ấn gấp đôi.
 ftue.synergy,2 loại lính cùng phe: +1 khiên.
 ftue.phoenix,Phượng hoàng đánh địch xa nhất trong tầm.
+scout.counter_title,Gợi ý khắc quân địch
+scout.counter_chip,{0} · {1} địch
+scout.counter_none,Chưa tộc nào mở khắc được địch.
+scout.counter_locked,{0} mở ở cấp {1}

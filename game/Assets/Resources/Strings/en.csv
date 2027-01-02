@@ -210,3 +210,7 @@ ftue.reroll_done,"New offers, same credits."
 ftue.fort_double,The fort's faction breaks the seal twice as fast.
 ftue.synergy,"Two troop types, one faction: +1 shield."
 ftue.phoenix,Phoenix strikes the farthest enemy in reach.
+scout.counter_title,Suggested counters
+scout.counter_chip,{0} · foes: {1}
+scout.counter_none,No open pack counters these foes.
+scout.counter_locked,{0} unlocks at level {1}

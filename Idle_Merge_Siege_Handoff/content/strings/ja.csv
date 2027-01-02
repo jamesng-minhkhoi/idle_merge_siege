@@ -210,3 +210,7 @@ ftue.reroll_done,新しい候補、ポイントはそのまま。
 ftue.fort_double,砦が好む勢力は封印を2倍削る。
 ftue.synergy,同じ勢力の2種でシールド+1。
 ftue.phoenix,不死鳥は射程内の一番遠い敵を狙う。
+scout.counter_title,おすすめの対抗
+scout.counter_chip,{0} · 敵{1}
+scout.counter_none,有利な陣営はまだありません。
+scout.counter_locked,{0}はレベル{1}で解放

@@ -210,3 +210,7 @@ ftue.reroll_done,"Nouvelles offres, mêmes points."
 ftue.fort_double,La faction voulue brise deux fois plus.
 ftue.synergy,Deux types d'une faction : +1 bouclier.
 ftue.phoenix,Le phénix vise le plus lointain à portée.
+scout.counter_title,Contres conseillés
+scout.counter_chip,{0} · ennemis : {1}
+scout.counter_none,Aucun clan ouvert ne les contre.
+scout.counter_locked,{0} : niveau {1}

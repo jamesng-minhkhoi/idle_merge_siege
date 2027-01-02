@@ -210,3 +210,7 @@ ftue.reroll_done,"새 후보, 점수는 그대로."
 ftue.fort_double,요새가 원하는 진영은 봉인 2배.
 ftue.synergy,같은 진영 2종: 보호막 +1.
 ftue.phoenix,불사조는 사거리 내 가장 먼 적을 칩니다.
+scout.counter_title,추천 상성
+scout.counter_chip,{0} · 적 {1}
+scout.counter_none,상성인 세력이 아직 없습니다.
+scout.counter_locked,{0}: 레벨 {1}에 해제

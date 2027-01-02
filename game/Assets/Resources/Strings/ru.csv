@@ -210,3 +210,7 @@ ftue.reroll_done,"Новый выбор, очки те же."
 ftue.fort_double,Нужная фракция ломает печать вдвое.
 ftue.synergy,Два отряда одной фракции: +1 щит.
 ftue.phoenix,Феникс бьёт самого дальнего в радиусе.
+scout.counter_title,Кого взять против
+scout.counter_chip,{0} · врагов: {1}
+scout.counter_none,Открытые наборы их не бьют.
+scout.counter_locked,{0}: с уровня {1}

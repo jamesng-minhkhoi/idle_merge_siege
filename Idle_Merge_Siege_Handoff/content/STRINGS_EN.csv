@@ -210,3 +210,7 @@ ftue.reroll_done,"New offers, same credits.",60,after the free reroll
 ftue.fort_double,The fort's faction breaks the seal twice as fast.,60,rune fort note
 ftue.synergy,"Two troop types, one faction: +1 shield.",60,synergy note
 ftue.phoenix,Phoenix strikes the farthest enemy in reach.,60,Phoenix note
+scout.counter_title,Suggested counters,28,scout strip heading
+scout.counter_chip,{0} · foes: {1},32,"faction, then number of enemy squads it counters"
+scout.counter_none,No open pack counters these foes.,50,no open pack counters these enemies
+scout.counter_locked,{0} unlocks at level {1},40,"locked faction, then its unlock level"

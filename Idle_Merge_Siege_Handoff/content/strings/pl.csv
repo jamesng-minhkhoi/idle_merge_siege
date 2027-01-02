@@ -210,3 +210,7 @@ ftue.reroll_done,"Nowe oferty, te same punkty."
 ftue.fort_double,Wybrana frakcja łamie pieczęć podwójnie.
 ftue.synergy,Dwa typy jednej frakcji: +1 tarczy.
 ftue.phoenix,Feniks bije najdalszego w zasięgu.
+scout.counter_title,Polecane kontry
+scout.counter_chip,{0} · wrogów: {1}
+scout.counter_none,Otwarte grupy ich nie kontrują.
+scout.counter_locked,{0}: od poziomu {1}

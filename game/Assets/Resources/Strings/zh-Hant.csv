@@ -210,3 +210,7 @@ ftue.reroll_done,新的候選，點數不變。
 ftue.fort_double,堡壘偏好的陣營破印翻倍。
 ftue.synergy,同陣營兩種部隊：護盾+1。
 ftue.phoenix,鳳凰攻擊射程內最遠的敵人。
+scout.counter_title,推薦剋制
+scout.counter_chip,{0} · 敵人{1}
+scout.counter_none,尚無可用的剋制陣營。
+scout.counter_locked,{0}在第{1}關解鎖

@@ -210,3 +210,7 @@ ftue.reroll_done,"Neue Auswahl, gleiche Punkte."
 ftue.fort_double,Das Wunschvolk bricht doppelt.
 ftue.synergy,"Zwei Arten, ein Volk: +1 Schild."
 ftue.phoenix,Der Phönix trifft den Fernsten in Reichweite.
+scout.counter_title,Empfohlene Konter
+scout.counter_chip,{0} · Gegner: {1}
+scout.counter_none,Kein offenes Volk kontert sie.
+scout.counter_locked,{0} ab Level {1}
