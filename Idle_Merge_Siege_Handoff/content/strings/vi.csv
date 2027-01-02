@@ -9,6 +9,10 @@ tutorial.affinity,Hình dạng cho biết tộc nào khắc chế tộc nào.
 tutorial.draft,Chiêu mộ một lính sẽ đổi lựa chọn mới.
 tutorial.pity,Có một lựa chọn hợp với lính của bạn.
 tutorial.siege,Lính còn trụ lại sẽ phá phong ấn.
+tutorial.target1,"Sau này, lính tầm xa bắn địch gần nhất. Chỉ khi xa bằng nhau mới ưu tiên cùng làn. Lính đứng trước khiến lính sau khó với tới hơn."
+tutorial.target2,"Xa bằng nhau, không ai cùng làn? Ưu tiên hàng trước, rồi lính đỡ đòn."
+tutorial.target3,Lính tầm xa giữ mục tiêu đến khi nó gục hoặc ra khỏi tầm.
+tutorial.target_ok,Đã hiểu
 battle.start,Chiến đấu
 battle.pause,Tạm dừng
 battle.field,Giao chiến
@@ -104,18 +108,18 @@ unit.F01,Hiệp sĩ Băng
 unit.F02,Phù thủy Băng Giá
 unit.F03,Golem Tuyết
 unit.F04,Tinh linh Đông
-ability.E01,Giảm đòn đầu cho đồng đội gần nhất.
+ability.E01,"Giảm đòn đầu cho đồng đội phía sau, hoặc người gần nhất."
 ability.E02,Đòn đầu tiên mạnh hơn.
 ability.E03,Lửa còn lan sang kẻ cạnh mục tiêu.
 ability.E04,Bay thẳng tới kẻ địch xa nhất.
-ability.G01,Có khiên khi bắt đầu mỗi hiệp.
+ability.G01,Tự hồi máu một lần khi còn dưới nửa máu.
 ability.G02,Bắn rất mạnh từ tầm xa.
 ability.G03,Hồi máu cho đồng đội bị thương nhất.
 ability.G04,Giảm đòn đầu tiên phải nhận.
-ability.F01,Có khiên khi bắt đầu giao chiến.
-ability.F02,Đòn đầu khiến địch lỡ một lượt.
-ability.F03,Mạnh hơn khi cột không có đồng đội.
-ability.F04,Tạo khiên cho đồng đội yếu nhất.
+ability.F01,Vào trận có khiên; còn khiên thì kháng được lần lạnh đầu.
+ability.F02,"Đòn thứ 1, 5, 9… khiến địch lỡ một lượt."
+ability.F03,Mạnh hơn nếu vào trận đứng một mình trong cột.
+ability.F04,Bù khiên đồng đội yếu nhất tới mức cấp của mình + 1.
 fort.GATE,Cổng Hổ Phách
 fort.RUNE,Thành Cổ Ngữ
 fort.TWIN,Song Tháp
@@ -151,3 +155,62 @@ battle.regen,"Nhịp {0} · Ấn hồi 1 ở nhịp 3, 6, 9"
 seal.left,Ấn trái
 seal.right,Ấn phải
 draft.points,{0} điểm
+draft.single_type,Ải này chỉ có 1 loại lính
+reroll.ready,Đổi lính · 1/1
+reroll.free,Miễn phí
+reroll.used,Đã dùng · 0/1
+reroll.none,Không có lính mới
+reroll.closed,Hết lượt tuyển
+battle.shield_gain,+{0}
+battle.blocked,Đã đỡ
+battle.resisted,Kháng
+info.hp,HP {0}
+info.atk,ATK {0}
+info.range,Tầm {0}
+info.shield,Khiên {0}
+info.skill,Kỹ năng
+info.troops,Lính
+info.later,mở sau
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Đòn của lính này. Cùng phe ×1,00."
+info.legend,"Đòn lính: thuận ×1,25 · ngược ×0,80 · cùng ×1,00"
+info.synergy,2 loại lính cùng phe: mỗi đội +1 khiên. 3 vai trò: +1 đòn công thành đầu.
+info.close,Chạm ngoài hoặc × để đóng
+info.release,Nhấc ngón tay để đóng
+info.hint,Giữ một lính hoặc chạm i để xem.
+info.fort_prefers,Pháo đài chuộng
+info.fort_changes,Phe pháo đài chuộng đổi mỗi lượt
+info.detail.E01,Mỗi giai đoạn một lần: đòn đầu giảm 2.
+info.detail.E02,Đòn đầu: +1 sát thương.
+info.detail.E03,Lan sang: 35% sát thương.
+info.detail.G01,"Một lần, khi dưới nửa máu: hồi 15% máu tối đa."
+info.detail.G03,Mỗi hành động thứ 3: hồi {0}.
+info.detail.G04,Đòn đầu mỗi giai đoạn: giảm 2.
+info.detail.F01,+2 khiên lúc đầu. Chỉ chặn đòn lạnh đầu nếu còn khiên khi trúng.
+info.detail.F04,"Mỗi hành động thứ 3: bù khiên tới {0}, chỉ phần còn thiếu."
+ftue.merge,Kéo hai lính giống nhau để ghép.
+ftue.deploy,Kéo lính vào ô sáng.
+ftue.battle,Chạm Chiến đấu.
+ftue.recruit,Chạm lính để tuyển (1 điểm).
+ftue.recruit_more,"Tuyển thêm, rồi ghép."
+ftue.ready,Đội hình sẵn sàng. Chiến đấu!
+ftue.claim,Đất của bạn sinh xu. Nhận nhé.
+ftue.formation,"Lá chắn trước, pháp sư sau."
+ftue.rule1,Lính xa đánh địch gần nhất.
+ftue.rule2,"Xa bằng nhau? Cùng cột, rồi hàng trước, rồi đỡ đòn."
+ftue.rule3,Giữ mục tiêu đến khi nó gục hoặc ra khỏi tầm.
+ftue.near,Gần nhất
+ftue.lane,Cùng cột
+ftue.held,Giữ mục tiêu
+ftue.scout,Chạm i để xem. Chạm tộc để chọn.
+ftue.two_packs,Giờ hãy chọn hai tộc.
+ftue.reroll,Đổi lính miễn phí 1 lần.
+ftue.reroll_done,"Khay mới, điểm tuyển không đổi."
+ftue.fort_double,Phe pháo đài chuộng phá ấn gấp đôi.
+ftue.synergy,2 loại lính cùng phe: +1 khiên.
+ftue.phoenix,Phượng hoàng đánh địch xa nhất trong tầm.
+scout.counter_title,Gợi ý khắc quân địch
+scout.counter_chip,{0} · {1} địch
+scout.counter_none,Chưa tộc nào mở khắc được địch.
+scout.counter_locked,{0} mở ở cấp {1}

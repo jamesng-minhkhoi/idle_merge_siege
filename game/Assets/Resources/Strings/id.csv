@@ -9,6 +9,10 @@ tutorial.affinity,Bentuk menunjukkan siapa unggul atas siapa.
 tutorial.draft,Merekrut satu pasukan mengganti pilihan.
 tutorial.pity,Salah satunya cocok dengan pasukanmu.
 tutorial.siege,Pasukan yang tersisa memecah segel.
+tutorial.target1,"Pasukan jarak jauh membidik musuh terdekat. Saat seri, utamakan jalur yang sama. Pasukan depan mempersulit jangkauan ke belakang."
+tutorial.target2,"Jarak sama, tak ada di jalurmu? Barisan depan dulu, lalu tank."
+tutorial.target3,Pasukan jarak jauh menahan target hingga tumbang atau lepas jangkauan.
+tutorial.target_ok,Mengerti
 battle.start,Tempur
 battle.pause,Jeda
 battle.field,Perang terbuka
@@ -104,18 +108,18 @@ unit.F01,Ksatria Es
 unit.F02,Penyihir Embun Beku
 unit.F03,Golem Salju
 unit.F04,Roh Musim Dingin
-ability.E01,Meredam serangan pertama ke teman terdekat.
+ability.E01,Meredam serangan pertama ke teman di belakang/terdekat.
 ability.E02,Serangan pertamanya lebih kuat.
 ability.E03,Apinya juga mengenai musuh di sebelah target.
 ability.E04,Terbang menyerang musuh paling belakang.
-ability.G01,Memulai tiap babak dengan perisai.
+ability.G01,Sekali memulihkan diri saat di bawah separuh nyawa.
 ability.G02,Menyerang kuat dari jauh.
 ability.G03,Menyembuhkan teman yang paling terluka.
 ability.G04,Meredam serangan pertama yang diterima.
-ability.F01,Memulai perang terbuka dengan perisai.
-ability.F02,Serangan pertamanya membuat musuh kehilangan giliran.
-ability.F03,Lebih kuat tanpa teman di kolomnya.
-ability.F04,Memberi perisai ke teman terlemah.
+ability.F01,Mulai dengan perisai yang bisa menahan beku pertama.
+ability.F02,"Serangan ke-1, 5, 9 membuat musuh kehilangan giliran."
+ability.F03,Lebih kuat jika mulai sendirian di kolomnya.
+ability.F04,Isi perisai teman terlemah sampai tingkat Roh + 1.
 fort.GATE,Gerbang Ambar
 fort.RUNE,Kastil Rune
 fort.TWIN,Puncak Kembar
@@ -151,3 +155,62 @@ battle.regen,"Ronde {0} · Segel pulih 1 pada 3, 6, 9"
 seal.left,Kiri
 seal.right,Kanan
 draft.points,{0} poin
+draft.single_type,Hanya satu jenis pasukan di sini
+reroll.ready,Ganti pasukan · 1/1
+reroll.free,Gratis
+reroll.used,Terpakai · 0/1
+reroll.none,Tidak ada pasukan baru
+reroll.closed,Rekrutan habis
+battle.shield_gain,+{0}
+battle.blocked,Ditahan
+battle.resisted,Kebal
+info.hp,HP {0}
+info.atk,ATK {0}
+info.range,Jarak {0}
+info.shield,Perisai {0}
+info.skill,Keahlian
+info.troops,Pasukan
+info.later,nanti
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Serangannya. Faksi sama ×1,00."
+info.legend,"Serangan: maju ×1,25 · balik ×0,80 · sama ×1,00"
+info.synergy,2 jenis satu faksi: +1 perisai masing-masing. 3 peran: +1 serangan kepung pertama.
+info.close,Ketuk luar atau × untuk tutup
+info.release,Angkat jari untuk menutup
+info.hint,Tahan pasukan atau ketuk i.
+info.fort_prefers,Benteng memilih
+info.fort_changes,Pilihan benteng berubah tiap ronde
+info.detail.E01,Sekali tiap fase: pukulan pertama -2.
+info.detail.E02,Pukulan pertama: +1.
+info.detail.E03,Percikan: 35% kerusakan.
+info.detail.G01,"Sekali, di bawah separuh: pulih 15% HP maks."
+info.detail.G03,Tiap aksi ke-3: memulihkan {0}.
+info.detail.G04,Pukulan pertama tiap fase: -2.
+info.detail.F01,+2 perisai di awal. Tahan dingin pertama hanya bila berperisai.
+info.detail.F04,"Tiap aksi ke-3: isi perisai sampai {0}, hanya kekurangannya."
+ftue.merge,Gabungkan dua pasukan sama.
+ftue.deploy,Seret pasukan ke petak.
+ftue.battle,Ketuk Bertarung.
+ftue.recruit,Ketuk untuk merekrut (1 poin).
+ftue.recruit_more,"Rekrut lagi, lalu gabung."
+ftue.ready,Pasukan siap. Mulai!
+ftue.claim,Wilayahmu memberi koin. Ambil.
+ftue.formation,"Penjaga depan, penyihir belakang."
+ftue.rule1,Jarak jauh menyerang yang terdekat.
+ftue.rule2,"Sama jauh? Lajur sama, lalu depan, lalu tank."
+ftue.rule3,Target dipertahankan sampai tumbang atau menjauh.
+ftue.near,Terdekat
+ftue.lane,Lajur sama
+ftue.held,Ditahan
+ftue.scout,i untuk baca. Ketuk kelompok untuk memilih.
+ftue.two_packs,Sekarang pilih dua kelompok.
+ftue.reroll,Tukar pasukan gratis sekali.
+ftue.reroll_done,"Tawaran baru, poin tetap."
+ftue.fort_double,Faksi pilihan memecah segel dua kali.
+ftue.synergy,Dua jenis satu faksi: +1 perisai.
+ftue.phoenix,Phoenix menyerang yang terjauh.
+scout.counter_title,Saran penangkal
+scout.counter_chip,{0} · musuh: {1}
+scout.counter_none,Belum ada kelompok penangkal.
+scout.counter_locked,{0} terbuka di level {1}

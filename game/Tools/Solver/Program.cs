@@ -28,7 +28,8 @@ namespace IMS.Solver
             catch (ArgumentException ex)
             {
                 Console.Error.WriteLine("Error: " + ex.Message);
-                Console.Error.WriteLine("Usage: Solver [--from N] [--to N] [--budget N] [--out PATH]");
+                Console.Error.WriteLine("Usage: Solver [--from N] [--to N] [--nodes ID,ID] [--budget N] [--out PATH]"
+                    + " [--profile legacy|combo-witch4|combo-witch4-guard-position[-ward-cap|-ward-overfill|-ward-tierplus1|-ward-tierplus1-capped]]");
                 return 2;
             }
 
@@ -43,13 +44,68 @@ namespace IMS.Solver
                 return 2;
             }
 
+            if (options.Profile == "combo-witch4")
+            {
+                NodeSolver.Profile = CombatProfile.ComboWitch4;
+            }
+            else if (options.Profile == "combo-witch4-guard-position")
+            {
+                NodeSolver.Profile = CombatProfile.ComboWitch4GuardByPosition;
+            }
+            else if (options.Profile == "combo-witch4-guard-position-ward-cap")
+            {
+                NodeSolver.Profile = CombatProfile.ComboWitch4GuardByPosition.WithTierWard();
+            }
+            else if (options.Profile == "combo-witch4-guard-position-ward-overfill")
+            {
+                NodeSolver.Profile = CombatProfile.ComboWitch4GuardByPosition.WithTierWardOverfill();
+            }
+            else if (options.Profile == "combo-witch4-guard-position-ward-tierplus1")
+            {
+                NodeSolver.Profile = CombatProfile.ComboWitch4GuardByPosition.WithTierPlusOneWard();
+            }
+            else if (options.Profile == "combo-witch4-guard-position-ward-tierplus1-capped")
+            {
+                NodeSolver.Profile = CombatProfile.ComboWitch4GuardByPosition.WithTierPlusOneWardCapped();
+            }
+            else if (options.Profile != "legacy")
+            {
+                Console.Error.WriteLine("Error: unknown --profile " + options.Profile);
+                return 2;
+            }
+            // Experiment results must never land in the default report by accident.
+            if (options.Profile != "legacy" && string.IsNullOrEmpty(options.OutPath))
+            {
+                Console.Error.WriteLine("Error: --profile " + options.Profile + " requires --out.");
+                return 2;
+            }
+            Console.WriteLine("Combat profile: " + options.Profile);
+
             ContentCatalog catalog = LoadCatalog();
+
+            if (options.Nodes != null)
+            {
+                foreach (string id in options.Nodes)
+                {
+                    bool known = false;
+                    for (int i = 0; i < catalog.Nodes.Count; i++)
+                    {
+                        known |= catalog.Nodes[i].Id == id;
+                    }
+                    if (!known)
+                    {
+                        Console.Error.WriteLine("Error: unknown node " + id);
+                        return 2;
+                    }
+                }
+            }
 
             var selected = new List<NodeDef>();
             for (int i = 0; i < catalog.Nodes.Count; i++)
             {
                 NodeDef node = catalog.Nodes[i];
-                if (node.Level >= options.FromLevel && node.Level <= options.ToLevel)
+                if (node.Level >= options.FromLevel && node.Level <= options.ToLevel
+                    && (options.Nodes == null || Array.IndexOf(options.Nodes, node.Id) >= 0))
                 {
                     selected.Add(node);
                 }
@@ -122,6 +178,15 @@ namespace IMS.Solver
                 {
                     value = value ?? RequireValue(args, ref i, key);
                     opts.OutPath = value;
+                }
+                else if (string.Equals(key, "--profile", StringComparison.Ordinal))
+                {
+                    opts.Profile = value ?? RequireValue(args, ref i, key);
+                }
+                else if (string.Equals(key, "--nodes", StringComparison.Ordinal))
+                {
+                    value = value ?? RequireValue(args, ref i, key);
+                    opts.Nodes = value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
                 }
                 else
                 {

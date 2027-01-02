@@ -9,6 +9,10 @@ tutorial.affinity,"Formen zeigen, wer gegen wen stark ist."
 tutorial.draft,Rekrutieren erneuert die Auswahl.
 tutorial.pity,Eine davon passt zu deinen Truppen.
 tutorial.siege,Verbliebene Truppen brechen das Siegel.
+tutorial.target1,Fernkämpfer zielen auf den nächsten Feind. Bei Gleichstand die eigene Spur zuerst. Vordere Truppen erschweren den Zugriff auf hintere.
+tutorial.target2,"Gleich weit, keiner in der Spur? Vordere Reihe, dann der Tank."
+tutorial.target3,"Fernkämpfer behalten ihr Ziel, bis es fällt oder außer Reichweite ist."
+tutorial.target_ok,Verstanden
 battle.start,Kämpfen
 battle.pause,Pause
 battle.field,Feldschlacht
@@ -104,18 +108,18 @@ unit.F01,Eisritter
 unit.F02,Frosthexe
 unit.F03,Schneegolem
 unit.F04,Wintergeist
-ability.E01,Dämpft den ersten Treffer auf den nächsten Freund.
+ability.E01,Schützt beim 1. Treffer den Freund dahinter oder nahebei.
 ability.E02,Der erste Schlag ist stärker.
 ability.E03,Sein Feuer trifft auch einen Nachbarn des Ziels.
 ability.E04,Fliegt zum hintersten Gegner.
-ability.G01,Startet jede Phase mit einem Schild.
+ability.G01,"Heilt sich einmal, wenn unter halbem Leben."
 ability.G02,Trifft hart aus der Ferne.
 ability.G03,Heilt den am stärksten verletzten Freund.
 ability.G04,Dämpft den ersten erhaltenen Treffer.
-ability.F01,Startet die Feldschlacht mit einem Schild.
-ability.F02,Der erste Schlag lässt den Gegner aussetzen.
-ability.F03,Stärker ohne Freund in derselben Spalte.
-ability.F04,Gibt dem schwächsten Freund einen Schild.
+ability.F01,"Startet mit Schild, der die erste Kälte abwehren kann."
+ability.F02,"Treffer 1, 5, 9 lassen den Gegner aussetzen."
+ability.F03,"Stärker, wenn er allein in der Spalte startet."
+ability.F04,Füllt den Schild des Schwächsten bis Geist-Rang + 1.
 fort.GATE,Bernsteintor
 fort.RUNE,Runenzitadelle
 fort.TWIN,Zwillingszinnen
@@ -151,3 +155,62 @@ battle.regen,"Runde {0} · Siegel heilt 1 in 3, 6, 9"
 seal.left,Links
 seal.right,Rechts
 draft.points,{0} Punkte
+draft.single_type,Hier gibt es nur eine Truppenart
+reroll.ready,Neue Truppen · 1/1
+reroll.free,Gratis
+reroll.used,Genutzt · 0/1
+reroll.none,Keine neuen Truppen
+reroll.closed,Keine Rekruten mehr
+battle.shield_gain,+{0}
+battle.blocked,Geblockt
+battle.resisted,Abgewehrt
+info.hp,LP {0}
+info.atk,ANG {0}
+info.range,Weite {0}
+info.shield,Schild {0}
+info.skill,Fähigkeit
+info.troops,Truppen
+info.later,später
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Eigene Treffer. Gleiche Fraktion ×1,00."
+info.legend,"Treffer: vorwärts ×1,25 · zurück ×0,80 · gleich ×1,00"
+info.synergy,2 Typen einer Fraktion: je +1 Schild. 3 Rollen: +1 erster Belagerungstreffer.
+info.close,Daneben oder × tippen: schließen
+info.release,Finger heben zum Schließen
+info.hint,Truppe halten oder i antippen.
+info.fort_prefers,Festung: Vorzug
+info.fort_changes,Der Vorzug der Festung wechselt jede Runde
+info.detail.E01,Einmal je Phase: erster Treffer 2 weniger.
+info.detail.E02,Erster Treffer: +1 Schaden.
+info.detail.E03,Flächentreffer: 35 % Schaden.
+info.detail.G01,Einmal unter halben LP: heilt 15 % der max. LP.
+info.detail.G03,Jede 3. Aktion: heilt {0}.
+info.detail.G04,Erster Treffer je Phase: 2 weniger.
+info.detail.F01,+2 Schild zu Beginn. Erste Kälte prallt nur mit Schild ab.
+info.detail.F04,"Jede 3. Aktion: füllt einen Schild bis {0}, nur das Fehlende."
+ftue.merge,Zieh gleiche Truppen zusammen.
+ftue.deploy,Zieh die Truppe aufs Feld.
+ftue.battle,Tippe auf Kampf.
+ftue.recruit,Tippe zum Anwerben (1 Punkt).
+ftue.recruit_more,"Noch eine anwerben, dann mischen."
+ftue.ready,Armee bereit. Auf in den Kampf!
+ftue.claim,Dein Land bringt Münzen. Hol sie.
+ftue.formation,"Wache vorne, Magier hinten."
+ftue.rule1,Fernkämpfer treffen den Nächsten.
+ftue.rule2,"Gleich weit? Gleiche Spur, sonst vorne, dann Tank."
+ftue.rule3,"Das Ziel bleibt, bis es fällt oder außer Reichweite ist."
+ftue.near,Am nächsten
+ftue.lane,Gleiche Spur
+ftue.held,Gehalten
+ftue.scout,i zum Lesen. Volk antippen zum Wählen.
+ftue.two_packs,Wähle jetzt zwei Völker.
+ftue.reroll,Einmal gratis Truppen tauschen.
+ftue.reroll_done,"Neue Auswahl, gleiche Punkte."
+ftue.fort_double,Das Wunschvolk bricht doppelt.
+ftue.synergy,"Zwei Arten, ein Volk: +1 Schild."
+ftue.phoenix,Der Phönix trifft den Fernsten in Reichweite.
+scout.counter_title,Empfohlene Konter
+scout.counter_chip,{0} · Gegner: {1}
+scout.counter_none,Kein offenes Volk kontert sie.
+scout.counter_locked,{0} ab Level {1}

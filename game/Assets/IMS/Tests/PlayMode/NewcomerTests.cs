@@ -43,6 +43,7 @@ namespace IMS.Tests.PlayMode
             float start = Time.time;
             int lastCleared = 0;
             float lastTime = start;
+            int cards = 0;
             while (Cleared() < LastFort)
             {
                 if (Cleared() != lastCleared)
@@ -54,6 +55,27 @@ namespace IMS.Tests.PlayMode
                 Assert.Less(Time.time - start, limit, who + " is stuck. Cleared " + lastCleared + ", seen " + Seen() + "," + _log);
 
                 Vector2 at;
+                // From fort 6 a ranged troop brings up the rule cards; a newcomer reads them with their OK tag.
+                // The random newcomer is left to find it by touching anywhere.
+                Button ok = Boot.Instance.Router.TargetingDemo.DismissButton;
+                if (who != "random" && ok.isActiveAndEnabled && CanTouch(ok, out at))
+                {
+                    yield return Tap(at);
+                    yield return Wait(0.6f);
+                    cards++;
+                    Assert.LessOrEqual(cards, TargetingDemoCard.RuleCount, who + ": a rule card came back");
+                    continue;
+                }
+                // A slip onto a small "i" leaves a troop card over the game, with its x in plain sight.
+                // The random newcomer is again left to find a way out by touching anywhere.
+                UnitInfoCard info = Boot.Instance.Router.UnitInfoView;
+                if (who != "random" && info.IsPinned && CanTouch(info.CloseButton.Button, out at))
+                {
+                    yield return Tap(at);
+                    yield return Wait(0.6f);
+                    Assert.IsFalse(info.IsOpen, who + ": x did not close the troop card");
+                    continue;
+                }
                 if (FindMainPlate(out at))
                 {
                     // One big painted plate that can be pressed. While the board waits for a move the hand counts more.

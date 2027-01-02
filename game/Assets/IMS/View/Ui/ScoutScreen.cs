@@ -19,7 +19,18 @@ namespace IMS.View
             public Image[] Stars;
             public Image UnitArt;
             public Image FactionIcon;
+            public Button Hit;
+            public string UnitId;
+            public int Tier;
         }
+
+        /// <summary>Set by the router once the troop card exists.</summary>
+        public UnitInfoCard Info;
+        public Text AffinityChainText { get; private set; }
+        public Text FortPreferenceLabel { get; private set; }
+        public Text FortPreferenceFaction { get { return _weakFactionText; } }
+        public Button GetEnemyButton(int slot) { return _enemySlots[slot].Hit; }
+        public Button GetPackInfoButton(int index) { return _packs[index].Group.Find("InfoButton").GetComponent<Button>(); }
 
         private sealed class PackView
         {
@@ -39,6 +50,23 @@ namespace IMS.View
             public bool WasChosen;
         }
 
+        // Suggested counters (painted screen only). Reads the fort; never touches the selection.
+        private readonly RectTransform _counterStrip;
+        private readonly Text _counterTitle;
+        private readonly Text _counterNote;
+        private readonly Text _counterNone;
+        private readonly Image[] _counterIcons = new Image[2];
+        private readonly Text[] _counterTexts = new Text[2];
+        private readonly Text[] _goalTexts = new Text[3];
+        private int _counterCount;
+        private int _goalFontSize;
+
+        public RectTransform CounterStrip { get { return _counterStrip; } }
+        public Text CounterChip(int index) { return _counterTexts[index]; }
+        public Text CounterNote { get { return _counterNote; } }
+        public Text CounterNone { get { return _counterNone; } }
+        public Text StarGoalText(int index) { return _goalTexts[index]; }
+
         private static readonly float[] Centers = { 74f, 180f, 286f };
         private readonly bool _painted;
         private readonly RectTransform _report;
@@ -56,6 +84,7 @@ namespace IMS.View
 
         private readonly EnemySlotView[] _enemySlots = new EnemySlotView[8];
         private readonly PackView[] _packs = new PackView[3];
+        private readonly HoldInspect[] _packHolds = new HoldInspect[3];
 
         public UiButton BackButton { get; }
         public UiButton SettingsButton { get; }
@@ -104,6 +133,25 @@ namespace IMS.View
                         Kit.PaintedImg(top, "StarGoal" + goal, "ic_star", x + 54f - goal * 10f + star * 20f, 414f, 20f, 20f, true);
                     Text description = Kit.Label(top, "stars." + goal, x + 2f, 435f, 104f, 68f, 14f, true, PaintedUi.InkDark, TextAnchor.UpperCenter);
                     description.resizeTextMinSize = 12;
+                    _goalTexts[goal - 1] = description;
+                }
+
+                _counterStrip = UiKit.Rect("CounterStrip", Kit.Block("Counter", Root, UiEdge.Top));
+                var stripPaper = _counterStrip.gameObject.AddComponent<Image>();
+                SiegePlate.Apply(stripPaper, SiegePlate.TipPlate);
+                stripPaper.pixelsPerUnitMultiplier = 3f;
+                stripPaper.raycastTarget = false;
+                FtueOverlay.Brass(_counterStrip.gameObject);
+                _counterTitle = CounterLabel("scout.counter_title", 11.5f, true, TextAnchor.MiddleLeft);
+                _counterNote = CounterLabel(null, 10f, false, TextAnchor.MiddleRight);
+                _counterNone = CounterLabel(null, 11.5f, false, TextAnchor.MiddleCenter);
+                for (int i = 0; i < 2; i++)
+                {
+                    RectTransform icon = UiKit.Rect("CounterIcon" + i, _counterStrip);
+                    _counterIcons[i] = icon.gameObject.AddComponent<Image>();
+                    _counterIcons[i].preserveAspect = true;
+                    _counterIcons[i].raycastTarget = false;
+                    _counterTexts[i] = CounterLabel(null, 12f, true, TextAnchor.MiddleLeft);
                 }
 
                 // Weakness row (RUNE / CRYSTAL) and rule sentence (other forts).
@@ -116,7 +164,8 @@ namespace IMS.View
                 hlgPainted.childForceExpandWidth = false;
                 hlgPainted.childForceExpandHeight = false;
 
-                Text weakLabelP = Kit.Label((RectTransform)_weakRow.transform, "scout.likes", 0f, 0f, 80f, 28f, 14.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false);
+                Text weakLabelP = Kit.Label((RectTransform)_weakRow.transform, "info.fort_prefers", 0f, 0f, 80f, 28f, 14.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false);
+                FortPreferenceLabel = weakLabelP;
                 weakLabelP.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
 
                 RectTransform iconHolderP = UiKit.Rect("WeakIcon", _weakRow.transform);
@@ -130,7 +179,9 @@ namespace IMS.View
                 _weakFactionText = Kit.Label((RectTransform)_weakRow.transform, null, 0f, 0f, 70f, 28f, 15.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false);
                 _weakFactionText.gameObject.AddComponent<LayoutElement>().preferredWidth = -1f;
 
-                _weakChangesText = Kit.Label(top, "scout.changes", 28f, 394f, 304f, 32f, 12.5f, false, PaintedUi.Tray, TextAnchor.MiddleCenter, true);
+                Kit.Label((RectTransform)_weakRow.transform, null, 0f, 0f, 24f, 28f, 15.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false)
+                    .text = "\u00D72";
+                _weakChangesText = Kit.Label(top, "info.fort_changes", 28f, 394f, 304f, 32f, 12.5f, false, PaintedUi.Tray, TextAnchor.MiddleCenter, true);
                 _ruleText = Kit.Label(top, null, 28f, 362f, 304f, 52f, 13.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, true);
 
                 RectTransform botP = Kit.Block("Bottom", Root, UiEdge.Bottom);
@@ -138,6 +189,10 @@ namespace IMS.View
                 {
                     _packs[i] = BuildPaintedPackView(botP, AllPacks[i], Centers[i]);
                 }
+
+                // Troop matchups, apart from the fort's preference above.
+                AffinityChainText = Kit.Label(botP, null, 16f, 528f, 328f, 20f, 12.5f, true, PaintedUi.InkDark, TextAnchor.MiddleCenter, false);
+                Kit.Label(botP, "info.legend", 16f, 548f, 328f, 18f, 10.5f, false, PaintedUi.Tray, TextAnchor.MiddleCenter, false);
 
                 _packSummary = Kit.Label(botP, null, 16f, 568f, 328f, 38f, 15f, true, PaintedUi.InkDark);
                 MarchButton = Kit.Main(botP, "scout.go", 16f, 708f, 328f, 56f, OnMarchPressed);
@@ -223,16 +278,32 @@ namespace IMS.View
                 var stars = new Image[5];
                 for (int i = 0; i < stars.Length; i++)
                     stars[i] = Kit.PaintedImg(slotRt, "TierStar" + i, "ic_star", 0f, 42f, 13f, 13f, true);
-                slotRt.gameObject.SetActive(false);
-                _enemySlots[slot] = new EnemySlotView
+                Text detail = Kit.Label(slotRt, null, 3f, 57f, 64f, 20f, 12f, true, PaintedUi.InkDark);
+
+                // The whole square is the press area; the small i only says so.
+                var view = new EnemySlotView();
+                Func<UnitInfo?> subject = () => view.UnitId == null ? (UnitInfo?)null : UnitInfo.Unit(view.UnitId, view.Tier);
+                var infoMark = (RectTransform)UnitInfoCard.AddButton(Kit, slotRt, () => Info, subject).transform;
+                UiKit.Place(infoMark, 49f, 2f, 19f, 19f);
+                infoMark.GetComponent<Image>().raycastTarget = false;
+                Button press = Kit.Hit(slotRt, "Press", 0f, 0f, cellW, cellH, null);
+                HoldInspect hold = UnitInfoCard.AddHold(press.gameObject, () => Info, subject);
+                press.onClick.AddListener(() =>
                 {
-                    Root = slotRt.gameObject,
-                    SlotRect = slotRt,
-                    Stars = stars,
-                    Detail = Kit.Label(slotRt, null, 3f, 57f, 64f, 20f, 12f, true, PaintedUi.InkDark),
-                    UnitArt = unitArt,
-                    FactionIcon = fIcon
-                };
+                    UnitInfo? info = subject();
+                    if (!hold.Consumed && info.HasValue) Info?.Pin(info.Value, RectTransformUtility.WorldToScreenPoint(
+                        press.GetComponentInParent<Canvas>().worldCamera, press.transform.position));
+                });
+                view.Hit = press;
+
+                slotRt.gameObject.SetActive(false);
+                _enemySlots[slot] = view;
+                _enemySlots[slot].Root = slotRt.gameObject;
+                view.SlotRect = slotRt;
+                view.Stars = stars;
+                view.Detail = detail;
+                view.UnitArt = unitArt;
+                view.FactionIcon = fIcon;
             }
         }
 
@@ -276,10 +347,22 @@ namespace IMS.View
             lockedText.gameObject.SetActive(false);
 
             Faction captured = faction;
-            UiButton hit = Kit.PartButton(group, PennantPart(faction), left, topY, cw, ch, () => OnPackTapped(captured), Shade.None, SfxCue.S13_Strap);
+            UiButton hit = Kit.PartButton(group, PennantPart(faction), left, topY, cw, ch, () =>
+            {
+                HoldInspect held = _packHolds[Array.IndexOf(AllPacks, captured)];
+                if (held == null || !held.Consumed) OnPackTapped(captured);
+            }, Shade.None, SfxCue.S13_Strap);
             hit.Art.sprite = null;
             hit.Art.color = new Color(0f, 0f, 0f, 0f);
             hit.Art = null;
+
+            // Hold the card to read the pack (locked ones too); a tap still picks it. The i pins the reading.
+            Func<UnitInfo?> subject = () => UnitInfo.PackOf(captured);
+            _packHolds[(int)Array.IndexOf(AllPacks, captured)] = UnitInfoCard.AddHold(hit.gameObject, () => Info, subject);
+            var infoButton = (RectTransform)UnitInfoCard.AddButton(Kit, group, () => Info, subject).transform;
+            UiKit.Place(infoButton, left + 4f, topY + 4f, 22f, 22f);
+            // 44x44, all inside this card and clear of its middle and its check badge.
+            infoButton.GetComponent<Image>().raycastPadding = new Vector4(-4f, -18f, -18f, -4f);
 
             return new PackView
             {
@@ -386,17 +469,89 @@ namespace IMS.View
             if (_painted)
             {
                 // Short screens give up header art first. Keep formation and type at native size.
-                float shift = Mathf.Clamp(720f - Root.rect.height, 0f, 126f);
+                float height = Root.rect.height;
+                // The counter strip lives between the star goals' last line and the affinity chain (528 in the
+                // 780-high bottom block). Short screens give up a little more header art to make that room.
+                float textBottom = 453f;
+                // 16:9 phones: star goals read at their minimum size (12), so three lines do not crowd out the strip.
+                bool shortScreen = height < 700f;
+                foreach (Text goal in _goalTexts)
+                {
+                    if (goal == null) continue;
+                    if (_goalFontSize == 0) _goalFontSize = goal.fontSize;
+                    goal.fontSize = shortScreen ? 12 : _goalFontSize;
+                    goal.resizeTextMaxSize = goal.fontSize;
+                    textBottom = Mathf.Max(textBottom, 435f + Mathf.Min(68f, goal.preferredHeight));
+                }
+                float chainTop = height - (UiKit.H - 528f);
+                float wanted = Mathf.Clamp(height * 0.075f, 40f, 60f);
+                float shift = Mathf.Clamp(Mathf.Max(720f - height, textBottom + wanted + 6f - chainTop), 0f, 126f);
                 _report.anchoredPosition = Vector2.up * shift;
                 _scoutCard.offsetMax = new Vector2(0f, shift - 155f);
+
+                float free = chainTop - (textBottom - shift) - 6f;
+                float h = Mathf.Min(wanted, free);
+                // No strip rather than one that covers its neighbours.
+                _counterStrip.gameObject.SetActive(h >= 28f);
+                if (h >= 28f)LayoutCounter(textBottom - shift + 3f + (free - h) * 0.5f, h);
                 return;
             }
             float fit = Mathf.Clamp((Root.rect.height - 260f) / 488f, 0.77f, 1f);
             _report.localScale = new Vector3(Mathf.Sqrt(fit), fit, 1f);
         }
 
+        private Text CounterLabel(string key, float size, bool bold, TextAnchor anchor)
+        {
+            Text text = Kit.Label(_counterStrip, key, 0f, 0f, 100f, 18f, size, bold, PaintedUi.InkDark, anchor, false);
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 8;
+            text.resizeTextMaxSize = Mathf.RoundToInt(size);
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private void LayoutCounter(float y, float h)
+        {
+            UiKit.Place(_counterStrip, 16f, y, 328f, h);
+            float line = (h - 4f) * 0.5f;
+            UiKit.Place(_counterTitle.rectTransform, 10f, 2f, 144f, line);
+            UiKit.Place(_counterNote.rectTransform, 156f, 2f, 162f, line);
+            UiKit.Place(_counterNone.rectTransform, 10f, 2f + line, 308f, line);
+            for (int i = 0; i < 2; i++)
+            {
+                float x = _counterCount == 1 ? 87f : 10f + i * 156f;
+                UiKit.Place(_counterIcons[i].rectTransform, x, 2f + line + (line - 16f) * 0.5f, 16f, 16f);
+                UiKit.Place(_counterTexts[i].rectTransform, x + 20f, 2f + line, 132f, line);
+            }
+        }
+
+        private void RefreshCounter(GameSession session, NodeDef node)
+        {
+            if (!_painted) return;
+            CounterAdvice advice = CounterAdvice.For(session.Catalog, node);
+            _counterCount = advice.Picks.Count;
+            for (int i = 0; i < 2; i++)
+            {
+                bool shown = i < _counterCount;
+                _counterIcons[i].gameObject.SetActive(shown);
+                _counterTexts[i].gameObject.SetActive(shown);
+                if (!shown) continue;
+                CounterPick pick = advice.Picks[i];
+                _counterIcons[i].sprite = Ui3d.FactionBadge(pick.Faction);
+                _counterTexts[i].text = Kit.Loc.T("scout.counter_chip",
+                    Kit.Loc.T("faction." + pick.Faction), Kit.Loc.FormatNumber(pick.Enemies));
+            }
+            _counterNone.gameObject.SetActive(_counterCount == 0);
+            _counterNone.text = _counterCount == 0 ? Kit.Loc.T("scout.counter_none") : string.Empty;
+            _counterNote.text = advice.Locked == null ? string.Empty : Kit.Loc.T("scout.counter_locked",
+                Kit.Loc.T("faction." + advice.Locked.Faction),
+                Kit.Loc.FormatNumber(UnlockRules.GetPackUnlockLevel(advice.Locked.Faction)));
+        }
+
         public override void Refresh(string arg = null)
         {
+            GameSession current = Host.Session;
+            if (current != null && current.CurrentNode != null) RefreshCounter(current, current.CurrentNode);
             LayoutReport();
             GameSession session = Host.Session;
             if (session == null || session.CurrentNode == null) return;
@@ -431,6 +586,8 @@ namespace IMS.View
                     float sy = gridTop + (1 - BoardGeometry.RowOf(es.Slot)) * 82f;
                     UnitDef eu = session.Catalog.GetUnit(es.UnitId);
                     EnemySlotView esv = _enemySlots[es.Slot];
+                    esv.UnitId = eu != null ? es.UnitId : null;
+                    esv.Tier = es.Tier;
                     Faction ef = eu != null ? eu.Faction : Faction.Ember;
                     for (int i = 0; i < esv.Stars.Length; i++)
                     {
@@ -465,6 +622,15 @@ namespace IMS.View
                     sv.FactionIcon.sprite = UiKit.Sprite(FactionIconPart(ef));
                     sv.Root.SetActive(true);
                 }
+            }
+
+            if (AffinityChainText != null)
+            {
+                // Each arrow points at the faction hit harder.
+                Font font = AffinityChainText.font;
+                string arrow = font != null && font.HasCharacter('\u2192') ? " \u2192 " : " > ";
+                string ember = Kit.Loc.T("faction.Ember");
+                AffinityChainText.text = ember + arrow + Kit.Loc.T("faction.Grove") + arrow + Kit.Loc.T("faction.Frost") + arrow + ember;
             }
 
             // Weakness line (RUNE / CRYSTAL) vs rule sentence (other forts).

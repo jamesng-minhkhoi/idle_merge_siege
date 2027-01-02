@@ -27,6 +27,27 @@ namespace IMS.View
             public Text PriceText;
             public string LastUnitId;
             public bool IsMatch;
+            public HoldInspect Hold;
+        }
+
+        /// <summary>Set by the router once the troop card exists.</summary>
+        public UnitInfoCard Info;
+        public Button GetOfferInfoButton(int index) { return _slots[index].Rect.Find("InfoButton").GetComponent<Button>(); }
+
+        private void AddOfferInfo()
+        {
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                OfferSlot slot = _slots[i];
+                Func<UnitInfo?> subject = () => slot.LastUnitId == null ? (UnitInfo?)null : UnitInfo.Unit(slot.LastUnitId);
+                slot.Hold = UnitInfoCard.AddHold(slot.Rect.gameObject, () => Info, subject);
+                var rt = (RectTransform)UnitInfoCard.AddButton(Kit, slot.Rect, () => Info, subject).transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.4f);
+                rt.pivot = new Vector2(1f, 0f);
+                rt.anchoredPosition = new Vector2(-2f, 0f);
+                // 38x44: any wider would take the middle of the offer, which is its buy.
+                rt.GetComponent<Image>().raycastPadding = new Vector4(-12f, -11f, -4f, -11f);
+            }
         }
 
         private const float TrayX = -2f;
@@ -40,6 +61,8 @@ namespace IMS.View
 
         private const float TrayHeight3D = 148f;
         private const float Bench3dWidth = 90f;
+        private const float ShopColumnRightInset = 8f;
+        private const float ShopColumnBottomInset = 6f;
         private RectTransform _benchRail;
         private readonly RectTransform[] _benchRailCuts = new RectTransform[4];
         private RectTransform _undoLock;
@@ -72,7 +95,21 @@ namespace IMS.View
         private readonly Text _creditsText;
         private readonly RectTransform _tipStrip;
         private readonly Text _tipText;
+        private readonly RectTransform _tipBadge;
+        private readonly Text _tipBadgeText;
+        /// <summary>The green step number on the tip strip; 0 hides it.</summary>
+        public void SetTipBadge(int number)
+        {
+            if (_tipBadge == null) return;
+            _tipBadge.gameObject.SetActive(number > 0);
+            if (number > 0) _tipBadgeText.text = Kit.Loc.FormatNumber(number);
+        }
         private readonly OfferSlot[] _slots = new OfferSlot[3];
+
+        private readonly Text _rerollText;
+        private readonly RectTransform _rerollIcon;
+        private readonly Text _singleTypeText;
+        private bool _beigeFight;
 
         private string _tipKey = string.Empty;
         private bool _hasShop;
@@ -94,6 +131,9 @@ namespace IMS.View
         public Action ShowMe;
         public Action UndoRecruit;
         public UiButton UndoButton { get; private set; }
+        public Action Reroll;
+        /// <summary>Only built for the shipping 3D tray; null in the older looks.</summary>
+        public UiButton RerollButton { get; private set; }
 
         public RectTransform TrayRect { get { return _trayRect; } }
         public RectTransform TipStripRect { get { return _tipStrip; } }
@@ -327,6 +367,33 @@ namespace IMS.View
                 FightButton.Label = Kit.LabelIn(fight3LblRt, "battle.start", 20f, title: true, colour: SiegePlate.Cream, align: TextAnchor.MiddleCenter, wrap: true, minSize: 12);
                 SiegePlate.Action(FightButton, true);
 
+                // Free reroll (level 9+), between the credits and Fight. No raycast padding, so the two never overlap.
+                RerollButton = Make3dSlicedButton(right3Col, "reroll", "btn_green", "btn_green", 92f, 48f, () => Reroll?.Invoke());
+                _rerollIcon = UiKit.Rect("Icon", RerollButton.Content);
+                var rerollImg = _rerollIcon.gameObject.AddComponent<Image>();
+                rerollImg.sprite = Ui3d.SpriteOrPainted("icon_retry", "ic_retry");
+                rerollImg.preserveAspect = true;
+                rerollImg.raycastTarget = false;
+                _rerollIcon.anchorMin = new Vector2(0.05f, 0.3f);
+                _rerollIcon.anchorMax = new Vector2(0.23f, 0.7f);
+                _rerollIcon.offsetMin = _rerollIcon.offsetMax = Vector2.zero;
+                RectTransform rerollLblRt = UiKit.Rect("Label", RerollButton.Content);
+                rerollLblRt.anchorMin = new Vector2(0.25f, 0.08f);
+                rerollLblRt.anchorMax = new Vector2(0.95f, 0.92f);
+                rerollLblRt.offsetMin = rerollLblRt.offsetMax = Vector2.zero;
+                _rerollText = Kit.LabelIn(rerollLblRt, null, 12f, title: true, colour: SiegePlate.Cream, align: TextAnchor.MiddleCenter, wrap: true, minSize: 8);
+                RerollButton.Label = _rerollText;
+                SiegePlate.Action(RerollButton);
+                RerollButton.gameObject.SetActive(false);
+
+                // One-type levels show a single real card; this says why, in the space beside it.
+                RectTransform singleRt = UiKit.Rect("SingleType", _offersGroup);
+                singleRt.anchorMin = new Vector2(0.36f, 0.1f);
+                singleRt.anchorMax = new Vector2(0.98f, 0.9f);
+                singleRt.offsetMin = singleRt.offsetMax = Vector2.zero;
+                _singleTypeText = Kit.LabelIn(singleRt, null, 13f, title: false, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: true, minSize: 10);
+                _singleTypeText.gameObject.SetActive(false);
+
                 // Keep the hint anchored above the expanded tray even when the shop closes.
                 _tipStrip = UiKit.Rect("TipStrip", _bottomBlock);
                 _tipStrip.anchorMin = new Vector2(0.04f, 0f);
@@ -335,20 +402,34 @@ namespace IMS.View
                 _tipStrip.sizeDelta = new Vector2(0f, 26f);
                 _tipStrip.anchoredPosition = new Vector2(0f, TrayHeight3D + 4f);
                 var tip3Bg = _tipStrip.gameObject.AddComponent<Image>();
-                tip3Bg.sprite = Ui3d.PlainRoundedPill();
-                tip3Bg.type = Image.Type.Sliced;
-                tip3Bg.pixelsPerUnitMultiplier = 2.4f;
-                tip3Bg.color = SiegePlate.Green;
+                SiegePlate.Apply(tip3Bg, SiegePlate.TipPlate);
+                tip3Bg.pixelsPerUnitMultiplier = 3f;
                 tip3Bg.raycastTarget = false;
+                FtueOverlay.Brass(_tipStrip.gameObject);
 
                 RectTransform tip3TxtRt = UiKit.Rect("TipText", _tipStrip);
                 UiKit.Stretch(tip3TxtRt);
-                tip3TxtRt.offsetMin = new Vector2(14f, 2f);
-                tip3TxtRt.offsetMax = new Vector2(-14f, -2f);
-                _tipText = Kit.LabelIn(tip3TxtRt, null, 12f, title: false, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
+                tip3TxtRt.offsetMin = new Vector2(36f, 1f);
+                tip3TxtRt.offsetMax = new Vector2(-10f, -1f);
+                _tipText = Kit.LabelIn(tip3TxtRt, null, 12f, title: false, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true, minSize: 9);
+
+                // The step's ordinal, on the left of the strip. Made after the text so the strip's first label stays the tip.
+                _tipBadge = UiKit.Rect("Badge", _tipStrip);
+                _tipBadge.anchorMin = _tipBadge.anchorMax = _tipBadge.pivot = new Vector2(0f, 0.5f);
+                _tipBadge.anchoredPosition = new Vector2(8f, 0f);
+                _tipBadge.sizeDelta = new Vector2(24f, 18f);
+                var badgeBg = _tipBadge.gameObject.AddComponent<Image>();
+                SiegePlate.Apply(badgeBg, SiegePlate.BadgePlate);
+                badgeBg.pixelsPerUnitMultiplier = 4f;
+                badgeBg.raycastTarget = false;
+                RectTransform badgeTxt = UiKit.Rect("Number", _tipBadge);
+                UiKit.Stretch(badgeTxt);
+                _tipBadgeText = Kit.LabelIn(badgeTxt, null, 11f, title: true, colour: SiegePlate.Cream, align: TextAnchor.MiddleCenter, wrap: false, minSize: 9);
+                _tipBadge.gameObject.SetActive(false);
                 _tipStrip.gameObject.SetActive(false);
 
                 Build3dBench();
+                AddOfferInfo();
                 ApplySafeAreaOffsets();
                 return;
             }
@@ -518,6 +599,7 @@ namespace IMS.View
                 _tipStrip.gameObject.SetActive(false);
 
                 BuildRecruitFrame();
+                AddOfferInfo();
                 ApplySafeAreaOffsets();
                 return;
             }
@@ -560,6 +642,7 @@ namespace IMS.View
             _drawer = Kit.Img(_trayRect, "container_tray_drawer", 0f, 0f, TrayW, TrayH, Shade.Pop, contain: false);
 
             BuildOfferSlots();
+            AddOfferInfo();
 
             // Main action: Fight plate below tray
             FightButton = Kit.Main(_bottomBlock, "battle.start", 72f, 702f, 216f, 54f, () => Fight?.Invoke());
@@ -943,6 +1026,7 @@ namespace IMS.View
                 btn.targetGraphic = artImg;
                 btn.onClick.AddListener(() =>
                 {
+                    if (_slots[idx].Hold != null && _slots[idx].Hold.Consumed) return;
                     AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
                     BuyOffer?.Invoke(idx);
                 });
@@ -1086,6 +1170,7 @@ namespace IMS.View
                 btn.targetGraphic = artImg;
                 btn.onClick.AddListener(() =>
                 {
+                    if (_slots[idx].Hold != null && _slots[idx].Hold.Consumed) return;
                     AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
                     BuyOffer?.Invoke(idx);
                 });
@@ -1224,6 +1309,7 @@ namespace IMS.View
                 btn.targetGraphic = artImg;
                 btn.onClick.AddListener(() =>
                 {
+                    if (_slots[idx].Hold != null && _slots[idx].Hold.Consumed) return;
                     AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
                     BuyOffer?.Invoke(idx);
                 });
@@ -1380,6 +1466,74 @@ namespace IMS.View
             clip.gameObject.SetActive(true);
         }
 
+        // Right column: credits, then the reroll, then Fight. With no recruits left the tray is
+        // low, so the disabled reroll sits beside Fight instead of above it.
+        private void LayoutShopColumn(DraftSession draft)
+        {
+            RerollState state = draft != null ? draft.RerollStatus : RerollState.Hidden;
+            bool reroll = state != RerollState.Hidden;
+            bool stacked = reroll && _hasShop;
+            bool beside = reroll && !_hasShop;
+
+            var column = (RectTransform)FightButton.transform.parent;
+            column.anchorMin = new Vector2(_hasShop ? .72f : reroll ? .08f : .2f, 0f);
+            column.anchorMax = new Vector2(_hasShop ? 1f : reroll ? .92f : .8f, 1f);
+            // Keep the open-shop column inside the tray's cream border (right and bottom).
+            column.offsetMin = new Vector2(4f, _hasShop ? ShopColumnBottomInset : 0f);
+            column.offsetMax = new Vector2(_hasShop ? -ShopColumnRightInset : 0f, 0f);
+
+            _creditsPill.sizeDelta = new Vector2(0f, stacked ? 22f : 30f);
+            var fight = (RectTransform)FightButton.transform;
+            fight.anchorMin = new Vector2(beside ? .52f : 0f, 0f);
+            fight.anchorMax = Vector2.one;
+            fight.offsetMin = Vector2.zero;
+            fight.offsetMax = new Vector2(0f, stacked ? -75f : _hasShop ? -35f : 0f);
+            bool swords = _hasShop && !reroll;
+            FightButton.Content.Find("Swords").gameObject.SetActive(swords);
+            FightButton.Label.rectTransform.anchorMax = new Vector2(.94f, swords ? .45f : .93f);
+
+            if (_beigeFight != reroll)
+            {
+                _beigeFight = reroll;
+                if (reroll)
+                {
+                    SiegePlate.Apply(FightButton.Art, SiegePlate.Paper);
+                    FightButton.Rest = FightButton.Pressed = FightButton.Art.sprite;
+                    FightButton.LabelRest = PaintedUi.InkDark;
+                    FightButton.Show();
+                }
+                else
+                {
+                    SiegePlate.Action(FightButton, true);
+                }
+            }
+
+            RerollButton.gameObject.SetActive(reroll);
+            if (!reroll) return;
+
+            var rect = (RectTransform)RerollButton.transform;
+            rect.anchorMin = new Vector2(0f, stacked ? 1f : 0f);
+            rect.anchorMax = new Vector2(stacked ? 1f : .48f, 1f);
+            rect.offsetMin = new Vector2(0f, stacked ? -72f : 0f);
+            rect.offsetMax = new Vector2(0f, stacked ? -24f : 0f);
+            RerollButton.Interactable = state == RerollState.Ready;
+            switch (state)
+            {
+                case RerollState.Ready:
+                    _rerollText.text = Kit.Loc.T("reroll.ready") + "\n" + Kit.Loc.T("reroll.free");
+                    break;
+                case RerollState.Used:
+                    _rerollText.text = Kit.Loc.T("reroll.used");
+                    break;
+                case RerollState.NoNewUnit:
+                    _rerollText.text = Kit.Loc.T("reroll.none");
+                    break;
+                default:
+                    _rerollText.text = Kit.Loc.T("reroll.closed");
+                    break;
+            }
+        }
+
         public void SetTip(string key)
         {
             string normalized = key ?? string.Empty;
@@ -1415,12 +1569,10 @@ namespace IMS.View
             if (_world3D)
             {
                 ApplySafeAreaOffsets();
-                var column = (RectTransform)FightButton.transform.parent;
-                column.anchorMin = new Vector2(_hasShop ? .72f : .2f, 0f);
-                column.anchorMax = new Vector2(_hasShop ? 1f : .8f, 1f);
-                ((RectTransform)FightButton.transform).offsetMax = new Vector2(0f, _hasShop ? -35f : 0f);
-                FightButton.Content.Find("Swords").gameObject.SetActive(_hasShop);
-                FightButton.Label.rectTransform.anchorMax = new Vector2(.94f, _hasShop ? .45f : .93f);
+                LayoutShopColumn(draft);
+                bool single = _hasShop && draft.Pool.Count == 1;
+                _singleTypeText.gameObject.SetActive(single);
+                if (single) _singleTypeText.text = Kit.Loc.T("draft.single_type");
             }
             if (_painted && draft != null)
             {

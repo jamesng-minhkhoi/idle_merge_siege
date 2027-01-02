@@ -9,6 +9,10 @@ tutorial.affinity,マークで強さの相性がわかります。
 tutorial.draft,1人招集すると候補が入れ替わります。
 tutorial.pity,この中の1人は今いる兵士と同じです。
 tutorial.siege,残った兵士で封印を破りましょう。
+tutorial.target1,遠距離部隊は一番近い敵を狙う。同距離なら同じ列を先に。前の部隊がいると、その後ろの敵は狙いにくい。
+tutorial.target2,同距離で同じ列にいないなら、前列、次にタンク。
+tutorial.target3,倒れるか射程外まで同じ敵を狙う。
+tutorial.target_ok,OK
 battle.start,開戦
 battle.pause,一時停止
 battle.field,野戦
@@ -104,18 +108,18 @@ unit.F01,氷の騎士
 unit.F02,霜の魔女
 unit.F03,雪のゴーレム
 unit.F04,冬の精霊
-ability.E01,一番近い味方への最初の攻撃を弱める。
+ability.E01,後ろの味方（いなければ近く）への初撃を弱める。
 ability.E02,最初の攻撃が強くなる。
 ability.E03,炎が目標の隣の敵にも当たる。
 ability.E04,一番後ろの敵へ飛ぶ。
-ability.G01,前半も後半も盾付きで始める。
+ability.G01,HPが半分未満になると一度だけ自分を回復。
 ability.G02,遠くから強く攻撃する。
 ability.G03,一番傷ついた味方を癒やす。
 ability.G04,最初に受ける攻撃を弱める。
-ability.F01,野戦を盾付きで始める。
-ability.F02,初撃で敵の行動を1回止める。
-ability.F03,列に味方がいないと強くなる。
-ability.F04,一番弱い味方に盾をはる。
+ability.F01,盾付きで開始。最初の凍えを防ぐことがある。
+ability.F02,1・5・9回目の攻撃で敵の行動を1回止める。
+ability.F03,開始時に列で一人なら強くなる。
+ability.F04,一番弱い味方の盾を自分のランク+1まで補う。
 fort.GATE,琥珀の門
 fort.RUNE,刻印の城塞
 fort.TWIN,双子の尖塔
@@ -151,3 +155,62 @@ battle.regen,{0}ターン目：3、6、9で封印が1戻る
 seal.left,左の封印
 seal.right,右の封印
 draft.points,{0} ポイント
+draft.single_type,部隊の種類は1つだけ
+reroll.ready,入れ替え · 1/1
+reroll.free,無料
+reroll.used,使用した · 0/1
+reroll.none,新しい部隊なし
+reroll.closed,雇用終了
+battle.shield_gain,+{0}
+battle.blocked,ガード
+battle.resisted,抵抗
+info.hp,HP {0}
+info.atk,攻撃 {0}
+info.range,射程 {0}
+info.shield,シールド {0}
+info.skill,スキル
+info.troops,部隊
+info.later,後で加入
+info.strong,{0} ×1.25
+info.weak,{0} ×0.80
+info.same,この部隊の攻撃。同じ勢力は×1.00。
+info.legend,部隊の攻撃：順×1.25 · 逆×0.80 · 同×1.00
+info.synergy,同じ勢力の2種類：各シールド+1。3つの役割：最初の攻城+1。
+info.close,外側か×をタップで閉じる
+info.release,指を離すと閉じる
+info.hint,部隊を長押しかiをタップで詳細。
+info.fort_prefers,砦が弱い勢力
+info.fort_changes,砦の弱点は毎ラウンド変化
+info.detail.E01,各フェーズ1回：最初の一撃を2軽減。
+info.detail.E02,最初の一撃：ダメージ+1。
+info.detail.E03,範囲ダメージ：35%。
+info.detail.G01,HP半分未満で1回：最大HPの15%回復。
+info.detail.G03,3回目の行動ごと：{0}回復。
+info.detail.G04,各フェーズの最初の一撃を2軽減。
+info.detail.F01,開始時シールド+2。シールドがある時のみ最初の冷気を防ぐ。
+info.detail.F04,3回目の行動ごと：シールドを{0}まで不足分だけ補充。
+ftue.merge,同じ部隊を重ねて合体。
+ftue.deploy,光るマスへ部隊を動かす。
+ftue.battle,バトルをタップ。
+ftue.recruit,タップで雇用（1ポイント）。
+ftue.recruit_more,もう1体雇って合体。
+ftue.ready,準備完了。出撃！
+ftue.claim,領地のコインを受け取ろう。
+ftue.formation,盾は前、魔法使いは後ろ。
+ftue.rule1,遠距離部隊は一番近い敵を狙う。
+ftue.rule2,同距離なら同じ列、次に前列、次にタンク。
+ftue.rule3,倒れるか射程外まで同じ敵を狙う。
+ftue.near,一番近い
+ftue.lane,同じ列
+ftue.held,固定
+ftue.scout,iで情報。タップで種族を選択。
+ftue.two_packs,今度は2種族を選ぼう。
+ftue.reroll,無料で1回だけ入れ替え。
+ftue.reroll_done,新しい候補、ポイントはそのまま。
+ftue.fort_double,砦が好む勢力は封印を2倍削る。
+ftue.synergy,同じ勢力の2種でシールド+1。
+ftue.phoenix,不死鳥は射程内の一番遠い敵を狙う。
+scout.counter_title,おすすめの対抗
+scout.counter_chip,{0} · 敵{1}
+scout.counter_none,有利な陣営はまだありません。
+scout.counter_locked,{0}はレベル{1}で解放

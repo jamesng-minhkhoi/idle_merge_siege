@@ -9,6 +9,10 @@ tutorial.affinity,Shapes show who is strong against whom.
 tutorial.draft,Recruiting one troop changes the choices.
 tutorial.pity,One of these matches your troops.
 tutorial.siege,Troops still standing break the seal.
+tutorial.target1,"Later, ranged troops aim at the nearest enemy. Only on a tie: same lane first. A front troop makes the one behind harder to reach."
+tutorial.target2,"Same distance, no lane match? Front row first, then the tank."
+tutorial.target3,A ranged troop keeps its target until it falls or leaves range.
+tutorial.target_ok,Got it
 battle.start,Fight
 battle.pause,Pause
 battle.field,Field battle
@@ -104,18 +108,18 @@ unit.F01,Ice Knight
 unit.F02,Frost Witch
 unit.F03,Snow Golem
 unit.F04,Winter Spirit
-ability.E01,Softens the first hit on the nearest friend.
+ability.E01,"Softens a first hit on the friend behind, or the nearest."
 ability.E02,Its first hit is stronger.
 ability.E03,Its fire also hurts a neighbour of the target.
 ability.E04,Flies at the enemy furthest back.
-ability.G01,Starts each part of the battle with a shield.
+ability.G01,Heals itself once when below half health.
 ability.G02,Hits hard from a distance.
 ability.G03,Heals the friend who is hurt most.
 ability.G04,Softens the first hit it takes.
-ability.F01,Starts the field battle with a shield.
-ability.F02,Its first hit makes the enemy miss a turn.
-ability.F03,Stronger with no friend in its column.
-ability.F04,Shields the weakest friend.
+ability.F01,Starts with a shield that can stop the first chill.
+ability.F02,"Its hits 1, 5, 9 and so on make the enemy miss a turn."
+ability.F03,Stronger if it starts the battle alone in its column.
+ability.F04,Refills the weakest friend's shield to Spirit rank + 1.
 fort.GATE,Amber Gate
 fort.RUNE,Rune Citadel
 fort.TWIN,Twin Spires
@@ -151,3 +155,62 @@ battle.regen,"Beat {0} · Seal regrows by 1 on 3, 6, 9"
 seal.left,Left seal
 seal.right,Right seal
 draft.points,{0} points
+draft.single_type,Only one troop type here
+reroll.ready,Swap troops · 1/1
+reroll.free,Free
+reroll.used,Used · 0/1
+reroll.none,No new troops
+reroll.closed,No recruits left
+battle.shield_gain,+{0}
+battle.blocked,Blocked
+battle.resisted,Resisted
+info.hp,HP {0}
+info.atk,ATK {0}
+info.range,Range {0}
+info.shield,Shield {0}
+info.skill,Skill
+info.troops,Troops
+info.later,later
+info.strong,{0} ×1.25
+info.weak,{0} ×0.80
+info.same,Its own hits. Same faction ×1.00.
+info.legend,Troop hits: forward ×1.25 · back ×0.80 · same ×1.00
+info.synergy,2 troop types of one faction: +1 shield each. 3 roles: +1 first siege hit.
+info.close,Tap outside or × to close
+info.release,Lift your finger to close
+info.hint,Hold a troop or tap i to read about it.
+info.fort_prefers,Fort prefers
+info.fort_changes,The fort's preference changes every round
+info.detail.E01,Once each phase: that first hit does 2 less.
+info.detail.E02,First hit: +1 damage.
+info.detail.E03,Splash: 35% damage.
+info.detail.G01,"Once, below half HP: heals 15% of max HP."
+info.detail.G03,Every 3rd action: heals {0}.
+info.detail.G04,First hit each phase: 2 less.
+info.detail.F01,+2 shield at start. Resists the first chill only if shielded when hit.
+info.detail.F04,Every 3rd action: fills a shield up to {0}; only the missing amount.
+ftue.merge,Drag matching troops together.
+ftue.deploy,Drag the troop to the lit tile.
+ftue.battle,Tap Battle.
+ftue.recruit,Tap a troop to recruit (1 credit).
+ftue.recruit_more,"Recruit another, then merge."
+ftue.ready,Army ready. Start the battle!
+ftue.claim,Your land earned coins. Collect them.
+ftue.formation,"Guard in front, mage behind."
+ftue.rule1,Ranged troops hit the nearest enemy.
+ftue.rule2,"Equal distance? Same lane, else front row, then tank."
+ftue.rule3,It keeps that target until it falls or leaves range.
+ftue.near,Nearest
+ftue.lane,Same lane
+ftue.held,Held
+ftue.scout,Tap i to read. Tap a pack to choose.
+ftue.two_packs,Now choose two packs.
+ftue.reroll,Swap troops once for free.
+ftue.reroll_done,"New offers, same credits."
+ftue.fort_double,The fort's faction breaks the seal twice as fast.
+ftue.synergy,"Two troop types, one faction: +1 shield."
+ftue.phoenix,Phoenix strikes the farthest enemy in reach.
+scout.counter_title,Suggested counters
+scout.counter_chip,{0} · foes: {1}
+scout.counter_none,No open pack counters these foes.
+scout.counter_locked,{0} unlocks at level {1}

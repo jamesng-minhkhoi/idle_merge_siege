@@ -100,6 +100,8 @@ namespace IMS.Solver
         public int ToLevel = int.MaxValue;
         public int Budget = 4000;
         public string OutPath;
+        public string Profile = "legacy";
+        public string[] Nodes;
     }
 
     internal static class SolverUtil
@@ -294,7 +296,7 @@ namespace IMS.Solver
                     "Replay cannot start battle on " + node.Id + " [" + packLabel + "]: no deployed board squads.");
             }
 
-            BattleResult actual = BattleRunner.RunFromDraft(catalog, session);
+            BattleResult actual = BattleRunner.RunFromDraft(catalog, session, NodeSolver.Profile);
             string actualSig = ComputeSignature(session);
 
             if (actual.Stars != expected.Stars

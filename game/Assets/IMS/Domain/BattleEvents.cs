@@ -95,6 +95,8 @@ namespace IMS.Domain
         public bool Alive { get; set; }
         public bool Chilled { get; set; }
         public int ActionCount { get; set; }
+        /// <summary>Enemy a ranged squad is holding (0 = none).</summary>
+        public int LockedTargetId { get; set; }
 
         // Per-phase flags
         public bool GuardAuraUsed { get; set; }
@@ -103,6 +105,14 @@ namespace IMS.Domain
         // Per-battle flags
         public bool VanguardUsed { get; set; }
         public bool ChillUsed { get; set; }
+        public bool RootsHealUsed { get; set; }
+        public bool ChillResistUsed { get; set; }
+        /// <summary>Snow Golem started the battle alone in its column.</summary>
+        public bool StartedSoloColumn { get; set; }
+
+        // Counters for balance reports
+        public int AttackCount { get; set; }
+        public int SturdyHits { get; set; }
 
         public Combatant(
             int id,

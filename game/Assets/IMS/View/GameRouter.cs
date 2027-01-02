@@ -69,6 +69,10 @@ namespace IMS.View
         private readonly RectTransform _handRect;
         private readonly Image _handImage;
 
+        // Targeting trial: one schematic card per level on L1-L3
+        private readonly TargetingDemoCard _targetingDemo;
+        public TargetingDemoCard TargetingDemo { get { return _targetingDemo; } }
+
         // Solution playback state
         private List<SolutionMove> _solutionMoves;
         private int _solutionIndex;
@@ -103,6 +107,7 @@ namespace IMS.View
         public WorldLabelsOverlay WorldLabels { get { return _worldLabels; } }
         public UnitBars UnitBars { get { return _unitBars; } }
         public DraftHud DraftHud { get { return _draftHud; } }
+        public ScoutScreen ScoutScreen { get { return _scoutScreen; } }
         public BattleHud BattleHud { get { return _battleHud; } }
         public Localization Localization { get { return _loc; } }
         public UiKit Kit { get { return _kit; } }
@@ -231,6 +236,7 @@ namespace IMS.View
 
             _draftHud.BuyOffer = OnBuyOfferClicked;
             _draftHud.UndoRecruit = OnUndoRecruit;
+            _draftHud.Reroll = OnRerollClicked;
             _draftHud.Fight = OnStartBattleClicked;
             _draftHud.Pause = OpenPause;
             _draftHud.ShowMe = OnDraftShowMeClicked;
@@ -242,6 +248,9 @@ namespace IMS.View
             _resultScreen.Again = OnResultRetryClicked;
             _resultScreen.Retry = OnResultRetryClicked;
             _resultScreen.Map = OnResultMapClicked;
+
+            // Tutorial rims and notes lie under the hand.
+            _ftue = new FtueOverlay(_kit, _safeAreaRect);
 
             // Layer 3: tutorial pointing hand (bit_hand)
             _handOverlay = UiKit.Rect("HandOverlay", _safeAreaRect);
@@ -260,6 +269,8 @@ namespace IMS.View
             _handImage.raycastTarget = false;
             _handOverlay.gameObject.SetActive(false);
 
+            _targetingDemo = new TargetingDemoCard(_kit, _safeAreaRect, DismissTargetingDemo);
+
             // Layer 4: overlay pages
             _pauseScreen = new PauseScreen(_kit, this, _safeAreaRect);
             _leaveScreen = new LeaveScreen(_kit, this, _safeAreaRect);
@@ -271,9 +282,23 @@ namespace IMS.View
             _unlockScreen = new UnlockScreen(_kit, this, _safeAreaRect);
             _helpOfferScreen = new HelpOfferScreen(_kit, this, _safeAreaRect);
 
+            _unitInfo = new UnitInfoCard(_kit, _safeAreaRect, _getSession,
+                () => !_playingSolution && !_boardInput.IsDragging);
+            _unitInfo.Opened = MarkInfoHintSeen;
+            _unitInfo.Band = InfoBand;
+            _scoutScreen.Info = _unitInfo;
+            _draftHud.Info = _unitInfo;
+            _bookScreen.Info = _unitInfo;
+
             _pauseScreen.Resume = Back;
             _leaveScreen.Leave = OnLeaveConfirmed;
-            _settingsScreen.ReplayTutorial = () => _guide.ResetIdleAndRefusals();
+            _settingsScreen.ReplayTutorial = () =>
+            {
+                // SettingsScreen has just removed every "ftue." flag; this one lets won forts teach again.
+                GameSession replaying = _getSession();
+                if (replaying != null) replaying.TutorialState[FtueGuide.KeyReplay] = true;
+                _guide.ResetIdleAndRefusals();
+            };
             _helpOfferScreen.ShowMe = OnHelpOfferShowMe;
 
             HideAllScreensAndPages();
@@ -331,11 +356,213 @@ namespace IMS.View
             Canvas.ForceUpdateCanvases();
         }
 
+        public UnitInfoCard UnitInfoView { get { return _unitInfo; } }
+
+        private UnitInfoCard _unitInfo;
+        private const string KeyInfoHintSeen = "ftue.unitinfo.hint";
+        private bool _infoHintShown;
+        private readonly object _boardPreview = new object();
+
+        private readonly FtueOverlay _ftue;
+        private FtueStep _ftueStep;
+        private string _scoutNoteFlag;
+        private bool _rerollFresh;
+        public FtueOverlay Ftue { get { return _ftue; } }
+
+        private void SyncRuleCard(GameSession session)
+        {
+            int rule = _pageStack.Count == 0 && !_playingSolution && !_unitInfo.IsOpen ? TargetingDemoCard.NextRule(session) : 0;
+            if (rule == 0)
+            {
+                _targetingDemo.Hide();
+                return;
+            }
+            // Keep the rule card in the existing fort band below the header. The player-board
+            // info band extends across the enemy row, so bottom-aligning there hides the enemy troops.
+            const float top = 56f;
+            bool comingUp = !_targetingDemo.IsVisible;
+            _targetingDemo.Show(rule, top);
+            // The draft may have changed since the HUD was last drawn; Fight and the offers must match it under the card.
+            if (comingUp) _draftHud.Refresh();
+
+            // The card can come up between two HUD refreshes, so the other guides step aside here, in the same frame.
+            _ftueStep = null;
+            _draftHud.SetTip(string.Empty);
+            _draftHud.SetTipBadge(0);
+            _ftue.Clear();
+            _handOverlay.gameObject.SetActive(false);
+        }
+
+        // Map and scout notes; the draft has its own strip.
+        private void UpdateFtueNotes(GameSession session)
+        {
+            if (session.State != GameState.Draft) _ftue.Clear();
+            if (_pageStack.Count > 0 || _unitInfo.IsOpen) { _ftue.Clear(); return; }
+
+            if (session.State == GameState.Scout)
+            {
+                NodeDef node = session.CurrentNode;
+                if (!FtueGuide.Teaches(session, node)) return;
+                string key = null, flag = null;
+                if (node.Level == 8) { key = "ftue.scout"; flag = FtueGuide.KeyScout; }
+                else if (node.Level == 11 && node.PackLimit >= 2) { key = "ftue.two_packs"; flag = FtueGuide.KeyPacks; }
+                if (key == null || FtueGuide.Seen(session, flag)) return;
+                _scoutNoteFlag = flag;
+                _ftue.ShowNote(key, _safeAreaRect.rect.height - 216f);
+            }
+            else if (session.State == GameState.Map && ClaimIsWaiting(session))
+            {
+                RectTransform collect = (RectTransform)_mapScreen.CollectButton.transform;
+                var corners = new Vector3[4];
+                collect.GetWorldCorners(corners);
+                float buttonTop = _ftue.Root.InverseTransformPoint(corners[1]).y;
+                _ftue.ShowNote("ftue.claim", _ftue.Root.rect.yMax - buttonTop - 48f);
+                _ftue.ShowRim(0, collect);
+            }
+        }
+
+        private bool ClaimIsWaiting(GameSession session)
+        {
+            if (FtueGuide.Seen(session, FtueGuide.KeyClaim) || session.Progress.GetBestStars("L003") < 2) return false;
+            if (session.Progress.GetBestStars("L004") >= 2 && !FtueGuide.Seen(session, FtueGuide.KeyReplay)) return false;
+            UiButton collect = _mapScreen.CollectButton;
+            return collect != null && collect.Button.isActiveAndEnabled && collect.Button.interactable
+                && IdleClaimScreen.Preview(session, IdleClaimScreen.Rate(session), out _) > 0;
+        }
+
+        private void ShowDraftRims(GameSession session)
+        {
+            FtueStep step = _ftueStep;
+            if (step == null) return;
+            switch (step.Target)
+            {
+                case FtueTarget.Move:
+                    ShowCellRim(0, step.From);
+                    ShowCellRim(1, step.To);
+                    break;
+                case FtueTarget.Recruit:
+                    _ftue.ShowRim(0, _draftHud.GetOfferRect(0));
+                    _ftue.ShowRim(1, _draftHud.CreditsPillRect);
+                    break;
+                case FtueTarget.Battle:
+                    _ftue.ShowRim(0, (RectTransform)_draftHud.FightButton.transform);
+                    break;
+                case FtueTarget.Reroll:
+                    _ftue.ShowRim(0, (RectTransform)_draftHud.RerollButton.transform);
+                    break;
+            }
+        }
+
+        private void ShowCellRim(int index, CellRef cell)
+        {
+            Camera cam = _board.Camera;
+            if (cam == null) return;
+            Vector2 local;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_ftue.Root,
+                cam.WorldToScreenPoint(_board.GetPlayerCellPosition(cell) + Vector3.up * 0.4f), Canvas.worldCamera, out local);
+            _ftue.ShowRim(index, local, new Vector2(54f, 52f));
+        }
+
+        private void CloseUnitInfo()
+        {
+            HoldInspect.CancelAll();
+            _unitInfo.Close();
+        }
+
+        // Scout: between the enemy grid and the pack row. Draft and combat: over the fort, above the player's board.
+        private Vector2? InfoBand()
+        {
+            GameSession session = _getSession();
+            if (session == null || _pageStack.Count > 0) return null;
+            float height = _safeAreaRect.rect.height;
+            if (session.State == GameState.Scout)
+            {
+                // The same numbers ScoutScreen lays out with: header shift, grid bottom, pack row from the bottom.
+                float shift = Mathf.Clamp(720f - height, 0f, 126f);
+                return new Vector2(350f - shift, height - 172f);
+            }
+            if (!ShouldShowBoard(session.State, TopPage) || _board.Camera == null) return null;
+            float highest = float.MinValue;
+            for (int i = 0; i < BoardGeometry.BoardSlotCount; i++)
+            {
+                Vector3 cell = _board.GetPlayerCellPosition(CellRef.Board(i));
+                highest = Mathf.Max(highest, _board.Camera.WorldToScreenPoint(cell).y);
+            }
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_safeAreaRect, new Vector2(0f, highest), Canvas.worldCamera, out Vector2 local);
+            // 48: head room for the troops standing on the back row.
+            return new Vector2(56f, Mathf.Max(240f, _safeAreaRect.rect.yMax - local.y - 48f));
+        }
+
+        private void MarkInfoHintSeen()
+        {
+            GameSession session = _getSession();
+            if (session == null || session.TutorialState.ContainsKey(KeyInfoHintSeen)) return;
+            session.TutorialState[KeyInfoHintSeen] = true;
+            _save?.Invoke();
+        }
+
+        // A held troop on the field: the card follows the hold and its health.
+        private void SyncBoardInfo(GameSession session)
+        {
+            int? id = _boardInput.InspectedUnitId;
+            UnitInfo? info = null;
+            if (id.HasValue && session != null && ShouldShowBoard(session.State, TopPage))
+            {
+                info = BoardUnitInfo(session, id.Value);
+            }
+            if (!info.HasValue)
+            {
+                _unitInfo.EndPreview(_boardPreview);
+            }
+            else if (Equals(_unitInfo.Owner, _boardPreview) && _unitInfo.Shown.UnitId == info.Value.UnitId)
+            {
+                _unitInfo.Update(info.Value);
+            }
+            else
+            {
+                _unitInfo.Preview(info.Value, _boardInput.DownScreenPos, _boardPreview);
+            }
+        }
+
+        private UnitInfo? BoardUnitInfo(GameSession session, int id)
+        {
+            if (session.State == GameState.Draft && session.CurrentNode != null && session.CurrentDraft != null)
+            {
+                int enemy = id - FieldSim.EnemyIdStart;
+                if (enemy >= 0 && enemy < session.CurrentNode.Enemies.Count)
+                {
+                    EnemySpawnDef e = session.CurrentNode.Enemies[enemy];
+                    return UnitInfo.Unit(e.UnitId, e.Tier);
+                }
+                foreach (DraftSquad s in session.CurrentDraft.Squads)
+                {
+                    if (s.Id != id) continue;
+                    UnitDef u = session.Catalog.GetUnit(s.UnitId);
+                    TierDef t = session.Catalog.GetTier(s.Tier);
+                    int maxHp = u != null && t != null ? FixedMath.SquadHp(u, t) : s.Hp;
+                    return UnitInfo.Unit(s.UnitId, s.Tier, s.Hp, maxHp);
+                }
+                return null;
+            }
+            if ((session.State == GameState.Field || session.State == GameState.Siege) && _playback != null
+                && _playback.Units.TryGetValue(id, out VisualCombatantState state) && state.Alive && state.Unit != null)
+            {
+                return UnitInfo.Unit(state.Unit.Id, state.Tier, state.Hp, state.MaxHp, state.Shield);
+            }
+            return null;
+        }
+
         public void Open(UiPage page, string arg = null)
         {
             if (page == UiPage.None)
             {
                 return;
+            }
+            CloseUnitInfo();
+            if (page == UiPage.IdleClaim && _getSession() != null)
+            {
+                _getSession().TutorialState[FtueGuide.KeyClaim] = true;
+                _save?.Invoke();
             }
 
             if (page == UiPage.Pause || page == UiPage.Settings || page == UiPage.Leave || page == UiPage.HelpOffer)
@@ -373,6 +600,7 @@ namespace IMS.View
                 return;
             }
 
+            CloseUnitInfo();
             PageEntry closed = _pageStack[_pageStack.Count - 1];
             _pageStack.RemoveAt(_pageStack.Count - 1);
             AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
@@ -441,6 +669,12 @@ namespace IMS.View
 
         public void HandleBackButton()
         {
+            if (_unitInfo.IsOpen)
+            {
+                CloseUnitInfo();
+                return;
+            }
+
             if (_pageStack.Count > 0)
             {
                 Back();
@@ -486,6 +720,11 @@ namespace IMS.View
             GameState state = session.State;
             bool stateChanged = state != _lastVisualState;
             _lastVisualState = state;
+            // A card never outlives the moment (or the language) it was read in.
+            if (stateChanged)
+            {
+                CloseUnitInfo();
+            }
 
             _mapScreen.Show(state == GameState.Map);
             _scoutScreen.Show(state == GameState.Scout);
@@ -547,6 +786,13 @@ namespace IMS.View
                     {
                         _draftErrorTipKey = string.Empty;
                         _guide.ResetIdleAndRefusals();
+                        _rerollFresh = false;
+                        if (_scoutNoteFlag != null)
+                        {
+                            session.TutorialState[_scoutNoteFlag] = true;
+                            _scoutNoteFlag = null;
+                            _save?.Invoke();
+                        }
                     }
                     SyncDraftVisuals(session);
                     RefreshDraftHud(session);
@@ -627,7 +873,7 @@ namespace IMS.View
             bool modalOpen = _pageStack.Count > 0;
             bool showBoard = ShouldShowBoard(session.State, TopPage);
 
-            if (!modalOpen && !_playingSolution)
+            if (!modalOpen && !_playingSolution && !_unitInfo.IsPinned)
             {
                 _boardInput.TickHold(dt);
             }
@@ -643,7 +889,7 @@ namespace IMS.View
                     break;
                 case GameState.Draft:
                     _draftHud.Tick(dt);
-                    if (!modalOpen)
+                    if (!modalOpen && !_unitInfo.IsOpen)
                     {
                         if (_playingSolution)
                         {
@@ -688,6 +934,16 @@ namespace IMS.View
                     break;
             }
 
+            bool ruleCardWasUp = _targetingDemo.IsVisible;
+            SyncRuleCard(session);
+            // Put away for another card or page: the guide it replaced comes back.
+            if (ruleCardWasUp && !_targetingDemo.IsVisible && _pageStack.Count == 0
+                && session != null && session.State == GameState.Draft)
+            {
+                RefreshDraftHud(session);
+            }
+            UpdateFtueNotes(session);
+
             // Tick top overlay page
             UiScreen topScreen = GetPageScreen(TopPage);
             if (topScreen != null && topScreen.IsOpen)
@@ -723,7 +979,8 @@ namespace IMS.View
 
         private bool IsBoardInputBlocked()
         {
-            return _pageStack.Count > 0 || _playingSolution;
+            return _pageStack.Count > 0 || _playingSolution
+                || HoldInspect.Busy || (_unitInfo != null && _unitInfo.IsPinned);
         }
 
         private bool IsPageOnStack(UiPage page)
@@ -799,6 +1056,12 @@ namespace IMS.View
             _idleClaimScreen.Show(top.Page == UiPage.IdleClaim);
             _unlockScreen.Show(top.Page == UiPage.Unlock);
             _helpOfferScreen.Show(top.Page == UiPage.HelpOffer);
+
+            if (_pageStack.Count > 0 || session == null || session.State != GameState.Draft)
+            {
+                _ftue.Clear();
+                _targetingDemo.Hide();
+            }
 
             // A board card lies on the battlefield, not on the controls of the moment below it.
             GameState below = session != null ? session.State : GameState.Map;
@@ -922,6 +1185,7 @@ namespace IMS.View
 
         private void OnLanguageChanged(string lang)
         {
+            CloseUnitInfo();
             RefreshAll();
         }
 
@@ -969,15 +1233,53 @@ namespace IMS.View
                 return;
             }
 
-            string tipKey = _draftErrorTipKey;
-            if (string.IsNullOrEmpty(tipKey))
+            // One guide at a time: while a rule card is up, the strip, the rims and the hand step aside.
+            _ftueStep = null;
+            SyncRuleCard(session);
+            if (_targetingDemo.IsVisible)
             {
-                GuideSuggestion suggestion = _guide.ComputeSuggestion(session);
-                tipKey = (suggestion != null && !string.IsNullOrEmpty(suggestion.TipKey))
-                    ? suggestion.TipKey
-                    : _guide.GetDefaultTipKeyForLevel(node);
+                _draftHud.SetTip(string.Empty);
+                _draftHud.SetTipBadge(0);
+                _draftHud.SetShowMeAvailable(_guide.IsShowMeAvailable(session));
+                _draftHud.Refresh();
+                return;
+            }
+
+            string tipKey = _draftErrorTipKey;
+            int badge = 0;
+            if (string.IsNullOrEmpty(tipKey) && _rerollFresh)
+            {
+                tipKey = "ftue.reroll_done";
+                badge = 2;
+            }
+            else if (string.IsNullOrEmpty(tipKey))
+            {
+                _ftueStep = FtueGuide.Draft(session);
+                if (_ftueStep != null)
+                {
+                    tipKey = _ftueStep.TipKey;
+                    badge = _ftueStep.Badge;
+                }
+                else
+                {
+                    GuideSuggestion suggestion = _guide.ComputeSuggestion(session);
+                    tipKey = (suggestion != null && !string.IsNullOrEmpty(suggestion.TipKey))
+                        ? suggestion.TipKey
+                        : _guide.GetDefaultTipKeyForLevel(node);
+                }
+            }
+            // Once, on the first open shop from fort 5. It takes the place only of the plain "recruit"
+            // reminder (taught on fort 3, offered by the guide on nearly every open shop) or of no tip at all;
+            // errors, merging and each level's own lesson keep priority.
+            if (string.IsNullOrEmpty(_draftErrorTipKey) && node.Level >= 5 && !draft.ShopClosed && draft.Offers.Count > 0
+                && !session.TutorialState.ContainsKey(KeyInfoHintSeen)
+                && (string.IsNullOrEmpty(tipKey) || tipKey == TextKeys.TutorialRecruit))
+            {
+                tipKey = "info.hint";
+                _infoHintShown = true;
             }
             _draftHud.SetTip(tipKey);
+            _draftHud.SetTipBadge(badge);
             _draftHud.SetShowMeAvailable(_guide.IsShowMeAvailable(session));
             _draftHud.Refresh();
         }
@@ -1027,6 +1329,7 @@ namespace IMS.View
         {
             if (session == null || !ShouldShowBoard(session.State, TopPage))
             {
+                _unitInfo.EndPreview(_boardPreview);
                 _unitBars.Clear();
                 _worldLabels.ClearLabels();
                 if (PaintedLook.PaintedInterface && _draftHud != null)
@@ -1063,7 +1366,6 @@ namespace IMS.View
             _unitBars.BeginFrame(session.State == GameState.Draft);
             _worldLabels.BeginFrame();
             NodeDef node = session.CurrentNode;
-            int? inspectedId = _boardInput.InspectedUnitId;
 
             if (session.State == GameState.Draft && node != null && session.CurrentDraft != null)
             {
@@ -1082,11 +1384,7 @@ namespace IMS.View
                     TierDef t = session.Catalog.GetTier(e.Tier);
                     int hp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : 0;
                     Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
-                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy);
-                    if (inspectedId.HasValue && inspectedId.Value == uid)
-                    {
-                        _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u, e.Tier, hp, hp, 0), darkStyle: true, width: 108f, height: 32f);
-                    }
+                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, e.Tier, hp, hp, 0, isEnemy: true, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy, rankWorldPos: BaseRankAnchor(v));
                 }
                 for (int i = 0; i < session.CurrentDraft.Squads.Count; i++)
                 {
@@ -1097,11 +1395,7 @@ namespace IMS.View
                     TierDef t = session.Catalog.GetTier(s.Tier);
                     int maxHp = (u != null && t != null) ? FixedMath.SquadHp(u, t) : s.Hp;
                     Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
-                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy);
-                    if (inspectedId.HasValue && inspectedId.Value == s.Id)
-                    {
-                        _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u, s.Tier, s.Hp, maxHp, 0), darkStyle: false, width: 108f, height: 32f);
-                    }
+                    _unitBars.PlaceUnitBar(cam, anchor, u != null ? u.Faction : Faction.Ember, s.Tier, s.Hp, maxHp, 0, isEnemy: false, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy, rankWorldPos: BaseRankAnchor(v));
                 }
             }
             else if ((session.State == GameState.Field || session.State == GameState.Siege) && _playback != null)
@@ -1124,11 +1418,7 @@ namespace IMS.View
                         UnitVisual v;
                         if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
                         Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
-                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy);
-                        if (inspectedId.HasValue && inspectedId.Value == u.Id)
-                        {
-                            _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 108f, height: 32f);
-                        }
+                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy, rankWorldPos: BaseRankAnchor(v));
                     }
                 }
                 else
@@ -1142,11 +1432,7 @@ namespace IMS.View
                         UnitVisual v;
                         if (!_board.TryGetUnitVisual(u.Id, out v) || !v.Root.activeSelf) continue;
                         Vector3 anchor = painted ? v.GetWorldFootPosition() : v.GetWorldLabelPosition();
-                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy);
-                        if (inspectedId.HasValue && inspectedId.Value == u.Id)
-                        {
-                            _worldLabels.PlaceLabel(cam, v.GetWorldLabelPosition(), FormatUnitTooltip(u.Unit, u.Tier, u.Hp, u.MaxHp, u.Shield), darkStyle: u.Side == TeamSide.Enemy, width: 108f, height: 32f);
-                        }
+                        _unitBars.PlaceUnitBar(cam, anchor, u.Unit != null ? u.Unit.Faction : Faction.Ember, u.Tier, u.Hp, u.MaxHp, u.Shield, isEnemy: u.Side == TeamSide.Enemy, tileLogicalWidth: tileLogicalWidth, hasRankPlate: v.RankPlate != null && v.RankPlate.activeInHierarchy, rankWorldPos: BaseRankAnchor(v));
                     }
                 }
                 if (PaintedLook.PaintedInterface)
@@ -1157,24 +1443,25 @@ namespace IMS.View
 
             _unitBars.EndFrame();
             _worldLabels.EndFrame();
+            SyncBoardInfo(session);
         }
 
-        private string FormatUnitTooltip(UnitDef unit, int tier, int hp, int maxHp, int shield)
+        // In the 3D view every rank sits on the troop's base, where the model plates are, so a
+        // star pill above one troop's head never lands on the plate of the troop behind it.
+        private static Vector3? BaseRankAnchor(UnitVisual v)
         {
-            string rank = _loc.T("common.rank", _loc.FormatNumber(tier));
-            string line1 = unit != null ? (_loc.T("unit." + unit.Id) + " · " + rank) : rank;
-            string hpPart = _loc.FormatNumber(hp) + "/" + _loc.FormatNumber(maxHp);
-            string line2 = shield > 0 ? (hpPart + " (+" + _loc.FormatNumber(shield) + ")") : hpPart;
-            return line1 + "\n" + line2;
+            return PaintedLook.World3D ? v.GetWorldFootPosition() : (Vector3?)null;
         }
 
         private void UpdateHand(float dt, GameSession session)
         {
-            if (session == null || session.State != GameState.Draft || _pageStack.Count > 0)
+            if (session != null && session.State == GameState.Draft) _ftue.Clear();
+            if (session == null || session.State != GameState.Draft || _pageStack.Count > 0 || _targetingDemo.IsVisible)
             {
                 _handOverlay.gameObject.SetActive(false);
                 return;
             }
+            if (!_playingSolution && !_unitInfo.IsOpen) ShowDraftRims(session);
 
             Camera cam = _board.Camera;
             if (_playingSolution && _solutionMoves != null && _solutionIndex < _solutionMoves.Count)
@@ -1195,9 +1482,15 @@ namespace IMS.View
                 return;
             }
 
-            if (!_guide.ShouldShowGhostHand(session))
+            if (!_guide.ShouldShowGhostHand(session) && !(_ftueStep != null && _ftueStep.Hand))
             {
                 _handOverlay.gameObject.SetActive(false);
+                return;
+            }
+            if (_ftueStep != null && _ftueStep.Target == FtueTarget.Reroll)
+            {
+                _handOverlay.gameObject.SetActive(true);
+                PlaceHandTarget(cam, (RectTransform)_draftHud.RerollButton.transform, dt, bob: !ReducedMotion);
                 return;
             }
 
@@ -1260,8 +1553,25 @@ namespace IMS.View
             ApplyDraftMove(session, result, from, to);
         }
 
+        private void DismissTargetingDemo()
+        {
+            GameSession session = _getSession();
+            if (session == null || !_targetingDemo.IsVisible)
+            {
+                return;
+            }
+            session.TutorialState[TargetingDemoCard.SeenKey(_targetingDemo.Rule)] = true;
+            _targetingDemo.Hide();
+            _guide.ResetIdleAndRefusals();
+            _save?.Invoke();
+            // The next rule, or the action guide, follows at once; the draft itself is unchanged.
+            RefreshDraftHud(session);
+            SyncPageAndBoardVisibility(session);
+        }
+
         private void ApplyDraftMove(GameSession session, DraftResult result, CellRef from, CellRef to)
         {
+
             Vector3 fromWorld = _board.GetPlayerCellPosition(from);
             int targetSquadId = -1;
             UnitDef mergedUnit = null;
@@ -1270,6 +1580,7 @@ namespace IMS.View
             if (result.Success)
             {
                 _draftErrorTipKey = string.Empty;
+                _rerollFresh = false;
                 _guide.ResetIdleAndRefusals();
                 if (session.CurrentNode != null && session.CurrentNode.Level == 1)
                 {
@@ -1322,7 +1633,7 @@ namespace IMS.View
 
         private void OnBuyOfferClicked(int offerIndex)
         {
-            if (_playingSolution || _pageStack.Count > 0)
+            if (_playingSolution || _pageStack.Count > 0 || _unitInfo.IsPinned)
             {
                 return;
             }
@@ -1331,15 +1642,32 @@ namespace IMS.View
             {
                 return;
             }
+            CloseUnitInfo();
             _guide.ResetIdleAndRefusals();
             ApplyBuyOffer(session, offerIndex, manual: true);
         }
 
+        private void OnRerollClicked()
+        {
+            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging || _unitInfo.IsPinned) return;
+            GameSession session = _getSession();
+            if (session == null || !session.RerollShop().Success) return;
+            CloseUnitInfo();
+            _draftErrorTipKey = string.Empty;
+            _guide.ResetIdleAndRefusals();
+            if (_ftueStep != null && _ftueStep.SeenFlag == FtueGuide.KeyReroll) _rerollFresh = true;
+            session.TutorialState[FtueGuide.KeyReroll] = true;
+            _save?.Invoke();
+            RefreshDraftHud(session);
+        }
+
         private void OnUndoRecruit()
         {
-            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging) return;
+            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging || _unitInfo.IsPinned) return;
             GameSession session = _getSession();
             if (session == null || !session.UndoRecruit()) return;
+            _rerollFresh = false;
+            CloseUnitInfo();
             _boardInput.ClearSelection();
             _draftErrorTipKey = string.Empty;
             _guide.ResetIdleAndRefusals();
@@ -1352,6 +1680,8 @@ namespace IMS.View
             DraftResult res = session.BuyOffer(offerIndex, manual);
             if (res.Success)
             {
+                _rerollFresh = false;
+
                 _draftErrorTipKey = string.Empty;
                 if (res.Merged)
                 {
@@ -1397,6 +1727,13 @@ namespace IMS.View
                 return;
             }
 
+            CloseUnitInfo();
+            // A note that was on screen when the player set off has been read or skipped; either way it is done.
+            string noteShown = _ftueStep != null ? _ftueStep.SeenFlag : null;
+            if (_infoHintShown)
+            {
+                MarkInfoHintSeen();
+            }
             SessionResult res = session.StartBattle();
             if (!res.Success)
             {
@@ -1408,8 +1745,12 @@ namespace IMS.View
             }
 
             AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
+
             _draftErrorTipKey = string.Empty;
+            _rerollFresh = false;
+            if (noteShown != null) session.TutorialState[noteShown] = true;
             _guide.MarkL1Step(session, false, false, true);
+            if (session.CurrentNode.Level == 3) session.TutorialState[FtueGuide.KeyRecruitDone] = true;
             _save?.Invoke();
             RefreshAll();
         }

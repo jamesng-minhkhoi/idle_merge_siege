@@ -9,6 +9,10 @@ tutorial.affinity,Las formas muestran quién vence a quién.
 tutorial.draft,Al reclutar una tropa cambian las opciones.
 tutorial.pity,Una de estas coincide con tus tropas.
 tutorial.siege,Las tropas en pie rompen el sello.
+tutorial.target1,"La tropa a distancia ataca al enemigo más cercano. En empate, prioriza su carril. La tropa delantera dificulta alcanzar a la trasera."
+tutorial.target2,"¿Igual distancia, fuera del carril? Fila delantera, luego el tanque."
+tutorial.target3,Conserva su objetivo hasta que caiga o quede fuera de alcance.
+tutorial.target_ok,Entendido
 battle.start,Combatir
 battle.pause,Pausa
 battle.field,Batalla campal
@@ -104,18 +108,18 @@ unit.F01,Caballero de Hielo
 unit.F02,Bruja de Escarcha
 unit.F03,Gólem de Nieve
 unit.F04,Espíritu Invernal
-ability.E01,Suaviza el primer golpe al aliado más cercano.
+ability.E01,Suaviza el 1.er golpe al aliado de atrás o al más cercano.
 ability.E02,Su primer golpe es más fuerte.
 ability.E03,Su fuego también daña a un vecino del blanco.
 ability.E04,Vuela hacia el enemigo más lejano.
-ability.G01,Empieza cada fase con un escudo.
+ability.G01,Se cura una vez al bajar de media vida.
 ability.G02,Golpea fuerte desde lejos.
 ability.G03,Cura al aliado más herido.
 ability.G04,Suaviza el primer golpe que recibe.
-ability.F01,Empieza la batalla campal con un escudo.
-ability.F02,Su primer golpe deja sin turno al rival.
-ability.F03,Más fuerte sin aliados en su columna.
-ability.F04,Escuda al aliado más débil.
+ability.F01,Empieza con un escudo que puede resistir el primer frío.
+ability.F02,"Sus golpes 1, 5 y 9 dejan sin turno al rival."
+ability.F03,Más fuerte si empieza solo en su columna.
+ability.F04,Rellena el escudo del más débil hasta su propio rango + 1.
 fort.GATE,Puerta de Ámbar
 fort.RUNE,Ciudadela de Runas
 fort.TWIN,Agujas Gemelas
@@ -151,3 +155,62 @@ battle.regen,"Turno {0} · El sello recupera 1 en 3, 6 y 9"
 seal.left,Izquierdo
 seal.right,Derecho
 draft.points,{0} puntos
+draft.single_type,Aquí solo hay un tipo de tropa
+reroll.ready,Cambiar tropas · 1/1
+reroll.free,Gratis
+reroll.used,Usado · 0/1
+reroll.none,No hay tropas nuevas
+reroll.closed,Sin reclutas
+battle.shield_gain,+{0}
+battle.blocked,Bloqueado
+battle.resisted,Resistido
+info.hp,PV {0}
+info.atk,ATQ {0}
+info.range,Alcance {0}
+info.shield,Escudo {0}
+info.skill,Habilidad
+info.troops,Tropas
+info.later,más tarde
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Sus propios golpes. Misma facción ×1,00."
+info.legend,"Golpes: a favor ×1,25 · en contra ×0,80 · igual ×1,00"
+info.synergy,2 tipos de una facción: +1 escudo cada uno. 3 roles: +1 primer golpe de asedio.
+info.close,Toca fuera o × para cerrar
+info.release,Levanta el dedo para cerrar
+info.hint,Mantén una tropa o toca i para ver más.
+info.fort_prefers,El fuerte prefiere
+info.fort_changes,La preferencia del fuerte cambia cada ronda
+info.detail.E01,Una vez por fase: ese primer golpe hace 2 menos.
+info.detail.E02,Primer golpe: +1 de daño.
+info.detail.E03,Salpicadura: 35 % del daño.
+info.detail.G01,"Una vez, bajo media vida: cura 15 % de la máxima."
+info.detail.G03,Cada 3.ª acción: cura {0}.
+info.detail.G04,Primer golpe de cada fase: 2 menos.
+info.detail.F01,+2 de escudo al empezar. Resiste el primer frío solo si tiene escudo.
+info.detail.F04,Cada 3.ª acción: rellena el escudo hasta {0}; solo lo que falta.
+ftue.merge,Junta dos tropas iguales.
+ftue.deploy,Lleva la tropa a la casilla.
+ftue.battle,Toca Batalla.
+ftue.recruit,Toca una tropa: recluta (1 punto).
+ftue.recruit_more,Recluta otra y júntalas.
+ftue.ready,¡Ejército listo! A luchar.
+ftue.claim,Tu tierra dio monedas. Recógelas.
+ftue.formation,"Escudo delante, mago detrás."
+ftue.rule1,A distancia: atacan al más cercano.
+ftue.rule2,"¿Empate? Su carril; si no, primera fila y tanque."
+ftue.rule3,Mantiene el objetivo hasta que caiga o se aleje.
+ftue.near,Más cercano
+ftue.lane,Mismo carril
+ftue.held,Fijado
+ftue.scout,i para leer. Toca un grupo para elegir.
+ftue.two_packs,Ahora elige dos grupos.
+ftue.reroll,Cambia las tropas gratis una vez.
+ftue.reroll_done,"Nuevas ofertas, mismos puntos."
+ftue.fort_double,La facción preferida rompe el doble.
+ftue.synergy,Dos tipos de una facción: +1 escudo.
+ftue.phoenix,El fénix ataca al más lejano a su alcance.
+scout.counter_title,Contras sugeridos
+scout.counter_chip,{0} · enemigos: {1}
+scout.counter_none,Ningún grupo abierto los supera.
+scout.counter_locked,{0}: se abre en el nivel {1}

@@ -9,6 +9,10 @@ tutorial.affinity,Şekiller kimin kime karşı güçlü olduğunu gösterir.
 tutorial.draft,Bir birlik çağırınca seçenekler yenilenir.
 tutorial.pity,Bunlardan biri birliklerinle aynı.
 tutorial.siege,Ayakta kalan birlikler mührü kırar.
+tutorial.target1,"İleride menzilli birlikler en yakın düşmanı hedefler. Yalnız eşitlikte önce aynı şerit. Öndeki, arkadakine ulaşmayı zorlaştırır."
+tutorial.target2,"Aynı uzaklık, şeritte kimse yok mu? Önce ön sıra, sonra tank."
+tutorial.target3,"Menzilli birlik, hedef düşene ya da menzilden çıkana dek onu bırakmaz."
+tutorial.target_ok,Anladım
 battle.start,Savaş
 battle.pause,Duraklat
 battle.field,Meydan savaşı
@@ -104,18 +108,18 @@ unit.F01,Buz Şövalyesi
 unit.F02,Ayaz Cadısı
 unit.F03,Kar Golemi
 unit.F04,Kış Ruhu
-ability.E01,En yakın dostun aldığı ilk darbeyi hafifletir.
+ability.E01,"Arkasındaki, yoksa en yakın dostun ilk darbesini azaltır."
 ability.E02,İlk vuruşu daha güçlüdür.
 ability.E03,Ateşi hedefin komşusuna da zarar verir.
 ability.E04,En arkadaki düşmana uçar.
-ability.G01,Savaşın her bölümüne kalkanla başlar.
+ability.G01,Canı yarının altına inince bir kez iyileşir.
 ability.G02,Uzaktan sert vurur.
 ability.G03,En ağır yaralı dostu iyileştirir.
 ability.G04,Aldığı ilk darbeyi hafifletir.
-ability.F01,Meydan savaşına kalkanla başlar.
-ability.F02,İlk vuruşu düşmana tur kaçırtır.
-ability.F03,Sütununda dost yoksa daha güçlüdür.
-ability.F04,En zayıf dosta kalkan verir.
+ability.F01,İlk soğuğa direnebilen bir kalkanla başlar.
+ability.F02,"1., 5. ve 9. vuruşu düşmana tur kaçırtır."
+ability.F03,Sütununda yalnız başlarsa daha güçlüdür.
+ability.F04,En zayıfın kalkanını Ruh rütbesi + 1'e doldurur.
 fort.GATE,Kehribar Kapı
 fort.RUNE,Rün Hisarı
 fort.TWIN,Çifte Burçlar
@@ -151,3 +155,62 @@ battle.regen,"Tur {0} · Mühür 3, 6 ve 9. turda 1 yeniler"
 seal.left,Sol
 seal.right,Sağ
 draft.points,{0} puan
+draft.single_type,Burada tek bir birlik türü var
+reroll.ready,Birlik değiştir · 1/1
+reroll.free,Ücretsiz
+reroll.used,Kullanıldı · 0/1
+reroll.none,Yeni birlik yok
+reroll.closed,Acemi hakkı bitti
+battle.shield_gain,+{0}
+battle.blocked,Engellendi
+battle.resisted,Direndi
+info.hp,Can {0}
+info.atk,Saldırı {0}
+info.range,Menzil {0}
+info.shield,Kalkan {0}
+info.skill,Yetenek
+info.troops,Birlikler
+info.later,sonra
+info.strong,"{0} ×1,25"
+info.weak,"{0} ×0,80"
+info.same,"Kendi vuruşları. Aynı taraf ×1,00."
+info.legend,"Vuruş: ileri ×1,25 · geri ×0,80 · aynı ×1,00"
+info.synergy,Bir taraftan 2 tür: her birine +1 kalkan. 3 rol: ilk kuşatma vuruşu +1.
+info.close,Kapatmak için dışına veya × dokun
+info.release,Kapatmak için parmağını kaldır
+info.hint,Birliği basılı tut veya i'ye dokun.
+info.fort_prefers,Kale tercihi
+info.fort_changes,Kalenin tercihi her turda değişir
+info.detail.E01,Her aşamada bir kez: ilk vuruş 2 az.
+info.detail.E02,İlk vuruş: +1 hasar.
+info.detail.E03,Sıçrama: hasarın %35'i.
+info.detail.G01,"Bir kez, can yarının altında: %15 iyileşir."
+info.detail.G03,Her 3. eylemde: {0} iyileştirir.
+info.detail.G04,Her aşamada ilk vuruş: 2 az.
+info.detail.F01,Başta +2 kalkan. İlk donmaya yalnızca kalkanlıyken direnir.
+info.detail.F04,"Her 3. eylemde: kalkanı {0} olana dek doldurur, yalnız eksiği."
+ftue.merge,Aynı iki birliği birleştir.
+ftue.deploy,Birliği parlayan kareye çek.
+ftue.battle,Savaş'a dokun.
+ftue.recruit,Asker almak için dokun (1 puan).
+ftue.recruit_more,"Bir tane daha al, birleştir."
+ftue.ready,Ordu hazır. Savaş başlasın!
+ftue.claim,Toprakların para kazandı. Topla.
+ftue.formation,"Kalkan önde, büyücü arkada."
+ftue.rule1,Menzilliler en yakın düşmanı vurur.
+ftue.rule2,"Eşitse: aynı sütun, yoksa ön sıra, sonra tank."
+ftue.rule3,Hedef düşene ya da menzilden çıkana dek sürer.
+ftue.near,En yakın
+ftue.lane,Aynı sütun
+ftue.held,Kilitli
+ftue.scout,i ile oku. Seçmek için gruba dokun.
+ftue.two_packs,Artık iki grup seç.
+ftue.reroll,Birlikleri bir kez bedava değiştir.
+ftue.reroll_done,"Yeni teklifler, aynı puan."
+ftue.fort_double,İstenen taraf mührü iki kat kırar.
+ftue.synergy,Aynı taraftan iki tür: +1 kalkan.
+ftue.phoenix,Anka menzildeki en uzağı vurur.
+scout.counter_title,Önerilen karşılıklar
+scout.counter_chip,{0} · düşman: {1}
+scout.counter_none,Açık gruplar onlara üstün değil.
+scout.counter_locked,{0}: {1}. seviyede açılır

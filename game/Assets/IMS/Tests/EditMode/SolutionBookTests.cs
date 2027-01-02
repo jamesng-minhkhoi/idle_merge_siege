@@ -54,7 +54,7 @@ namespace IMS.Tests.EditMode
                         DraftResult r = m.IsBuy ? draft.Buy(m.OfferIndex) : draft.MoveOrMerge(m.From, m.To);
                         Assert.IsTrue(r.Success, node.Id + " " + string.Join("+", packs) + ": " + r.Message);
                     }
-                    BattleResult result = BattleRunner.RunFromDraft(catalog, draft);
+                    BattleResult result = BattleRunner.RunFromDraft(catalog, draft, CombatProfile.QaV1);
                     Assert.IsTrue(result.Won && result.Stars >= 2, node.Id + " " + string.Join("+", packs) + " stars " + result.Stars);
                     played++;
                 }
