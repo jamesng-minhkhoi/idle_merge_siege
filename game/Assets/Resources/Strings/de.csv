@@ -189,3 +189,24 @@ info.detail.G03,Jede 3. Aktion: heilt {0}.
 info.detail.G04,Erster Treffer je Phase: 2 weniger.
 info.detail.F01,+2 Schild zu Beginn. Erste Kälte prallt nur mit Schild ab.
 info.detail.F04,"Jede 3. Aktion: füllt einen Schild bis {0}, nur das Fehlende."
+ftue.merge,Zieh gleiche Truppen zusammen.
+ftue.deploy,Zieh die Truppe aufs Feld.
+ftue.battle,Tippe auf Kampf.
+ftue.recruit,Tippe zum Anwerben (1 Punkt).
+ftue.recruit_more,"Noch eine anwerben, dann mischen."
+ftue.ready,Armee bereit. Auf in den Kampf!
+ftue.claim,Dein Land bringt Münzen. Hol sie.
+ftue.formation,"Wache vorne, Magier hinten."
+ftue.rule1,Fernkämpfer treffen den Nächsten.
+ftue.rule2,"Gleich weit? Gleiche Spur, sonst vorne, dann Tank."
+ftue.rule3,"Das Ziel bleibt, bis es fällt oder außer Reichweite ist."
+ftue.near,Am nächsten
+ftue.lane,Gleiche Spur
+ftue.held,Gehalten
+ftue.scout,i zum Lesen. Volk antippen zum Wählen.
+ftue.two_packs,Wähle jetzt zwei Völker.
+ftue.reroll,Einmal gratis Truppen tauschen.
+ftue.reroll_done,"Neue Auswahl, gleiche Punkte."
+ftue.fort_double,Das Wunschvolk bricht doppelt.
+ftue.synergy,"Zwei Arten, ein Volk: +1 Schild."
+ftue.phoenix,Der Phönix trifft den Fernsten in Reichweite.

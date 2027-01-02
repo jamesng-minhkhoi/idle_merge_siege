@@ -137,24 +137,15 @@ namespace IMS.Tests.PlayMode
                 Transform hand = System.Array.Find(all, t => t.name == "Hand");
                 Assert.IsNotNull(hand);
 
-                // Replay of a completed L3 whose one-time card was already confirmed: nothing
-                // repeats on entry. (The separate idle hint may still appear after its delay.)
+                // Replay of a completed L3: nothing is taught again on entry.
+                // (The separate idle hint may still appear after its delay.)
                 Assert.AreEqual(3, session.Progress.BestStars[session.CurrentNode.Id]);
-                session.TutorialState[TargetingDemoCard.SeenKey(3)] = true;
                 router.RefreshAll();
                 router.ForceRebuildForRender(540, 1200);
                 router.Tick(1f);
-                Assert.IsFalse(router.TargetingDemo.IsVisible, "A confirmed card does not repeat");
+                Assert.IsFalse(router.TargetingDemo.IsVisible, "No rule card in the recruit lesson");
                 Assert.IsFalse(hand.gameObject.activeInHierarchy, "No tutorial hand on entering a replay");
 
-                // First time at L3 (only this tutorial flag is reset): the card comes first, then the hand.
-                session.TutorialState.Remove(TargetingDemoCard.SeenKey(3));
-                router.RefreshAll();
-                router.Tick(12f);
-                Assert.IsTrue(router.TargetingDemo.IsVisible);
-                Assert.IsFalse(hand.gameObject.activeInHierarchy, "The hand waits for the card");
-                router.TargetingDemo.DismissButton.onClick.Invoke();
-                Assert.IsFalse(router.TargetingDemo.IsVisible);
                 router.ForceRebuildForRender(540, 1200);
                 router.Tick(12f);
                 Assert.IsTrue(hand.gameObject.activeInHierarchy);

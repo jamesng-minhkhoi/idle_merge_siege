@@ -249,6 +249,9 @@ namespace IMS.View
             _resultScreen.Retry = OnResultRetryClicked;
             _resultScreen.Map = OnResultMapClicked;
 
+            // Tutorial rims and notes lie under the hand.
+            _ftue = new FtueOverlay(_kit, _safeAreaRect);
+
             // Layer 3: tutorial pointing hand (bit_hand)
             _handOverlay = UiKit.Rect("HandOverlay", _safeAreaRect);
             UiKit.Stretch(_handOverlay);
@@ -280,7 +283,7 @@ namespace IMS.View
             _helpOfferScreen = new HelpOfferScreen(_kit, this, _safeAreaRect);
 
             _unitInfo = new UnitInfoCard(_kit, _safeAreaRect, _getSession,
-                () => !_targetingDemo.IsVisible && !_playingSolution && !_boardInput.IsDragging);
+                () => !_playingSolution && !_boardInput.IsDragging);
             _unitInfo.Opened = MarkInfoHintSeen;
             _unitInfo.Band = InfoBand;
             _scoutScreen.Info = _unitInfo;
@@ -289,7 +292,13 @@ namespace IMS.View
 
             _pauseScreen.Resume = Back;
             _leaveScreen.Leave = OnLeaveConfirmed;
-            _settingsScreen.ReplayTutorial = () => _guide.ResetIdleAndRefusals();
+            _settingsScreen.ReplayTutorial = () =>
+            {
+                // SettingsScreen has just removed every "ftue." flag; this one lets won forts teach again.
+                GameSession replaying = _getSession();
+                if (replaying != null) replaying.TutorialState[FtueGuide.KeyReplay] = true;
+                _guide.ResetIdleAndRefusals();
+            };
             _helpOfferScreen.ShowMe = OnHelpOfferShowMe;
 
             HideAllScreensAndPages();
@@ -353,6 +362,106 @@ namespace IMS.View
         private const string KeyInfoHintSeen = "ftue.unitinfo.hint";
         private bool _infoHintShown;
         private readonly object _boardPreview = new object();
+
+        private readonly FtueOverlay _ftue;
+        private FtueStep _ftueStep;
+        private string _scoutNoteFlag;
+        private bool _rerollFresh;
+        public FtueOverlay Ftue { get { return _ftue; } }
+
+        private void SyncRuleCard(GameSession session)
+        {
+            int rule = _pageStack.Count == 0 && !_playingSolution && !_unitInfo.IsOpen ? TargetingDemoCard.NextRule(session) : 0;
+            if (rule == 0)
+            {
+                _targetingDemo.Hide();
+                return;
+            }
+            // Its lower edge stays above the player's board: over the fort only.
+            Vector2? band = InfoBand();
+            float top = band.HasValue ? Mathf.Max(56f, band.Value.y - TargetingDemoCard.Height) : 56f;
+            bool comingUp = !_targetingDemo.IsVisible;
+            _targetingDemo.Show(rule, top);
+            // The draft may have changed since the HUD was last drawn; Fight and the offers must match it under the card.
+            if (comingUp) _draftHud.Refresh();
+
+            // The card can come up between two HUD refreshes, so the other guides step aside here, in the same frame.
+            _ftueStep = null;
+            _draftHud.SetTip(string.Empty);
+            _draftHud.SetTipBadge(0);
+            _ftue.Clear();
+            _handOverlay.gameObject.SetActive(false);
+        }
+
+        // Map and scout notes; the draft has its own strip.
+        private void UpdateFtueNotes(GameSession session)
+        {
+            if (session.State != GameState.Draft) _ftue.Clear();
+            if (_pageStack.Count > 0 || _unitInfo.IsOpen) { _ftue.Clear(); return; }
+
+            if (session.State == GameState.Scout)
+            {
+                NodeDef node = session.CurrentNode;
+                if (!FtueGuide.Teaches(session, node)) return;
+                string key = null, flag = null;
+                if (node.Level == 8) { key = "ftue.scout"; flag = FtueGuide.KeyScout; }
+                else if (node.Level == 11 && node.PackLimit >= 2) { key = "ftue.two_packs"; flag = FtueGuide.KeyPacks; }
+                if (key == null || FtueGuide.Seen(session, flag)) return;
+                _scoutNoteFlag = flag;
+                _ftue.ShowNote(key, _safeAreaRect.rect.height - 216f);
+            }
+            else if (session.State == GameState.Map && ClaimIsWaiting(session))
+            {
+                RectTransform collect = (RectTransform)_mapScreen.CollectButton.transform;
+                var corners = new Vector3[4];
+                collect.GetWorldCorners(corners);
+                float buttonTop = _ftue.Root.InverseTransformPoint(corners[1]).y;
+                _ftue.ShowNote("ftue.claim", _ftue.Root.rect.yMax - buttonTop - 48f);
+                _ftue.ShowRim(0, collect);
+            }
+        }
+
+        private bool ClaimIsWaiting(GameSession session)
+        {
+            if (FtueGuide.Seen(session, FtueGuide.KeyClaim) || session.Progress.GetBestStars("L003") < 2) return false;
+            if (session.Progress.GetBestStars("L004") >= 2 && !FtueGuide.Seen(session, FtueGuide.KeyReplay)) return false;
+            UiButton collect = _mapScreen.CollectButton;
+            return collect != null && collect.Button.isActiveAndEnabled && collect.Button.interactable
+                && IdleClaimScreen.Preview(session, IdleClaimScreen.Rate(session), out _) > 0;
+        }
+
+        private void ShowDraftRims(GameSession session)
+        {
+            FtueStep step = _ftueStep;
+            if (step == null) return;
+            switch (step.Target)
+            {
+                case FtueTarget.Move:
+                    ShowCellRim(0, step.From);
+                    ShowCellRim(1, step.To);
+                    break;
+                case FtueTarget.Recruit:
+                    _ftue.ShowRim(0, _draftHud.GetOfferRect(0));
+                    _ftue.ShowRim(1, _draftHud.CreditsPillRect);
+                    break;
+                case FtueTarget.Battle:
+                    _ftue.ShowRim(0, (RectTransform)_draftHud.FightButton.transform);
+                    break;
+                case FtueTarget.Reroll:
+                    _ftue.ShowRim(0, (RectTransform)_draftHud.RerollButton.transform);
+                    break;
+            }
+        }
+
+        private void ShowCellRim(int index, CellRef cell)
+        {
+            Camera cam = _board.Camera;
+            if (cam == null) return;
+            Vector2 local;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_ftue.Root,
+                cam.WorldToScreenPoint(_board.GetPlayerCellPosition(cell) + Vector3.up * 0.4f), Canvas.worldCamera, out local);
+            _ftue.ShowRim(index, local, new Vector2(54f, 52f));
+        }
 
         private void CloseUnitInfo()
         {
@@ -450,6 +559,11 @@ namespace IMS.View
                 return;
             }
             CloseUnitInfo();
+            if (page == UiPage.IdleClaim && _getSession() != null)
+            {
+                _getSession().TutorialState[FtueGuide.KeyClaim] = true;
+                _save?.Invoke();
+            }
 
             if (page == UiPage.Pause || page == UiPage.Settings || page == UiPage.Leave || page == UiPage.HelpOffer)
             {
@@ -672,6 +786,13 @@ namespace IMS.View
                     {
                         _draftErrorTipKey = string.Empty;
                         _guide.ResetIdleAndRefusals();
+                        _rerollFresh = false;
+                        if (_scoutNoteFlag != null)
+                        {
+                            session.TutorialState[_scoutNoteFlag] = true;
+                            _scoutNoteFlag = null;
+                            _save?.Invoke();
+                        }
                     }
                     SyncDraftVisuals(session);
                     RefreshDraftHud(session);
@@ -752,7 +873,7 @@ namespace IMS.View
             bool modalOpen = _pageStack.Count > 0;
             bool showBoard = ShouldShowBoard(session.State, TopPage);
 
-            if (!modalOpen && !_playingSolution && !_targetingDemo.IsVisible && !_unitInfo.IsPinned)
+            if (!modalOpen && !_playingSolution && !_unitInfo.IsPinned)
             {
                 _boardInput.TickHold(dt);
             }
@@ -768,8 +889,7 @@ namespace IMS.View
                     break;
                 case GameState.Draft:
                     _draftHud.Tick(dt);
-                    _targetingDemo.Tick(dt, ReducedMotion);
-                    if (!modalOpen && !_targetingDemo.IsVisible && !_unitInfo.IsOpen)
+                    if (!modalOpen && !_unitInfo.IsOpen)
                     {
                         if (_playingSolution)
                         {
@@ -814,6 +934,16 @@ namespace IMS.View
                     break;
             }
 
+            bool ruleCardWasUp = _targetingDemo.IsVisible;
+            SyncRuleCard(session);
+            // Put away for another card or page: the guide it replaced comes back.
+            if (ruleCardWasUp && !_targetingDemo.IsVisible && _pageStack.Count == 0
+                && session != null && session.State == GameState.Draft)
+            {
+                RefreshDraftHud(session);
+            }
+            UpdateFtueNotes(session);
+
             // Tick top overlay page
             UiScreen topScreen = GetPageScreen(TopPage);
             if (topScreen != null && topScreen.IsOpen)
@@ -849,7 +979,7 @@ namespace IMS.View
 
         private bool IsBoardInputBlocked()
         {
-            return _pageStack.Count > 0 || _playingSolution || (_targetingDemo != null && _targetingDemo.IsVisible)
+            return _pageStack.Count > 0 || _playingSolution
                 || HoldInspect.Busy || (_unitInfo != null && _unitInfo.IsPinned);
         }
 
@@ -927,16 +1057,9 @@ namespace IMS.View
             _unlockScreen.Show(top.Page == UiPage.Unlock);
             _helpOfferScreen.Show(top.Page == UiPage.HelpOffer);
 
-            bool showTargetingTutorial = _pageStack.Count == 0 && TargetingDemoCard.ShouldShow(session);
-            if (showTargetingTutorial)
+            if (_pageStack.Count > 0 || session == null || session.State != GameState.Draft)
             {
-                _targetingDemo.Show(session.CurrentNode.Level);
-                _handOverlay.gameObject.SetActive(false);
-                _draftHud.SetTip(string.Empty);
-                _draftHud.SetShowMeAvailable(false);
-            }
-            else
-            {
+                _ftue.Clear();
                 _targetingDemo.Hide();
             }
 
@@ -944,8 +1067,6 @@ namespace IMS.View
             GameState below = session != null ? session.State : GameState.Map;
             _draftHud.ShowForState(below == GameState.Draft && _pageStack.Count == 0,
                 below == GameState.Field && _pageStack.Count == 0);
-            if (below == GameState.Draft && _pageStack.Count == 0)
-                _draftHud.SetTutorialLocked(showTargetingTutorial);
             _battleHud.Show((below == GameState.Field || below == GameState.Siege) && _pageStack.Count == 0);
             _resultScreen.Show(below == GameState.Result && _pageStack.Count == 0);
 
@@ -957,7 +1078,7 @@ namespace IMS.View
 
             GameState state = session != null ? session.State : GameState.Map;
             bool showBoard = ShouldShowBoard(state, top.Page);
-            bool canTouchBoard = (state == GameState.Draft || state == GameState.Field || state == GameState.Siege) && _pageStack.Count == 0 && !showTargetingTutorial;
+            bool canTouchBoard = (state == GameState.Draft || state == GameState.Field || state == GameState.Siege) && _pageStack.Count == 0;
             _inputSurface.gameObject.SetActive(canTouchBoard);
 
             // Battle view camera glide stays identical; hide playfield behind full screens.
@@ -1112,28 +1233,45 @@ namespace IMS.View
                 return;
             }
 
-            // Each informational card must be acknowledged before the action guide resumes.
-            if (TargetingDemoCard.ShouldShow(session))
+            // One guide at a time: while a rule card is up, the strip, the rims and the hand step aside.
+            _ftueStep = null;
+            SyncRuleCard(session);
+            if (_targetingDemo.IsVisible)
             {
                 _draftHud.SetTip(string.Empty);
-                _draftHud.SetShowMeAvailable(false);
+                _draftHud.SetTipBadge(0);
+                _draftHud.SetShowMeAvailable(_guide.IsShowMeAvailable(session));
                 _draftHud.Refresh();
-                _draftHud.SetTutorialLocked(true);
                 return;
             }
 
             string tipKey = _draftErrorTipKey;
-            if (string.IsNullOrEmpty(tipKey))
+            int badge = 0;
+            if (string.IsNullOrEmpty(tipKey) && _rerollFresh)
             {
-                GuideSuggestion suggestion = _guide.ComputeSuggestion(session);
-                tipKey = (suggestion != null && !string.IsNullOrEmpty(suggestion.TipKey))
-                    ? suggestion.TipKey
-                    : _guide.GetDefaultTipKeyForLevel(node);
+                tipKey = "ftue.reroll_done";
+                badge = 2;
             }
-            // Once, on the first open shop after the guided levels. It takes the place only of the plain "recruit"
+            else if (string.IsNullOrEmpty(tipKey))
+            {
+                _ftueStep = FtueGuide.Draft(session);
+                if (_ftueStep != null)
+                {
+                    tipKey = _ftueStep.TipKey;
+                    badge = _ftueStep.Badge;
+                }
+                else
+                {
+                    GuideSuggestion suggestion = _guide.ComputeSuggestion(session);
+                    tipKey = (suggestion != null && !string.IsNullOrEmpty(suggestion.TipKey))
+                        ? suggestion.TipKey
+                        : _guide.GetDefaultTipKeyForLevel(node);
+                }
+            }
+            // Once, on the first open shop from fort 5. It takes the place only of the plain "recruit"
             // reminder (taught on fort 3, offered by the guide on nearly every open shop) or of no tip at all;
             // errors, merging and each level's own lesson keep priority.
-            if (string.IsNullOrEmpty(_draftErrorTipKey) && node.Level >= 4 && !draft.ShopClosed && draft.Offers.Count > 0
+            if (string.IsNullOrEmpty(_draftErrorTipKey) && node.Level >= 5 && !draft.ShopClosed && draft.Offers.Count > 0
                 && !session.TutorialState.ContainsKey(KeyInfoHintSeen)
                 && (string.IsNullOrEmpty(tipKey) || tipKey == TextKeys.TutorialRecruit))
             {
@@ -1141,6 +1279,7 @@ namespace IMS.View
                 _infoHintShown = true;
             }
             _draftHud.SetTip(tipKey);
+            _draftHud.SetTipBadge(badge);
             _draftHud.SetShowMeAvailable(_guide.IsShowMeAvailable(session));
             _draftHud.Refresh();
         }
@@ -1316,11 +1455,13 @@ namespace IMS.View
 
         private void UpdateHand(float dt, GameSession session)
         {
+            if (session != null && session.State == GameState.Draft) _ftue.Clear();
             if (session == null || session.State != GameState.Draft || _pageStack.Count > 0 || _targetingDemo.IsVisible)
             {
                 _handOverlay.gameObject.SetActive(false);
                 return;
             }
+            if (!_playingSolution && !_unitInfo.IsOpen) ShowDraftRims(session);
 
             Camera cam = _board.Camera;
             if (_playingSolution && _solutionMoves != null && _solutionIndex < _solutionMoves.Count)
@@ -1341,9 +1482,15 @@ namespace IMS.View
                 return;
             }
 
-            if (!_guide.ShouldShowGhostHand(session))
+            if (!_guide.ShouldShowGhostHand(session) && !(_ftueStep != null && _ftueStep.Hand))
             {
                 _handOverlay.gameObject.SetActive(false);
+                return;
+            }
+            if (_ftueStep != null && _ftueStep.Target == FtueTarget.Reroll)
+            {
+                _handOverlay.gameObject.SetActive(true);
+                PlaceHandTarget(cam, (RectTransform)_draftHud.RerollButton.transform, dt, bob: !ReducedMotion);
                 return;
             }
 
@@ -1413,11 +1560,11 @@ namespace IMS.View
             {
                 return;
             }
-            session.TutorialState[TargetingDemoCard.SeenKey(_targetingDemo.Level)] = true;
+            session.TutorialState[TargetingDemoCard.SeenKey(_targetingDemo.Rule)] = true;
             _targetingDemo.Hide();
             _guide.ResetIdleAndRefusals();
             _save?.Invoke();
-            // Restore the action guide and input immediately, without changing the current draft.
+            // The next rule, or the action guide, follows at once; the draft itself is unchanged.
             RefreshDraftHud(session);
             SyncPageAndBoardVisibility(session);
         }
@@ -1433,6 +1580,7 @@ namespace IMS.View
             if (result.Success)
             {
                 _draftErrorTipKey = string.Empty;
+                _rerollFresh = false;
                 _guide.ResetIdleAndRefusals();
                 if (session.CurrentNode != null && session.CurrentNode.Level == 1)
                 {
@@ -1485,7 +1633,7 @@ namespace IMS.View
 
         private void OnBuyOfferClicked(int offerIndex)
         {
-            if (_playingSolution || _pageStack.Count > 0 || _targetingDemo.IsVisible || _unitInfo.IsPinned)
+            if (_playingSolution || _pageStack.Count > 0 || _unitInfo.IsPinned)
             {
                 return;
             }
@@ -1501,21 +1649,24 @@ namespace IMS.View
 
         private void OnRerollClicked()
         {
-            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging || _targetingDemo.IsVisible || _unitInfo.IsPinned) return;
+            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging || _unitInfo.IsPinned) return;
             GameSession session = _getSession();
             if (session == null || !session.RerollShop().Success) return;
             CloseUnitInfo();
             _draftErrorTipKey = string.Empty;
             _guide.ResetIdleAndRefusals();
+            if (_ftueStep != null && _ftueStep.SeenFlag == FtueGuide.KeyReroll) _rerollFresh = true;
+            session.TutorialState[FtueGuide.KeyReroll] = true;
             _save?.Invoke();
             RefreshDraftHud(session);
         }
 
         private void OnUndoRecruit()
         {
-            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging || _targetingDemo.IsVisible || _unitInfo.IsPinned) return;
+            if (_playingSolution || _pageStack.Count > 0 || _boardInput.IsDragging || _unitInfo.IsPinned) return;
             GameSession session = _getSession();
             if (session == null || !session.UndoRecruit()) return;
+            _rerollFresh = false;
             CloseUnitInfo();
             _boardInput.ClearSelection();
             _draftErrorTipKey = string.Empty;
@@ -1529,6 +1680,7 @@ namespace IMS.View
             DraftResult res = session.BuyOffer(offerIndex, manual);
             if (res.Success)
             {
+                _rerollFresh = false;
 
                 _draftErrorTipKey = string.Empty;
                 if (res.Merged)
@@ -1565,7 +1717,7 @@ namespace IMS.View
 
         private void OnStartBattleClicked()
         {
-            if (_playingSolution || _pageStack.Count > 0 || _targetingDemo.IsVisible)
+            if (_playingSolution || _pageStack.Count > 0)
             {
                 return;
             }
@@ -1576,6 +1728,8 @@ namespace IMS.View
             }
 
             CloseUnitInfo();
+            // A note that was on screen when the player set off has been read or skipped; either way it is done.
+            string noteShown = _ftueStep != null ? _ftueStep.SeenFlag : null;
             if (_infoHintShown)
             {
                 MarkInfoHintSeen();
@@ -1593,14 +1747,17 @@ namespace IMS.View
             AudioService.Instance?.PlaySfx(SfxCue.S09_Press);
 
             _draftErrorTipKey = string.Empty;
+            _rerollFresh = false;
+            if (noteShown != null) session.TutorialState[noteShown] = true;
             _guide.MarkL1Step(session, false, false, true);
+            if (session.CurrentNode.Level == 3) session.TutorialState[FtueGuide.KeyRecruitDone] = true;
             _save?.Invoke();
             RefreshAll();
         }
 
         private void OnDraftShowMeClicked()
         {
-            if (_playingSolution || _pageStack.Count > 0 || _targetingDemo.IsVisible)
+            if (_playingSolution || _pageStack.Count > 0)
             {
                 return;
             }

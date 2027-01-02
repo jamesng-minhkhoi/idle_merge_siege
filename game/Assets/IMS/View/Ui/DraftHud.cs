@@ -95,6 +95,15 @@ namespace IMS.View
         private readonly Text _creditsText;
         private readonly RectTransform _tipStrip;
         private readonly Text _tipText;
+        private readonly RectTransform _tipBadge;
+        private readonly Text _tipBadgeText;
+        /// <summary>The green step number on the tip strip; 0 hides it.</summary>
+        public void SetTipBadge(int number)
+        {
+            if (_tipBadge == null) return;
+            _tipBadge.gameObject.SetActive(number > 0);
+            if (number > 0) _tipBadgeText.text = Kit.Loc.FormatNumber(number);
+        }
         private readonly OfferSlot[] _slots = new OfferSlot[3];
 
         private readonly Text _rerollText;
@@ -393,17 +402,30 @@ namespace IMS.View
                 _tipStrip.sizeDelta = new Vector2(0f, 26f);
                 _tipStrip.anchoredPosition = new Vector2(0f, TrayHeight3D + 4f);
                 var tip3Bg = _tipStrip.gameObject.AddComponent<Image>();
-                tip3Bg.sprite = Ui3d.PlainRoundedPill();
-                tip3Bg.type = Image.Type.Sliced;
-                tip3Bg.pixelsPerUnitMultiplier = 2.4f;
-                tip3Bg.color = SiegePlate.Green;
+                SiegePlate.Apply(tip3Bg, SiegePlate.TipPlate);
+                tip3Bg.pixelsPerUnitMultiplier = 3f;
                 tip3Bg.raycastTarget = false;
+                FtueOverlay.Brass(_tipStrip.gameObject);
 
                 RectTransform tip3TxtRt = UiKit.Rect("TipText", _tipStrip);
                 UiKit.Stretch(tip3TxtRt);
-                tip3TxtRt.offsetMin = new Vector2(14f, 2f);
-                tip3TxtRt.offsetMax = new Vector2(-14f, -2f);
-                _tipText = Kit.LabelIn(tip3TxtRt, null, 12f, title: false, colour: PaintedUi.InkLight, align: TextAnchor.MiddleCenter, wrap: false, minSize: 10);
+                tip3TxtRt.offsetMin = new Vector2(36f, 1f);
+                tip3TxtRt.offsetMax = new Vector2(-10f, -1f);
+                _tipText = Kit.LabelIn(tip3TxtRt, null, 12f, title: false, colour: PaintedUi.InkDark, align: TextAnchor.MiddleCenter, wrap: true, minSize: 9);
+
+                // The step's ordinal, on the left of the strip. Made after the text so the strip's first label stays the tip.
+                _tipBadge = UiKit.Rect("Badge", _tipStrip);
+                _tipBadge.anchorMin = _tipBadge.anchorMax = _tipBadge.pivot = new Vector2(0f, 0.5f);
+                _tipBadge.anchoredPosition = new Vector2(8f, 0f);
+                _tipBadge.sizeDelta = new Vector2(24f, 18f);
+                var badgeBg = _tipBadge.gameObject.AddComponent<Image>();
+                SiegePlate.Apply(badgeBg, SiegePlate.BadgePlate);
+                badgeBg.pixelsPerUnitMultiplier = 4f;
+                badgeBg.raycastTarget = false;
+                RectTransform badgeTxt = UiKit.Rect("Number", _tipBadge);
+                UiKit.Stretch(badgeTxt);
+                _tipBadgeText = Kit.LabelIn(badgeTxt, null, 11f, title: true, colour: SiegePlate.Cream, align: TextAnchor.MiddleCenter, wrap: false, minSize: 9);
+                _tipBadge.gameObject.SetActive(false);
                 _tipStrip.gameObject.SetActive(false);
 
                 Build3dBench();
@@ -1442,18 +1464,6 @@ namespace IMS.View
             art.sizeDelta = size;
             art.anchoredPosition = -center;
             clip.gameObject.SetActive(true);
-        }
-
-        // Keep the draft visible but inert until the preceding informational tutorial is acknowledged.
-        public void SetTutorialLocked(bool locked)
-        {
-            _drawerGroup.interactable = !locked;
-            if (!locked) return;
-            FightButton.Interactable = false;
-            UndoButton.Interactable = false;
-            for (int i = 0; i < _slots.Length; i++)
-                _slots[i].Button.Interactable = false;
-            if (RerollButton != null) RerollButton.Interactable = false;
         }
 
         // Right column: credits, then the reroll, then Fight. With no recruits left the tray is

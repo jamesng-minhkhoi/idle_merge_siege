@@ -189,3 +189,24 @@ info.detail.G03,A cada 3ª ação: cura {0}.
 info.detail.G04,1º golpe de cada fase: 2 a menos.
 info.detail.F01,+2 de escudo no início. Resiste ao 1º gelo só se tiver escudo.
 info.detail.F04,A cada 3ª ação: completa o escudo até {0}; só o que falta.
+ftue.merge,Junte duas tropas iguais.
+ftue.deploy,Arraste a tropa até a casa.
+ftue.battle,Toque em Batalha.
+ftue.recruit,Toque para recrutar (1 ponto).
+ftue.recruit_more,Recrute outra e junte.
+ftue.ready,Exército pronto. À batalha!
+ftue.claim,Sua terra rendeu moedas. Colete.
+ftue.formation,"Escudo à frente, mago atrás."
+ftue.rule1,À distância: atacam o mais próximo.
+ftue.rule2,"Empate? Mesma coluna; senão, linha da frente e tanque."
+ftue.rule3,Mantém o alvo até ele cair ou sair do alcance.
+ftue.near,Mais próximo
+ftue.lane,Mesma coluna
+ftue.held,Mantido
+ftue.scout,i para ler. Toque num grupo para escolher.
+ftue.two_packs,Agora escolha dois grupos.
+ftue.reroll,Troque as tropas grátis uma vez.
+ftue.reroll_done,"Novas ofertas, mesmos pontos."
+ftue.fort_double,A facção preferida quebra em dobro.
+ftue.synergy,Dois tipos da mesma facção: +1 escudo.
+ftue.phoenix,A fênix ataca o mais distante ao alcance.

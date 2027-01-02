@@ -189,3 +189,24 @@ info.detail.G03,3번째 행동마다: {0} 회복.
 info.detail.G04,단계별 첫 타격 피해 -2.
 info.detail.F01,시작 시 보호막 +2. 보호막이 있을 때만 첫 냉기를 막음.
 info.detail.F04,3번째 행동마다: 보호막을 {0}까지 부족분만 보충.
+ftue.merge,같은 부대를 끌어 합치세요.
+ftue.deploy,빛나는 칸으로 끌어 놓으세요.
+ftue.battle,전투를 누르세요.
+ftue.recruit,눌러서 모집 (1점).
+ftue.recruit_more,하나 더 모집해 합치세요.
+ftue.ready,준비 완료. 전투 시작!
+ftue.claim,영토의 코인을 받으세요.
+ftue.formation,"방패는 앞, 마법사는 뒤."
+ftue.rule1,원거리 부대는 가장 가까운 적을 칩니다.
+ftue.rule2,"거리가 같으면 같은 줄, 앞줄, 탱커 순."
+ftue.rule3,쓰러지거나 사거리를 벗어날 때까지 유지합니다.
+ftue.near,가장 가까움
+ftue.lane,같은 줄
+ftue.held,유지
+ftue.scout,"i는 정보, 누르면 선택."
+ftue.two_packs,이제 두 진영을 고르세요.
+ftue.reroll,무료로 한 번 교체하세요.
+ftue.reroll_done,"새 후보, 점수는 그대로."
+ftue.fort_double,요새가 원하는 진영은 봉인 2배.
+ftue.synergy,같은 진영 2종: 보호막 +1.
+ftue.phoenix,불사조는 사거리 내 가장 먼 적을 칩니다.

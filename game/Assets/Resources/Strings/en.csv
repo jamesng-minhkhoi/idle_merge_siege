@@ -189,3 +189,24 @@ info.detail.G03,Every 3rd action: heals {0}.
 info.detail.G04,First hit each phase: 2 less.
 info.detail.F01,+2 shield at start. Resists the first chill only if shielded when hit.
 info.detail.F04,Every 3rd action: fills a shield up to {0}; only the missing amount.
+ftue.merge,Drag matching troops together.
+ftue.deploy,Drag the troop to the lit tile.
+ftue.battle,Tap Battle.
+ftue.recruit,Tap a troop to recruit (1 credit).
+ftue.recruit_more,"Recruit another, then merge."
+ftue.ready,Army ready. Start the battle!
+ftue.claim,Your land earned coins. Collect them.
+ftue.formation,"Guard in front, mage behind."
+ftue.rule1,Ranged troops hit the nearest enemy.
+ftue.rule2,"Equal distance? Same lane, else front row, then tank."
+ftue.rule3,It keeps that target until it falls or leaves range.
+ftue.near,Nearest
+ftue.lane,Same lane
+ftue.held,Held
+ftue.scout,Tap i to read. Tap a pack to choose.
+ftue.two_packs,Now choose two packs.
+ftue.reroll,Swap troops once for free.
+ftue.reroll_done,"New offers, same credits."
+ftue.fort_double,The fort's faction breaks the seal twice as fast.
+ftue.synergy,"Two troop types, one faction: +1 shield."
+ftue.phoenix,Phoenix strikes the farthest enemy in reach.

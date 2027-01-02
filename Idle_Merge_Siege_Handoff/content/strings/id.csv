@@ -189,3 +189,24 @@ info.detail.G03,Tiap aksi ke-3: memulihkan {0}.
 info.detail.G04,Pukulan pertama tiap fase: -2.
 info.detail.F01,+2 perisai di awal. Tahan dingin pertama hanya bila berperisai.
 info.detail.F04,"Tiap aksi ke-3: isi perisai sampai {0}, hanya kekurangannya."
+ftue.merge,Gabungkan dua pasukan sama.
+ftue.deploy,Seret pasukan ke petak.
+ftue.battle,Ketuk Bertarung.
+ftue.recruit,Ketuk untuk merekrut (1 poin).
+ftue.recruit_more,"Rekrut lagi, lalu gabung."
+ftue.ready,Pasukan siap. Mulai!
+ftue.claim,Wilayahmu memberi koin. Ambil.
+ftue.formation,"Penjaga depan, penyihir belakang."
+ftue.rule1,Jarak jauh menyerang yang terdekat.
+ftue.rule2,"Sama jauh? Lajur sama, lalu depan, lalu tank."
+ftue.rule3,Target dipertahankan sampai tumbang atau menjauh.
+ftue.near,Terdekat
+ftue.lane,Lajur sama
+ftue.held,Ditahan
+ftue.scout,i untuk baca. Ketuk kelompok untuk memilih.
+ftue.two_packs,Sekarang pilih dua kelompok.
+ftue.reroll,Tukar pasukan gratis sekali.
+ftue.reroll_done,"Tawaran baru, poin tetap."
+ftue.fort_double,Faksi pilihan memecah segel dua kali.
+ftue.synergy,Dua jenis satu faksi: +1 perisai.
+ftue.phoenix,Phoenix menyerang yang terjauh.

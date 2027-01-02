@@ -55,15 +55,15 @@ namespace IMS.Tests.PlayMode
                 Assert.Less(Time.time - start, limit, who + " is stuck. Cleared " + lastCleared + ", seen " + Seen() + "," + _log);
 
                 Vector2 at;
-                // The targeting card of L1-L3 covers the game until its OK tag is touched.
+                // From fort 6 a ranged troop brings up the rule cards; a newcomer reads them with their OK tag.
                 // The random newcomer is left to find it by touching anywhere.
                 Button ok = Boot.Instance.Router.TargetingDemo.DismissButton;
                 if (who != "random" && ok.isActiveAndEnabled && CanTouch(ok, out at))
                 {
                     yield return Tap(at);
                     yield return Wait(0.6f);
-                    Assert.IsFalse(Boot.Instance.Router.TargetingDemo.IsVisible, who + ": OK did not close the card");
                     cards++;
+                    Assert.LessOrEqual(cards, TargetingDemoCard.RuleCount, who + ": a rule card came back");
                     continue;
                 }
                 // A slip onto a small "i" leaves a troop card over the game, with its x in plain sight.
@@ -139,7 +139,6 @@ namespace IMS.Tests.PlayMode
                 }
                 yield return Wait(0.4f);
             }
-            if (who != "random") Assert.AreEqual(TargetingDemoCard.LastLevel, cards, "one targeting card on each of L1-L3");
             string line = "[Newcomer] " + who + ": forts 1 to " + LastFort + " in " + Mathf.RoundToInt(Time.time - start) + " s of play, " + _touches + " touches," + _log;
             Debug.Log(line);
         }

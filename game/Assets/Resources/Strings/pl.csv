@@ -189,3 +189,24 @@ info.detail.G03,Co 3. akcję: leczy {0}.
 info.detail.G04,Pierwszy cios etapu: o 2 mniej.
 info.detail.F01,+2 tarczy na start. Opiera się 1. zmrożeniu tylko z tarczą.
 info.detail.F04,"Co 3. akcję: uzupełnia tarczę do {0}, tylko brakujące."
+ftue.merge,Połącz dwa takie same oddziały.
+ftue.deploy,Przeciągnij oddział na pole.
+ftue.battle,Dotknij przycisku walki.
+ftue.recruit,"Dotknij, by zwerbować (1 punkt)."
+ftue.recruit_more,Zwerbuj drugi i połącz.
+ftue.ready,Armia gotowa. Do walki!
+ftue.claim,Twoje ziemie dały monety. Zbierz.
+ftue.formation,"Tarcza z przodu, mag z tyłu."
+ftue.rule1,Dystansowi biją najbliższego wroga.
+ftue.rule2,"Remis? Ten sam tor, potem przód, potem tank."
+ftue.rule3,"Trzyma cel, aż padnie lub wyjdzie z zasięgu."
+ftue.near,Najbliższy
+ftue.lane,Ten sam tor
+ftue.held,Trzymany
+ftue.scout,"i: czytaj. Dotknij grupy, by wybrać."
+ftue.two_packs,Teraz wybierz dwie grupy.
+ftue.reroll,Raz za darmo wymień oddziały.
+ftue.reroll_done,"Nowe oferty, te same punkty."
+ftue.fort_double,Wybrana frakcja łamie pieczęć podwójnie.
+ftue.synergy,Dwa typy jednej frakcji: +1 tarczy.
+ftue.phoenix,Feniks bije najdalszego w zasięgu.

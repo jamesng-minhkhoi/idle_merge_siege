@@ -189,3 +189,24 @@ info.detail.G03,Her 3. eylemde: {0} iyileştirir.
 info.detail.G04,Her aşamada ilk vuruş: 2 az.
 info.detail.F01,Başta +2 kalkan. İlk donmaya yalnızca kalkanlıyken direnir.
 info.detail.F04,"Her 3. eylemde: kalkanı {0} olana dek doldurur, yalnız eksiği."
+ftue.merge,Aynı iki birliği birleştir.
+ftue.deploy,Birliği parlayan kareye çek.
+ftue.battle,Savaş'a dokun.
+ftue.recruit,Asker almak için dokun (1 puan).
+ftue.recruit_more,"Bir tane daha al, birleştir."
+ftue.ready,Ordu hazır. Savaş başlasın!
+ftue.claim,Toprakların para kazandı. Topla.
+ftue.formation,"Kalkan önde, büyücü arkada."
+ftue.rule1,Menzilliler en yakın düşmanı vurur.
+ftue.rule2,"Eşitse: aynı sütun, yoksa ön sıra, sonra tank."
+ftue.rule3,Hedef düşene ya da menzilden çıkana dek sürer.
+ftue.near,En yakın
+ftue.lane,Aynı sütun
+ftue.held,Kilitli
+ftue.scout,i ile oku. Seçmek için gruba dokun.
+ftue.two_packs,Artık iki grup seç.
+ftue.reroll,Birlikleri bir kez bedava değiştir.
+ftue.reroll_done,"Yeni teklifler, aynı puan."
+ftue.fort_double,İstenen taraf mührü iki kat kırar.
+ftue.synergy,Aynı taraftan iki tür: +1 kalkan.
+ftue.phoenix,Anka menzildeki en uzağı vurur.

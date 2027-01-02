@@ -700,6 +700,10 @@ namespace IMS.View
         // letter against what is really behind it and not against the paper card further down.
         internal static readonly Sprite InfoPlate = Named(Cut(Green), "pill_dark_info");
 
+        // Tutorial paper and its green ordinal. Named for the same contrast check as above.
+        internal static readonly Sprite TipPlate = Named(Cut(Cream), "card_tip");
+        internal static readonly Sprite BadgePlate = Named(Cut(Green), "pill_dark_badge");
+
         private static Sprite Named(Sprite sprite, string name)
         {
             sprite.name = name;

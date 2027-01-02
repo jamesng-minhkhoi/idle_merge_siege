@@ -164,13 +164,13 @@ namespace IMS.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Shop_HintStartsOnFort4_NotInTheGuidedForts()
+        public IEnumerator Shop_HintStartsOnFort5_NotInTheGuidedForts()
         {
             string hint = Boot.Instance.Localization.T("info.hint");
             yield return OpenDraft(3);
             Assert.AreNotEqual(hint, Router.DraftHud.TipStripRect.GetComponentInChildren<Text>(true).text, "fort 3 keeps its lesson");
             Session.ReturnToMap();
-            yield return OpenDraft(4);
+            yield return OpenDraft(5);
             Assert.AreEqual(hint, Router.DraftHud.TipStripRect.GetComponentInChildren<Text>(true).text, "first eligible shop");
         }
 

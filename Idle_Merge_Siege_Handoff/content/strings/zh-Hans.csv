@@ -189,3 +189,24 @@ info.detail.G03,每第3次行动：回复{0}。
 info.detail.G04,每阶段首次受击：伤害-2。
 info.detail.F01,开场护盾+2。仅在有护盾时抵挡首次冰冻。
 info.detail.F04,每第3次行动：护盾补至{0}，只补缺额。
+ftue.merge,拖动相同部队进行合并。
+ftue.deploy,把部队拖到亮起的格子。
+ftue.battle,点击战斗。
+ftue.recruit,点击部队招募（1点）。
+ftue.recruit_more,再招一个，然后合并。
+ftue.ready,队伍就绪，开战！
+ftue.claim,领地产出了金币，领取吧。
+ftue.formation,盾兵在前，法师在后。
+ftue.rule1,远程部队攻击最近的敌人。
+ftue.rule2,距离相同：同列优先，再前排，再坦克。
+ftue.rule3,目标倒下或出射程前不换。
+ftue.near,最近
+ftue.lane,同一列
+ftue.held,锁定
+ftue.scout,点 i 查看，点阵营选择。
+ftue.two_packs,现在选择两个阵营。
+ftue.reroll,可免费换一次部队。
+ftue.reroll_done,新的候选，点数不变。
+ftue.fort_double,堡垒偏好的阵营破印翻倍。
+ftue.synergy,同阵营两种部队：护盾+1。
+ftue.phoenix,凤凰攻击射程内最远的敌人。

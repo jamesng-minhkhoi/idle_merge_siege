@@ -189,3 +189,24 @@ info.detail.G03,Ogni 3ª azione: cura {0}.
 info.detail.G04,Primo colpo di ogni fase: 2 in meno.
 info.detail.F01,+2 scudo all'inizio. Resiste al primo gelo solo con lo scudo.
 info.detail.F04,"Ogni 3ª azione: riempie uno scudo fino a {0}, solo il mancante."
+ftue.merge,Unisci due truppe uguali.
+ftue.deploy,Porta la truppa sulla casella.
+ftue.battle,Tocca Battaglia.
+ftue.recruit,Tocca per reclutare (1 punto).
+ftue.recruit_more,Reclutane un'altra e unisci.
+ftue.ready,Esercito pronto. In battaglia!
+ftue.claim,Le tue terre rendono. Raccogli.
+ftue.formation,"Guardia davanti, mago dietro."
+ftue.rule1,Da lontano: colpiscono il più vicino.
+ftue.rule2,"Pari? Stessa corsia, poi prima fila, poi tank."
+ftue.rule3,Tiene il bersaglio finché cade o esce dal raggio.
+ftue.near,Più vicino
+ftue.lane,Stessa corsia
+ftue.held,Mantenuto
+ftue.scout,i per leggere. Tocca un gruppo per sceglierlo.
+ftue.two_packs,Ora scegli due gruppi.
+ftue.reroll,Cambia le truppe gratis una volta.
+ftue.reroll_done,"Nuove offerte, stessi punti."
+ftue.fort_double,La fazione richiesta rompe il doppio.
+ftue.synergy,"Due tipi, una fazione: +1 scudo."
+ftue.phoenix,La fenice colpisce il più lontano a tiro.

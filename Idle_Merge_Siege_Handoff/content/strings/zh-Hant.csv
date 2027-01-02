@@ -189,3 +189,24 @@ info.detail.G03,每第3次行動：回復{0}。
 info.detail.G04,每階段首次受擊：傷害-2。
 info.detail.F01,開場護盾+2。僅在有護盾時抵擋首次冰凍。
 info.detail.F04,每第3次行動：護盾補至{0}，只補缺額。
+ftue.merge,拖動相同部隊進行合併。
+ftue.deploy,把部隊拖到亮起的格子。
+ftue.battle,點擊戰鬥。
+ftue.recruit,點擊部隊招募（1點）。
+ftue.recruit_more,再招一個，然後合併。
+ftue.ready,隊伍就緒，開戰！
+ftue.claim,領地產出了金幣，領取吧。
+ftue.formation,盾兵在前，法師在後。
+ftue.rule1,遠程部隊攻擊最近的敵人。
+ftue.rule2,距離相同：同列優先，再前排，再坦克。
+ftue.rule3,目標倒下或出射程前不換。
+ftue.near,最近
+ftue.lane,同一列
+ftue.held,鎖定
+ftue.scout,點 i 查看，點陣營選擇。
+ftue.two_packs,現在選擇兩個陣營。
+ftue.reroll,可免費換一次部隊。
+ftue.reroll_done,新的候選，點數不變。
+ftue.fort_double,堡壘偏好的陣營破印翻倍。
+ftue.synergy,同陣營兩種部隊：護盾+1。
+ftue.phoenix,鳳凰攻擊射程內最遠的敵人。

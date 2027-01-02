@@ -189,3 +189,24 @@ info.detail.G03,Every 3rd action: heals {0}.,60,{0} = heal at this rank
 info.detail.G04,First hit each phase: 2 less.,60,exact rule
 info.detail.F01,+2 shield at start. Resists the first chill only if shielded when hit.,80,exact rule
 info.detail.F04,Every 3rd action: fills a shield up to {0}; only the missing amount.,80,{0} = shield cap at this rank
+ftue.merge,Drag matching troops together.,60,fort 1 strip
+ftue.deploy,Drag the troop to the lit tile.,60,fort 1 strip
+ftue.battle,Tap Battle.,60,fort 1 strip
+ftue.recruit,Tap a troop to recruit (1 credit).,60,fort 3 strip
+ftue.recruit_more,"Recruit another, then merge.",60,fort 3 strip
+ftue.ready,Army ready. Start the battle!,60,fort 3 strip
+ftue.claim,Your land earned coins. Collect them.,60,"map note, fort 4"
+ftue.formation,"Guard in front, mage behind.",60,fort 6 strip
+ftue.rule1,Ranged troops hit the nearest enemy.,90,rule card
+ftue.rule2,"Equal distance? Same lane, else front row, then tank.",90,rule card
+ftue.rule3,It keeps that target until it falls or leaves range.,90,rule card
+ftue.near,Nearest,20,rule card diagram
+ftue.lane,Same lane,20,rule card diagram
+ftue.held,Held,20,rule card diagram
+ftue.scout,Tap i to read. Tap a pack to choose.,60,"scout note, fort 8"
+ftue.two_packs,Now choose two packs.,60,"scout note, fort 11"
+ftue.reroll,Swap troops once for free.,60,fort 9 strip
+ftue.reroll_done,"New offers, same credits.",60,after the free reroll
+ftue.fort_double,The fort's faction breaks the seal twice as fast.,60,rune fort note
+ftue.synergy,"Two troop types, one faction: +1 shield.",60,synergy note
+ftue.phoenix,Phoenix strikes the farthest enemy in reach.,60,Phoenix note
