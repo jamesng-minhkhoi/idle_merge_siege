@@ -180,7 +180,19 @@ def material(name):
     top = rng(sep.outputs[2], -.7, .9)
     S, M, H, E = lin(sh), lin(mid), lin(li), lin(edge)
     col = mix(S, M, rng(top, .08, .62)); col = mix(col, H, rng(top, .60, 1., 0, .85))
-    brush = nz(7, 2, dist=1.2); bk = .12 if kind in ('clean', 'strand') else .35; col = mix(col, S, rng(brush, .52, .75, 0, bk)); col = mix(col, H, rng(brush, .46, .28, 0, bk))
+    brush = nz(7, 2, dist=1.2); bk = .045 if kind == 'portrait_metal' else (.12 if kind in ('clean', 'strand') else .35); col = mix(col, S, rng(brush, .52, .75, 0, bk)); col = mix(col, H, rng(brush, .46, .28, 0, bk))
+    if kind == 'portrait_metal':
+        # Smooth, hand-painted warm studio highlights rather than noisy scratch texture.
+        dd = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], dd.inputs[0]); val(dd.inputs[1], Vector((.38,-.56,.74)))
+        col = mix(col, H, rng(dd.outputs['Value'], .46, .86, 0, .82))
+        col = mix(col, E, rng(dd.outputs['Value'], .82, .98, 0, .73))
+        # Soft, narrow rim highlights and subtle machine-hammered variation, baked
+        # into the atlas so mobile lighting preserves the painted bronze character.
+        side = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT')
+        L.new(geo.outputs['Normal'], side.inputs[0]); val(side.inputs[1], Vector((-.78,-.24,.58)))
+        col = mix(col, H, rng(side.outputs['Value'], .83, .99, 0, .23))
+        pat = nz(13, 2, (1.0,1.0,2.8), .18)
+        col = mix(col, S, rng(pat,.63,.71,0,.13)); col = mix(col, E, rng(pat,.34,.29,0,.12))
     if kind == 'metal':
         col = mix(col, S, rng(nz(16, 2), .66, .70, 0, .55)); col = mix(col, E, rng(nz(5, 6, (1, 1, 7)), .60, .72, 0, .3))
     if kind == 'cloth': col = mix(col, S, rng(nz(4, 2, (6, 6, .8)), .5, .68, 0, .5)); col = mix(col, H, rng(nz(60, 1), .55, .7, 0, .18))
@@ -204,11 +216,12 @@ def material(name):
     # dark creases, then worn light edges
     ao = nd('ShaderNodeAmbientOcclusion', samples=16); val(ao.inputs['Distance'], .34)
     dark = tuple(a*b for a, b in zip(S[:3], (.42, .36, .48)))+(1,)
-    col = mix(dark, col, rng(ao.outputs[1], .10, .92)) if kind not in ('block', 'plank', 'glow') else col
+    col = mix(dark, col, rng(ao.outputs[1], .10, .92)) if kind not in ('block', 'plank', 'glow', 'portrait_metal') else col
+    if kind == 'portrait_metal': col = mix(col, S, rng(ao.outputs[1], .70, .1, 0, .48))
     bv = nd('ShaderNodeBevel', samples=8); val(bv.inputs[0], .016 if kind == 'block' else (.026 if kind != 'plain' else .008))
     d = nd('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(bv.outputs[0], d.inputs[0]); L.new(geo.outputs['Normal'], d.inputs[1])
     wear = mul(rng(d.outputs['Value'], .985, .86), rng(nz(9, 3), .34, .55, .35, 1.)); wear = mul(wear, rng(ao.outputs[1], .45, .8)) if kind not in ('block', 'plank') else wear
-    col = mix(col, E, mul(wear, .8 if kind in ('metal', 'stone', 'ice') else .45))
+    col = mix(col, E, mul(wear, .66 if kind == 'portrait_metal' else (.8 if kind in ('metal', 'stone', 'ice') else .45)))
     em = nd('ShaderNodeEmission'); L.new(col, em.inputs[0]); out = nd('ShaderNodeOutputMaterial'); L.new(em.outputs[0], out.inputs[0])
     _mats[name] = m; return m
 

@@ -33,6 +33,28 @@ FORT_HITS = (
 
 MIRROR = False   # troops only: flips left and right so the weapon is seen in the hand of the approved picture
 
+# Portrait comparison at equal pedestal width: shape/height ratios measured on actual Unity
+# candidate and approved original. Preserve the board pedestal footprint, rig rotations,
+# animation timings and the root transform. Scale body vertices and child-local translations
+# together; only separately textured, portrait-rebuilt units opt into this export transform.
+def e02_portrait_base(unit_id, sc):
+    return unit_id == 'E02' and sc.get('ims_base_tex') == 'Base_E02'
+
+
+def portrait_body_scale(unit_id, sc, bones, meshes, clips):
+    # This opt-in is deliberately limited to owner-approved E02 V33d.
+    if not e02_portrait_base(unit_id, sc): return bones, meshes, clips
+    factor = .79
+    def scaled(p): return tuple(v * factor for v in p)
+    assert len(bones) > 1 and bones[0][0] == 'root' and all(abs(v) < 1e-5 for v in bones[0][2])
+    rest = [(name, parent, scaled(pos) if parent >= 0 else pos, quat) for name,parent,pos,quat in bones]
+    body = dict(meshes[0]); assert body['name'] == 'Body' and meshes[1]['name'] == 'Base'
+    body['verts'] = [(scaled(pos), norm, uv, ids, weights) for pos,norm,uv,ids,weights in body['verts']]
+    animation = [(name, loop, fps, frames, [(idx, [(scaled(pos) if bones[idx][1] >= 0 else pos, rot)
+         for pos,rot in samples]) for idx,samples in tracks]) for name,loop,fps,frames,tracks in clips]
+    print(f'PORTRAIT_BODY_SCALE {unit_id} {factor}: body + child transforms, unchanged base and root')
+    return rest, [body, meshes[1]], animation
+
 
 def bpos(v):
     """Blender (x, y, z) -> Unity (x, z, y)."""
@@ -302,7 +324,7 @@ def export_unit(unit_id, outdir):
 
     meshes = [
         build_mesh('Body', unit_id, body_outline, [(knight, knight_mw, knight_weights)]),
-        build_mesh('Base', 'Base', base_outline, [(base, base_mw, base_weights)]),
+        build_mesh('Base', 'Base_E02' if e02_portrait_base(unit_id, sc) else 'Base', base_outline, [(base, base_mw, base_weights)]),
     ]
 
     # Sample clips at 30 fps by time in local bone space
@@ -369,9 +391,11 @@ def export_unit(unit_id, outdir):
     bpy.context.view_layer.update()
 
     out_path = os.path.join(outdir, f'{unit_id}.bytes')
+    bones, meshes, clips = portrait_body_scale(unit_id, sc, bones, meshes, clips)
     write_ims3d(out_path, bones, meshes, clips)
     copy_texture(blend_dir, sc.get('ims_tex', 'IceKnight.png'), f'{unit_id}.png', outdir, knight)
-    copy_texture(blend_dir, 'Base.png', 'Base.png', outdir, base)
+    base_texture = 'Base_E02.png' if e02_portrait_base(unit_id, sc) else 'Base.png'
+    copy_texture(blend_dir, base_texture, base_texture, outdir, base)
 
 
 def fort_rel(o, c):
