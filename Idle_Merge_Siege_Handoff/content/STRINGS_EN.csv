@@ -164,3 +164,28 @@ reroll.closed,No recruits left,24,shop is closed
 battle.shield_gain,+{0},12,floater when a troop gains shield
 battle.blocked,Blocked,16,floater when a one-hit armour or guard cut damage
 battle.resisted,Resisted,16,floater when a chill is resisted
+info.hp,HP {0},12,troop card
+info.atk,ATK {0},12,troop card
+info.range,Range {0},14,"troop card, in squares"
+info.shield,Shield {0},16,troop card
+info.skill,Skill,18,heading
+info.troops,Troops,18,heading on a pack card
+info.later,later,18,after a troop name: not joined yet
+info.strong,{0} ×1.25,30,shown troop hits this faction harder
+info.weak,{0} ×0.80,30,shown troop hits this faction softer
+info.same,Its own hits. Same faction ×1.00.,60,troop card matchup caption
+info.legend,Troop hits: forward ×1.25 · back ×0.80 · same ×1.00,60,under the affinity chain
+info.synergy,2 troop types of one faction: +1 shield each. 3 roles: +1 first siege hit.,100,from fort 12
+info.close,Tap outside or × to close,40,pinned card
+info.release,Lift your finger to close,40,held preview
+info.hint,Hold a troop or tap i to read about it.,46,one-time shop tip
+info.fort_prefers,Fort prefers,22,"RUNE / CRYSTAL, followed by a faction and ×2"
+info.fort_changes,The fort's preference changes every round,50,CRYSTAL
+info.detail.E01,Once each phase: that first hit does 2 less.,70,exact rule
+info.detail.E02,First hit: +1 damage.,60,exact rule
+info.detail.E03,Splash: 35% damage.,60,exact rule
+info.detail.G01,"Once, below half HP: heals 15% of max HP.",70,exact rule
+info.detail.G03,Every 3rd action: heals {0}.,60,{0} = heal at this rank
+info.detail.G04,First hit each phase: 2 less.,60,exact rule
+info.detail.F01,+2 shield at start. Resists the first chill only if shielded when hit.,80,exact rule
+info.detail.F04,Every 3rd action: fills a shield up to {0}; only the missing amount.,80,{0} = shield cap at this rank
