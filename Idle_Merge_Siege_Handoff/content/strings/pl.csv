@@ -108,18 +108,18 @@ unit.F01,Lodowy Rycerz
 unit.F02,Wiedźma Mrozu
 unit.F03,Śnieżny Golem
 unit.F04,Duch Zimy
-ability.E01,Osłabia pierwszy cios w najbliższego sojusznika.
+ability.E01,"Osłabia 1. cios w sojusznika z tyłu, inaczej najbliższego."
 ability.E02,Jego pierwszy cios jest silniejszy.
 ability.E03,Jego ogień rani też sąsiada celu.
 ability.E04,Leci do najdalszego wroga.
-ability.G01,Zaczyna każdą część bitwy z tarczą.
+ability.G01,"Raz leczy się, gdy ma mniej niż pół zdrowia."
 ability.G02,Bije mocno z daleka.
 ability.G03,Leczy najbardziej rannego sojusznika.
 ability.G04,Osłabia pierwszy otrzymany cios.
-ability.F01,Zaczyna bitwę w polu z tarczą.
-ability.F02,Pierwszy cios zabiera wrogowi turę.
-ability.F03,Silniejszy bez sojusznika w kolumnie.
-ability.F04,Daje tarczę najsłabszemu sojusznikowi.
+ability.F01,"Zaczyna z tarczą, która może odeprzeć pierwszy chłód."
+ability.F02,"Ciosy 1, 5 i 9 zabierają wrogowi turę."
+ability.F03,"Silniejszy, gdy zaczyna sam w kolumnie."
+ability.F04,Uzupełnia tarczę najsłabszego do: ranga Ducha + 1.
 fort.GATE,Bursztynowa Brama
 fort.RUNE,Cytadela Run
 fort.TWIN,Bliźniacze Iglice
@@ -161,3 +161,6 @@ reroll.free,Za darmo
 reroll.used,Użyte · 0/1
 reroll.none,Brak nowych wojsk
 reroll.closed,Koniec rekrutów
+battle.shield_gain,+{0}
+battle.blocked,Blok
+battle.resisted,Odparte

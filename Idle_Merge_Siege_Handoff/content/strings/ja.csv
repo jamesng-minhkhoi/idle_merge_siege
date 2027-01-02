@@ -108,18 +108,18 @@ unit.F01,氷の騎士
 unit.F02,霜の魔女
 unit.F03,雪のゴーレム
 unit.F04,冬の精霊
-ability.E01,一番近い味方への最初の攻撃を弱める。
+ability.E01,後ろの味方（いなければ近く）への初撃を弱める。
 ability.E02,最初の攻撃が強くなる。
 ability.E03,炎が目標の隣の敵にも当たる。
 ability.E04,一番後ろの敵へ飛ぶ。
-ability.G01,前半も後半も盾付きで始める。
+ability.G01,HPが半分未満になると一度だけ自分を回復。
 ability.G02,遠くから強く攻撃する。
 ability.G03,一番傷ついた味方を癒やす。
 ability.G04,最初に受ける攻撃を弱める。
-ability.F01,野戦を盾付きで始める。
-ability.F02,初撃で敵の行動を1回止める。
-ability.F03,列に味方がいないと強くなる。
-ability.F04,一番弱い味方に盾をはる。
+ability.F01,盾付きで開始。最初の凍えを防ぐことがある。
+ability.F02,1・5・9回目の攻撃で敵の行動を1回止める。
+ability.F03,開始時に列で一人なら強くなる。
+ability.F04,一番弱い味方の盾を自分のランク+1まで補う。
 fort.GATE,琥珀の門
 fort.RUNE,刻印の城塞
 fort.TWIN,双子の尖塔
@@ -161,3 +161,6 @@ reroll.free,Free
 reroll.used,Used · 0/1
 reroll.none,No new troops
 reroll.closed,No recruits left
+battle.shield_gain,+{0}
+battle.blocked,ガード
+battle.resisted,抵抗

@@ -9,6 +9,9 @@ namespace IMS.Solver
         private const int NoviceRuns = 200;
         private const int NormalRuns = 200;
 
+        // Combat rules for every battle in this run. Set once before solving; null = shipped rules.
+        public static CombatProfile Profile;
+
         private static readonly int[] FrontCenterOrder = new int[] { 1, 2, 0, 3 };
         private static readonly int[] RearCenterOrder = new int[] { 5, 6, 4, 7 };
 
@@ -333,7 +336,7 @@ namespace IMS.Solver
                 DeployReserveToOpenSlots(session, actions);
             }
 
-            return BattleRunner.RunFromDraft(catalog, session);
+            return BattleRunner.RunFromDraft(catalog, session, Profile);
         }
 
         private static BattleResult RunNormal(
@@ -408,7 +411,7 @@ namespace IMS.Solver
             // Put range 1 squads in front and others behind, with slight random variation.
             ApplyRolePlacement(session, catalog, actions, ref rng, true);
 
-            return BattleRunner.RunFromDraft(catalog, session);
+            return BattleRunner.RunFromDraft(catalog, session, Profile);
         }
 
         private static int RunSearch(
@@ -447,7 +450,7 @@ namespace IMS.Solver
                 var actions = new List<DraftAction>();
                 BuildSearchRestartDraft(catalog, node, pool, enemyFactionCounts, restart, session, actions, ref rng);
 
-                BattleResult currentResult = BattleRunner.RunFromDraft(catalog, session);
+                BattleResult currentResult = BattleRunner.RunFromDraft(catalog, session, Profile);
                 used++;
                 if (tracker.Best != null && tracker.Best.Stars == 3)
                 {
@@ -504,7 +507,7 @@ namespace IMS.Solver
                             continue;
                         }
 
-                        BattleResult trialRes = BattleRunner.RunFromDraft(catalog, trial);
+                        BattleResult trialRes = BattleRunner.RunFromDraft(catalog, trial, Profile);
                         used++;
                         if (tracker.Best != null && tracker.Best.Stars == 3)
                         {
@@ -583,7 +586,7 @@ namespace IMS.Solver
                             var trialActions = new List<DraftAction>(currentActions);
                             trialActions.Add(move);
 
-                            BattleResult trialRes = BattleRunner.RunFromDraft(catalog, trial);
+                            BattleResult trialRes = BattleRunner.RunFromDraft(catalog, trial, Profile);
                             used++;
                             if (tracker.Best != null && tracker.Best.Stars == 3)
                             {

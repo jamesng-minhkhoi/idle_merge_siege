@@ -108,18 +108,18 @@ unit.F01,Caballero de Hielo
 unit.F02,Bruja de Escarcha
 unit.F03,Gólem de Nieve
 unit.F04,Espíritu Invernal
-ability.E01,Suaviza el primer golpe al aliado más cercano.
+ability.E01,Suaviza el 1.er golpe al aliado de atrás o al más cercano.
 ability.E02,Su primer golpe es más fuerte.
 ability.E03,Su fuego también daña a un vecino del blanco.
 ability.E04,Vuela hacia el enemigo más lejano.
-ability.G01,Empieza cada fase con un escudo.
+ability.G01,Se cura una vez al bajar de media vida.
 ability.G02,Golpea fuerte desde lejos.
 ability.G03,Cura al aliado más herido.
 ability.G04,Suaviza el primer golpe que recibe.
-ability.F01,Empieza la batalla campal con un escudo.
-ability.F02,Su primer golpe deja sin turno al rival.
-ability.F03,Más fuerte sin aliados en su columna.
-ability.F04,Escuda al aliado más débil.
+ability.F01,Empieza con un escudo que puede resistir el primer frío.
+ability.F02,"Sus golpes 1, 5 y 9 dejan sin turno al rival."
+ability.F03,Más fuerte si empieza solo en su columna.
+ability.F04,Rellena el escudo del más débil hasta su propio rango + 1.
 fort.GATE,Puerta de Ámbar
 fort.RUNE,Ciudadela de Runas
 fort.TWIN,Agujas Gemelas
@@ -161,3 +161,6 @@ reroll.free,Gratis
 reroll.used,Usado · 0/1
 reroll.none,No hay tropas nuevas
 reroll.closed,Sin reclutas
+battle.shield_gain,+{0}
+battle.blocked,Bloqueado
+battle.resisted,Resistido

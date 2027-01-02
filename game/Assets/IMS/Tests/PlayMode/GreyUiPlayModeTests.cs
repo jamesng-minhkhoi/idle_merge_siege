@@ -59,6 +59,20 @@ namespace IMS.Tests.PlayMode
             input.HandlePointerUp(pointerId, p);
         }
 
+        // L1-L3 open with the targeting card, which holds the board until its OK button is pressed.
+        private static void DismissTargetingCard(Boot boot)
+        {
+            GameSession session = boot.Session;
+            int level = session.CurrentNode.Level;
+            TargetingDemoCard card = boot.Router.TargetingDemo;
+            Assert.IsTrue(card.IsVisible, "Targeting card expected on level " + level);
+            Assert.AreEqual(level, card.Level);
+            Assert.IsTrue(card.DismissButton.isActiveAndEnabled && card.DismissButton.interactable);
+            card.DismissButton.onClick.Invoke();
+            Assert.IsFalse(card.IsVisible);
+            Assert.IsTrue(session.TutorialState[TargetingDemoCard.SeenKey(level)]);
+        }
+
         [UnityTest]
         public IEnumerator Boot_FirstLaunch_OpensL1Directly()
         {
@@ -86,6 +100,7 @@ namespace IMS.Tests.PlayMode
             var clock = new ManualClock(1000L);
             Boot boot = SpawnBoot(fs, clock);
             yield return null;
+            DismissTargetingCard(boot);
 
             Camera cam = boot.WorldCamera;
             Vector2 pR0 = cam.WorldToScreenPoint(boot.Board.GetPlayerCellPosition(CellRef.Reserve(0)));
@@ -145,6 +160,8 @@ namespace IMS.Tests.PlayMode
                 }
 
                 Assert.AreEqual(GameState.Draft, boot.Session.State, "Expected Draft on " + nodeId);
+                if (level <= TargetingDemoCard.LastLevel) DismissTargetingCard(boot);
+                else Assert.IsFalse(boot.Router.TargetingDemo.IsVisible, nodeId);
 
                 int attempt = 0;
                 while (attempt < 4)
@@ -280,6 +297,7 @@ namespace IMS.Tests.PlayMode
             Assert.AreEqual("L001", boot.Session.CurrentNode.Id);
 
             // 2. Field mid-tick
+            DismissTargetingCard(boot);
             DragCellViaPointer(boot, CellRef.Reserve(1), CellRef.Reserve(0));
             DragCellViaPointer(boot, CellRef.Reserve(0), CellRef.Board(1));
             boot.Router.DraftBattleButton.onClick.Invoke();
@@ -371,6 +389,7 @@ namespace IMS.Tests.PlayMode
             {
                 if (battle == 1)
                 {
+                    DismissTargetingCard(boot);
                     DragCellViaPointer(boot, CellRef.Reserve(1), CellRef.Reserve(0));
                     DragCellViaPointer(boot, CellRef.Reserve(0), CellRef.Board(1));
                 }

@@ -108,18 +108,18 @@ unit.F01,Buz Şövalyesi
 unit.F02,Ayaz Cadısı
 unit.F03,Kar Golemi
 unit.F04,Kış Ruhu
-ability.E01,En yakın dostun aldığı ilk darbeyi hafifletir.
+ability.E01,"Arkasındaki, yoksa en yakın dostun ilk darbesini azaltır."
 ability.E02,İlk vuruşu daha güçlüdür.
 ability.E03,Ateşi hedefin komşusuna da zarar verir.
 ability.E04,En arkadaki düşmana uçar.
-ability.G01,Savaşın her bölümüne kalkanla başlar.
+ability.G01,Canı yarının altına inince bir kez iyileşir.
 ability.G02,Uzaktan sert vurur.
 ability.G03,En ağır yaralı dostu iyileştirir.
 ability.G04,Aldığı ilk darbeyi hafifletir.
-ability.F01,Meydan savaşına kalkanla başlar.
-ability.F02,İlk vuruşu düşmana tur kaçırtır.
-ability.F03,Sütununda dost yoksa daha güçlüdür.
-ability.F04,En zayıf dosta kalkan verir.
+ability.F01,İlk soğuğa direnebilen bir kalkanla başlar.
+ability.F02,"1., 5. ve 9. vuruşu düşmana tur kaçırtır."
+ability.F03,Sütununda yalnız başlarsa daha güçlüdür.
+ability.F04,En zayıfın kalkanını Ruh rütbesi + 1'e doldurur.
 fort.GATE,Kehribar Kapı
 fort.RUNE,Rün Hisarı
 fort.TWIN,Çifte Burçlar
@@ -161,3 +161,6 @@ reroll.free,Ücretsiz
 reroll.used,Kullanıldı · 0/1
 reroll.none,Yeni birlik yok
 reroll.closed,Acemi hakkı bitti
+battle.shield_gain,+{0}
+battle.blocked,Engellendi
+battle.resisted,Direndi

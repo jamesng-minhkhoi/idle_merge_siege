@@ -108,18 +108,18 @@ unit.F01,Ice Knight
 unit.F02,Frost Witch
 unit.F03,Snow Golem
 unit.F04,Winter Spirit
-ability.E01,Softens the first hit on the nearest friend.
+ability.E01,"Softens a first hit on the friend behind, or the nearest."
 ability.E02,Its first hit is stronger.
 ability.E03,Its fire also hurts a neighbour of the target.
 ability.E04,Flies at the enemy furthest back.
-ability.G01,Starts each part of the battle with a shield.
+ability.G01,Heals itself once when below half health.
 ability.G02,Hits hard from a distance.
 ability.G03,Heals the friend who is hurt most.
 ability.G04,Softens the first hit it takes.
-ability.F01,Starts the field battle with a shield.
-ability.F02,Its first hit makes the enemy miss a turn.
-ability.F03,Stronger with no friend in its column.
-ability.F04,Shields the weakest friend.
+ability.F01,Starts with a shield that can stop the first chill.
+ability.F02,"Its hits 1, 5, 9 and so on make the enemy miss a turn."
+ability.F03,Stronger if it starts the battle alone in its column.
+ability.F04,Refills the weakest friend's shield to Spirit rank + 1.
 fort.GATE,Amber Gate
 fort.RUNE,Rune Citadel
 fort.TWIN,Twin Spires
@@ -161,3 +161,6 @@ reroll.free,Free
 reroll.used,Used · 0/1
 reroll.none,No new troops
 reroll.closed,No recruits left
+battle.shield_gain,+{0}
+battle.blocked,Blocked
+battle.resisted,Resisted

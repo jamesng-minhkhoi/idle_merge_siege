@@ -4,8 +4,22 @@ using System.Collections.ObjectModel;
 
 namespace IMS.Domain
 {
+    /// <summary>Shield and heal totals of one side, for balance reports. Nothing in the rules reads them.</summary>
+    public sealed class BuffStats
+    {
+        public int ShieldGranted, ShieldDenied;
+        public int MaxSquadShield, MaxSideShield;
+        /// <summary>External heals: requested = actual + overheal + denied.</summary>
+        public int HealRequested, HealActual, Overheal, HealDenied;
+        /// <summary>A Treant's own Roots heal.</summary>
+        public int SelfHeal;
+    }
+
     public sealed class FieldResult
     {
+        public BuffStats PlayerBuffs { get; set; }
+        public BuffStats EnemyBuffs { get; set; }
+
         public bool Won { get; }
         public bool TimedOut { get; }
         public int TicksElapsed { get; }
@@ -97,12 +111,14 @@ namespace IMS.Domain
             public int Tier;
             public int Attack;
             public int LockedTargetId;
+            public int Shield;
         }
 
         public static FieldResult Run(
             ContentCatalog catalog,
             NodeDef node,
-            IReadOnlyList<SquadInit> playerSquads)
+            IReadOnlyList<SquadInit> playerSquads,
+            CombatProfile profile = null)
         {
             var enemies = new List<SquadInit>(node.Enemies.Count);
             for (int i = 0; i < node.Enemies.Count; i++)
@@ -110,7 +126,7 @@ namespace IMS.Domain
                 EnemySpawnDef sp = node.Enemies[i];
                 enemies.Add(new SquadInit(EnemyIdStart + i, sp.UnitId, sp.Tier, sp.Slot));
             }
-            return Run(catalog, node.Level, playerSquads, enemies, MaxTicks);
+            return Run(catalog, node.Level, playerSquads, enemies, MaxTicks, profile);
         }
 
         public static FieldResult Run(
@@ -118,12 +134,14 @@ namespace IMS.Domain
             int level,
             IReadOnlyList<SquadInit> playerSquads,
             IReadOnlyList<SquadInit> enemySquads,
-            int maxTicks = MaxTicks)
+            int maxTicks = MaxTicks,
+            CombatProfile profile = null)
         {
             if (catalog == null)
             {
                 throw new ArgumentNullException(nameof(catalog));
             }
+            profile = profile ?? CombatProfile.Legacy;
 
             var combatants = new List<Combatant>();
             var events = new List<BattleEvent>();
@@ -175,39 +193,43 @@ namespace IMS.Domain
 
             events.Add(new BattleEvent(BattleEventType.PhaseStart, BattlePhase.Field, 0, 0, 0, 0, 0, "FieldStart"));
 
+            var buffs = new[] { new BuffStats(), new BuffStats() };
+
             // Phase start shields (G01 Roots, F01 Guard).
             for (int i = 0; i < combatants.Count; i++)
             {
                 Combatant c = combatants[i];
-                if (string.Equals(c.Unit.Id, "G01", StringComparison.Ordinal))
+                c.StartedSoloColumn = !HasAllyInColumn(combatants, c);
+                if (string.Equals(c.Unit.Id, "G01", StringComparison.Ordinal) && profile.TreantHealPermille == 0)
                 {
-                    c.Shield += 2;
-                    events.Add(new BattleEvent(BattleEventType.Shield, BattlePhase.Field, 0, c.Id, c.Id, 2, c.Hp, "Roots"));
+                    int roots = GrantShield(c, 2, profile, buffs);
+                    events.Add(new BattleEvent(BattleEventType.Shield, BattlePhase.Field, 0, c.Id, c.Id, roots, c.Hp, "Roots"));
                 }
                 else if (string.Equals(c.Unit.Id, "F01", StringComparison.Ordinal))
                 {
-                    c.Shield += 2;
-                    events.Add(new BattleEvent(BattleEventType.Shield, BattlePhase.Field, 0, c.Id, c.Id, 2, c.Hp, "Guard"));
+                    int guard = GrantShield(c, 2, profile, buffs);
+                    events.Add(new BattleEvent(BattleEventType.Shield, BattlePhase.Field, 0, c.Id, c.Id, guard, c.Hp, "Guard"));
                 }
             }
 
             // Synergy from L12, both sides: 2+ different unit types of one faction -> +1 shield to each squad of that faction.
             if (level >= SynergyUnlockLevel)
             {
-                ApplyFactionSynergy(combatants, TeamSide.Player, events);
-                ApplyFactionSynergy(combatants, TeamSide.Enemy, events);
+                ApplyFactionSynergy(combatants, TeamSide.Player, events, profile, buffs);
+                ApplyFactionSynergy(combatants, TeamSide.Enemy, events, profile, buffs);
             }
+            NoteSideShield(combatants, buffs);
 
             // Immediate check for empty enemy or player board.
             if (initialEnemies == 0 && initialPlayers > 0)
             {
                 events.Add(new BattleEvent(BattleEventType.End, BattlePhase.Field, 0, 0, 0, 0, 0, "FieldWon"));
-                return new FieldResult(true, false, 0, initialPlayers, initialPlayers, 0, 0, roleSynergyActive, combatants, events);
+                return WithBuffs(new FieldResult(true, false, 0, initialPlayers, initialPlayers, 0, 0, roleSynergyActive, combatants, events), buffs);
             }
             if (initialPlayers == 0)
             {
                 events.Add(new BattleEvent(BattleEventType.End, BattlePhase.Field, 0, 0, 0, 0, 0, "FieldLost"));
-                return new FieldResult(false, false, 0, 0, 0, initialEnemies, 0, roleSynergyActive, combatants, events);
+                return WithBuffs(new FieldResult(false, false, 0, 0, 0, initialEnemies, 0, roleSynergyActive, combatants, events), buffs);
             }
 
             var byId = new Dictionary<int, Combatant>(combatants.Count);
@@ -252,7 +274,15 @@ namespace IMS.Domain
                     {
                         continue;
                     }
-                    SquadIntent decided = DecideIntent(actor, snapshot);
+                    SquadIntent decided = DecideIntent(actor, snapshot, profile, true);
+                    if (decided.Kind == IntentKind.Ward)
+                    {
+                        // Later Spirits in this tick see the shield already promised.
+                        UnitSnapshot warded = snapById[decided.TargetId];
+                        warded.Shield = profile.ShieldKeepsStrongest
+                            ? Math.Max(warded.Shield, decided.Amount)
+                            : warded.Shield + decided.Amount;
+                    }
                     if (decided.Kind == IntentKind.Attack && UsesRangedTargeting(actor))
                     {
                         byId[actor.Id].LockedTargetId = decided.TargetId;
@@ -270,7 +300,8 @@ namespace IMS.Domain
                     }
                     // Decide again from current positions, so two squads never side-step past each other.
                     List<UnitSnapshot> current = BuildSnapshot(combatants);
-                    SquadIntent now = DecideIntent(current.Find(u => u.Id == intent.ActorId), current);
+                    // Support was already ruled out for this actor; only its position is decided again.
+                    SquadIntent now = DecideIntent(current.Find(u => u.Id == intent.ActorId), current, profile, false);
                     if (now.Kind != IntentKind.Step)
                     {
                         continue;
@@ -282,6 +313,7 @@ namespace IMS.Domain
 
                 // 4. Apply skips, heals, wards, and attacks from snapshot together (ascending ID order).
                 // Apply Skips, Heals, and Wards before Attacks so simultaneous heals/wards apply with the tick's hits.
+                var strongestHeal = new Dictionary<int, int>();
                 for (int i = 0; i < intents.Count; i++)
                 {
                     SquadIntent intent = intents[i];
@@ -299,6 +331,20 @@ namespace IMS.Domain
                         {
                             actual = 0;
                         }
+                        BuffStats stats = buffs[(int)target.Side];
+                        stats.HealRequested += intent.Amount;
+                        stats.Overheal += intent.Amount - actual;
+                        if (profile.HealKeepsStrongest)
+                        {
+                            // Ascending squad ID: a later heal only tops up to its own strength.
+                            int earlier;
+                            strongestHeal.TryGetValue(target.Id, out earlier);
+                            int allowed = Math.Min(actual, Math.Max(0, intent.Amount - earlier));
+                            stats.HealDenied += actual - allowed;
+                            actual = allowed;
+                            strongestHeal[target.Id] = Math.Max(earlier, intent.Amount);
+                        }
+                        stats.HealActual += actual;
                         target.Hp += actual;
                         actor.ActionCount++;
                         events.Add(new BattleEvent(BattleEventType.Heal, BattlePhase.Field, tick, actor.Id, target.Id, actual, target.Hp));
@@ -306,11 +352,21 @@ namespace IMS.Domain
                     else if (intent.Kind == IntentKind.Ward)
                     {
                         Combatant target = byId[intent.TargetId];
-                        target.Shield += intent.Amount;
+                        // Tier Ward experiments re-check the live shield. A planned ward uses the action even if
+                        // it would add nothing.
+                        int grant = profile.WardScalesWithTier
+                            ? TierWardAmount(target.Shield, actor.Tier, profile)
+                            : intent.Amount;
                         actor.ActionCount++;
-                        events.Add(new BattleEvent(BattleEventType.Ward, BattlePhase.Field, tick, actor.Id, target.Id, intent.Amount, target.Hp));
+                        int gain = GrantShield(target, grant, profile, buffs);
+                        if (gain > 0)
+                        {
+                            events.Add(new BattleEvent(BattleEventType.Ward, BattlePhase.Field, tick, actor.Id, target.Id, gain, target.Hp));
+                        }
                     }
                 }
+
+                NoteSideShield(combatants, buffs);
 
                 for (int i = 0; i < intents.Count; i++)
                 {
@@ -338,12 +394,11 @@ namespace IMS.Domain
                         dmg += 1;
                         attacker.VanguardUsed = true;
                     }
-                    if (string.Equals(attacker.Unit.Id, "F03", StringComparison.Ordinal))
+                    if (string.Equals(attacker.Unit.Id, "F03", StringComparison.Ordinal)
+                        && IsSturdy(profile.Golem, snapshot, attackerSnap, attacker.StartedSoloColumn))
                     {
-                        if (!HasOtherLivingAllyInColumn(snapshot, attackerSnap))
-                        {
-                            dmg += 1;
-                        }
+                        dmg += 1;
+                        attacker.SturdyHits++;
                     }
 
                     // Reductions (stack / add up).
@@ -372,8 +427,22 @@ namespace IMS.Domain
                         {
                             continue;
                         }
-                        UnitSnapshot protectedAlly = FindNearestLivingAllyByCells(snapshot, guardianSnap);
-                        if (protectedAlly != null && protectedAlly.Id == target.Id)
+                        bool protects;
+                        bool allyBehind = profile.GuardProtectsBehind
+                            && BoardGeometry.RowOf(guardianSnap.Slot) == 0
+                            && IsSlotOccupiedSnapshot(snapshot, guardianSnap.Side,
+                                BoardGeometry.SlotOf(1, BoardGeometry.ColOf(guardianSnap.Slot)), guardianSnap.Id);
+                        if (profile.GuardProtectsBehind && (allyBehind || !profile.GuardFallsBackToNearest))
+                        {
+                            protects = allyBehind
+                                && targetSnap.Slot == BoardGeometry.SlotOf(1, BoardGeometry.ColOf(guardianSnap.Slot));
+                        }
+                        else
+                        {
+                            UnitSnapshot protectedAlly = FindNearestLivingAllyByCells(snapshot, guardianSnap, profile.GuardTieByPosition);
+                            protects = protectedAlly != null && protectedAlly.Id == target.Id;
+                        }
+                        if (protects)
                         {
                             reduction += 2;
                             guardian.GuardAuraUsed = true;
@@ -387,6 +456,7 @@ namespace IMS.Domain
                         dmg = 1;
                     }
 
+                    bool shieldedBeforeHit = target.Shield > 0;
                     int absorbed = Math.Min(target.Shield, dmg);
                     target.Shield -= absorbed;
                     int hpDmg = dmg - absorbed;
@@ -397,14 +467,39 @@ namespace IMS.Domain
                     }
 
                     attacker.ActionCount++;
+                    attacker.AttackCount++;
                     events.Add(new BattleEvent(BattleEventType.Attack, BattlePhase.Field, tick, attacker.Id, target.Id, dmg, target.Hp));
 
-                    // F02 Chill: first hit in battle makes that target skip its next action.
-                    if (string.Equals(attacker.Unit.Id, "F02", StringComparison.Ordinal) && !attacker.ChillUsed)
+                    // F02 Chill: the target skips its next action. Once per battle, or (experiment) on attacks
+                    // 1, 5, 9... but never on a squad that is skipping this tick or is already chilled.
+                    bool chills = false;
+                    if (string.Equals(attacker.Unit.Id, "F02", StringComparison.Ordinal))
+                    {
+                        chills = profile.WitchChillsEveryFourth
+                            ? (attacker.AttackCount - 1) % 4 == 0 && !targetSnap.Chilled && !target.Chilled
+                            : !attacker.ChillUsed;
+                    }
+                    if (chills)
                     {
                         attacker.ChillUsed = true;
-                        target.Chilled = true;
-                        events.Add(new BattleEvent(BattleEventType.Chill, BattlePhase.Field, tick, attacker.Id, target.Id, 1, target.Hp));
+                        bool resisted = false;
+                        if (profile.IceKnightChillResist
+                            && string.Equals(target.Unit.Id, "F01", StringComparison.Ordinal)
+                            && !target.ChillResistUsed)
+                        {
+                            // Only the first incoming Chill can be resisted.
+                            target.ChillResistUsed = true;
+                            resisted = shieldedBeforeHit;
+                        }
+                        if (resisted)
+                        {
+                            events.Add(new BattleEvent(BattleEventType.Shield, BattlePhase.Field, tick, target.Id, target.Id, 0, target.Hp, "ChillResist"));
+                        }
+                        else
+                        {
+                            target.Chilled = true;
+                            events.Add(new BattleEvent(BattleEventType.Chill, BattlePhase.Field, tick, attacker.Id, target.Id, 1, target.Hp));
+                        }
                     }
 
                     // E03 Splash: 35% of damage dealt (half-up, min 1) hits one living enemy orthogonally next to target; lowest ID.
@@ -429,6 +524,26 @@ namespace IMS.Domain
                             }
                             events.Add(new BattleEvent(BattleEventType.Splash, BattlePhase.Field, tick, attacker.Id, splashTarget.Id, splashDmg, splashTarget.Hp));
                         }
+                    }
+                }
+
+                // Treant experiment: after all of this tick's hits, one heal per battle below half HP.
+                // A lethal tick is never healed.
+                if (profile.TreantHealPermille > 0)
+                {
+                    for (int i = 0; i < combatants.Count; i++)
+                    {
+                        Combatant c = combatants[i];
+                        if (!c.Alive || c.Hp <= 0 || c.RootsHealUsed || c.Hp * 2 >= c.MaxHp
+                            || !string.Equals(c.Unit.Id, "G01", StringComparison.Ordinal))
+                        {
+                            continue;
+                        }
+                        c.RootsHealUsed = true;
+                        int heal = Math.Min(c.MaxHp - c.Hp, FixedMath.MulPermille(c.MaxHp, profile.TreantHealPermille));
+                        c.Hp += heal;
+                        buffs[(int)c.Side].SelfHeal += heal;
+                        events.Add(new BattleEvent(BattleEventType.Heal, BattlePhase.Field, tick, c.Id, c.Id, heal, c.Hp, "Roots"));
                     }
                 }
 
@@ -470,7 +585,7 @@ namespace IMS.Domain
             string endDetail = won ? "FieldWon" : (timedOut ? "FieldTimeout" : "FieldLost");
             events.Add(new BattleEvent(BattleEventType.End, BattlePhase.Field, ticksElapsed, 0, 0, clearedEnemies, finalLivingPlayers, endDetail));
 
-            return new FieldResult(
+            return WithBuffs(new FieldResult(
                 won,
                 timedOut,
                 ticksElapsed,
@@ -480,10 +595,44 @@ namespace IMS.Domain
                 clearedEnemies,
                 roleSynergyActive,
                 combatants,
-                events);
+                events), buffs);
         }
 
-        private static void ApplyFactionSynergy(List<Combatant> combatants, TeamSide side, List<BattleEvent> events)
+        private static FieldResult WithBuffs(FieldResult result, BuffStats[] buffs)
+        {
+            result.PlayerBuffs = buffs[(int)TeamSide.Player];
+            result.EnemyBuffs = buffs[(int)TeamSide.Enemy];
+            return result;
+        }
+
+        // Returns what the shield actually rose by.
+        private static int GrantShield(Combatant target, int amount, CombatProfile profile, BuffStats[] buffs)
+        {
+            int gain = profile.ShieldKeepsStrongest ? Math.Max(0, amount - target.Shield) : amount;
+            BuffStats stats = buffs[(int)target.Side];
+            stats.ShieldGranted += gain;
+            stats.ShieldDenied += amount - gain;
+            target.Shield += gain;
+            stats.MaxSquadShield = Math.Max(stats.MaxSquadShield, target.Shield);
+            return gain;
+        }
+
+        private static void NoteSideShield(List<Combatant> combatants, BuffStats[] buffs)
+        {
+            int player = 0, enemy = 0;
+            for (int i = 0; i < combatants.Count; i++)
+            {
+                Combatant c = combatants[i];
+                if (!c.Alive) continue;
+                if (c.Side == TeamSide.Player) player += c.Shield; else enemy += c.Shield;
+            }
+            BuffStats p = buffs[(int)TeamSide.Player], e = buffs[(int)TeamSide.Enemy];
+            p.MaxSideShield = Math.Max(p.MaxSideShield, player);
+            e.MaxSideShield = Math.Max(e.MaxSideShield, enemy);
+        }
+
+        private static void ApplyFactionSynergy(List<Combatant> combatants, TeamSide side, List<BattleEvent> events,
+            CombatProfile profile, BuffStats[] buffs)
         {
             var distinctByFaction = new Dictionary<Faction, HashSet<string>>();
             for (int i = 0; i < combatants.Count; i++)
@@ -512,8 +661,9 @@ namespace IMS.Domain
                 HashSet<string> types;
                 if (distinctByFaction.TryGetValue(c.Unit.Faction, out types) && types.Count >= 2)
                 {
-                    c.Shield += 1;
-                    events.Add(new BattleEvent(BattleEventType.Synergy, BattlePhase.Field, 0, c.Id, c.Id, 1, c.Hp, c.Unit.Faction.ToString()));
+                    int gain = GrantShield(c, 1, profile, buffs);
+                    if (gain > 0)
+                        events.Add(new BattleEvent(BattleEventType.Synergy, BattlePhase.Field, 0, c.Id, c.Id, gain, c.Hp, c.Unit.Faction.ToString()));
                 }
             }
         }
@@ -538,13 +688,14 @@ namespace IMS.Domain
                     Unit = c.Unit,
                     Tier = c.Tier,
                     Attack = c.Attack,
-                    LockedTargetId = c.LockedTargetId
+                    LockedTargetId = c.LockedTargetId,
+                    Shield = c.Shield
                 });
             }
             return snap;
         }
 
-        private static SquadIntent DecideIntent(UnitSnapshot actor, List<UnitSnapshot> snapshot)
+        private static SquadIntent DecideIntent(UnitSnapshot actor, List<UnitSnapshot> snapshot, CombatProfile profile, bool support)
         {
             if (actor.Chilled)
             {
@@ -552,7 +703,7 @@ namespace IMS.Domain
             }
 
             // Support actions on every 3rd action.
-            if ((actor.ActionCount + 1) % 3 == 0)
+            if (support && (actor.ActionCount + 1) % 3 == 0)
             {
                 if (string.Equals(actor.UnitId, "G03", StringComparison.Ordinal))
                 {
@@ -574,13 +725,20 @@ namespace IMS.Domain
                     UnitSnapshot lowestHp = FindLowestHpLivingAlly(snapshot, actor.Side);
                     if (lowestHp != null)
                     {
-                        return new SquadIntent
+                        int amount = profile.WardScalesWithTier
+                            ? TierWardAmount(lowestHp.Shield, actor.Tier, profile)
+                            : 2;
+                        if (amount > 0)
                         {
-                            ActorId = actor.Id,
-                            Kind = IntentKind.Ward,
-                            TargetId = lowestHp.Id,
-                            Amount = 2
-                        };
+                            return new SquadIntent
+                            {
+                                ActorId = actor.Id,
+                                Kind = IntentKind.Ward,
+                                TargetId = lowestHp.Id,
+                                Amount = amount
+                            };
+                        }
+                        // Shield already full: fall through to attack/step.
                     }
                 }
             }
@@ -853,7 +1011,25 @@ namespace IMS.Domain
             return best;
         }
 
-        private static UnitSnapshot FindNearestLivingAllyByCells(List<UnitSnapshot> snapshot, UnitSnapshot source)
+        // The grant is 2 x tier (or tier + 1). Strict cap fills up to it; overfill adds all of it while
+        // below it. Never removes shield.
+        private static int TierWardAmount(int shield, int tier, CombatProfile profile)
+        {
+            int cap = profile.WardGrantsTierPlusOne ? tier + 1 : 2 * tier;
+            // Under strongest-only the full grant is offered; GrantShield keeps the larger value.
+            return shield >= cap ? 0 : (profile.WardMayOverfill || profile.ShieldKeepsStrongest ? cap : cap - shield);
+        }
+
+        // Lower wins among equally near allies: same column, front row, then screen-left. Never the squad ID.
+        private static int GuardTieRank(UnitSnapshot guard, UnitSnapshot ally)
+        {
+            int col = BoardGeometry.ColOf(ally.Slot);
+            int rank = col == BoardGeometry.ColOf(guard.Slot) ? 0 : 1;
+            rank = rank * BoardGeometry.RowCount + BoardGeometry.RowOf(ally.Slot);
+            return rank * BoardGeometry.ColumnCount + col;
+        }
+
+        private static UnitSnapshot FindNearestLivingAllyByCells(List<UnitSnapshot> snapshot, UnitSnapshot source, bool tieByPosition)
         {
             UnitSnapshot best = null;
             int bestDist = int.MaxValue;
@@ -865,7 +1041,8 @@ namespace IMS.Domain
                     continue;
                 }
                 int dist = BoardGeometry.CellManhattanDistance(source.Slot, u.Slot);
-                if (best == null || dist < bestDist || (dist == bestDist && u.Id < best.Id))
+                if (best == null || dist < bestDist || (dist == bestDist
+                    && (tieByPosition ? GuardTieRank(source, u) < GuardTieRank(source, best) : u.Id < best.Id)))
                 {
                     best = u;
                     bestDist = dist;
@@ -902,6 +1079,33 @@ namespace IMS.Domain
             {
                 UnitSnapshot u = snapshot[i];
                 if (u.Alive && u.Side == actor.Side && u.Id != actor.Id && BoardGeometry.ColOf(u.Slot) == col)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsSturdy(GolemRule rule, List<UnitSnapshot> snapshot, UnitSnapshot golem, bool startedSolo)
+        {
+            if (rule == GolemRule.LockedSoloColumn)
+            {
+                return startedSolo;
+            }
+            if (rule == GolemRule.AllyBehind)
+            {
+                return BoardGeometry.RowOf(golem.Slot) == 0
+                    && IsSlotOccupiedSnapshot(snapshot, golem.Side, BoardGeometry.SlotOf(1, BoardGeometry.ColOf(golem.Slot)), golem.Id);
+            }
+            return !HasOtherLivingAllyInColumn(snapshot, golem);
+        }
+
+        private static bool HasAllyInColumn(List<Combatant> combatants, Combatant self)
+        {
+            for (int i = 0; i < combatants.Count; i++)
+            {
+                Combatant c = combatants[i];
+                if (c.Side == self.Side && c.Id != self.Id && BoardGeometry.ColOf(c.Slot) == BoardGeometry.ColOf(self.Slot))
                 {
                     return true;
                 }

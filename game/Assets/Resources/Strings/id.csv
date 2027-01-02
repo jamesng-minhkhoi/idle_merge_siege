@@ -108,18 +108,18 @@ unit.F01,Ksatria Es
 unit.F02,Penyihir Embun Beku
 unit.F03,Golem Salju
 unit.F04,Roh Musim Dingin
-ability.E01,Meredam serangan pertama ke teman terdekat.
+ability.E01,Meredam serangan pertama ke teman di belakang/terdekat.
 ability.E02,Serangan pertamanya lebih kuat.
 ability.E03,Apinya juga mengenai musuh di sebelah target.
 ability.E04,Terbang menyerang musuh paling belakang.
-ability.G01,Memulai tiap babak dengan perisai.
+ability.G01,Sekali memulihkan diri saat di bawah separuh nyawa.
 ability.G02,Menyerang kuat dari jauh.
 ability.G03,Menyembuhkan teman yang paling terluka.
 ability.G04,Meredam serangan pertama yang diterima.
-ability.F01,Memulai perang terbuka dengan perisai.
-ability.F02,Serangan pertamanya membuat musuh kehilangan giliran.
-ability.F03,Lebih kuat tanpa teman di kolomnya.
-ability.F04,Memberi perisai ke teman terlemah.
+ability.F01,Mulai dengan perisai yang bisa menahan beku pertama.
+ability.F02,"Serangan ke-1, 5, 9 membuat musuh kehilangan giliran."
+ability.F03,Lebih kuat jika mulai sendirian di kolomnya.
+ability.F04,Isi perisai teman terlemah sampai tingkat Roh + 1.
 fort.GATE,Gerbang Ambar
 fort.RUNE,Kastil Rune
 fort.TWIN,Puncak Kembar
@@ -161,3 +161,6 @@ reroll.free,Gratis
 reroll.used,Terpakai · 0/1
 reroll.none,Tidak ada pasukan baru
 reroll.closed,Rekrutan habis
+battle.shield_gain,+{0}
+battle.blocked,Ditahan
+battle.resisted,Kebal

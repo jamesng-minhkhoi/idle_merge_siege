@@ -108,18 +108,18 @@ unit.F01,Cavaleiro de Gelo
 unit.F02,Bruxa da Geada
 unit.F03,Golem de Neve
 unit.F04,Espírito do Inverno
-ability.E01,Suaviza o primeiro golpe no aliado mais perto.
+ability.E01,"Suaviza o 1º golpe no aliado de trás, ou no mais perto."
 ability.E02,O primeiro golpe é mais forte.
 ability.E03,O fogo também atinge um vizinho do alvo.
 ability.E04,Voa até o inimigo mais distante.
-ability.G01,Começa cada parte da batalha com escudo.
+ability.G01,Cura a si mesmo uma vez abaixo de meia vida.
 ability.G02,Bate forte de longe.
 ability.G03,Cura o aliado mais ferido.
 ability.G04,Suaviza o primeiro golpe que leva.
-ability.F01,Começa a batalha campal com escudo.
-ability.F02,O primeiro golpe faz o rival perder um turno.
-ability.F03,Mais forte sem aliados na sua coluna.
-ability.F04,Protege com escudo o aliado mais fraco.
+ability.F01,Começa com um escudo que pode resistir ao 1º gelo.
+ability.F02,"Os golpes 1, 5 e 9 tiram um turno do rival."
+ability.F03,Mais forte se começar sozinho na coluna.
+ability.F04,Recarrega o escudo do mais fraco: nível do Espírito + 1.
 fort.GATE,Portão de Âmbar
 fort.RUNE,Cidadela das Runas
 fort.TWIN,Pináculos Gêmeos
@@ -161,3 +161,6 @@ reroll.free,Grátis
 reroll.used,Usado · 0/1
 reroll.none,Sem tropas novas
 reroll.closed,Sem recrutas
+battle.shield_gain,+{0}
+battle.blocked,Bloqueado
+battle.resisted,Resistiu

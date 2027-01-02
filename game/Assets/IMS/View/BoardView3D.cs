@@ -2336,6 +2336,24 @@ namespace IMS.View
             SpawnRisingLeaves(targetPos + Vector3.up * 0.45f, reducedMotion ? 0 : 6, reducedMotion);
         }
 
+        /// <summary>A short pale flash at the troop when its shield pool runs out.</summary>
+        public void TriggerShieldBreak(Vector3 targetPos, bool reducedMotion)
+        {
+            _fx.Emit(new FxParticle
+            {
+                Position = targetPos + Vector3.up * 0.06f,
+                Flat = true,
+                StartSize = reducedMotion ? 1.3f : 1.8f,
+                EndSize = reducedMotion ? 1.3f : 0.7f,
+                StartColor = Color.white,
+                EndColor = new Color(FrostMain.r, FrostMain.g, FrostMain.b, 0f),
+                Cell = FxLayer.CellRing,
+                Additive = 0.9f,
+                Curve = FxCurve.EaseOut,
+                Life = 0.25f
+            });
+        }
+
         public void TriggerShieldEffect(Vector3 targetPos, bool reducedMotion)
         {
             _fx.Emit(new FxParticle

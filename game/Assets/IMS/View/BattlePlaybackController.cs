@@ -38,7 +38,7 @@ namespace IMS.View
         {
             public BattleEvent Event;
             public int HpLost, ShieldUsed;
-            public bool Chill, Guarded;
+            public bool Chill, Blocked, Resisted;
             public ActiveProjectile Shot;
             public Vector3 SourcePos;
             public Vector3 TargetPos;
@@ -47,6 +47,38 @@ namespace IMS.View
 
         private readonly List<PendingImpact> _blows = new List<PendingImpact>(48);
         private int _firstAttack, _fallenEnd;
+        public const string ShieldGainKey = "battle.shield_gain", BlockedKey = "battle.blocked", ResistedKey = "battle.resisted";
+
+        /// <summary>Translated cue text (key, amount). Without it the cues fall back to English.</summary>
+        public Func<string, int, string> CueText;
+
+        /// <summary>The player's reduced-motion setting, for cues raised outside a frame tick.</summary>
+        public Func<bool> PrefersReducedMotion;
+
+        /// <summary>A shield cue was shown: target squad and the shield gained.</summary>
+        public event Action<int, int> ShieldGained;
+        public event Action<int> ShieldBroken;
+
+        private string Cue(string key, int amount)
+        {
+            string text = CueText?.Invoke(key, amount);
+            if (!string.IsNullOrEmpty(text) && text != key) return text;
+            return key == ShieldGainKey ? "+" + amount : key == BlockedKey ? "Blocked" : "Resisted";
+        }
+
+        private void ShowShieldGain(int id, int amount, float duration, bool reducedMotion)
+        {
+            Vector3 pos = GetCombatantCurrentWorldPos(_units[id]);
+            _board.TriggerShieldEffect(pos, reducedMotion);
+            _labels.SpawnFloater(_board.Camera, pos + Vector3.up * 1.45f, Cue(ShieldGainKey, amount), duration, FloaterKind.Guard);
+            ShieldGained?.Invoke(id, amount);
+        }
+
+        private static bool IsReduction(BattleEvent ev)
+        {
+            return ev.Type == BattleEventType.Shield && (ev.Detail == "Armor" || ev.Detail == "GuardAura");
+        }
+
         public event Action<BattleEvent> StrikeStarted;
         public event Action<BattleEvent> ImpactPlayed;
         public int PendingShotsAt(int id)
@@ -192,6 +224,16 @@ namespace IMS.View
                 _board.SetFortPreferredFaction(GetCurrentPreferredFaction(node));
                 SyncBoardVisuals(instant: true);
                 _active = true;
+                // Opening shields are announced only on a fresh battle; a resumed one just shows the badges.
+                if (_currentTick == 0)
+                {
+                    for (int i = 0; i < _unitOrder.Count; i++)
+                    {
+                        VisualCombatantState u = _units[_unitOrder[i]];
+                        if (u.Alive && u.Shield > 0) ShowShieldGain(u.Id, u.Shield, (PhaseIntroSeconds + 0.35f) / _speed,
+                            PrefersReducedMotion?.Invoke() ?? false);
+                    }
+                }
                 if (_currentTick >= _maxTick)
                 {
                     _waitingForPhaseEnd = true;
@@ -251,8 +293,9 @@ namespace IMS.View
             {
                 return;
             }
+            // Regrowth and a Treant's Roots heal follow the hits of their round.
             if (_nextBlow < _blows.Count && _pendingImpacts.Count > 0 &&
-                _blows[_nextBlow].Event.Type == BattleEventType.Regrowth) return;
+                (_blows[_nextBlow].Event.Type == BattleEventType.Regrowth || IsRootsHeal(_blows[_nextBlow].Event))) return;
             _timer -= _wait;
 
             if (_victoryPlaying || _lossPlaying)
@@ -295,6 +338,11 @@ namespace IMS.View
                 return;
             }
             _wait = _nextBlow < _blows.Count ? _blowGap : _blowGap + RoundPauseSeconds;
+        }
+
+        private static bool IsRootsHeal(BattleEvent ev)
+        {
+            return ev.Type == BattleEventType.Heal && ev.Detail == "Roots";
         }
 
         private void ClearBlows()
@@ -673,8 +721,10 @@ namespace IMS.View
                     blow.ShieldUsed = Mathf.Min(target.RoundShield, ev.Amount);
                     target.RoundHp = ev.HpAfter;
                     target.RoundShield -= blow.ShieldUsed;
-                    blow.Guarded = i > 0 && events[i - 1].Type == BattleEventType.Shield && events[i - 1].Tick == tick;
+                    // One-hit reductions are logged just before their Attack.
+                    for (int j = i - 1; j >= 0 && events[j].Tick == tick && IsReduction(events[j]); j--) blow.Blocked = true;
                     blow.Chill = i + 1 < events.Count && events[i + 1].Type == BattleEventType.Chill;
+                    blow.Resisted = i + 1 < events.Count && events[i + 1].Detail == "ChillResist";
                     if (_units[ev.SourceId].Fall != null)
                     {
                         _blows.Insert(_fallenEnd++, blow);
@@ -686,6 +736,7 @@ namespace IMS.View
                     if (ev.Type == BattleEventType.Heal) _units[ev.TargetId].RoundHp = ev.HpAfter;
                     if (ev.Type == BattleEventType.Ward) _units[ev.TargetId].RoundShield += ev.Amount;
                     if (ev.Type == BattleEventType.Shield) continue;
+                    if (IsRootsHeal(ev)) { _blows.Add(blow); continue; }
                     _firstAttack++;
                     _fallenEnd++;
                 }
@@ -921,9 +972,17 @@ namespace IMS.View
             {
                 var dst = _units[ev.TargetId];
                 dst.Hp = Mathf.Max(1, dst.Hp - imp.HpLost);
+                int shieldBefore = dst.Shield;
                 dst.Shield -= imp.ShieldUsed;
                 dst.HitsLeft--;
-                if (imp.Guarded) _board.TriggerShieldEffect(GetCombatantCurrentWorldPos(dst), reducedMotion);
+                if (shieldBefore > 0 && dst.Shield <= 0)
+                {
+                    _board.TriggerShieldBreak(GetCombatantCurrentWorldPos(dst), reducedMotion);
+                    ShieldBroken?.Invoke(dst.Id);
+                }
+                if (imp.Blocked || imp.Resisted)
+                    _labels.SpawnFloater(_board.Camera, GetCombatantCurrentWorldPos(dst) + Vector3.up * 1.9f,
+                        Cue(imp.Blocked ? BlockedKey : ResistedKey, 0), imp.FloaterDuration, FloaterKind.Guard);
                 if (imp.Chill)
                 {
                     dst.Chilled = true;
@@ -1010,9 +1069,7 @@ namespace IMS.View
                 case BattleEventType.Ward:
                     if (_units.TryGetValue(ev.SourceId, out src) && _units.TryGetValue(ev.TargetId, out dst))
                     {
-                        Vector3 p1 = GetCombatantCurrentWorldPos(dst);
-                        _board.TriggerShieldEffect(p1, reducedMotion);
-                        _labels.SpawnFloater(_board.Camera, p1 + Vector3.up * 1.45f, _text.Format(TextKeys.BattleShieldTag, ev.Amount), lineDuration + 0.35f, FloaterKind.Guard);
+                        ShowShieldGain(dst.Id, ev.Amount, lineDuration + 0.35f, reducedMotion);
                     }
                     break;
 

@@ -108,18 +108,18 @@ unit.F01,Chevalier de Glace
 unit.F02,Sorcière de Givre
 unit.F03,Golem de Neige
 unit.F04,Esprit d'Hiver
-ability.E01,Adoucit le premier coup sur l'allié le plus proche.
+ability.E01,"Adoucit le 1er coup sur l'allié derrière, sinon le proche."
 ability.E02,Son premier coup est plus fort.
 ability.E03,Son feu touche aussi un voisin de la cible.
 ability.E04,Vole vers l'ennemi le plus éloigné.
-ability.G01,Commence chaque moitié du combat avec un bouclier.
+ability.G01,Se soigne une fois sous la moitié de sa vie.
 ability.G02,Frappe fort de loin.
 ability.G03,Soigne l'allié le plus blessé.
 ability.G04,Adoucit le premier coup subi.
-ability.F01,Commence la bataille ouverte avec un bouclier.
-ability.F02,Son premier coup fait passer un tour à l'ennemi.
-ability.F03,Plus fort sans allié dans sa colonne.
-ability.F04,Protège l'allié le plus faible avec un bouclier.
+ability.F01,Commence avec un bouclier qui peut résister au 1er gel.
+ability.F02,"Ses coups 1, 5, 9 font passer un tour à l'ennemi."
+ability.F03,Plus fort s'il commence seul dans sa colonne.
+ability.F04,Bouclier du plus faible rechargé : rang de l'Esprit + 1.
 fort.GATE,Porte d'Ambre
 fort.RUNE,Citadelle des Runes
 fort.TWIN,Flèches Jumelles
@@ -161,3 +161,6 @@ reroll.free,Gratuit
 reroll.used,Utilisé · 0/1
 reroll.none,Aucune nouvelle troupe
 reroll.closed,Plus de recrues
+battle.shield_gain,+{0}
+battle.blocked,Bloqué
+battle.resisted,Résisté

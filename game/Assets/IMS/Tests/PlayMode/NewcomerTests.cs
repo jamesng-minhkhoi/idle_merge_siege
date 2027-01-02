@@ -43,6 +43,7 @@ namespace IMS.Tests.PlayMode
             float start = Time.time;
             int lastCleared = 0;
             float lastTime = start;
+            int cards = 0;
             while (Cleared() < LastFort)
             {
                 if (Cleared() != lastCleared)
@@ -54,6 +55,17 @@ namespace IMS.Tests.PlayMode
                 Assert.Less(Time.time - start, limit, who + " is stuck. Cleared " + lastCleared + ", seen " + Seen() + "," + _log);
 
                 Vector2 at;
+                // The targeting card of L1-L3 covers the game until its OK tag is touched.
+                // The random newcomer is left to find it by touching anywhere.
+                Button ok = Boot.Instance.Router.TargetingDemo.DismissButton;
+                if (who != "random" && ok.isActiveAndEnabled && CanTouch(ok, out at))
+                {
+                    yield return Tap(at);
+                    yield return Wait(0.6f);
+                    Assert.IsFalse(Boot.Instance.Router.TargetingDemo.IsVisible, who + ": OK did not close the card");
+                    cards++;
+                    continue;
+                }
                 if (FindMainPlate(out at))
                 {
                     // One big painted plate that can be pressed. While the board waits for a move the hand counts more.
@@ -117,6 +129,7 @@ namespace IMS.Tests.PlayMode
                 }
                 yield return Wait(0.4f);
             }
+            if (who != "random") Assert.AreEqual(TargetingDemoCard.LastLevel, cards, "one targeting card on each of L1-L3");
             string line = "[Newcomer] " + who + ": forts 1 to " + LastFort + " in " + Mathf.RoundToInt(Time.time - start) + " s of play, " + _touches + " touches," + _log;
             Debug.Log(line);
         }

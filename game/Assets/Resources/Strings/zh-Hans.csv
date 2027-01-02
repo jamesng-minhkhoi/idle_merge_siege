@@ -108,18 +108,18 @@ unit.F01,寒冰骑士
 unit.F02,冰霜女巫
 unit.F03,雪魔像
 unit.F04,凛冬之灵
-ability.E01,减轻最近友军受到的首次伤害。
+ability.E01,减轻身后友军（否则最近友军）首次受到的伤害。
 ability.E02,首次攻击更强。
 ability.E03,火焰还会灼伤目标旁边的敌人。
 ability.E04,飞向最远处的敌人。
-ability.G01,战斗每个阶段开始时获得护盾。
+ability.G01,生命低于一半时自我治疗一次。
 ability.G02,远距离强力攻击。
 ability.G03,治疗受伤最重的友军。
 ability.G04,减轻自己受到的首次伤害。
-ability.F01,野战开始时获得护盾。
-ability.F02,首次命中使敌人跳过一回合。
-ability.F03,同列没有友军时更强。
-ability.F04,为最虚弱的友军套上护盾。
+ability.F01,开场带护盾，可抵抗第一次寒冻。
+ability.F02,第1、5、9次攻击使敌人跳过一回合。
+ability.F03,开场时独占一列则更强。
+ability.F04,将最虚弱友军的护盾补到自身阶级+1。
 fort.GATE,琥珀之门
 fort.RUNE,符文要塞
 fort.TWIN,双子尖塔
@@ -161,3 +161,6 @@ reroll.free,Free
 reroll.used,Used · 0/1
 reroll.none,No new troops
 reroll.closed,No recruits left
+battle.shield_gain,+{0}
+battle.blocked,格挡
+battle.resisted,抵抗

@@ -108,18 +108,18 @@ unit.F01,Eisritter
 unit.F02,Frosthexe
 unit.F03,Schneegolem
 unit.F04,Wintergeist
-ability.E01,Dämpft den ersten Treffer auf den nächsten Freund.
+ability.E01,Schützt beim 1. Treffer den Freund dahinter oder nahebei.
 ability.E02,Der erste Schlag ist stärker.
 ability.E03,Sein Feuer trifft auch einen Nachbarn des Ziels.
 ability.E04,Fliegt zum hintersten Gegner.
-ability.G01,Startet jede Phase mit einem Schild.
+ability.G01,"Heilt sich einmal, wenn unter halbem Leben."
 ability.G02,Trifft hart aus der Ferne.
 ability.G03,Heilt den am stärksten verletzten Freund.
 ability.G04,Dämpft den ersten erhaltenen Treffer.
-ability.F01,Startet die Feldschlacht mit einem Schild.
-ability.F02,Der erste Schlag lässt den Gegner aussetzen.
-ability.F03,Stärker ohne Freund in derselben Spalte.
-ability.F04,Gibt dem schwächsten Freund einen Schild.
+ability.F01,"Startet mit Schild, der die erste Kälte abwehren kann."
+ability.F02,"Treffer 1, 5, 9 lassen den Gegner aussetzen."
+ability.F03,"Stärker, wenn er allein in der Spalte startet."
+ability.F04,Füllt den Schild des Schwächsten bis Geist-Rang + 1.
 fort.GATE,Bernsteintor
 fort.RUNE,Runenzitadelle
 fort.TWIN,Zwillingszinnen
@@ -161,3 +161,6 @@ reroll.free,Gratis
 reroll.used,Genutzt · 0/1
 reroll.none,Keine neuen Truppen
 reroll.closed,Keine Rekruten mehr
+battle.shield_gain,+{0}
+battle.blocked,Geblockt
+battle.resisted,Abgewehrt

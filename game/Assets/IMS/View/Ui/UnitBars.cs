@@ -42,6 +42,11 @@ namespace IMS.View
             public bool HasRankAnchor;
             public Vector3 RankWorldPos;
             public Vector2 RankLocal;
+            public bool HasRankPlate;
+            // Numeric shield badge beside the health bar (painted mode).
+            public RectTransform ShieldBadge;
+            public Text ShieldText;
+            public int ShieldShown;
         }
 
         private const float BarW = 36f;
@@ -53,6 +58,150 @@ namespace IMS.View
         private const float StarGap = 1.5f;
         private const float PillHeight = 16f;
         private const float PaintedBarHeight = 5.5f;
+        public const float ShieldBadgeHeight = 13f;
+
+        private static readonly Color32 ShieldCyan = new Color32(0x5F, 0xE3, 0xFF, 0xFF);
+        private static readonly Color32 ShieldBadgeRim = new Color32(0xF2, 0xD9, 0x92, 0xFF);
+        private readonly List<Rect> _obstacles = new List<Rect>(64);
+
+        public static float ShieldBadgeWidth(int shield)
+        {
+            int digits = shield >= 100 ? 3 : shield >= 10 ? 2 : 1;
+            return 17f + 7f * digits;
+        }
+
+        /// <summary>The badge rect, or null when this entry shows none.</summary>
+        public RectTransform GetActiveShieldBadgeRect(int index)
+        {
+            if (index < 0 || index >= _used) return null;
+            RectTransform badge = _entries[index].ShieldBadge;
+            return badge != null && badge.gameObject.activeSelf ? badge : null;
+        }
+
+        public string GetActiveShieldText(int index)
+        {
+            return GetActiveShieldBadgeRect(index) == null ? null : _entries[index].ShieldText.text;
+        }
+
+        /// <summary>
+        /// Beside the bar on the right, else left, else above; the first spot inside bounds that touches no
+        /// obstacle. With none free, the spot that overlaps least.
+        /// </summary>
+        public static Rect ChooseShieldBadgeRect(Rect bar, float width, List<Rect> obstacles, Rect bounds)
+        {
+            const float gap = 1f;
+            const float h = ShieldBadgeHeight;
+            float side = bar.center.y - h * 0.5f;
+            float above = bar.yMax + 4.5f; // clears the shield strip
+            float below = bar.yMin - h - gap;
+            Rect best = default(Rect);
+            float bestCost = float.MaxValue;
+            for (int i = 0; i < 8; i++)
+            {
+                float x = i == 0 || i == 5 ? bar.xMax + gap
+                    : i == 1 || i == 6 ? bar.xMin - gap - width
+                    : i == 3 ? bar.xMax - width * 0.5f
+                    : i == 4 ? bar.xMin - width * 0.5f
+                    : bar.center.x - width * 0.5f;
+                float y = i < 2 ? side : i < 5 ? above : i < 7 ? below + h * 0.5f : below;
+                var spot = new Rect(x, y, width, h);
+                spot.x = Mathf.Clamp(spot.x, bounds.xMin, Mathf.Max(bounds.xMin, bounds.xMax - width));
+                spot.y = Mathf.Clamp(spot.y, bounds.yMin, Mathf.Max(bounds.yMin, bounds.yMax - h));
+                float cost = 0f;
+                for (int o = 0; o < obstacles.Count; o++) cost += Overlap(spot, obstacles[o]);
+                if (cost <= 0f) return spot;
+                if (cost < bestCost) { bestCost = cost; best = spot; }
+            }
+            return best;
+        }
+
+        private static float Overlap(Rect a, Rect b)
+        {
+            float w = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin);
+            float h = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin);
+            return w > 0f && h > 0f ? w * h : 0f;
+        }
+
+        // Health bar with its side cues and the shield strip, in container space.
+        private Rect BarBounds(BarEntry e)
+        {
+            Vector2 root = e.Rect.localPosition;
+            float half = e.HpBarRect.sizeDelta.x * 0.5f + 3.5f;
+            float low = root.y + PillHeight * 0.5f + e.HpBarRect.anchoredPosition.y;
+            float height = PaintedBarHeight + (e.ShieldShown > 0 ? 3.5f : 0f);
+            return new Rect(root.x - half, low, half * 2f, height);
+        }
+
+        // Runs after the bars are lifted clear of ranks: badges avoid every bar, rank and earlier badge.
+        private void PlaceShieldBadges()
+        {
+            _obstacles.Clear();
+            for (int i = 0; i < _used && i < _entries.Count; i++)
+            {
+                BarEntry e = _entries[i];
+                if (e.HpBarGroup.activeSelf) _obstacles.Add(BarBounds(e));
+                if (!e.HasRankPlate || e.HasRankAnchor)
+                {
+                    Vector2 rank = e.HasRankAnchor ? e.RankLocal : (Vector2)e.Rect.localPosition;
+                    float w = e.StarPill.sizeDelta.x;
+                    _obstacles.Add(new Rect(rank.x - w * 0.5f, rank.y - PillHeight * 0.5f, w, PillHeight));
+                }
+            }
+
+            Rect bounds = _container.rect;
+            for (int i = 0; i < _used && i < _entries.Count; i++)
+            {
+                BarEntry e = _entries[i];
+                bool show = e.ShieldShown > 0 && e.HpBarGroup.activeSelf;
+                if (e.ShieldBadge.gameObject.activeSelf != show) e.ShieldBadge.gameObject.SetActive(show);
+                if (!show) continue;
+
+                Rect bar = BarBounds(e);
+                bar.height = PaintedBarHeight;
+                Rect spot = ChooseShieldBadgeRect(bar, ShieldBadgeWidth(e.ShieldShown), _obstacles, bounds);
+                e.ShieldBadge.sizeDelta = spot.size;
+                e.ShieldBadge.anchoredPosition = spot.center - (Vector2)e.Rect.localPosition;
+                _obstacles.Add(spot);
+            }
+        }
+
+        private static void CreateShieldBadge(RectTransform root, out RectTransform badge, out Text number)
+        {
+            badge = UiKit.Rect("ShieldBadge", root);
+            badge.anchorMin = badge.anchorMax = badge.pivot = new Vector2(0.5f, 0.5f);
+            var pill = badge.gameObject.AddComponent<Image>();
+            PaintedUi.ApplySliced(pill, "pill_dark");
+            pill.raycastTarget = false;
+            var rim = badge.gameObject.AddComponent<Outline>();
+            rim.effectColor = ShieldBadgeRim;
+            rim.effectDistance = new Vector2(0.8f, -0.8f);
+
+            // The shipped shield silhouette is black, so it is used as the shape of a cyan fill.
+            RectTransform shape = UiKit.Rect("ShieldIcon", badge);
+            shape.anchorMin = shape.anchorMax = shape.pivot = new Vector2(0f, 0.5f);
+            shape.sizeDelta = new Vector2(11f, 11f);
+            shape.anchoredPosition = new Vector2(2.5f, 0f);
+            var shapeImage = shape.gameObject.AddComponent<Image>();
+            shapeImage.sprite = Resources.Load<Sprite>("UI/icon_role_shield_s");
+            shapeImage.raycastTarget = false;
+            shape.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            RectTransform fill = UiKit.Rect("Fill", shape);
+            UiKit.Stretch(fill);
+            var fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.color = ShieldCyan;
+            fillImage.raycastTarget = false;
+
+            number = GreyUiFactory.CreateText("ShieldValue", badge, string.Empty, 11,
+                TextAnchor.MiddleCenter, Ink.Linen, FontStyle.Bold);
+            number.font = Resources.Load<Font>("Fonts/Title");
+            number.horizontalOverflow = HorizontalWrapMode.Overflow;
+            number.verticalOverflow = VerticalWrapMode.Overflow;
+            number.raycastTarget = false;
+            UiKit.Stretch(number.rectTransform);
+            number.rectTransform.offsetMin = new Vector2(13f, 0f);
+            number.rectTransform.offsetMax = new Vector2(-2f, 0f);
+            badge.gameObject.SetActive(false);
+        }
 
         private static readonly Color32 ShieldColor = new Color32(0xAE, 0xE6, 0xFF, 0xFF);
         private static readonly Color32 ShieldTrackColor = new Color32(0x1E, 0x16, 0x10, 0xC8);
@@ -164,6 +313,12 @@ namespace IMS.View
             if (_painted)
             {
                 entry.StarPill.gameObject.SetActive(!hasRankPlate);
+                entry.HasRankPlate = hasRankPlate;
+                if (entry.ShieldShown != shield)
+                {
+                    entry.ShieldShown = shield;
+                    if (shield > 0) entry.ShieldText.text = shield.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
                 entry.HasRankAnchor = rankWorldPos.HasValue;
                 entry.RankWorldPos = rankWorldPos ?? labelWorldPos;
                 PlacePaintedEntry(cam, entry, labelWorldPos, tier, hp, maxHp, shield, isEnemy, tileLogicalWidth);
@@ -392,6 +547,7 @@ namespace IMS.View
             if (_painted)
             {
                 ClearBarsOfRanks();
+                PlaceShieldBadges();
                 SortPaintedByDepth();
             }
         }
@@ -427,6 +583,7 @@ namespace IMS.View
             if (_painted)
             {
                 ClearBarsOfRanks();
+                PlaceShieldBadges();
                 SortPaintedByDepth();
             }
         }
@@ -532,10 +689,16 @@ namespace IMS.View
             shdFillImg.raycastTarget = false;
             shdGroup.gameObject.SetActive(false);
 
+            RectTransform badgeRt;
+            Text badgeText;
+            CreateShieldBadge(root, out badgeRt, out badgeText);
+
             return new BarEntry
             {
                 Root = root.gameObject,
                 Rect = root,
+                ShieldBadge = badgeRt,
+                ShieldText = badgeText,
                 StarPill = pillRt,
                 Stars = stars,
                 HpBarGroup = hpBarRt.gameObject,

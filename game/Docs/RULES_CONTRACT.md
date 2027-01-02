@@ -83,6 +83,19 @@ Player squad IDs are 1..n; enemy IDs are 1001.. in the order of the node's list.
 - An "action" is an attack or a support action, not a step or a skipped tick.
 - Synergy from L12, both sides, **[C: both]**: two or more different unit types of one faction give each squad of that faction +1 shield at field start. Three or more different roles on the player board give +1 progress on the first siege beat.
 
+**Approved QA V1 rules (approved 2027-01-02, QA build only).** `CombatProfile.QaV1`, both sides. Where it differs, it replaces the table and lines above; everything not listed is unchanged.
+| Unit | QA V1 rule |
+|---|---|
+| E01 Guard aura | Once per phase, -2 on the first hit. A front-row Guard protects the living ally directly behind. With none there, or from the rear row, the nearest living ally; ties: same column, front row, screen-left. Squad IDs are not used |
+| G01 Roots | No shield. Once per battle, after a tick's hits, if alive below half HP, heals 15% of max HP (not over max). No revival |
+| F01 Guard | +2 shield at field start. The first incoming Chill is resisted if it had shield before that hit; later Chills are not |
+| F02 Chill | Attacks 1, 5, 9... chill; never a squad that is skipping this tick or already chilled |
+| F03 Sturdy | +1 damage for the whole battle if it started alone in its column |
+| F04 Ward | Every 3rd action, the living ally with the lowest HP is filled up to shield = Spirit tier + 1 (tiers 1-5: 2, 3, 4, 5, 6). Only the missing amount is added, checked again when it resolves. A larger shield is never reduced |
+
+- No limit on stacking other shields or heals (faction +1 and initial shields stack; heals add up to max HP). No anti-heal.
+- A saved battle stores its rules (`CombatRules`). Saves without the field replay under the earlier rules; every new battle uses QA V1.
+
 **End.** All enemies dead and at least one player squad alive: siege. All player squads dead, or both sides dead: lost. Tick 20 reached with enemies alive: lost with partial progress.
 
 ## 6. Siege phase (at most 12 beats)

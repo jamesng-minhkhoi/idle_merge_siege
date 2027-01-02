@@ -108,18 +108,18 @@ unit.F01,Hiệp sĩ Băng
 unit.F02,Phù thủy Băng Giá
 unit.F03,Golem Tuyết
 unit.F04,Tinh linh Đông
-ability.E01,Giảm đòn đầu cho đồng đội gần nhất.
+ability.E01,"Giảm đòn đầu cho đồng đội phía sau, hoặc người gần nhất."
 ability.E02,Đòn đầu tiên mạnh hơn.
 ability.E03,Lửa còn lan sang kẻ cạnh mục tiêu.
 ability.E04,Bay thẳng tới kẻ địch xa nhất.
-ability.G01,Có khiên khi bắt đầu mỗi hiệp.
+ability.G01,Tự hồi máu một lần khi còn dưới nửa máu.
 ability.G02,Bắn rất mạnh từ tầm xa.
 ability.G03,Hồi máu cho đồng đội bị thương nhất.
 ability.G04,Giảm đòn đầu tiên phải nhận.
-ability.F01,Có khiên khi bắt đầu giao chiến.
-ability.F02,Đòn đầu khiến địch lỡ một lượt.
-ability.F03,Mạnh hơn khi cột không có đồng đội.
-ability.F04,Tạo khiên cho đồng đội yếu nhất.
+ability.F01,Vào trận có khiên; còn khiên thì kháng được lần lạnh đầu.
+ability.F02,"Đòn thứ 1, 5, 9… khiến địch lỡ một lượt."
+ability.F03,Mạnh hơn nếu vào trận đứng một mình trong cột.
+ability.F04,Bù khiên đồng đội yếu nhất tới mức cấp của mình + 1.
 fort.GATE,Cổng Hổ Phách
 fort.RUNE,Thành Cổ Ngữ
 fort.TWIN,Song Tháp
@@ -161,3 +161,6 @@ reroll.free,Miễn phí
 reroll.used,Đã dùng · 0/1
 reroll.none,Không có lính mới
 reroll.closed,Hết lượt tuyển
+battle.shield_gain,+{0}
+battle.blocked,Đã đỡ
+battle.resisted,Kháng

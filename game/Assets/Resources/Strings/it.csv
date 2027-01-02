@@ -108,18 +108,18 @@ unit.F01,Cavaliere di Ghiaccio
 unit.F02,Strega del Gelo
 unit.F03,Golem di Neve
 unit.F04,Spirito d'Inverno
-ability.E01,Attenua il primo colpo sull'alleato più vicino.
+ability.E01,"Attenua il 1° colpo sull'alleato dietro, o sul più vicino."
 ability.E02,Il suo primo colpo è più forte.
 ability.E03,Il suo fuoco colpisce anche un vicino del bersaglio.
 ability.E04,Vola verso il nemico più lontano.
-ability.G01,Inizia ogni metà dello scontro con uno scudo.
+ability.G01,Si cura una volta sotto metà salute.
 ability.G02,Colpisce forte da lontano.
 ability.G03,Cura l'alleato più ferito.
 ability.G04,Attenua il primo colpo che subisce.
-ability.F01,Inizia la battaglia campale con uno scudo.
-ability.F02,Il suo primo colpo fa saltare il turno al nemico.
-ability.F03,Più forte senza alleati nella sua colonna.
-ability.F04,Protegge con uno scudo l'alleato più debole.
+ability.F01,Inizia con uno scudo che può resistere al primo gelo.
+ability.F02,"I colpi 1, 5 e 9 fanno saltare il turno al nemico."
+ability.F03,Più forte se inizia solo nella sua colonna.
+ability.F04,Ricarica lo scudo del più debole: grado dello Spirito + 1.
 fort.GATE,Porta d'Ambra
 fort.RUNE,Cittadella delle Rune
 fort.TWIN,Guglie Gemelle
@@ -161,3 +161,6 @@ reroll.free,Gratis
 reroll.used,Usato · 0/1
 reroll.none,Nessuna nuova truppa
 reroll.closed,Reclute finite
+battle.shield_gain,+{0}
+battle.blocked,Bloccato
+battle.resisted,Resistito

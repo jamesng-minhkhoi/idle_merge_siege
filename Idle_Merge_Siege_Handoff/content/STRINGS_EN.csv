@@ -108,18 +108,18 @@ unit.F01,Ice Knight,22,
 unit.F02,Frost Witch,22,
 unit.F03,Snow Golem,22,
 unit.F04,Winter Spirit,22,
-ability.E01,Softens the first hit on the nearest friend.,60,once in each half of the battle
+ability.E01,"Softens a first hit on the friend behind, or the nearest.",60,once in each half of the battle
 ability.E02,Its first hit is stronger.,60,
 ability.E03,Its fire also hurts a neighbour of the target.,60,
 ability.E04,Flies at the enemy furthest back.,60,
-ability.G01,Starts each part of the battle with a shield.,60,
+ability.G01,Heals itself once when below half health.,60,
 ability.G02,Hits hard from a distance.,60,
 ability.G03,Heals the friend who is hurt most.,60,every third action
 ability.G04,Softens the first hit it takes.,60,
-ability.F01,Starts the field battle with a shield.,60,
-ability.F02,Its first hit makes the enemy miss a turn.,60,
-ability.F03,Stronger with no friend in its column.,60,
-ability.F04,Shields the weakest friend.,60,every third action
+ability.F01,Starts with a shield that can stop the first chill.,60,
+ability.F02,"Its hits 1, 5, 9 and so on make the enemy miss a turn.",60,
+ability.F03,Stronger if it starts the battle alone in its column.,60,
+ability.F04,Refills the weakest friend's shield to Spirit rank + 1.,60,every third action
 fort.GATE,Amber Gate,24,
 fort.RUNE,Rune Citadel,24,
 fort.TWIN,Twin Spires,24,
@@ -161,3 +161,6 @@ reroll.free,Free,12,second line of the reroll button
 reroll.used,Used · 0/1,18,reroll already spent
 reroll.none,No new troops,24,reroll would bring nothing new
 reroll.closed,No recruits left,24,shop is closed
+battle.shield_gain,+{0},12,floater when a troop gains shield
+battle.blocked,Blocked,16,floater when a one-hit armour or guard cut damage
+battle.resisted,Resisted,16,floater when a chill is resisted

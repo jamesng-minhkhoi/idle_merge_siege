@@ -122,7 +122,11 @@ namespace IMS.App
     {
         public const int CurrentSchemaVersion = 1;
 
+        /// <summary>Rules of the saved battle. Saves written before QA V1 lack the field and read as 0.</summary>
+        public const int LegacyCombatRules = 0, QaV1CombatRules = 1;
+
         public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+        public int CombatRules { get; set; }
         public string ContentVersion { get; set; }
         public GameState State { get; set; }
         public string CurrentNodeId { get; set; }

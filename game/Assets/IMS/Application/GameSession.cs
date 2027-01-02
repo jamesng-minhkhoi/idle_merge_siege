@@ -299,7 +299,8 @@ namespace IMS.App
                 _deployedSquads.Add(new SquadInit(s.Id, s.UnitId, s.Tier, s.Cell.Index));
             }
 
-            _lastBattleResult = BattleRunner.Run(_catalog, _currentNode, _deployedSquads);
+            _combatRules = SaveData.QaV1CombatRules;
+            _lastBattleResult = BattleRunner.Run(_catalog, _currentNode, _deployedSquads, ProfileFor(_combatRules));
             _currentFieldTick = 0;
             _currentSiegeBeat = 0;
             _lastCoinsPaid = 0;
@@ -580,6 +581,7 @@ namespace IMS.App
             {
                 SchemaVersion = SaveData.CurrentSchemaVersion,
                 ContentVersion = _catalog.ContentVersion,
+                CombatRules = _combatRules,
                 State = _state,
                 CurrentNodeId = _currentNode != null ? _currentNode.Id : null,
                 SelectedPacks = packs,
@@ -666,6 +668,7 @@ namespace IMS.App
             session._currentSiegeBeat = save.CurrentSiegeBeat;
             session._lastCoinsPaid = save.LastCoinsPaid;
             session._state = save.State;
+            session._combatRules = save.CombatRules;
 
             if (save.State == GameState.Draft && save.Draft != null)
             {
@@ -675,7 +678,9 @@ namespace IMS.App
                 && session._currentNode != null
                 && session._deployedSquads.Count > 0)
             {
-                session._lastBattleResult = BattleRunner.Run(catalog, session._currentNode, session._deployedSquads);
+                // The saved battle replays under the rules it started with.
+                session._lastBattleResult = BattleRunner.Run(catalog, session._currentNode, session._deployedSquads,
+                    ProfileFor(session._combatRules));
                 if (save.State == GameState.Result)
                 {
                     // Guarded by receipts, so coins are never paid twice.
@@ -685,6 +690,13 @@ namespace IMS.App
             }
 
             return session;
+        }
+
+        private int _combatRules;
+
+        private static CombatProfile ProfileFor(int rules)
+        {
+            return rules == SaveData.LegacyCombatRules ? CombatProfile.Legacy : CombatProfile.QaV1;
         }
 
         private void EnterResultAndGrantOnce()

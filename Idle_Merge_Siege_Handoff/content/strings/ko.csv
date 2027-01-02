@@ -108,18 +108,18 @@ unit.F01,얼음 기사
 unit.F02,서리 마녀
 unit.F03,눈 골렘
 unit.F04,겨울 정령
-ability.E01,가장 가까운 아군이 받는 첫 공격을 약하게 해요.
+ability.E01,뒤의 아군(없으면 가까운 아군)의 첫 피해를 줄여요.
 ability.E02,첫 공격이 더 강해요.
 ability.E03,불이 옆의 적도 함께 맞혀요.
 ability.E04,맨 뒤의 적에게 날아가요.
-ability.G01,전투 각 단계를 방패를 들고 시작해요.
+ability.G01,체력이 절반 아래면 한 번 스스로 회복해요.
 ability.G02,멀리서 강하게 공격해요.
 ability.G03,가장 다친 아군을 치유해요.
 ability.G04,자신이 받는 첫 공격을 약하게 해요.
-ability.F01,들판 전투를 방패를 들고 시작해요.
-ability.F02,첫 공격으로 적이 한 차례 쉬게 해요.
-ability.F03,같은 열에 아군이 없으면 강해져요.
-ability.F04,가장 약한 아군에게 방패를 줘요.
+ability.F01,방패로 시작해요. 첫 냉기를 막을 수 있어요.
+ability.F02,"1, 5, 9번째 공격에 적이 한 차례 쉬어요."
+ability.F03,시작할 때 열에 혼자면 강해져요.
+ability.F04,가장 약한 아군의 방패를 자신의 등급+1까지 채워요.
 fort.GATE,호박석 문
 fort.RUNE,각인 성채
 fort.TWIN,쌍둥이 첨탑
@@ -161,3 +161,6 @@ reroll.free,Free
 reroll.used,Used · 0/1
 reroll.none,No new troops
 reroll.closed,No recruits left
+battle.shield_gain,+{0}
+battle.blocked,막음
+battle.resisted,저항
