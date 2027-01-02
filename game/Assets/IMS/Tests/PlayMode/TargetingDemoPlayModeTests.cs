@@ -125,6 +125,28 @@ namespace IMS.Tests.PlayMode
             Assert.AreEqual(GameState.Draft, session.State);
         }
 
+        [UnityTest]
+        public IEnumerator Fort3_UndoBringsBackTheRecruitStep_ThenTheMergeStepStillFollows()
+        {
+            GameSession session = Open(3);
+            yield return null;
+            int credits = session.CurrentDraft.Credits;
+            Router.GetOfferButton(0).onClick.Invoke();
+            Router.DraftHud.UndoButton.Button.onClick.Invoke();
+            Assert.AreEqual(0, session.CurrentDraft.Squads.Count);
+            Assert.AreEqual(credits, session.CurrentDraft.Credits);
+            Assert.AreEqual(T("ftue.recruit"), Tip());
+
+            Router.GetOfferButton(0).onClick.Invoke();
+            Router.GetOfferButton(0).onClick.Invoke();
+            Assert.AreEqual(T("ftue.merge"), Tip());
+            DraftSession draft = session.CurrentDraft;
+            Assert.IsTrue(session.MoveOrMerge(draft.Squads[1].Cell, draft.Squads[0].Cell).Success);
+            Router.Refresh();
+            Assert.AreEqual(2, draft.Squads[0].Tier);
+            Assert.That(Tip(), Is.EqualTo(T("ftue.deploy")).Or.EqualTo(T("ftue.ready")));
+        }
+
         // A retry or a restart: the same fort, drafted again, with the flags as they come back from the save.
         private static GameSession Reenter(int level, GameSession from)
         {

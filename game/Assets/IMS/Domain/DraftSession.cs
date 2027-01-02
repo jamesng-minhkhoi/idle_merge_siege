@@ -165,18 +165,27 @@ namespace IMS.Domain
         private readonly List<string> _offers;
         private readonly List<DraftSquad> _squads;
         private readonly List<PurchaseRecord> _purchases;
-        // Only manual recruits are reversible. Never serialize the undo window into a save.
+        // Only the last manual recruit that still stands alone is reversible. Never serialize the undo window into a save.
         private DraftSnapshot _beforeRecruit;
+        private int _recruitedId;
         public bool CanUndoRecruit { get { return _beforeRecruit != null; } }
 
         public void ForgetRecruit() { _beforeRecruit = null; }
 
+        /// <summary>
+        /// Takes the recruited squad away from wherever it stands and puts credits, shop, RNG, reroll and purchase
+        /// history back to what they were before the buy. Other squads keep the cells and tiers they have now.
+        /// Nothing is drawn.
+        /// </summary>
         public DraftSession UndoRecruit()
         {
             if (_beforeRecruit == null) return null;
-            var restored = new DraftSession(_catalog, _node, _beforeRecruit);
+            DraftSnapshot state = _beforeRecruit;
+            // The next squad ID goes back too: nothing else can have been given one since that buy.
+            state.Squads = Snapshot().Squads;
+            state.Squads.RemoveAll(s => s.Id == _recruitedId);
             ForgetRecruit();
-            return restored;
+            return new DraftSession(_catalog, _node, state);
         }
 
         public NodeDef Node { get { return _node; } }
@@ -542,6 +551,7 @@ namespace IMS.Domain
             int currentShopIdx = _shopIndex;
             _credits--;
             int allocatedId = _nextSquadId++;
+            _recruitedId = allocatedId;
             int survivingId;
             bool merged;
 
@@ -706,7 +716,6 @@ namespace IMS.Domain
             DraftSquad dst = GetSquadAt(to);
             if (dst == null)
             {
-                ForgetRecruit();
                 src.Cell = to;
                 return DraftResult.Ok(src.Id, false);
             }
@@ -731,7 +740,8 @@ namespace IMS.Domain
                 DraftSquad survivor = src.Id == survivingId ? src : dst;
                 DraftSquad removed = src.Id == removedId ? src : dst;
 
-                ForgetRecruit();
+                // A merge that takes in the recruit, as either half, makes it part of something else.
+                if (src.Id == _recruitedId || dst.Id == _recruitedId) ForgetRecruit();
                 survivor.Tier = newTier;
                 survivor.Hp = FixedMath.SquadHp(unit, tierDef);
                 survivor.Cell = to;
@@ -741,7 +751,6 @@ namespace IMS.Domain
             }
 
             // Different unit or different tier -> swap.
-            ForgetRecruit();
             CellRef srcOldCell = src.Cell;
             src.Cell = dst.Cell;
             dst.Cell = srcOldCell;

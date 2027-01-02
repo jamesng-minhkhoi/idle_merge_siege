@@ -115,38 +115,129 @@ namespace IMS.Tests.EditMode
             Assert.Fail("Expected a legal merge among the L009 recruits.");
         }
 
-        [TestCase("move")]
-        [TestCase("merge")]
-        [TestCase("battle")]
-        public void FinalPoint_IrreversibleActionEndsUndo(string action)
+        [Test]
+        public void FinalPoint_BattleEndsUndo()
         {
             GameSession session = StartDraft(9);
             var draft = session.CurrentDraft;
-            if (action == "move")
-            {
-                // Leave a reserve slot free for a move after the last purchase.
-                while (draft.Credits > 1) Assert.IsTrue(session.BuyOffer(0).Success);
-                MergeFirstPair(session);
-            }
             while (draft.Credits > 0) Assert.IsTrue(session.BuyOffer(0).Success);
             Assert.IsTrue(session.CanUndoRecruit);
-            if (action == "battle")
-            {
-                Assert.IsTrue(session.StartBattle().Success);
-            }
-            else if (action == "move")
-            {
-                var source = draft.Squads[0].Cell;
-                Assert.IsNull(draft.GetSquadAt(CellRef.Reserve(1)));
-                Assert.IsTrue(session.MoveOrMerge(source, CellRef.Reserve(1)).Success);
-            }
-            else
-            {
-                MergeFirstPair(session);
-            }
+            Assert.IsTrue(session.StartBattle().Success);
             Assert.IsFalse(session.CanUndoRecruit);
             Assert.IsFalse(session.UndoRecruit());
             Assert.AreEqual(0, draft.Credits);
+        }
+
+        // L9 with two bench squads of a unit the first card does not offer (or of that very unit), so what the
+        // recruit X can and cannot merge with does not depend on the shop draw.
+        private static DraftSession BenchPair(out ContentCatalog catalog, bool sameAsFirstOffer, int credits = 0, int drought = 0)
+        {
+            catalog = TestContentHelper.LoadCatalog();
+            var fresh = new DraftSession(catalog, catalog.GetNode("L009"), new Faction[] { Faction.Ember }, UnlockRules.GetUnlockedUnits(9));
+            string unitId = fresh.Offers[0];
+            if (!sameAsFirstOffer)
+                foreach (string other in fresh.Pool)
+                    if (other != fresh.Offers[0]) { unitId = other; break; }
+            int hp = FixedMath.SquadHp(catalog.GetUnit(unitId), catalog.GetTier(1));
+            DraftSnapshot start = fresh.Snapshot();
+            start.Squads = new List<DraftSquadSnapshot>
+            {
+                new DraftSquadSnapshot { Id = 1, UnitId = unitId, Tier = 1, Hp = hp, CellKind = CellKind.Reserve, CellIndex = 0 },
+                new DraftSquadSnapshot { Id = 2, UnitId = unitId, Tier = 1, Hp = hp, CellKind = CellKind.Reserve, CellIndex = 1 }
+            };
+            start.NextSquadId = 3;
+            start.Drought = drought;
+            if (credits > 0) start.Credits = credits;
+            return DraftSession.Restore(catalog, start);
+        }
+
+        private static string Json(DraftSession draft) { return JsonConvert.SerializeObject(draft.Snapshot()); }
+
+        [TestCase(0, 0)]
+        [TestCase(0, 2)] // pity owed after the buy
+        [TestCase(1, 0)] // the last point closes the shop
+        public void SelectiveUndo_AfterIndependentMerge_MatchesNeverHavingBought(int credits, int drought)
+        {
+            ContentCatalog catalog;
+            DraftSession bought = BenchPair(out catalog, false, credits, drought);
+            DraftSession direct = DraftSession.Restore(catalog, bought.Snapshot());
+            DraftSnapshot before = bought.Snapshot();
+
+            Assert.IsTrue(bought.Buy(0, rememberRecruit: true).Success);
+            Assert.IsTrue(bought.MoveOrMerge(CellRef.Reserve(1), CellRef.Reserve(0)).Merged);
+            Assert.IsTrue(direct.MoveOrMerge(CellRef.Reserve(1), CellRef.Reserve(0)).Merged);
+            Assert.IsTrue(bought.CanUndoRecruit);
+            bought = bought.UndoRecruit();
+
+            Assert.AreEqual(1, bought.Squads.Count);
+            Assert.AreEqual(2, bought.GetSquadAt(CellRef.Reserve(0)).Tier);
+            Assert.AreEqual(before.Credits, bought.Credits);
+            CollectionAssert.AreEqual(before.Offers, bought.Offers);
+            Assert.AreEqual(before.RngState, bought.RngState);
+            Assert.AreEqual(before.Drought, bought.Drought);
+            Assert.AreEqual(Json(direct), Json(bought));
+            Assert.IsNull(bought.UndoRecruit(), "one refund only");
+
+            Assert.IsTrue(direct.Buy(0).Success);
+            Assert.IsTrue(bought.Buy(0).Success);
+            Assert.AreEqual(Json(direct), Json(bought));
+        }
+
+        [Test]
+        public void SelectiveUndo_RemovesTheRecruitWhereverItWasMovedOrSwapped()
+        {
+            ContentCatalog catalog;
+            DraftSession draft = BenchPair(out catalog, false);
+            int credits = draft.Credits;
+            Assert.IsTrue(draft.Buy(0, rememberRecruit: true).Success);
+            CellRef home = draft.GetSquadById(3).Cell;
+            CellRef other = CellRef.Board(draft.OpenSlots[1]);
+
+            Assert.IsTrue(draft.MoveOrMerge(home, other).Success);
+            Assert.IsTrue(draft.MoveOrMerge(other, CellRef.Reserve(0)).Success); // swap with squad 1
+            Assert.IsTrue(draft.CanUndoRecruit);
+            draft = draft.UndoRecruit();
+
+            Assert.IsNull(draft.GetSquadById(3));
+            Assert.AreEqual(2, draft.Squads.Count);
+            Assert.AreEqual(other, draft.GetSquadById(1).Cell, "the swapped squad stays where it is now");
+            Assert.AreEqual(CellRef.Reserve(1), draft.GetSquadById(2).Cell);
+            Assert.AreEqual(credits, draft.Credits);
+            Assert.AreEqual(3, draft.NextSquadId);
+            Assert.AreEqual(0, draft.Purchases.Count);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SelectiveUndo_EndsWhenTheRecruitMerges(bool recruitIsDragged)
+        {
+            ContentCatalog catalog;
+            DraftSession draft = BenchPair(out catalog, true);
+            Assert.IsTrue(draft.Buy(0, rememberRecruit: true).Success);
+            CellRef x = draft.GetSquadById(3).Cell;
+            DraftResult merge = recruitIsDragged
+                ? draft.MoveOrMerge(x, CellRef.Reserve(0))
+                : draft.MoveOrMerge(CellRef.Reserve(0), x);
+            Assert.IsTrue(merge.Merged);
+            Assert.IsFalse(draft.CanUndoRecruit);
+            Assert.IsNull(draft.UndoRecruit());
+        }
+
+        [Test]
+        public void SelectiveUndo_ALaterBuyMovesTheWindow_AndReloadDropsIt()
+        {
+            GameSession session = StartDraft(9);
+            Assert.IsTrue(session.BuyOffer(0).Success);
+            string afterFirst = Json(session.CurrentDraft);
+            Assert.IsTrue(session.BuyOffer(0).Success);
+            Assert.IsFalse(session.BuyOffer(-1).Success);
+            Assert.IsTrue(session.UndoRecruit());
+            Assert.AreEqual(afterFirst, Json(session.CurrentDraft));
+            Assert.IsFalse(session.UndoRecruit(), "the earlier recruit is final");
+
+            Assert.IsTrue(session.BuyOffer(0).Success);
+            var reopened = GameSession.FromSaveData(session.Catalog, new ManualClock(1700000000L), session.ToSaveData());
+            Assert.IsFalse(reopened.UndoRecruit());
         }
 
         [Test]
@@ -161,7 +252,7 @@ namespace IMS.Tests.EditMode
         }
 
         [Test]
-        public void UndoRecruit_InvalidatedByMoveResetDemoFightAndRetry()
+        public void UndoRecruit_SurvivesMove_InvalidatedByResetDemoFightAndRetry()
         {
             GameSession session = StartDraft(9);
             Assert.IsTrue(session.BuyOffer(0).Success);
@@ -169,7 +260,8 @@ namespace IMS.Tests.EditMode
             Assert.IsFalse(session.MoveOrMerge(source, source).Success);
             Assert.IsTrue(session.CanUndoRecruit);
             Assert.IsTrue(session.MoveOrMerge(source, CellRef.Reserve(0)).Success);
-            Assert.IsFalse(session.UndoRecruit());
+            Assert.IsTrue(session.UndoRecruit());
+            Assert.AreEqual(0, session.CurrentDraft.Squads.Count);
             Assert.IsTrue(session.BuyOffer(0).Success);
             Assert.IsTrue(session.RestartDraft().Success);
             Assert.IsFalse(session.UndoRecruit());
@@ -186,7 +278,7 @@ namespace IMS.Tests.EditMode
         }
 
         [Test]
-        public void UndoRecruit_MergeOrSwapEndsWindow()
+        public void UndoRecruit_SwapKeepsWindow_MergingTheRecruitEndsIt()
         {
             GameSession session = StartDraft(9);
             for (int i = 0; i < 5; i++)
@@ -203,7 +295,7 @@ namespace IMS.Tests.EditMode
                 if (i == 1)
                 {
                     Assert.IsTrue(session.MoveOrMerge(squads[0].Cell, squads[1].Cell).Success);
-                    Assert.IsFalse(session.UndoRecruit());
+                    Assert.IsTrue(session.CanUndoRecruit);
                 }
             }
             Assert.Fail("Expected a pair from the four-unit pack.");
