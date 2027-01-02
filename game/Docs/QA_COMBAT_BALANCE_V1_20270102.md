@@ -32,10 +32,14 @@ unit stat/campaign changes, no monetization or other art changes.
 - ARM64 isolated Android QA APK built successfully, 78,256,321 bytes,
   SHA256 3b4e521f6bae4ffb57309439d5dcd13d1138648a269f43581575ff4979c923d7.
   Package com.doclapsoftware.idlemergesiege.ioqa.integrated, no INTERNET permission.
-- Physical POCO verification pending reconnect at APK build completion.
-  A legal L078 Frost replay (3 stars) was selected: Tier 1 and Tier 2 Winter
-  Spirits grant +2 and then only +1 to the same ally at tick 3 and tick 6.
-  This is a reproducible test fixture, not a physical-device PASS yet.
+- Physical POCO F3 verification PASS, 1080x2400, installed isolated QA APK.
+  L078 Frost legal replay finished at both 1x and 2x with 3 stars, 100% and
+  7/7 squads alive. Captures show the numeric shield badges and +2 then +1
+  partial Ward gain at 2x; the 1x capture shows the +1 gain and badge 3.
+  The 2x device save confirmed CombatRules=1 and L078 3 stars/100%.
+  The original QA primary and backup saves were restored and verified by
+  SHA-256 after playback. The production Play Store app was not touched.
+  Device screenshots are retained separately for review.
 
 Before integration, compare Khôi's latest design artifact and ask before
 resolving any conflicting design changes. Do not merge into main automatically.
